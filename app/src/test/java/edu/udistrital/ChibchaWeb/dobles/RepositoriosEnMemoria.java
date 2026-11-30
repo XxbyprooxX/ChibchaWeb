@@ -69,7 +69,8 @@ public final class RepositoriosEnMemoria {
     /** Parámetros de la empresa con los valores de la GUI presentada. */
     private static final java.util.Map<String, String> PARAMETROS = java.util.Map.of(
             ParametroSistema.MAX_INTENTOS_SESION, "5", ParametroSistema.MAX_ENVIOS_CODIGO, "5",
-            ParametroSistema.MAX_INTENTOS_CODIGO, "3", ParametroSistema.VIGENCIA_TOKEN_MINUTOS, "10");
+            ParametroSistema.MAX_INTENTOS_CODIGO, "3", ParametroSistema.VIGENCIA_TOKEN_MINUTOS, "10",
+            ParametroSistema.ROL_CLIENTE, "CLIENTE");
 
     private boolean sinConexion;
     private boolean fallaEnPersonas;

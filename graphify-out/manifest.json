@@ -2382,9 +2382,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/domain/entities/Usuario.java": {
-    "mtime": 1796062055.502278,
-    "seen": 1796062580.850656,
-    "ast_hash": "d6d91780d0bc01b41b706843596fc930",
+    "mtime": 1796077677.5033045,
+    "seen": 1796077710.1995053,
+    "ast_hash": "dd52cbd0fc3b44fcd0ea61c6d3f1c772",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/domain/exceptions/ErrorAccesoDatos.java": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/dobles/RepositoriosEnMemoria.java": {
-    "mtime": 1796077505.4428358,
-    "seen": 1796077560.0115912,
-    "ast_hash": "1c6394cfa7774f8c930a42465cb0dc6f",
+    "mtime": 1796077602.8809545,
+    "seen": 1796077710.1998417,
+    "ast_hash": "a148c8848b1dc2d9f4a5199b4c7b62b3",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/integration/RepositoriosJpaTest.java": {
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/application/usecases/LectorParametros.java": {
-    "mtime": 1796062528.9874797,
-    "seen": 1796062580.8506074,
-    "ast_hash": "c932eefb752e3752bb776c96e9f636ac",
+    "mtime": 1796077677.50429,
+    "seen": 1796077710.1994526,
+    "ast_hash": "40ca97e99952dbf86d2e05aef8a1fa21",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/application/usecases/VerificacionEnCurso.java": {
@@ -3105,6 +3105,48 @@
     "mtime": 1796077475.229349,
     "seen": 1796077560.0115938,
     "ast_hash": "77057d0223d60f2925a34a46c513a200",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/dto/CodigoCrearPerfil.java": {
+    "mtime": 1796077678.4482913,
+    "seen": 1796077710.1994047,
+    "ast_hash": "9141f1e276f4784154a7766173e89103",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/dto/ResultadoCrearPerfil.java": {
+    "mtime": 1796077678.5881774,
+    "seen": 1796077710.1994185,
+    "ast_hash": "eb665d9fe6264703af65100ed77fe51d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/ports/GeneradorSal.java": {
+    "mtime": 1796077678.3033524,
+    "seen": 1796077710.1994355,
+    "ast_hash": "dd732094bfa66272b73469c4a8ee0f43",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/usecases/CrearPerfilCliente.java": {
+    "mtime": 1796077679.0132296,
+    "seen": 1796077710.199446,
+    "ast_hash": "9dc4118d6ff23a812e979c6e6cf79273",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/usecases/RegistroEnCurso.java": {
+    "mtime": 1796077678.7284453,
+    "seen": 1796077710.1994536,
+    "ast_hash": "5fa503b407152cc8b8d0aea7a3341e0d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/application/usecases/ValidarRegistroCliente.java": {
+    "mtime": 1796077678.8705852,
+    "seen": 1796077710.1994567,
+    "ast_hash": "97d6063ff935107af7b8425ea42e5c5a",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuAcc004CrearPerfilTest.java": {
+    "mtime": 1796077632.1800044,
+    "seen": 1796077710.1998296,
+    "ast_hash": "155171eb85f61f6d3d95a311f5f1e677",
     "semantic_hash": ""
   }
 }

@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  *
  * Compone sus tokens de seguridad ({@link TokenSeguridad}, ACC-006).
  *
- * @trace dominio:Usuario CU-ACC-002 CU-ACC-005 CU-ACC-006
+ * @trace dominio:Usuario CU-ACC-002 CU-ACC-004 CU-ACC-005 CU-ACC-006
  */
 public class Usuario extends EntidadBase {
     public static final String MENSAJE_USUARIO =
@@ -31,9 +31,9 @@ public class Usuario extends EntidadBase {
     private static final int LONGITUD_MINIMA_CLAVE = 8;
 
     private final String nombreUsuario;
-    private final String hashCredencial;
-    private final String sal;
-    private final Rol rol;
+    private String hashCredencial;
+    private String sal;
+    private Rol rol;
     private EstadoCuenta estadoCuenta;
     private int intentosFallidos;
     private LocalDateTime fechaUltimoAcceso;
@@ -108,6 +108,20 @@ public class Usuario extends EntidadBase {
     public void registrarAcceso(LocalDateTime fecha) {
         reiniciarIntentos();
         fechaUltimoAcceso = Objects.requireNonNull(fecha, "fecha");
+    }
+
+    /**
+     * Nueva credencial con una sal nueva (RNF-07; {@code cambiarCredencial} del modelo). La sal la genera quien llama
+     * (puerto inyectado) para que el dominio no dependa de la aleatoriedad. La contraseña en claro no se guarda.
+     */
+    public void cambiarCredencial(String nuevaCredencial, String nuevaSal) {
+        this.sal = Objects.requireNonNull(nuevaSal, "sal");
+        this.hashCredencial = calcularHash(nuevaSal, Objects.requireNonNull(nuevaCredencial, "credencial"));
+    }
+
+    /** Rol de la cuenta nueva (asociación Usuario → Rol [1]; {@code registrarCuenta} de ACC-004). */
+    public void asignarRol(Rol nuevoRol) {
+        this.rol = Objects.requireNonNull(nuevoRol, "rol");
     }
 
     /** Correo verificado (ACC-006): la cuenta queda ACTIVA. */
