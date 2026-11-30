@@ -286,7 +286,8 @@ Si el plugin Superpowers está instalado, úsalo en este orden: brainstorming �
 - [ ] Lint y formato sin errores.
 - [ ] Cobertura: dominio ≥ 90 %, aplicación ≥ 80 % (JaCoCo aún no configurado: pedir aprobación para añadirlo).
 - [ ] Etiquetas `@trace` presentes; `docs/trazabilidad.md` actualizado.
-- [ ] Matriz `docs/trazabilidad/CU-XXX.md` (DA → DS → código → test) sin diferencias abiertas con el DS (ADR-006).
+- [ ] Matriz `docs/trazabilidad/CU-XXX.md` (paso del DA → mensaje del DS → clase.método → test) creada y al día (ADR-006).
+- [ ] El código coincide con el DS, o cada diferencia está registrada en `docs/modelo/discrepancias.md` con su salida (a)/(b) decidida por el equipo. Sin esto ningún CU se da por terminado.
 - [ ] Sin TODOs sin ID ni código comentado.
 
 ---
