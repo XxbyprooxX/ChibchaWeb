@@ -7,6 +7,6 @@ actualizar el DS en la v16.
 | CU | Matriz | Diferencias abiertas |
 |---|---|---|
 | CU-ACC-005 Validar Datos | [CU-ACC-005.md](CU-ACC-005.md) | D1–D11 (D6 y D8 admiten (a)) |
-| CU-ACC-002 Iniciar Sesión (en pausa) | [CU-ACC-002.md](CU-ACC-002.md) | E1–E9 (todas (b)) |
+| CU-ACC-002 Iniciar Sesión (código = DS v16) | [CU-ACC-002.md](CU-ACC-002.md) | E1–E9 (todas (b)) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).

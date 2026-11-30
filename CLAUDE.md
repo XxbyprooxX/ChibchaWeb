@@ -118,7 +118,9 @@ Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
 
 ### 4.1.2 Trazabilidad DS = código (ADR-006, regla del equipo)
 
-- Debe haber trazabilidad **CU → DA → DS → código → test** en todo momento: matriz por CU en `docs/trazabilidad/CU-XXX.md`.
+- **Regla permanente:** trazabilidad en todo momento, con matriz por CU en `docs/trazabilidad/CU-XXX.md`:
+  - CU con DS (solo ACC-002, ACC-004, ACC-005 y ACC-006, por decisión del profesor): **CU → DA → DS → código → test**.
+  - Resto: **CU → DA → modelo de dominio → código → test** (sin DS ni especificación v16); el código cumple el CU y el DA y usa las clases, atributos y operaciones del dominio con sus nombres.
 - El diagrama de secuencia representa el código **literalmente**: cada lifeline es una clase real y cada mensaje una llamada real, con el mismo nombre, el mismo orden y los mismos fragmentos `alt`/`opt`/`loop`/`ref`.
 - Cada diferencia DS ↔ código se registra con su salida (a) ajustar el código o (b) actualizar el DS en la v16; decide el equipo. Un CU no está "hecho" con diferencias abiertas.
 
@@ -286,8 +288,9 @@ Si el plugin Superpowers está instalado, úsalo en este orden: brainstorming �
 - [ ] Lint y formato sin errores.
 - [ ] Cobertura: dominio ≥ 90 %, aplicación ≥ 80 % (JaCoCo aún no configurado: pedir aprobación para añadirlo).
 - [ ] Etiquetas `@trace` presentes; `docs/trazabilidad.md` actualizado.
-- [ ] Matriz `docs/trazabilidad/CU-XXX.md` (paso del DA → mensaje del DS → clase.método → test) creada y al día (ADR-006).
-- [ ] El código coincide con el DS, o cada diferencia está registrada en `docs/modelo/discrepancias.md` con su salida (a)/(b) decidida por el equipo. Sin esto ningún CU se da por terminado.
+- [ ] Matriz `docs/trazabilidad/CU-XXX.md` creada y al día (ADR-006): paso del DA → mensaje del DS → clase.método → test en los 4 CU con DS; paso del DA → elemento del dominio → clase.método → test en los demás.
+- [ ] CU con DS: el código coincide con el DS (especificación v16 en `docs/modelo-v16/`), o cada diferencia está registrada en `docs/modelo/discrepancias.md` con su salida (a)/(b) decidida por el equipo.
+- [ ] CU sin DS: cada paso y rama del DA está en el código y tiene test, y el código usa los nombres del modelo de dominio; toda diferencia está registrada en `discrepancias.md`. Sin esto ningún CU se da por terminado.
 - [ ] Sin TODOs sin ID ni código comentado.
 
 ---

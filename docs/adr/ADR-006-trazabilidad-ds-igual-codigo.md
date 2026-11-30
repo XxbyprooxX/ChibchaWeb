@@ -12,16 +12,21 @@ colaboraciones ya no son las de esos DS. El equipo exige trazabilidad completa y
 
 ## Decisión
 
-1. Cada CU tiene en `docs/trazabilidad/CU-XXX.md` una matriz **paso del DA → mensaje del DS → clase.método → test**,
-   con el estado de cada fila (coincide, difiere o sin mensaje en el DS).
+1. Cada CU tiene en `docs/trazabilidad/CU-XXX.md` una matriz de trazabilidad con el estado de cada fila:
+   - **CU con DS** (ACC-002, ACC-004, ACC-005 y ACC-006): **paso del DA → mensaje del DS → clase.método → test**.
+   - **Resto de los CU de la cláusula primera:** **paso del DA → elemento del modelo de dominio (clase, atributo u
+     operación) → clase.método → test**. Su cadena es CU → DA → modelo de dominio → código → test.
 2. El DS representa el código **literalmente**: cada línea de vida es una clase real (o un puerto o Repository real),
    cada mensaje es una llamada real con el mismo nombre, el mismo orden y los mismos fragmentos `alt`/`opt`/`loop`/`ref`.
 3. Toda diferencia entre un DS y el código se registra en la matriz y en `docs/modelo/discrepancias.md` con una de
    dos salidas: **(a)** ajustar el código para que coincida con el DS, o **(b)** actualizar el DS en la v16 del
    modelo porque el orden de capas (ADR-005) o el modelo estructural exigen otra estructura. Decide el equipo.
 4. Un CU no puede pasar a "hecho" con diferencias abiertas entre su DS y su código.
-5. Los CU que todavía no tienen DS (todos salvo ACC-002/004/005/006) necesitan su DS en la v16, dibujado a partir del
-   código por capas, antes de marcarlos "hecho".
+5. Solo ACC-002, ACC-004, ACC-005 y ACC-006 tienen DS, **por decisión del profesor** (no es una discrepancia). Los
+   demás CU no llevan DS ni especificación v16: su código cumple el CU y su DA y usa las clases, atributos y
+   operaciones del modelo de dominio con los mismos nombres; toda diferencia con el DA o el dominio se registra en
+   `discrepancias.md` antes de marcarlo "hecho" (decisión del usuario, 2026-11-30).
+6. Las especificaciones v16 de los 4 DS, sacadas del código, están en `docs/modelo-v16/`; el equipo las dibuja en EA.
 
 ## Alternativas consideradas
 
