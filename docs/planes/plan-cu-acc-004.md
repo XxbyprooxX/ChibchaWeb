@@ -79,3 +79,50 @@ Decisiones que tomo salvo que digas otra cosa, porque las fija el modelo:
 4. Escribir la especificación DS-ACC-004 v16 y la matriz.
 5. Pasar la revisión de código.
 6. Commit y push.
+
+## 6. Aprobación y diseño detallado (2026-11-30)
+
+**Aprobado** por el usuario con Q1 = a y Q2 = a. Las cuentas de demostración siguen entrando con `Chibcha2026*`.
+
+### Diseño, antes de escribir código
+
+**Dominio**
+- Accessors de persistencia en `Persona`, `TarjetaCredito`, `SitioWeb`, `Cliente`, `Empleado` y `Distribuidor`.
+- `Usuario.cambiarCredencial(credencial, sal)` y `Usuario.asignarRol(rol)`; `hashCredencial`, `sal` y `rol` dejan de ser `final`.
+- `IRepositorioPersonas.guardar(Persona)` e `IRepositorioRoles.buscarPorCodigo`.
+- Parámetro `ROL_CLIENTE` = `CLIENTE`.
+
+**Capa de Servicios**
+- `RegistroEnCurso`: cuenta los rechazos, con `MAXIMO_RECHAZOS = 3` (DA nodo 25); expone `cerrado()`.
+- `ValidarRegistroCliente`: usa `ValidarDatos` y suma los rechazos.
+- `CrearPerfilCliente.ejecutar(registro, solicitud, verificacion)`. Pasos:
+  1. Exigir el correo verificado (y que sea el mismo).
+  2. Volver a validar (ACC-005).
+  3. Ensamblar el cliente.
+  4. Leer el rol `ROL_CLIENTE` y llamar a `cambiarCredencial` con la sal de `GeneradorSal`.
+  5. `asignarRol`, `activar` y `personas.guardar` en una sola transacción, sin CVV.
+- Si falla la BD, devuelve `ERROR_CONEXION_BD`.
+
+**Persistencia**
+- `RepositorioPersonasJpa.guardar`: mapeo dominio → JPA, buscando los catálogos por código.
+- `RepositorioRolesJpa`.
+- `UnidadPersistencia` en modo `update` para la app.
+- Script SQL idempotente `db/datos-iniciales.sql` (`INSERT … ON CONFLICT DO NOTHING`) con catálogos, módulos, permisos `GESTIONAR_<MODULO>`, asignaciones por `Modulo.permite`, roles y parámetros, igual que `RepositoriosAlmacenGui.rol`.
+- Las cuentas y personas de demostración se siembran desde `AlmacenDatos` con sal aleatoria (`transicion.SembradorDesdeGui`).
+
+**Transición (la GUI no migrada sigue funcionando)**
+- `RepositoriosAlmacenGui.personas().guardar` copia el cliente nuevo en `AlmacenDatos` (espejo).
+- `transicion.PersonasConEspejoGui`: guarda en JPA y luego en el espejo.
+- `transicion.SesionConEspejoGui` (`PuertoSesionGui`): si la cuenta creada en una ejecución anterior no está en `AlmacenDatos`, la carga desde JPA antes de abrir la sesión.
+- Riesgo registrado: ACC-005 desde CLI-002, EMP-002/003 y DIST-002/003 sigue sobre el puente, porque los ids de la GUI no son los de PostgreSQL.
+
+**Composición**
+- `App.componerServicios(EntityManagerFactory)` usa JPA para ACC-002, ACC-004, ACC-005 (en ACC-004) y ACC-006.
+- Las pruebas de la GUI usan un esquema propio y se saltan si PostgreSQL no está arriba.
+
+**GUI**
+- `PuertoCrearPerfil` gana `registroCerrado()`.
+- `CrearPerfilPanel`: tras el tercer rechazo vuelve al inicio, y `alMostrar` reinicia el registro.
+- El controlador recuerda la `VerificacionEnCurso` del último diálogo de ese correo.
+
+**Estado:** diseño listo; falta implementar con TDD (paso 5).
