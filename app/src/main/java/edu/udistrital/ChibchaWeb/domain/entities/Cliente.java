@@ -41,4 +41,9 @@ public class Cliente extends Pagador {
     public boolean tieneSitiosActivos() {
         return sitiosWeb.stream().anyMatch(SitioWeb::estaActivo);
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public List<SitioWeb> sitiosWeb() {
+        return List.copyOf(sitiosWeb);
+    }
 }

@@ -116,4 +116,26 @@ public abstract class Persona extends EntidadBase {
     protected static String texto(String valor) {
         return valor == null ? "" : valor.trim();
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public TipoIdentificacion tipoIdentificacion() {
+        return tipoIdentificacion;
+    }
+
+    public String identificacion() {
+        return identificacion;
+    }
+
+    public String correo() {
+        return correo;
+    }
+
+    public String telefono() {
+        return telefono;
+    }
+
+    /** Cuenta de acceso de la persona [1] (Persona.cuenta del modelo). */
+    public Usuario cuenta() {
+        return cuenta;
+    }
 }

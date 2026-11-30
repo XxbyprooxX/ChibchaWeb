@@ -8,7 +8,7 @@ import java.util.Optional;
  * Repository del agregado Persona (clientes, empleados y distribuidores).
  * Repository (Fowler, PoEAA p. 322): interfaz del modelo de dominio; la implementa la capa de persistencia.
  *
- * @trace dominio:IRepositorioPersonas CU-ACC-002 CU-ACC-005
+ * @trace dominio:IRepositorioPersonas CU-ACC-002 CU-ACC-004 CU-ACC-005
  */
 public interface IRepositorioPersonas {
     /** Persona con ese id, con su subclase concreta y sus partes (tarjetas, sitios). */
@@ -28,4 +28,9 @@ public interface IRepositorioPersonas {
 
     /** ¿El código de distribuidor ya existe? (UQ_distribuidor_codigo_distribuidor; regla de DS-ACC-005) */
     boolean existeCodigoDistribuidor(String codigoDistribuidor);
+    /**
+     * Guarda la persona con su cuenta y sus partes (tarjetas sin CVV, sitios) en una sola transacción
+     * ({@code repositorioClientes.guardar} del modelo, ACC-004). Si falla no queda nada a medias.
+     */
+    void guardar(Persona persona);
 }

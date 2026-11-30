@@ -106,6 +106,20 @@ public final class RepositoriosAlmacenGui {
             public boolean existeCodigoDistribuidor(String codigo) {
                 return conectado(() -> almacen.distribuidores.stream().anyMatch(d -> d.getCodigoDistribuidor().equalsIgnoreCase(codigo)));
             }
+
+            /**
+             * Espejo de transición (plan de ACC-004): copia en la memoria de la GUI la persona que ya se guardó en
+             * PostgreSQL, para que las pantallas aún simuladas y la sesión de la GUI la vean.
+             */
+            @Override
+            public void guardar(Persona persona) {
+                conectado(() -> {
+                    if (cuentaGui(persona.cuenta().nombreUsuario()).isEmpty()) {
+                        new EspejoPersonaGui(almacen).copiar(persona);
+                    }
+                    return null;
+                });
+            }
         };
     }
 

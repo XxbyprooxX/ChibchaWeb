@@ -45,4 +45,9 @@ public class Distribuidor extends Pagador {
     public CategoriaDistribuidor categoria() {
         return categoria;
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public String codigoDistribuidor() {
+        return codigoDistribuidor;
+    }
 }

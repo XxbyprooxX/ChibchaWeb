@@ -24,6 +24,7 @@ import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
 import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
 import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioParametros;
+import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioRoles;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
 import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
@@ -72,6 +73,7 @@ public final class RepositoriosEnMemoria {
 
     private boolean sinConexion;
     private boolean fallaEnPersonas;
+    private boolean fallaAlGuardar;
     private boolean sinParametros;
 
     private RepositoriosEnMemoria() {
@@ -210,7 +212,33 @@ public final class RepositoriosEnMemoria {
                 conectar();
                 return personasGuardadas.stream().anyMatch(p -> p instanceof Distribuidor d && d.tieneCodigoDistribuidor(codigo));
             }
+
+            @Override
+            public void guardar(Persona persona) {
+                conectar();
+                if (fallaAlGuardar) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                personasGuardadas.add(persona);
+                cuentas.put(persona.cuenta().nombreUsuario().toLowerCase(), persona.cuenta());
+            }
         };
+    }
+
+    /** La conexión funciona para leer, pero falla al guardar (FE de ACC-004). */
+    public void simularFallaAlGuardar() {
+        fallaAlGuardar = true;
+    }
+
+    public IRepositorioRoles roles() {
+        return codigo -> {
+            conectar();
+            return Optional.of(rol(codigo));
+        };
+    }
+
+    public List<Persona> personasGuardadas() {
+        return List.copyOf(personasGuardadas);
     }
 
     public IRepositorioUsuarios usuarios() {

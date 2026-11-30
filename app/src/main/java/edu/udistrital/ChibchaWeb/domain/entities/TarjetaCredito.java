@@ -115,4 +115,21 @@ public class TarjetaCredito extends EntidadBase {
     public FranquiciaTarjeta franquicia() {
         return franquicia;
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public String numero() {
+        return numero;
+    }
+
+    public String nombreTitular() {
+        return nombreTitular;
+    }
+
+    public int mesVencimiento() {
+        return mesVencimiento;
+    }
+
+    public int anioVencimiento() {
+        return anioVencimiento;
+    }
 }

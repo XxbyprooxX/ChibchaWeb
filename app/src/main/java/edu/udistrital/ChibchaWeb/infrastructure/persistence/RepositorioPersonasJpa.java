@@ -11,13 +11,19 @@ import java.util.Optional;
 /**
  * Implementación JPA del Repository de Persona (Modelo de Persistencia v15, "Implementaciones JPA").
  *
- * @trace dominio:IRepositorioPersonas CU-ACC-005
+ * @trace dominio:IRepositorioPersonas CU-ACC-005 CU-ACC-004
  */
 public class RepositorioPersonasJpa implements IRepositorioPersonas {
     private final AccesoJpa acceso;
 
     public RepositorioPersonasJpa(EntityManagerFactory fabrica) {
         this.acceso = new AccesoJpa(fabrica);
+    }
+
+    /** Persona, cuenta, tarjetas y sitios en una sola transacción (la cuenta va en cascada). */
+    @Override
+    public void guardar(Persona persona) {
+        acceso.escribir(em -> em.persist(new EscritorPersonaJpa(em).nueva(persona)));
     }
 
     @Override

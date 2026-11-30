@@ -34,4 +34,13 @@ public class SitioWeb extends EntidadBase {
     public String nombre() {
         return nombre;
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public PlanHosting plan() {
+        return plan;
+    }
+
+    public PeriodoPago periodoPago() {
+        return periodoPago;
+    }
 }

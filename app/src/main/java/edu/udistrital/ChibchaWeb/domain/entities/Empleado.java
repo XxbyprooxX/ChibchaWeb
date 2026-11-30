@@ -50,4 +50,17 @@ public class Empleado extends Persona {
     public boolean tieneCodigoEmpleado(String codigo) {
         return codigoEmpleado.equalsIgnoreCase(texto(codigo));
     }
+
+    // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    public String codigoEmpleado() {
+        return codigoEmpleado;
+    }
+
+    public AreaEmpleado area() {
+        return area;
+    }
+
+    public java.util.Optional<NivelSoporte> nivelSoporte() {
+        return java.util.Optional.ofNullable(nivelSoporte);
+    }
 }
