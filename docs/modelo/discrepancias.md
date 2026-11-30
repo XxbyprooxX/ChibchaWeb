@@ -26,6 +26,9 @@ Huecos o contradicciones encontrados en el modelo de EA. La sección automática
 | 2026-11-30 | Administrador | El `admin` sembrado es un Empleado sin área ni código EMP; el modelo exige `Empleado.area [1]` (duda 3 de las reglas). Ninguna pantalla del contrato lo edita hoy. | Decidir el área del Administrador antes de migrar EMP-003. | abierta |
 | 2026-11-30 | CU-ACC-005 / tarjeta al modificar | Con la decisión 2 ("¿Es Cliente?"), al modificar un cliente sin cambiar la tarjeta no hay tarjeta nueva que verificar; el perfil conserva las suyas (que ya se verificaron al registrarlas). | Así quedó implementado. | resuelta (registrada) |
 | 2026-11-30 | DA-ACC-005 vs. RF-17 | El DA solo verifica la tarjeta si "¿Es Cliente?", pero el Distribuidor también es Pagador (RF-17). Hoy el formulario de distribuidor no pide tarjeta (duda 5 de las reglas), así que no ocurre. | Decidir si DIST-002/003 deben pedir y verificar tarjeta. | abierta |
+| 2026-11-30 | CU-ACC-002 / RF-31 | La GUI decide los módulos por rol con una lista fija (Modulo.permite); el modelo los obtiene del Composite Rol → Permiso → ModuloSistema. | Migrarlo con ACC-002 sembrando los permisos con la misma tabla rol → módulos. | abierta: pregunta al usuario |
+| 2026-11-30 | CU-ACC-002 / PENDIENTE_VERIFICACION | El modelo (Usuario.estaHabilitado) solo deja entrar cuentas ACTIVA; la GUI también deja entrar las pendientes de verificar correo. | Seguir el modelo. | abierta: pregunta al usuario |
+| 2026-11-30 | CU-ACC-002 / hash | Modelo y GUI usan SHA-256; RNF-07 exige hash con sal. | SHA-256(sal + credencial); sal vacía es compatible con la GUI. Alternativa: PBKDF2 (v16 del modelo). | abierta: pregunta al usuario |
 
 <!-- AUTO:INICIO (generado por ea_export.py; no editar entre estas marcas) -->
 
