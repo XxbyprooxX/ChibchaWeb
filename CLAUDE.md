@@ -106,6 +106,16 @@ Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
 - `infrastructure` y `presentation` son **adaptadores**: implementan puertos o invocan casos de uso.
 - Solo el **composition root** (`edu.udistrital.ChibchaWeb.App`) crea las implementaciones concretas y las inyecta.
 
+### 4.1.1 Orden estricto de capas (ADR-005, regla del equipo)
+
+**GUI → Capa de Servicios → Modelo de dominio → Base de datos.** Nunca se salta una capa:
+- La GUI (`presentation`) solo llama a la Capa de Servicios (`application`) por sus puertos; nunca importa `domain` ni `infrastructure`.
+- La Capa de Servicios (Fowler, Service Layer) orquesta: obtiene y guarda los objetos del dominio por las interfaces Repository del dominio; no usa JPA ni contiene reglas que son de una entidad.
+- El Modelo de dominio (Fowler, Domain Model) tiene las reglas y define los Repository; no conoce la base de datos.
+- `infrastructure.persistence` implementa los Repository con JPA sobre PostgreSQL. Los sistemas externos se alcanzan con Adapter/Gateway desde la Capa de Servicios.
+- Patrones según el modelo v15: Gamma et al. como origen y Kuchana para la estructura (Composite, State, Template Method, Adapter, Iterator, Proxy de protección, Strategy). Unit of Work, Data Mapper e Identity Map no se usan (los cubre JPA).
+- La prueba `ArquitecturaCapasTest` falla si algún paquete importa una capa que no le corresponde.
+
 ### 4.2 Estructura de carpetas
 
 ```
