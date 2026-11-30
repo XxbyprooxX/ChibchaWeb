@@ -6,6 +6,7 @@ import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.presentation.componentes.Boton;
 import edu.udistrital.ChibchaWeb.presentation.componentes.Componentes;
@@ -53,6 +54,7 @@ public class CrearPerfilPanel extends JPanel {
     }
 
     public void alMostrar() {
+        servicio.nuevoRegistro();
         formulario.limpiar();
         desplazamiento.getVerticalScrollBar().setValue(0);
     }
@@ -70,6 +72,10 @@ public class CrearPerfilPanel extends JPanel {
         }
         if (!r.isValido()) {
             Mensajes.error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje());
+            if (servicio.registroCerrado()) {
+                // @trace CU-ACC-004/FE-2: «¿Intentos fallidos < 3?» = No → cerrar y mostrar el inicio (DA-ACC-004).
+                acceso.mostrar(PanelAcceso.INICIO);
+            }
             return;
         }
         if (!VerificacionCorreoDialog.verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo))) {
@@ -85,6 +91,8 @@ public class CrearPerfilPanel extends JPanel {
             acceso.mostrar(PanelAcceso.INICIO);
         } catch (ExcepcionBaseDatos ex) {
             Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            Mensajes.error(this, "No se creó el perfil", ex.getMessage());
         }
     }
 }

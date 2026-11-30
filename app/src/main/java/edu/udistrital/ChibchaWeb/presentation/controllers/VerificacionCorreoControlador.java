@@ -66,6 +66,11 @@ public class VerificacionCorreoControlador implements PuertoVerificacionCorreo {
         intentosRestantes = r.intentosRestantes();
     }
 
+    /** Verificación de este diálogo, para que ACC-004 sepa si el correo quedó verificado (decisión P1 = A). */
+    public VerificacionEnCurso verificacion() {
+        return verificacion;
+    }
+
     @Override
     public int getEnviosRealizados() {
         return enviosRealizados;

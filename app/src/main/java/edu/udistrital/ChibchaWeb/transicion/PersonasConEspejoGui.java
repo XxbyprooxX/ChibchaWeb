@@ -1,0 +1,61 @@
+package edu.udistrital.ChibchaWeb.transicion;
+
+import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Repository de personas de la transición (plan de ACC-004, Q1 = a). Lee de PostgreSQL. Al guardar, escribe primero
+ * en PostgreSQL y después copia la persona en la memoria de la GUI, para que las pantallas aún simuladas la vean. Se
+ * retira cuando migren los CU que leen perfiles.
+ *
+ * @trace CU-ACC-004
+ */
+public final class PersonasConEspejoGui implements IRepositorioPersonas {
+    private final IRepositorioPersonas base;
+    private final IRepositorioPersonas espejo;
+
+    public PersonasConEspejoGui(IRepositorioPersonas base, IRepositorioPersonas espejo) {
+        this.base = Objects.requireNonNull(base, "base");
+        this.espejo = Objects.requireNonNull(espejo, "espejo");
+    }
+
+    @Override
+    public void guardar(Persona persona) {
+        base.guardar(persona);
+        espejo.guardar(persona);
+    }
+
+    @Override
+    public Optional<Persona> buscarPorId(Long id) {
+        return base.buscarPorId(id);
+    }
+
+    @Override
+    public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+        return base.buscarPorCuenta(usuario);
+    }
+
+    @Override
+    public boolean existeIdentificacion(String codigoTipo, String identificacion) {
+        return base.existeIdentificacion(codigoTipo, identificacion);
+    }
+
+    @Override
+    public boolean existeCorreo(String correo) {
+        return base.existeCorreo(correo);
+    }
+
+    @Override
+    public boolean existeCodigoEmpleado(String codigoEmpleado) {
+        return base.existeCodigoEmpleado(codigoEmpleado);
+    }
+
+    @Override
+    public boolean existeCodigoDistribuidor(String codigoDistribuidor) {
+        return base.existeCodigoDistribuidor(codigoDistribuidor);
+    }
+}

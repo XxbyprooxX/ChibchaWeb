@@ -24,6 +24,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @trace CU-ACC-006 DS-ACC-006 DA-ACC-006
  */
 class VerificacionCorreoDesdeLaGuiTest {
+    private static jakarta.persistence.EntityManagerFactory fabrica;
+
+    @org.junit.jupiter.api.BeforeAll
+    static void abrirBase() {
+        fabrica = BaseDePruebas.fabrica("pruebas_gui_acc006");
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void cerrarBase() {
+        if (fabrica != null) {
+            fabrica.close();
+        }
+    }
+
     private static final Pattern SEIS_DIGITOS = Pattern.compile("\\b(\\d{6})\\b");
 
     @AfterEach
@@ -40,7 +54,7 @@ class VerificacionCorreoDesdeLaGuiTest {
 
     @Test
     void cuAcc006_fp_elCodigoDeLaBandejaVerificaElCorreo() throws Exception {
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
 
         NotificadorCorreo.CorreoEnviado correo = servicio.enviarCodigo();
 
@@ -52,7 +66,7 @@ class VerificacionCorreoDesdeLaGuiTest {
 
     @Test
     void cuAcc006_fe1_codigoIncorrectoDescuentaUnIntento() throws Exception {
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
         servicio.enviarCodigo();
 
         assertFalse(servicio.validar("abc"));
@@ -61,7 +75,7 @@ class VerificacionCorreoDesdeLaGuiTest {
 
     @Test
     void cuAcc006_fe5_conLosIntentosAgotadosLaPantallaRecibeElMensaje() throws Exception {
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
         servicio.enviarCodigo();
         for (int i = 0; i < 3; i++) {
             servicio.validar("x");
@@ -73,7 +87,7 @@ class VerificacionCorreoDesdeLaGuiTest {
 
     @Test
     void cuAcc006_fe2_elSextoEnvioEsElLimite() throws Exception {
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
         for (int i = 0; i < 5; i++) {
             servicio.enviarCodigo();
         }
@@ -84,7 +98,7 @@ class VerificacionCorreoDesdeLaGuiTest {
 
     @Test
     void cuAcc006_sinBaseDeDatosAlVerificarLaPantallaRecibeElMensajeDeDatos() throws Exception {
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
         String codigo = codigoDe(servicio.enviarCodigo());
         System.setProperty("chibchaweb.simularErrorBD", "true");
 
@@ -95,7 +109,7 @@ class VerificacionCorreoDesdeLaGuiTest {
     @Test
     void cuAcc006_fe4_errorDeRedSimulado() {
         System.setProperty("chibchaweb.simularErrorRed", "true");
-        PuertoVerificacionCorreo servicio = App.componerServicios().verificacionCorreo("luz@correo.co");
+        PuertoVerificacionCorreo servicio = App.componerServicios(fabrica).verificacionCorreo("luz@correo.co");
 
         ExcepcionRed ex = assertThrows(ExcepcionRed.class, servicio::enviarCodigo);
         assertEquals("No fue posible contactar el servidor de correo.", ex.getMessage());

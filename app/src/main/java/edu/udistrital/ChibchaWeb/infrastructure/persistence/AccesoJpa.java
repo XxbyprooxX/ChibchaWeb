@@ -55,7 +55,14 @@ final class AccesoJpa {
         }
     }
 
+    /**
+     * La GUI presentada podía simular una caída de la base con {@code -Dchibchaweb.simularErrorBD=true} para mostrar los
+     * flujos de error; con PostgreSQL se conserva ese interruptor de demostración.
+     */
     private EntityManager abrir() {
+        if (Boolean.getBoolean("chibchaweb.simularErrorBD")) {
+            throw new ErrorAccesoDatos(MENSAJE_ERROR);
+        }
         try {
             return fabrica.createEntityManager();
         } catch (PersistenceException | IllegalStateException e) {

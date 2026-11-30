@@ -37,6 +37,17 @@ public class ServicioPerfiles implements PuertoCrearPerfil, PuertoModificarPerfi
     }
 
     // ---------------------------------------------------------------- Clientes
+    /** La GUI presentada (v15) no contaba los rechazos de datos: el registro simulado nunca se cierra. */
+    @Override
+    public void nuevoRegistro() {
+        // Sin estado: la versión simulada no cuenta rechazos.
+    }
+
+    @Override
+    public boolean registroCerrado() {
+        return false;
+    }
+
     public Cliente crearCliente(DatosPerfil d) throws ExcepcionBaseDatos {
         almacen.verificarConexion();
         Cliente c = new Cliente(almacen.siguienteId());

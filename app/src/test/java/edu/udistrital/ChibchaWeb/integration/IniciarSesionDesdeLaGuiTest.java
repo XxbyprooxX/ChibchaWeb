@@ -26,8 +26,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @trace CU-ACC-002 DS-ACC-002 DA-ACC-002
  */
 class IniciarSesionDesdeLaGuiTest {
+    private static jakarta.persistence.EntityManagerFactory fabrica;
+
+    @org.junit.jupiter.api.BeforeAll
+    static void abrirBase() {
+        fabrica = BaseDePruebas.fabrica("pruebas_gui_acc002");
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void cerrarBase() {
+        if (fabrica != null) {
+            fabrica.close();
+        }
+    }
+
     private final AlmacenDatos almacen = AlmacenDatos.get();
-    private final PuertoIniciarSesion login = App.componerServicios().iniciarSesion();
+    private final PuertoIniciarSesion login = App.componerServicios(fabrica).iniciarSesion();
 
     @AfterEach
     void cerrar() {
@@ -56,16 +70,15 @@ class IniciarSesionDesdeLaGuiTest {
     }
 
     @Test
-    void cuAcc002_fe1_mensajeDeCredencialesYIntentoGuardadoEnLaGui() {
-        Usuario cuenta = almacen.buscarUsuario("cliente").orElseThrow();
-        int antes = cuenta.getIntentosFallidos();
-        try {
-            ExcepcionNegocio e = assertThrows(ExcepcionNegocio.class, () -> login.iniciarSesion("cliente", "mala".toCharArray()));
-            assertEquals("Usuario o contraseña incorrectos. Intentos restantes: " + (4 - antes), e.getMessage());
-            assertEquals(antes + 1, cuenta.getIntentosFallidos());
-        } finally {
-            cuenta.setIntentosFallidos(antes);
-        }
+    void cuAcc002_fe1_mensajeDeCredencialesYIntentoGuardadoEnLaBase() {
+        var cuentas = new edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioUsuariosJpa(fabrica);
+        int antes = cuentas.buscarPorNombreUsuario("rrhh").orElseThrow().intentosFallidos();
+
+        ExcepcionNegocio e = assertThrows(ExcepcionNegocio.class, () -> login.iniciarSesion("rrhh", "mala".toCharArray()));
+
+        assertEquals("Usuario o contraseña incorrectos. Intentos restantes: " + (4 - antes), e.getMessage());
+        assertEquals(antes + 1, cuentas.buscarPorNombreUsuario("rrhh").orElseThrow().intentosFallidos(),
+                "el intento queda en PostgreSQL (Q1 = a)");
     }
 
     @Test

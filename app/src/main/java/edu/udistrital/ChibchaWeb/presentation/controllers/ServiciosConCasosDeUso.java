@@ -10,28 +10,32 @@ import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDat
 
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Fábrica de puertos de la migración (ADR-003): los CU ya migrados van a la Capa de Servicios real y el resto sigue
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
  * DIST-002/003 lo piden directamente con {@link #validarDatos()}), ACC-002 Iniciar Sesión y ACC-006 Realizar
- * Autenticación en Dos Pasos (un controlador por diálogo de verificación).
+ * Autenticación en Dos Pasos (un controlador por diálogo de verificación) y ACC-004 Crear Perfil.
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
     private final PuertoValidarDatos validarDatos;
     private final PuertoIniciarSesion iniciarSesion;
     private final Function<String, PuertoVerificacionCorreo> verificacionCorreo;
+    private final Supplier<PuertoCrearPerfil> crearPerfil;
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
-                                  Function<String, PuertoVerificacionCorreo> verificacionCorreo) {
+                                  Function<String, PuertoVerificacionCorreo> verificacionCorreo,
+                                  Supplier<PuertoCrearPerfil> crearPerfil) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
         this.verificacionCorreo = Objects.requireNonNull(verificacionCorreo, "verificacionCorreo");
+        this.crearPerfil = Objects.requireNonNull(crearPerfil, "crearPerfil");
     }
 
     /** ACC-002 Iniciar Sesión con el caso de uso real (autenticación y módulos según el Rol). */
@@ -45,21 +49,10 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return validarDatos;
     }
 
-    /** ACC-004 incluye ACC-005: valida con el caso de uso real; crear el cliente sigue simulado hasta migrar ACC-004. */
+    /** ACC-004 Crear Perfil con los casos de uso reales (incluye ACC-005; ACC-006 por {@link #verificacionCorreo}). */
     @Override
     public PuertoCrearPerfil crearPerfil() {
-        PuertoCrearPerfil simulado = simulados.crearPerfil();
-        return new PuertoCrearPerfil() {
-            @Override
-            public ResultadoValidacion validar(DatosPerfil datos, Rol rol, Persona excluir) {
-                return validarDatos.validar(datos, rol, excluir);
-            }
-
-            @Override
-            public Cliente crearCliente(DatosPerfil d) throws ExcepcionBaseDatos {
-                return simulado.crearCliente(d);
-            }
-        };
+        return crearPerfil.get();
     }
 
     /** CLI-002 incluye ACC-005: igual que {@link #crearPerfil()}. */

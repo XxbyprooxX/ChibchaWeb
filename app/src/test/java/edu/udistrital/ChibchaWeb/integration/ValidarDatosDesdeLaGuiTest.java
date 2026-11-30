@@ -23,8 +23,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @trace CU-ACC-005 DS-ACC-005 DA-ACC-005
  */
 class ValidarDatosDesdeLaGuiTest {
+    private static jakarta.persistence.EntityManagerFactory fabrica;
+
+    @org.junit.jupiter.api.BeforeAll
+    static void abrirBase() {
+        fabrica = BaseDePruebas.fabrica("pruebas_gui_acc005");
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void cerrarBase() {
+        if (fabrica != null) {
+            fabrica.close();
+        }
+    }
+
     private final AlmacenDatos almacen = AlmacenDatos.get();
-    private final ServiciosPresentacion servicios = App.componerServicios();
+    private final ServiciosPresentacion servicios = App.componerServicios(fabrica);
     private final PuertoValidarDatos validar = servicios.validarDatos();
 
     @AfterEach
