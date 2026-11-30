@@ -14,6 +14,7 @@ import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
 import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.entities.Rol;
 import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
@@ -138,7 +139,18 @@ class RepositoriosJpaTest {
         assertEquals("Pedro Ruiz", r.sesion().nombrePersona());
         Usuario pedro = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("pruiz").orElseThrow();
         assertEquals(0, pedro.intentosFallidos());
-        assertEquals(LocalDate.of(2026, 11, 30).atStartOfDay(), pedro.fechaUltimoAcceso().orElseThrow());
+        assertEquals(LocalDate.of(2026, 11, 30).atStartOfDay(), pedro.fechaUltimoAcceso().orElseThrow(), "RelojFijo(fecha) = medianoche");
+    }
+
+    @Test
+    void cuAcc002_losPermisosYModulosInactivosNoHabilitanNada() {
+        Rol ventas = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("lvega").orElseThrow().rol().orElseThrow();
+
+        assertFalse(ventas.tienePermiso("CLI-003"), "permiso asignado pero inactivo");
+        assertFalse(ventas.tienePermiso("CLI-004"), "hijo inactivo de un grupo activo");
+        assertFalse(ventas.tienePermiso("MIG-001"), "permiso activo de un módulo inactivo");
+        assertTrue(ventas.tienePermiso("CONS-003"));
+        assertEquals(List.of("CONSULTAS"), ventas.obtenerModulosHabilitados().stream().map(m -> m.codigo()).toList());
     }
 
     @Test
@@ -260,9 +272,45 @@ class RepositoriosJpaTest {
         pedro.codigoEmpleado = "EMP-001";
         pedro.area = soporte;
         em.persist(pedro);
+        sembrarRolConInactivos(em, cc, clientes, consultas, soporte);
         em.getTransaction().commit();
         em.close();
         return ana.id;
+    }
+
+    /** Rol VENTAS: un permiso inactivo, un grupo con un hijo inactivo y un permiso de un módulo inactivo. */
+    private static void sembrarRolConInactivos(EntityManager em, TipoIdentificacionJpa cc, ModuloSistemaJpa clientes,
+                                               ModuloSistemaJpa consultas, AreaEmpleadoJpa area) {
+        ModuloSistemaJpa migracion = modulo("MIGRACION", "Migración", 9, "migracion", "MIG-001");
+        migracion.activo = false;
+        em.persist(migracion);
+        PermisoJpa inactivo = permiso("SIMPLE", "CLI-003", clientes);
+        inactivo.activo = false;
+        PermisoJpa hijoInactivo = permiso("SIMPLE", "CLI-004", clientes);
+        hijoInactivo.activo = false;
+        PermisoJpa hijoActivo = permiso("SIMPLE", "CONS-003", consultas);
+        PermisoJpa grupo = permiso("GRUPO", null, consultas);
+        grupo.codigo = "GRUPO_VENTAS";
+        grupo.hijos.add(hijoInactivo);
+        grupo.hijos.add(hijoActivo);
+        PermisoJpa deModuloInactivo = permiso("SIMPLE", "MIG-001", migracion);
+        for (PermisoJpa p : List.of(inactivo, hijoInactivo, hijoActivo, grupo, deModuloInactivo)) {
+            em.persist(p);
+        }
+        RolJpa ventas = catalogo(new RolJpa(), "VENTAS", "Ventas");
+        for (PermisoJpa p : List.of(inactivo, grupo, deModuloInactivo)) {
+            AsignacionPermisoJpa a = new AsignacionPermisoJpa();
+            a.rol = ventas;
+            a.permiso = p;
+            a.alcance = "PROPIO";
+            ventas.asignaciones.add(a);
+        }
+        em.persist(ventas);
+        EmpleadoJpa luis = new EmpleadoJpa();
+        persona(luis, cc, "1033445566", "Luis Vega", "luis@chibchaweb.co", "lvega", ventas);
+        luis.codigoEmpleado = "EMP-002";
+        luis.area = area;
+        em.persist(luis);
     }
 
     private static void persona(PersonaJpa p, TipoIdentificacionJpa tipo, String id, String nombre, String correo, String usuario,

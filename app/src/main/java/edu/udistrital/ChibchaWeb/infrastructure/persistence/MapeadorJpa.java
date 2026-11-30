@@ -70,11 +70,16 @@ final class MapeadorJpa {
                 u.intentosFallidos, u.fechaUltimoAcceso);
     }
 
-    /** Rol con sus permisos (Composite) y el alcance de cada asignación. */
+    /** Rol con sus permisos (Composite) y el alcance de cada asignación; solo permisos y módulos activos. */
     static Rol rol(RolJpa r) {
         Rol rol = new Rol(r.id, r.codigo, r.nombre);
-        r.asignaciones.forEach(a -> rol.agregarPermiso(permiso(a.permiso), AlcancePermiso.valueOf(a.alcance)));
+        r.asignaciones.stream().filter(a -> vigente(a.permiso))
+                .forEach(a -> rol.agregarPermiso(permiso(a.permiso), AlcancePermiso.valueOf(a.alcance)));
         return rol;
+    }
+
+    private static boolean vigente(PermisoJpa p) {
+        return p.activo && p.modulo.activo;
     }
 
     private static Permiso permiso(PermisoJpa p) {
@@ -83,7 +88,7 @@ final class MapeadorJpa {
             return new PermisoSimple(p.id, p.codigo, p.nombre, modulo, p.codigoOperacion);
         }
         GrupoPermisos grupo = new GrupoPermisos(p.id, p.codigo, p.nombre, modulo);
-        p.hijos.forEach(h -> grupo.agregar(permiso(h)));
+        p.hijos.stream().filter(MapeadorJpa::vigente).forEach(h -> grupo.agregar(permiso(h)));
         return grupo;
     }
 

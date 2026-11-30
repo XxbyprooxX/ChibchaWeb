@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.domain.entities;
 
+import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
+
 import java.util.Objects;
 
 /**
@@ -18,8 +20,13 @@ public class ParametroSistema extends CatalogoBase {
         this.valor = Objects.requireNonNull(valor, "valor");
     }
 
+    /** Valor numérico del parámetro; un valor mal configurado es un catálogo incompleto, no un error de programa. */
     public int comoEntero() {
-        return Integer.parseInt(valor.trim());
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            throw new CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".");
+        }
     }
 
     public String valor() {

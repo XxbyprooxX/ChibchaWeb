@@ -17,6 +17,7 @@ import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioParametros;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -53,8 +54,9 @@ public class IniciarSesion {
     public ResultadoInicioSesion ejecutar(String nombreUsuario, String credencial) {
         try {
             return autenticar(nombreUsuario == null ? "" : nombreUsuario.trim(), credencial);
-        } catch (ErrorAccesoDatos e) {
-            // @trace CU-ACC-002/FE-2: "Error al conectar a la base de datos" interrumpe la región.
+        } catch (ErrorAccesoDatos | CatalogoIncompleto e) {
+            // @trace CU-ACC-002/FE-2: "Error al conectar a la base de datos" interrumpe la región. Los datos de
+            // configuración ausentes en la base (parámetro, rol) se informan por la misma salida (discrepancias.md).
             return ResultadoInicioSesion.rechazo(CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage());
         }
     }
@@ -105,14 +107,16 @@ public class IniciarSesion {
 
     /** @trace CU-ACC-002/FP: "Cargar perfil y rol" → "Mostrar ventana principal con los módulos habilitados". */
     private ResultadoInicioSesion abrirSesion(Usuario cuenta) {
-        cuenta.registrarAcceso(reloj.hoy().atStartOfDay());
-        usuarios.guardar(cuenta);
-        Sesion sesion = new Sesion(cuenta, reloj.hoy().atStartOfDay());
+        LocalDateTime ahora = reloj.ahora();
+        Sesion sesion = new Sesion(cuenta, ahora);
         Rol rol = sesion.usuario().rol().orElseThrow(() -> new CatalogoIncompleto("La cuenta no tiene rol asignado."));
         String nombrePersona = personas.buscarPorCuenta(cuenta).map(Persona::nombreCompleto).orElse(cuenta.nombreUsuario());
         DatosSesion datos = new DatosSesion(cuenta.nombreUsuario(), nombrePersona, rol.codigo(), rol.nombre(),
                 rol.obtenerModulosHabilitados().stream()
                         .map(m -> new ModuloHabilitado(m.codigo(), m.nombre(), m.rutaVista(), m.orden())).toList());
+        // El acceso se registra al final: si algo de lo anterior falla, no se reinician los intentos (FE-2).
+        cuenta.registrarAcceso(ahora);
+        usuarios.guardar(cuenta);
         return new ResultadoInicioSesion(CodigoInicioSesion.SESION_INICIADA, "", datos);
     }
 

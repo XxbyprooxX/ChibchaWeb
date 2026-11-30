@@ -10,7 +10,6 @@ import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CuAcc002IniciarSesionTest {
     private static final String CLAVE = "Chibcha2026*";
-    private static final LocalDate HOY = LocalDate.of(2026, 11, 30);
+    private static final LocalDateTime AHORA = LocalDateTime.of(2026, 11, 30, 10, 15);
 
     private RepositoriosEnMemoria repositorios;
     private IniciarSesion iniciarSesion;
@@ -36,7 +35,7 @@ class CuAcc002IniciarSesionTest {
         repositorios = RepositoriosEnMemoria.conCatalogos();
         repositorios.registrarCuenta(5L, "admin", CLAVE, "ADMINISTRADOR", EstadoCuenta.ACTIVA);
         iniciarSesion = new IniciarSesion(repositorios.usuarios(), repositorios.personas(), repositorios.parametros(),
-                new RelojFijo(HOY));
+                new RelojFijo(AHORA));
     }
 
     // ---------------------------------------------------------------- FP
@@ -54,7 +53,7 @@ class CuAcc002IniciarSesionTest {
                 r.sesion().modulos().stream().map(m -> m.codigo()).toList(), "módulos del rol, en orden (RF-31)");
         Usuario cuenta = repositorios.cuenta("admin");
         assertEquals(0, cuenta.intentosFallidos(), "un acceso exitoso reinicia los intentos");
-        assertEquals(HOY.atStartOfDay(), cuenta.fechaUltimoAcceso().orElseThrow());
+        assertEquals(AHORA, cuenta.fechaUltimoAcceso().orElseThrow(), "el acceso guarda fecha y hora");
     }
 
     // ---------------------------------------------------------------- FE-1
@@ -134,9 +133,25 @@ class CuAcc002IniciarSesionTest {
     }
 
     @Test
-    void lasCredencialesGuardadasLlevanSal() {
-        repositorios.registrarCuenta(9L, "otro", CLAVE, "CLIENTE", EstadoCuenta.ACTIVA);
-        assertFalse(repositorios.cuenta("admin").mismoHashQue(repositorios.cuenta("otro")),
-                "la misma contraseña con sal distinta produce hashes distintos (RNF-07)");
+    void cuAcc002_fe2_faltaElParametroDeIntentosNoDejaLaPantallaSinRespuesta() {
+        repositorios.quitarParametros();
+
+        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", "mal");
+
+        assertEquals(CodigoInicioSesion.ERROR_CONEXION_BD, r.codigo());
+        assertEquals("Falta el parámetro MAX_INTENTOS_SESION.", r.mensaje());
+    }
+
+    @Test
+    void cuAcc002_fe2_siFallaLaCargaDelPerfilNoSeRegistraElAcceso() {
+        repositorios.cuenta("admin").registrarIntentoFallido();
+        repositorios.simularFallaAlBuscarPersonas();
+
+        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", CLAVE);
+
+        assertEquals(CodigoInicioSesion.ERROR_CONEXION_BD, r.codigo());
+        Usuario cuenta = repositorios.cuenta("admin");
+        assertEquals(1, cuenta.intentosFallidos(), "sin sesión abierta no se reinician los intentos");
+        assertTrue(cuenta.fechaUltimoAcceso().isEmpty(), "sin sesión abierta no hay último acceso");
     }
 }

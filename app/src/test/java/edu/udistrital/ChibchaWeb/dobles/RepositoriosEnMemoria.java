@@ -66,6 +66,8 @@ public final class RepositoriosEnMemoria {
     private final Map<String, Usuario> cuentas = new HashMap<>();
     private final Map<String, edu.udistrital.ChibchaWeb.domain.entities.Rol> roles = new HashMap<>();
     private boolean sinConexion;
+    private boolean fallaEnPersonas;
+    private boolean sinParametros;
 
     private RepositoriosEnMemoria() {
     }
@@ -76,6 +78,16 @@ public final class RepositoriosEnMemoria {
 
     public void simularFallaDeConexion() {
         sinConexion = true;
+    }
+
+    /** La conexión funciona, pero falla al leer las personas (para probar que nada quede a medias). */
+    public void simularFallaAlBuscarPersonas() {
+        fallaEnPersonas = true;
+    }
+
+    /** La tabla de parámetros queda vacía (configuración incompleta). */
+    public void quitarParametros() {
+        sinParametros = true;
     }
 
     /** Guarda un cliente completo (dirección, sitio y tarjeta) con su cuenta. */
@@ -142,7 +154,7 @@ public final class RepositoriosEnMemoria {
     public IRepositorioParametros parametros() {
         return codigo -> {
             conectar();
-            return ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
+            return !sinParametros && ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
                     ? Optional.of(new ParametroSistema(1L, codigo, "Máximo de intentos", "5")) : Optional.empty();
         };
     }
@@ -164,6 +176,9 @@ public final class RepositoriosEnMemoria {
             @Override
             public Optional<Persona> buscarPorCuenta(Usuario usuario) {
                 conectar();
+                if (fallaEnPersonas) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
                 return personasGuardadas.stream().filter(p -> p.esDuenaDe(usuario)).findFirst();
             }
 

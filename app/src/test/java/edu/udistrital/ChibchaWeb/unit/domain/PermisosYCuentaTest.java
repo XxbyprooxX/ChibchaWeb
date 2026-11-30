@@ -4,10 +4,12 @@ import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
 import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.domain.entities.GrupoPermisos;
 import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
 import edu.udistrital.ChibchaWeb.domain.entities.Permiso;
 import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
 import edu.udistrital.ChibchaWeb.domain.entities.Rol;
 import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -110,5 +112,11 @@ class PermisosYCuentaTest {
         assertFalse(u.estaHabilitado());
         u.registrarAcceso(LocalDateTime.of(2026, 11, 30, 8, 0));
         assertEquals(0, u.intentosFallidos());
+    }
+
+    @Test
+    void unParametroNoNumericoEsUnCatalogoIncompleto() {
+        ParametroSistema maximo = new ParametroSistema(1L, ParametroSistema.MAX_INTENTOS_SESION, "Máximo", "cinco");
+        assertThrows(CatalogoIncompleto.class, maximo::comoEntero);
     }
 }
