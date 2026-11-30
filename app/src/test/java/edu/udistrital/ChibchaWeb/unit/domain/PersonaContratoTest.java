@@ -1,15 +1,15 @@
 package edu.udistrital.ChibchaWeb.unit.domain;
 
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
-import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Empleado;
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.entities.SitioWeb;
-import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
-import edu.udistrital.ChibchaWeb.domain.valueobjects.InformeEstructura;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.InformeEstructura;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

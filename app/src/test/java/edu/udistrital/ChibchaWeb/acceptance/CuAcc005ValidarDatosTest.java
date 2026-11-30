@@ -1,16 +1,16 @@
 package edu.udistrital.ChibchaWeb.acceptance;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.DatosPerfil;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.SolicitudValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.TipoPerfil;
-import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -197,8 +197,9 @@ class CuAcc005ValidarDatosTest {
         assertEquals("La tarjeta está vencida.", r.mensaje());
     }
 
+    /** D6 (decisión (a), ADR-006): como DS-ACC-005, la tarjeta sin franquicia es "tarjeta no válida" (FE-3). */
     @Test
-    void cuAcc005_fe1_tarjetaDiligenciadaSinFranquicia() {
+    void cuAcc005_fe3_tarjetaDiligenciadaSinFranquicia() {
         repositorios.registrarCliente(42L, "CC", "1098765432", "laura@correo.co", "lgomez");
         DatosPerfil d = clienteValido();
         d.incluyeCredencial = false;
@@ -206,8 +207,8 @@ class CuAcc005ValidarDatosTest {
 
         ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
 
-        assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
-        assertTrue(r.mensaje().contains("Seleccione la franquicia de la tarjeta"), r.mensaje());
+        assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo(), r.mensaje());
+        assertEquals("Seleccione la franquicia de la tarjeta (VISA, MASTERCARD o DINERS).", r.mensaje());
     }
 
     @Test

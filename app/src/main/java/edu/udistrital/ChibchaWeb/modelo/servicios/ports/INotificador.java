@@ -1,0 +1,13 @@
+package edu.udistrital.ChibchaWeb.modelo.servicios.ports;
+
+/**
+ * Puerto de notificaciones por correo (Fowler, Gateway, p. 466): la Capa de Servicios no sabe cómo se envía el correo.
+ * Hoy lo implementa una bandeja simulada (decisión P3 del plan de ACC-006); se puede cambiar por SMTP sin tocar los
+ * casos de uso. Lanza {@link ErrorRed} si no puede contactar el servidor de correo.
+ *
+ * @trace CU-ACC-006 dominio:INotificador
+ */
+public interface INotificador {
+    /** Envía al correo el código de verificación de ACC-006 («Enviar Código a Correo Electrónico»). */
+    void enviarCodigoVerificacion(String correo, String codigo);
+}

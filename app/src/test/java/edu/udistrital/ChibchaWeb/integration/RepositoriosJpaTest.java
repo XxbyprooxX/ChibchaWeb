@@ -1,23 +1,28 @@
 package edu.udistrital.ChibchaWeb.integration;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.DatosPerfil;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.SolicitudValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.TipoPerfil;
-import edu.udistrital.ChibchaWeb.application.usecases.CatalogosPerfil;
-import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoInicioSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
-import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
-import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioPersonasJpa;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioUsuariosJpa;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositoriosCatalogoJpa;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.*;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.config.UnidadPersistencia;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterAll;
@@ -27,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.sql.DriverManager;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,7 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Repository JPA de ACC-005 contra PostgreSQL ({@code chibchaweb-db}), en un esquema propio que se crea y se borra en
@@ -44,12 +49,13 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 class RepositoriosJpaTest {
     private static final String ESQUEMA = "pruebas_integracion";
+    private static final String CLAVE = "Chibcha2026*";
     private static EntityManagerFactory fabrica;
     private static Long idCliente;
 
     @BeforeAll
     static void prepararBase() {
-        assumeTrue(baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db para estas pruebas.");
+        DatosInicialesDesdeGuiTest.exigirBase();
         fabrica = UnidadPersistencia.crear(ESQUEMA, "drop-and-create");
         idCliente = sembrar();
     }
@@ -108,6 +114,45 @@ class RepositoriosJpaTest {
     }
 
     @Test
+    void cuAcc002_laCuentaLlegaConSuRolYElCompositeDePermisos() {
+        Usuario ana = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("AnaPerez").orElseThrow();
+        assertTrue(ana.verificarCredencial(CLAVE));
+        var rol = ana.rol().orElseThrow();
+        assertEquals("CLIENTE", rol.codigo());
+        assertTrue(rol.tienePermiso("CONS-002"), "el permiso llega por el grupo (Composite)");
+        assertEquals(List.of("CLIENTES", "CONSULTAS"), rol.obtenerModulosHabilitados().stream().map(m -> m.codigo()).toList());
+        assertEquals("5", new RepositorioParametrosJpa(fabrica).buscarPorCodigo("MAX_INTENTOS_SESION").orElseThrow().valor());
+        assertEquals("Ana Pérez", new RepositorioPersonasJpa(fabrica).buscarPorCuenta(ana).orElseThrow().nombreCompleto());
+    }
+
+    @Test
+    void cuAcc002_conRepositoriosJpaGuardaIntentosYAcceso() {
+        IniciarSesion iniciar = new IniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
+                new RepositorioParametrosJpa(fabrica), new RelojFijo(LocalDate.of(2026, 11, 30)));
+
+        assertEquals("Usuario o contraseña incorrectos. Intentos restantes: 4", iniciar.ejecutar("pruiz", "mala").mensaje());
+        assertEquals(1, new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("pruiz").orElseThrow().intentosFallidos());
+
+        ResultadoInicioSesion r = iniciar.ejecutar("pruiz", CLAVE);
+        assertTrue(r.exitoso());
+        assertEquals("Pedro Ruiz", r.sesion().nombrePersona());
+        Usuario pedro = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("pruiz").orElseThrow();
+        assertEquals(0, pedro.intentosFallidos());
+        assertEquals(LocalDate.of(2026, 11, 30).atStartOfDay(), pedro.fechaUltimoAcceso().orElseThrow(), "RelojFijo(fecha) = medianoche");
+    }
+
+    @Test
+    void cuAcc002_losPermisosYModulosInactivosNoHabilitanNada() {
+        Rol ventas = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("lvega").orElseThrow().rol().orElseThrow();
+
+        assertFalse(ventas.tienePermiso("CLI-003"), "permiso asignado pero inactivo");
+        assertFalse(ventas.tienePermiso("CLI-004"), "hijo inactivo de un grupo activo");
+        assertFalse(ventas.tienePermiso("MIG-001"), "permiso activo de un módulo inactivo");
+        assertTrue(ventas.tienePermiso("CONS-003"));
+        assertEquals(List.of("CONSULTAS"), ventas.obtenerModulosHabilitados().stream().map(m -> m.codigo()).toList());
+    }
+
+    @Test
     void cuAcc005_fe4_unaBaseInalcanzableEsErrorDeAccesoADatos() {
         EntityManagerFactory cerrada = UnidadPersistencia.crear(ESQUEMA, "none");
         cerrada.close();
@@ -143,8 +188,31 @@ class RepositoriosJpaTest {
     private static Long sembrar() {
         EntityManager em = fabrica.createEntityManager();
         em.getTransaction().begin();
+        ModuloSistemaJpa clientes = modulo("CLIENTES", "Gestión del Cliente", 1, "clientes", "CLI-001");
+        ModuloSistemaJpa consultas = modulo("CONSULTAS", "Consultas", 4, "consultas", "CONS-001");
+        em.persist(clientes);
+        em.persist(consultas);
+        PermisoJpa verClientes = permiso("SIMPLE", "CLI-002", clientes);
+        PermisoJpa consultar = permiso("SIMPLE", "CONS-002", consultas);
+        PermisoJpa grupo = permiso("GRUPO", null, clientes);
+        grupo.codigo = "GESTION_CLIENTE";
+        grupo.hijos.add(verClientes);
+        grupo.hijos.add(consultar);
+        em.persist(verClientes);
+        em.persist(consultar);
+        em.persist(grupo);
         RolJpa rol = catalogo(new RolJpa(), "SOPORTE", "Soporte");
         em.persist(rol);
+        RolJpa rolCliente = catalogo(new RolJpa(), "CLIENTE", "Cliente");
+        AsignacionPermisoJpa asignacion = new AsignacionPermisoJpa();
+        asignacion.rol = rolCliente;
+        asignacion.permiso = grupo;
+        asignacion.alcance = "PROPIO";
+        rolCliente.asignaciones.add(asignacion);
+        em.persist(rolCliente);
+        ParametroSistemaJpa maximo = catalogo(new ParametroSistemaJpa(), "MAX_INTENTOS_SESION", "Máximo de intentos");
+        maximo.valor = "5";
+        em.persist(maximo);
         TipoIdentificacionJpa cc = catalogo(new TipoIdentificacionJpa(), "CC", "Cédula de ciudadanía");
         cc.patronFormato = "\\d+";
         cc.longitudMinima = 6;
@@ -177,7 +245,7 @@ class RepositoriosJpaTest {
         em.persist(anual);
 
         ClienteJpa ana = new ClienteJpa();
-        persona(ana, cc, "1012345678", "Ana Pérez", "ana@correo.co", "anaperez");
+        persona(ana, cc, "1012345678", "Ana Pérez", "ana@correo.co", "anaperez", rolCliente);
         ana.direccion = new DireccionJpa();
         ana.direccion.linea = "Cra 7 # 40-62";
         ana.direccion.ciudad = "Bogotá";
@@ -199,16 +267,53 @@ class RepositoriosJpaTest {
         em.persist(ana);
 
         EmpleadoJpa pedro = new EmpleadoJpa();
-        persona(pedro, cc, "1022334455", "Pedro Ruiz", "pedro@chibchaweb.co", "pruiz");
+        persona(pedro, cc, "1022334455", "Pedro Ruiz", "pedro@chibchaweb.co", "pruiz", rol);
         pedro.codigoEmpleado = "EMP-001";
         pedro.area = soporte;
         em.persist(pedro);
+        sembrarRolConInactivos(em, cc, clientes, consultas, soporte);
         em.getTransaction().commit();
         em.close();
         return ana.id;
     }
 
-    private static void persona(PersonaJpa p, TipoIdentificacionJpa tipo, String id, String nombre, String correo, String usuario) {
+    /** Rol VENTAS: un permiso inactivo, un grupo con un hijo inactivo y un permiso de un módulo inactivo. */
+    private static void sembrarRolConInactivos(EntityManager em, TipoIdentificacionJpa cc, ModuloSistemaJpa clientes,
+                                               ModuloSistemaJpa consultas, AreaEmpleadoJpa area) {
+        ModuloSistemaJpa migracion = modulo("MIGRACION", "Migración", 9, "migracion", "MIG-001");
+        migracion.activo = false;
+        em.persist(migracion);
+        PermisoJpa inactivo = permiso("SIMPLE", "CLI-003", clientes);
+        inactivo.activo = false;
+        PermisoJpa hijoInactivo = permiso("SIMPLE", "CLI-004", clientes);
+        hijoInactivo.activo = false;
+        PermisoJpa hijoActivo = permiso("SIMPLE", "CONS-003", consultas);
+        PermisoJpa grupo = permiso("GRUPO", null, consultas);
+        grupo.codigo = "GRUPO_VENTAS";
+        grupo.hijos.add(hijoInactivo);
+        grupo.hijos.add(hijoActivo);
+        PermisoJpa deModuloInactivo = permiso("SIMPLE", "MIG-001", migracion);
+        for (PermisoJpa p : List.of(inactivo, hijoInactivo, hijoActivo, grupo, deModuloInactivo)) {
+            em.persist(p);
+        }
+        RolJpa ventas = catalogo(new RolJpa(), "VENTAS", "Ventas");
+        for (PermisoJpa p : List.of(inactivo, grupo, deModuloInactivo)) {
+            AsignacionPermisoJpa a = new AsignacionPermisoJpa();
+            a.rol = ventas;
+            a.permiso = p;
+            a.alcance = "PROPIO";
+            ventas.asignaciones.add(a);
+        }
+        em.persist(ventas);
+        EmpleadoJpa luis = new EmpleadoJpa();
+        persona(luis, cc, "1033445566", "Luis Vega", "luis@chibchaweb.co", "lvega", ventas);
+        luis.codigoEmpleado = "EMP-002";
+        luis.area = area;
+        em.persist(luis);
+    }
+
+    private static void persona(PersonaJpa p, TipoIdentificacionJpa tipo, String id, String nombre, String correo, String usuario,
+                                RolJpa rol) {
         p.tipoIdentificacion = tipo;
         p.identificacion = id;
         p.nombreCompleto = nombre;
@@ -216,6 +321,26 @@ class RepositoriosJpaTest {
         p.telefono = "3001112233";
         p.cuenta = new UsuarioJpa();
         p.cuenta.nombreUsuario = usuario;
+        p.cuenta.sal = "sal-" + usuario;
+        p.cuenta.hashCredencial = edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario.calcularHash(p.cuenta.sal, CLAVE);
+        p.cuenta.estadoCuenta = "ACTIVA";
+        p.cuenta.rol = rol;
+    }
+
+    private static ModuloSistemaJpa modulo(String codigo, String nombre, int orden, String ruta, String gestion) {
+        ModuloSistemaJpa m = catalogo(new ModuloSistemaJpa(), codigo, nombre);
+        m.orden = orden;
+        m.rutaVista = ruta;
+        m.casoDeUsoGestion = gestion;
+        return m;
+    }
+
+    private static PermisoJpa permiso(String tipo, String operacion, ModuloSistemaJpa modulo) {
+        PermisoJpa p = catalogo(new PermisoJpa(), operacion == null ? "GRUPO" : operacion, operacion == null ? "Grupo" : operacion);
+        p.tipoPermiso = tipo;
+        p.codigoOperacion = operacion;
+        p.modulo = modulo;
+        return p;
     }
 
     private static <T> T catalogo(T fila, String codigo, String nombre) {

@@ -1,29 +1,39 @@
 package edu.udistrital.ChibchaWeb.dobles;
 
-import edu.udistrital.ChibchaWeb.application.usecases.CatalogosPerfil;
-import edu.udistrital.ChibchaWeb.domain.entities.AreaEmpleado;
-import edu.udistrital.ChibchaWeb.domain.entities.CategoriaDistribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
-import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Empleado;
-import edu.udistrital.ChibchaWeb.domain.entities.FranquiciaTarjeta;
-import edu.udistrital.ChibchaWeb.domain.entities.NivelSoporte;
-import edu.udistrital.ChibchaWeb.domain.entities.PeriodoPago;
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.entities.PlanHosting;
-import edu.udistrital.ChibchaWeb.domain.entities.Rol;
-import edu.udistrital.ChibchaWeb.domain.entities.SitioWeb;
-import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AreaEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.CategoriaDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.FranquiciaTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.NivelSoporte;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PeriodoPago;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PlanHosting;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.GrupoPermisos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PermisoSimple;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioParametros;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioRoles;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
+import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /** Dobles en memoria de los Repository del dominio, con los catálogos de la GUI de demostración. */
@@ -47,8 +57,25 @@ public final class RepositoriosEnMemoria {
     public final List<PlanHosting> planes = List.of(new PlanHosting(1L, "ORO", "Oro", new BigDecimal("45000")));
     public final List<PeriodoPago> periodos = List.of(new PeriodoPago(1L, "ANU", "Anual", 12, new BigDecimal("15")));
 
+    /** Módulos de la interfaz, con su orden del menú. */
+    public final List<ModuloSistema> modulos = List.of(
+            new ModuloSistema(1L, "CLIENTES", "Gestión del Cliente", 1, "clientes", "CLI-001"),
+            new ModuloSistema(2L, "EMPLEADOS", "Gestión de Empleados", 2, "empleados", "EMP-001"),
+            new ModuloSistema(3L, "CONSULTAS", "Consultas", 4, "consultas", "CONS-001"));
+
     private final List<Persona> personasGuardadas = new ArrayList<>();
+    private final Map<String, Usuario> cuentas = new HashMap<>();
+    private final Map<String, edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol> roles = new HashMap<>();
+    /** Parámetros de la empresa con los valores de la GUI presentada. */
+    private static final java.util.Map<String, String> PARAMETROS = java.util.Map.of(
+            ParametroSistema.MAX_INTENTOS_SESION, "5", ParametroSistema.MAX_ENVIOS_CODIGO, "5",
+            ParametroSistema.MAX_INTENTOS_CODIGO, "3", ParametroSistema.VIGENCIA_TOKEN_MINUTOS, "10",
+            ParametroSistema.ROL_CLIENTE, "CLIENTE");
+
     private boolean sinConexion;
+    private boolean fallaEnPersonas;
+    private boolean fallaAlGuardar;
+    private boolean sinParametros;
 
     private RepositoriosEnMemoria() {
     }
@@ -59,6 +86,16 @@ public final class RepositoriosEnMemoria {
 
     public void simularFallaDeConexion() {
         sinConexion = true;
+    }
+
+    /** La conexión funciona, pero falla al leer las personas (para probar que nada quede a medias). */
+    public void simularFallaAlBuscarPersonas() {
+        fallaEnPersonas = true;
+    }
+
+    /** La tabla de parámetros queda vacía (configuración incompleta). */
+    public void quitarParametros() {
+        sinParametros = true;
     }
 
     /** Guarda un cliente completo (dirección, sitio y tarjeta) con su cuenta. */
@@ -93,6 +130,43 @@ public final class RepositoriosEnMemoria {
                 c.planes(), c.periodos());
     }
 
+    /**
+     * Cuenta guardada con sal propia (la sal es el nombre de usuario invertido: distinta por cuenta y determinista).
+     * Roles: ADMINISTRADOR ve Clientes y, por un grupo de permisos anidado, Empleados y Consultas; CLIENTE ve Clientes.
+     */
+    public Usuario registrarCuenta(Long id, String nombre, String clave, String codigoRol, EstadoCuenta estado) {
+        String sal = new StringBuilder(nombre).reverse().toString();
+        Usuario u = new Usuario(id, nombre, Usuario.calcularHash(sal, clave), sal, rol(codigoRol), estado, 0, null);
+        cuentas.put(nombre.toLowerCase(), u);
+        return u;
+    }
+
+    public Usuario cuenta(String nombre) {
+        return cuentas.get(nombre.toLowerCase());
+    }
+
+    private edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol rol(String codigo) {
+        return roles.computeIfAbsent(codigo, c -> {
+            var rol = new edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol((long) roles.size() + 1, c, c);
+            rol.agregarPermiso(new PermisoSimple(1L, "VER_CLIENTES", "Clientes", modulos.get(0), "CLI-001"), AlcancePermiso.PROPIO);
+            if (c.equals("ADMINISTRADOR")) {
+                GrupoPermisos administracion = new GrupoPermisos(2L, "ADMINISTRACION", "Administración", modulos.get(1));
+                administracion.agregar(new PermisoSimple(3L, "EMP-002", "Crear empleado", modulos.get(1), "EMP-002"));
+                administracion.agregar(new PermisoSimple(4L, "CONS-004", "Consultar empleado", modulos.get(2), "CONS-004"));
+                rol.agregarPermiso(administracion, AlcancePermiso.TODOS);
+            }
+            return rol;
+        });
+    }
+
+    public IRepositorioParametros parametros() {
+        return codigo -> {
+            conectar();
+            return sinParametros ? Optional.empty() : Optional.ofNullable(PARAMETROS.get(codigo))
+                    .map(valor -> new ParametroSistema(1L, codigo, codigo, valor));
+        };
+    }
+
     public CatalogosPerfil catalogos() {
         return new CatalogosPerfil(c -> porCodigo(tipos, c), c -> porCodigo(franquicias, c), c -> porCodigo(areas, c),
                 n -> niveles.stream().filter(x -> x.numero() == n).findFirst(), () -> categorias,
@@ -105,6 +179,15 @@ public final class RepositoriosEnMemoria {
             public Optional<Persona> buscarPorId(Long id) {
                 conectar();
                 return personasGuardadas.stream().filter(p -> p.id().filter(id::equals).isPresent()).findFirst();
+            }
+
+            @Override
+            public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+                conectar();
+                if (fallaEnPersonas) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                return personasGuardadas.stream().filter(p -> p.esDuenaDe(usuario)).findFirst();
             }
 
             @Override
@@ -130,13 +213,54 @@ public final class RepositoriosEnMemoria {
                 conectar();
                 return personasGuardadas.stream().anyMatch(p -> p instanceof Distribuidor d && d.tieneCodigoDistribuidor(codigo));
             }
+
+            @Override
+            public void guardar(Persona persona) {
+                conectar();
+                if (fallaAlGuardar) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                personasGuardadas.add(persona);
+                cuentas.put(persona.cuenta().nombreUsuario().toLowerCase(), persona.cuenta());
+            }
         };
     }
 
-    public IRepositorioUsuarios usuarios() {
-        return nombre -> {
+    /** La conexión funciona para leer, pero falla al guardar (FE de ACC-004). */
+    public void simularFallaAlGuardar() {
+        fallaAlGuardar = true;
+    }
+
+    public IRepositorioRoles roles() {
+        return codigo -> {
             conectar();
-            return personasGuardadas.stream().anyMatch(p -> p.tieneNombreUsuario(nombre));
+            return Optional.of(rol(codigo));
+        };
+    }
+
+    public List<Persona> personasGuardadas() {
+        return List.copyOf(personasGuardadas);
+    }
+
+    public IRepositorioUsuarios usuarios() {
+        return new IRepositorioUsuarios() {
+            @Override
+            public boolean existeNombreUsuario(String nombre) {
+                conectar();
+                return personasGuardadas.stream().anyMatch(p -> p.tieneNombreUsuario(nombre)) || cuentas.containsKey(nombre.toLowerCase());
+            }
+
+            @Override
+            public Optional<Usuario> buscarPorNombreUsuario(String nombre) {
+                conectar();
+                return Optional.ofNullable(cuentas.get(nombre.toLowerCase()));
+            }
+
+            @Override
+            public void guardar(Usuario usuario) {
+                conectar();
+                cuentas.put(usuario.nombreUsuario().toLowerCase(), usuario);
+            }
         };
     }
 
@@ -146,7 +270,7 @@ public final class RepositoriosEnMemoria {
         }
     }
 
-    private static <T extends edu.udistrital.ChibchaWeb.domain.entities.CatalogoBase> Optional<T> porCodigo(List<T> lista, String codigo) {
+    private static <T extends edu.udistrital.ChibchaWeb.modelo.dominio.entities.CatalogoBase> Optional<T> porCodigo(List<T> lista, String codigo) {
         return lista.stream().filter(x -> x.tieneCodigo(codigo)).findFirst();
     }
 }
