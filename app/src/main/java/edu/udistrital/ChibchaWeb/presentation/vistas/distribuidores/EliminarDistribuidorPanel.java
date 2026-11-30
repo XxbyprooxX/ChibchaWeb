@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioPerfiles;
@@ -13,11 +14,12 @@ import java.util.List;
 
 /** DIST-004 Eliminar Perfil Distribuidor. */
 public class EliminarDistribuidorPanel extends VistaEliminarPerfil<Distribuidor> {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoEliminarPerfilDistribuidor servicio;
 
     public EliminarDistribuidorPanel(Navegador nav) {
         super(nav, "Eliminar Perfil Distribuidor", "DIST-004 · Seleccione el distribuidor cuyo perfil desea eliminar.",
                 Rutas.DISTRIBUIDORES, "Distribuidores", "ED");
+        this.servicio = nav.servicios().eliminarPerfilDistribuidor();
     }
 
     @Override

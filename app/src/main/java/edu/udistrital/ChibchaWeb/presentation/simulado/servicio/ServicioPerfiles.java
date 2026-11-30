@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.math.BigDecimal;
@@ -10,7 +12,7 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 /** Casos de uso de perfiles: ACC-004, CLI-002/003/004, EMP-002/003/004, DIST-002/003/004. */
-public class ServicioPerfiles {
+public class ServicioPerfiles implements PuertoCrearPerfil, PuertoModificarPerfilCliente, PuertoEliminarPerfilCliente, PuertoOrdenarEliminacionPerfilCliente, PuertoCrearPerfilEmpleado, PuertoModificarPerfilEmpleado, PuertoEliminarPerfilEmpleado, PuertoCrearPerfilDistribuidor, PuertoModificarPerfilDistribuidor, PuertoEliminarPerfilDistribuidor {
     private static final Logger LOG = Logger.getLogger(ServicioPerfiles.class.getName());
     private final AlmacenDatos almacen = AlmacenDatos.get();
     private final ValidadorDatos validador = new ValidadorDatos();

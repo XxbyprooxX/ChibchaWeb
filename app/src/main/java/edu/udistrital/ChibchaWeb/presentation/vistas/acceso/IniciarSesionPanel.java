@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.acceso;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioAutenticacion;
@@ -20,7 +21,7 @@ import java.awt.FlowLayout;
 /** ACC-002 Iniciar Sesión: pantalla con opciones Ingresar y Cancelar. */
 public class IniciarSesionPanel extends MarcoAcceso {
     private final PanelAcceso acceso;
-    private final ServicioAutenticacion servicio = new ServicioAutenticacion();
+    private final PuertoIniciarSesion servicio;
     private final CampoTexto usuario = new CampoTexto("Usuario o correo electrónico");
     private final CampoClave clave = new CampoClave("Contraseña");
     private final JCheckBox mostrar = new JCheckBox("Mostrar contraseña");
@@ -28,6 +29,7 @@ public class IniciarSesionPanel extends MarcoAcceso {
     public IniciarSesionPanel(PanelAcceso acceso) {
         super("ACC-002 · INICIAR SESIÓN", "Ingrese a su cuenta",
                 "Use su usuario (o correo) y contraseña. Tras 5 intentos fallidos la cuenta se bloquea.", 440);
+        this.servicio = acceso.servicios().iniciarSesion();
         this.acceso = acceso;
         mostrar.setOpaque(false);
         mostrar.setFont(Tema.pequena());

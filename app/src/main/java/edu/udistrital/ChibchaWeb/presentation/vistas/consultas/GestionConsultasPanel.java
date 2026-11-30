@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.consultas;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioConsultas;
 import edu.udistrital.ChibchaWeb.presentation.componentes.Componentes;
 import edu.udistrital.ChibchaWeb.presentation.componentes.MenuOpciones;
@@ -13,7 +14,7 @@ import java.awt.BorderLayout;
 public class GestionConsultasPanel extends Vista {
     public GestionConsultasPanel(Navegador nav) {
         super(nav, "Consultas", "CONS-001 · Consulte la información básica y detallada de los perfiles.", Rutas.INICIO);
-        ServicioConsultas servicio = new ServicioConsultas();
+        PuertoConsultas servicio = nav.servicios().consultas();
         MenuOpciones menu = new MenuOpciones(3);
         menu.agregar("CC", "Consultar Cliente", servicio.soloPropio(edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente.class)
                         ? "Consultar sus propios datos de cliente." : "Buscar clientes por ID, usuario, correo o teléfono.",

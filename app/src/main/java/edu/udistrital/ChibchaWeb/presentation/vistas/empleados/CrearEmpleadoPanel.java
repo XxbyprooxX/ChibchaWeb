@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.empleados;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
@@ -12,12 +13,13 @@ import edu.udistrital.ChibchaWeb.presentation.vistas.comun.VistaCrearPerfil;
 
 /** EMP-002 Crear Perfil Empleado: formulario de registro de empleado con opciones Enviar y Cancelar. */
 public class CrearEmpleadoPanel extends VistaCrearPerfil {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoCrearPerfilEmpleado servicio;
 
     public CrearEmpleadoPanel(Navegador nav) {
         super(nav, "Crear Perfil Empleado",
                 "EMP-002 · Nombre, ID empleado, cédula, usuario, correo, contraseña temporal, rol y teléfono.",
                 Rutas.EMPLEADOS, FormularioPerfil.Modo.CREAR_EMPLEADO);
+        this.servicio = nav.servicios().crearPerfilEmpleado();
     }
 
     @Override

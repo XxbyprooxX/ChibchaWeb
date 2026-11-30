@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.clientes;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -26,7 +27,7 @@ import java.awt.GridBagLayout;
 
 /** CLI-004 Ordenar Eliminación de Perfil: confirmación de solicitud con opciones Confirmar y Cancelar. */
 public class OrdenarEliminacionPanel extends Vista {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoOrdenarEliminacionPerfilCliente servicio;
     private final JTextArea motivo = Componentes.areaTexto(4);
     private final JLabel estado = new JLabel();
     private final Boton confirmar = new Boton("Confirmar", Boton.Variante.PELIGRO, e -> confirmar());
@@ -35,6 +36,7 @@ public class OrdenarEliminacionPanel extends Vista {
         super(nav, "Ordenar Eliminación de Perfil",
                 "CLI-004 · La solicitud se envía al Administrador, quien realiza la eliminación definitiva.",
                 Rutas.CLIENTES);
+        this.servicio = nav.servicios().ordenarEliminacionPerfilCliente();
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout(0, 16));
         tarjeta.conRelleno(26, 30);
         tarjeta.setPreferredSize(new java.awt.Dimension(640, 470));

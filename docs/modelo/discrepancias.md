@@ -15,6 +15,7 @@ Huecos o contradicciones encontrados en el modelo de EA. La sección automática
 | 2026-11-29 | Codificación del .qea | El archivo mezcla texto UTF-8 y cp1252 (p. ej. «Contraseña»). | El script lo decodifica (UTF-8 con respaldo cp1252); sin acción en EA. | resuelta |
 | 2026-11-29 | Contrato vs. modelo | El contrato toma como referencia la v9 del modelo; el modelo vigente es la v15. En la v15, ACC-005 también lo incluyen DIST-002 y DIST-003, pero el contrato solo menciona ACC-004, CLI-002, EMP-002 y EMP-003 (pendiente 4 de `02_ESTADO_ACTUAL.md`). | Implementar las inclusiones de la v15, que son las del modelo vigente. | abierta |
 | 2026-11-29 | Fuera de alcance | Los hallazgos automáticos sobre DIST-005…007, DOM-003 y MIG-001…003 (p. ej. MIG sin DA) no aplican: esos CU están en la cláusula segunda del contrato. | Ignorarlos. | resuelta (contrato) |
+| 2026-11-29 | DS-ACC-006 | El DS (sacado del código de la GUI) muestra `«create» ServicioVerificacionCorreo` dentro de `VerificacionCorreoDialog`. Desde la fase 2 el diálogo recibe el puerto ya creado por `ServiciosPresentacion` (ADR-003), porque las pantallas ya no crean servicios. | Mantener el cambio; actualizar el DS en la v16 del modelo si el equipo lo considera necesario. | abierta: informar al equipo |
 
 <!-- AUTO:INICIO (generado por ea_export.py; no editar entre estas marcas) -->
 

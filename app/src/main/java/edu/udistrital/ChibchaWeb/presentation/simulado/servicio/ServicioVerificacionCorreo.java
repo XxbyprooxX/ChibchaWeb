@@ -1,7 +1,9 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 /** ACC-006 Realizar autenticación en dos pasos (código de verificación enviado al correo). */
-public class ServicioVerificacionCorreo {
+public class ServicioVerificacionCorreo implements PuertoVerificacionCorreo {
     public static final int MAX_ENVIOS = 5;
     public static final int MAX_INTENTOS = 3;
 

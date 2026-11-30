@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.ChequeComision;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Venta;
@@ -31,8 +32,8 @@ import java.util.List;
  */
 public class GenerarChequePanel extends VistaSeleccionDetalle<Distribuidor> {
     private static final String PANEL_DETALLE = "detalle";
-    private final ServicioPerfiles perfiles = new ServicioPerfiles();
-    private final ServicioComisiones comisiones = new ServicioComisiones();
+    private final PuertoListaDistribuidores perfiles;
+    private final PuertoComisiones comisiones;
     private final PanelDetalle detalle = new PanelDetalle(3);
     private final ModeloTabla<Venta> modeloVentas = new ModeloTabla<Venta>()
             .columna("Fecha", v -> Formatos.fecha(v.getFecha()))
@@ -50,6 +51,8 @@ public class GenerarChequePanel extends VistaSeleccionDetalle<Distribuidor> {
                 "DIST-005 · Básico (≤ 100 ventas activas) 10 % · Premium (> 100 ventas activas) 15 %.",
                 Rutas.DISTRIBUIDORES, "Distribuidores para pago", "GC",
                 "Seleccione el distribuidor al que desea pagar la comisión.");
+        this.comisiones = nav.servicios().comisiones();
+        this.perfiles = nav.servicios().listaDistribuidores();
         PanelTarjeta panel = new PanelTarjeta(new BorderLayout(0, 12));
         panel.add(Componentes.cabeceraSeccion("Información del distribuidor", "Clasificación y comisión calculadas", null),
                 BorderLayout.NORTH);

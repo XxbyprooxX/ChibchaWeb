@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.time.LocalDateTime;
@@ -10,7 +12,7 @@ import java.util.function.BiConsumer;
 /** MIG-002 Migrar datos del sistema anterior y MIG-003 Verificar datos insertados.
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: MIG-001, MIG-002, MIG-003). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
-public class ServicioMigracion {
+public class ServicioMigracion implements PuertoMigracion {
     public static final String[] ENTIDADES = {"Clientes", "Distribuidores", "Empleados", "Sitios Web / Hosting"};
     public static final String[] SISTEMAS = {"ChibchaWeb Legado v1 (Access)", "ChibchaWeb Legado v2 (MySQL 5)",
             "Archivo plano exportado (CSV)"};

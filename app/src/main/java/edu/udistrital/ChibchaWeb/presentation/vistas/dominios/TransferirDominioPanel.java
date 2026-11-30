@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.dominios;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SolicitudDominio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -28,7 +29,7 @@ import java.awt.GridBagLayout;
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: DOM-003). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
 public class TransferirDominioPanel extends Vista {
-    private final ServicioDominios servicio = new ServicioDominios();
+    private final PuertoTransferirDominio servicio;
     private final CampoTexto identificacion = new CampoTexto("Cédula o NIT");
     private final CampoTexto url = new CampoTexto("www.dominio-existente.com");
 
@@ -36,6 +37,7 @@ public class TransferirDominioPanel extends Vista {
         super(nav, "Transferir Dominio Existente",
                 "DOM-003 · El registrador valida que el dominio exista antes de registrar la transferencia.",
                 Rutas.DOMINIOS);
+        this.servicio = nav.servicios().transferirDominio();
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout(0, 12));
         tarjeta.conRelleno(26, 30);
         tarjeta.setPreferredSize(new Dimension(560, 330));

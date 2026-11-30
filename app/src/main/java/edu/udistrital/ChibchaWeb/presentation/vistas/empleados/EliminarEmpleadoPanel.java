@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.empleados;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
@@ -14,11 +15,12 @@ import java.util.List;
 
 /** EMP-004 Eliminar Perfil Empleado. */
 public class EliminarEmpleadoPanel extends VistaEliminarPerfil<Empleado> {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoEliminarPerfilEmpleado servicio;
 
     public EliminarEmpleadoPanel(Navegador nav) {
         super(nav, "Eliminar Perfil Empleado", "EMP-004 · Seleccione el empleado cuyo perfil desea eliminar.",
                 Rutas.EMPLEADOS, "Empleados", "EE");
+        this.servicio = nav.servicios().eliminarPerfilEmpleado();
     }
 
     @Override

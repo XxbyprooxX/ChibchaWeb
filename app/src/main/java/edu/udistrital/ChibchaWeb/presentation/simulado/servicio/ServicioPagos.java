@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.math.BigDecimal;
@@ -9,7 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /** PAG-002 Cargar pago a tarjeta de crédito (franquicia simulada) y registro de cobros (RF-16, RF-17). */
-public class ServicioPagos {
+public class ServicioPagos implements PuertoHistorialCobros, PuertoCargarPago {
     private final AlmacenDatos almacen = AlmacenDatos.get();
 
     public List<Pagador> pagadores() throws ExcepcionBaseDatos {

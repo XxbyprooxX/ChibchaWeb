@@ -1,6 +1,6 @@
 # Plan de migración de la GUI Swing (ADR-003)
 
-**Estado:** aprobado por el equipo el 2026-11-29. Fase 0 resuelta; fase 1 hecha.
+**Estado:** aprobado por el equipo el 2026-11-29. Fases 0, 1 y 2 hechas; la fase 3 espera a PostgreSQL.
 
 Objetivo: conservar las pantallas de `chibchaweb-gui` tal como se presentaron y sustituir sus servicios
 simulados por la capa `application` + JPA de la v15, caso de uso por caso de uso, sin romper la aplicación.
@@ -23,13 +23,22 @@ simulados por la capa `application` + JPA de la v15, caso de uso por caso de uso
   de `docs/capturas/`. `PruebasFuncionales` (35 verificaciones) se pasa a JUnit como red de seguridad.
 - Commit: `refactor: importa la GUI Swing en presentation (ADR-003)`.
 
-## Fase 2. Extraer interfaces de servicio
+## Fase 2. Extraer interfaces de servicio (hecha)
 
 - Por cada `new ServicioX()` y cada acceso estático a `AlmacenDatos` en las pantallas, definir un puerto de
   entrada en `application` con los métodos que usa esa pantalla (ISP: uno por CU o grupo de CU).
 - Los servicios simulados implementan esos puertos temporalmente; `App` los inyecta por constructor.
 - Verificación: la misma de la fase 1 (la app se ve y se comporta igual).
 - Commit: `refactor: las pantallas dependen de puertos de aplicación`.
+
+**Resultado.** Los puertos quedaron en `presentation.puertos`, no en `application`, porque sus firmas usan las
+clases de la GUI (`DatosPerfil`, `Usuario`…) y `application` no puede depender de `presentation`. Hay 30 puertos,
+uno por CU o grupo de CU; los que incluyen ACC-005 lo extienden (`PuertoCrearPerfil extends PuertoValidarDatos`).
+`ServiciosPresentacion` es la fábrica que reciben las vistas a través de `Navegador` y `PanelAcceso`; `App` crea
+`ServiciosSimulados`, que entrega una instancia nueva por llamada, como cuando cada pantalla hacía `new ServicioX()`.
+Ninguna pantalla crea servicios ni lee `AlmacenDatos`. La sesión (`Sesion`) sigue siendo estática por ahora.
+En la fase 3, cada puerto pasa a implementarlo un adaptador que llama al interactor de `application` y convierte
+los datos con `presentation/mappers`.
 
 ## Fase 3. CU-ACC-005 Validar Datos con TDD
 

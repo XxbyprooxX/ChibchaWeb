@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.componentes;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Formatos;
@@ -31,7 +32,7 @@ public class FormularioPerfil extends JPanel {
     }
 
     private final Modo modo;
-    private final AlmacenDatos almacen = AlmacenDatos.get();
+    private final PuertoCatalogos almacen;
 
     private final JComboBox<TipoIdentificacion> tipoId;
     private final CampoTexto identificacion = new CampoTexto("Ej. 1020304050");
@@ -61,16 +62,17 @@ public class FormularioPerfil extends JPanel {
     private final JComboBox<Integer> anio;
     private final CampoClave cvv = new CampoClave("CVV");
 
-    public FormularioPerfil(Modo modo) {
+    public FormularioPerfil(Modo modo, PuertoCatalogos catalogos) {
         super(new BorderLayout());
+        this.almacen = catalogos;
         this.modo = modo;
         setOpaque(false);
-        tipoId = Componentes.combo(almacen.tiposIdentificacion.toArray(new TipoIdentificacion[0]));
-        area = Componentes.combo(almacen.areas.toArray(new AreaEmpleado[0]));
-        nivel = Componentes.combo(almacen.niveles.toArray(new NivelSoporte[0]));
-        plan = Componentes.combo(almacen.planes.toArray(new PlanHosting[0]));
-        periodo = Componentes.combo(almacen.periodos.toArray(new PeriodoPago[0]));
-        franquicia = Componentes.combo(almacen.franquicias.toArray(new FranquiciaTarjeta[0]));
+        tipoId = Componentes.combo(almacen.tiposIdentificacion().toArray(new TipoIdentificacion[0]));
+        area = Componentes.combo(almacen.areas().toArray(new AreaEmpleado[0]));
+        nivel = Componentes.combo(almacen.niveles().toArray(new NivelSoporte[0]));
+        plan = Componentes.combo(almacen.planes().toArray(new PlanHosting[0]));
+        periodo = Componentes.combo(almacen.periodos().toArray(new PeriodoPago[0]));
+        franquicia = Componentes.combo(almacen.franquicias().toArray(new FranquiciaTarjeta[0]));
         Integer[] meses = new Integer[12];
         for (int i = 0; i < 12; i++) meses[i] = i + 1;
         Integer[] anios = new Integer[10];
@@ -82,7 +84,7 @@ public class FormularioPerfil extends JPanel {
         clave = new CampoClave(claveOpcional ? "Dejar vacío para conservar" : temporal ? "Contraseña temporal" : "Mínimo 8 caracteres");
         confirmacion = new CampoClave("Repita la contraseña");
         if (modo.esDistribuidor()) {
-            tipoId.setSelectedItem(almacen.tiposIdentificacion.get(1));
+            tipoId.setSelectedItem(almacen.tiposIdentificacion().get(1));
         }
         construir(claveOpcional, temporal);
     }

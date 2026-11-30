@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.CategoriaDistribuidor;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Formatos;
@@ -43,10 +44,11 @@ public class GestionDistribuidoresPanel extends Vista {
     @Override
     public void alMostrar() {
         metricas.removeAll();
-        AlmacenDatos a = AlmacenDatos.get();
-        metricas.add(new TarjetaMetrica("Distribuidores", String.valueOf(a.distribuidores.size()), "registrados", Tema.PRIMARIO));
-        for (CategoriaDistribuidor c : a.categorias) {
-            long n = a.distribuidores.stream().filter(d -> d.getCategoria() == c).count();
+        PuertoResumen a = nav.servicios().resumen();
+        PuertoCatalogos catalogos = nav.servicios().catalogos();
+        metricas.add(new TarjetaMetrica("Distribuidores", String.valueOf(a.distribuidores().size()), "registrados", Tema.PRIMARIO));
+        for (CategoriaDistribuidor c : catalogos.categorias()) {
+            long n = a.distribuidores().stream().filter(d -> d.getCategoria() == c).count();
             String rango = c.getVentasActivasMaximas() == Integer.MAX_VALUE
                     ? "más de " + (c.getVentasActivasMinimas() - 1) + " ventas activas"
                     : "hasta " + c.getVentasActivasMaximas() + " ventas activas";

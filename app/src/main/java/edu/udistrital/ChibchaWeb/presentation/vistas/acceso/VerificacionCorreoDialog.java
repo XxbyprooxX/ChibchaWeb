@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.acceso;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionRed;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.NotificadorCorreo;
@@ -27,15 +28,15 @@ import java.awt.Window;
  * Verificar, Reenviar código y Cancelar (máximo 3 intentos y 5 envíos).
  */
 public class VerificacionCorreoDialog extends JDialog {
-    private final ServicioVerificacionCorreo servicio;
+    private final PuertoVerificacionCorreo servicio;
     private final CampoTexto codigo = new CampoTexto("000000", 8);
     private final JLabel estado = new JLabel();
     private final JLabel buzon = new JLabel();
     private boolean verificado;
 
-    private VerificacionCorreoDialog(Window padre, String correo) {
+    private VerificacionCorreoDialog(Window padre, String correo, PuertoVerificacionCorreo servicio) {
         super(padre, "Verificación de correo electrónico", ModalityType.APPLICATION_MODAL);
-        servicio = new ServicioVerificacionCorreo(correo);
+        this.servicio = servicio;
         JPanel raiz = new JPanel(new BorderLayout(0, 16));
         raiz.setBackground(Tema.SUPERFICIE);
         raiz.setBorder(BorderFactory.createEmptyBorder(24, 28, 20, 28));
@@ -77,9 +78,9 @@ public class VerificacionCorreoDialog extends JDialog {
     }
 
     /** Muestra el diálogo y devuelve true si el correo quedó verificado. */
-    public static boolean verificar(Component padre, String correo) {
+    public static boolean verificar(Component padre, String correo, PuertoVerificacionCorreo servicio) {
         Window w = Componentes.ventanaDe(padre);
-        VerificacionCorreoDialog d = new VerificacionCorreoDialog(w, correo);
+        VerificacionCorreoDialog d = new VerificacionCorreoDialog(w, correo, servicio);
         if (!d.enviar()) {
             return false;
         }

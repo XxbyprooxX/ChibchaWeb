@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.pagos;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cargo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoCargo;
@@ -27,7 +28,7 @@ import java.util.List;
  */
 public class CargarPagoPanel extends VistaSeleccionDetalle<Pagador> {
     private static final String PANEL_DETALLE = "detalle";
-    private final ServicioPagos servicio = new ServicioPagos();
+    private final PuertoCargarPago servicio;
     private final PanelDetalle detalle = new PanelDetalle(2);
 
     public CargarPagoPanel(Navegador nav) {
@@ -35,6 +36,7 @@ public class CargarPagoPanel extends VistaSeleccionDetalle<Pagador> {
                 "PAG-002 · El cargo se envía a la franquicia de la tarjeta (simulada) para su aprobación.",
                 Rutas.PAGOS, "Clientes y distribuidores", "CP",
                 "Seleccione el cliente o distribuidor al que desea cargar el pago.");
+        this.servicio = nav.servicios().cargarPago();
         PanelTarjeta panel = new PanelTarjeta(new BorderLayout(0, 12));
         panel.add(Componentes.cabeceraSeccion("Información de la persona seleccionada", null, null), BorderLayout.NORTH);
         panel.add(Componentes.desplazable(detalle), BorderLayout.CENTER);
@@ -86,7 +88,7 @@ public class CargarPagoPanel extends VistaSeleccionDetalle<Pagador> {
 
     private void cargarPago() {
         if (seleccionado == null) return;
-        Cargo cargo = FormularioCobroDialog.abrir(this, seleccionado);
+        Cargo cargo = FormularioCobroDialog.abrir(this, seleccionado, nav.servicios().cargarPago());
         if (cargo == null) {
             return;
         }

@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.dominios;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SolicitudDominio;
@@ -29,7 +30,7 @@ import java.util.List;
  * (opciones Enviar y Cancelar) → validación → XML → envío al registrador externo.
  */
 public class SolicitarRegistroDominioPanel extends Vista {
-    private final ServicioDominios servicio = new ServicioDominios();
+    private final PuertoSolicitarRegistroDominio servicio;
     private final CampoTexto identificacion = new CampoTexto("Cédula o NIT del propietario");
     private final CampoTexto[] urls = {
             new CampoTexto("www.miempresa.com.co"), new CampoTexto("www.miempresa.co"), new CampoTexto("www.mi-empresa.com")};
@@ -38,6 +39,7 @@ public class SolicitarRegistroDominioPanel extends Vista {
         super(nav, "Solicitar Registro de Dominio",
                 "DOM-002 · Indique tres opciones en orden de prioridad; el registrador asigna la primera disponible.",
                 Rutas.DOMINIOS);
+        this.servicio = nav.servicios().solicitarRegistroDominio();
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout(0, 12));
         tarjeta.conRelleno(26, 30);
         tarjeta.setPreferredSize(new Dimension(620, 470));

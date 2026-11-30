@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
@@ -17,11 +18,12 @@ import java.util.List;
 
 /** DIST-003 Modificar Perfil Distribuidor. */
 public class ModificarDistribuidorPanel extends VistaModificarPerfil<Distribuidor> {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoModificarPerfilDistribuidor servicio;
 
     public ModificarDistribuidorPanel(Navegador nav) {
         super(nav, "Modificar Perfil Distribuidor", "DIST-003 · Seleccione el distribuidor y elija la información a cambiar.",
                 Rutas.DISTRIBUIDORES, "Distribuidores", "MD", FormularioPerfil.Modo.EDITAR_DISTRIBUIDOR);
+        this.servicio = nav.servicios().modificarPerfilDistribuidor();
     }
 
     static ModeloTabla<Distribuidor> modeloDistribuidores() {

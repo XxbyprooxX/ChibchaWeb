@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.migracion;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.LoteMigracion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Formatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioMigracion;
@@ -19,7 +20,7 @@ import java.awt.BorderLayout;
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: MIG-001). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
 public class GestionMigracionPanel extends Vista {
-    private final ServicioMigracion servicio = new ServicioMigracion();
+    private final PuertoMigracion servicio;
     private final ModeloTabla<LoteMigracion> modelo = new ModeloTabla<LoteMigracion>()
             .columna("Lote", LoteMigracion::getCodigo)
             .columna("Fecha", l -> Formatos.fechaHora(l.getFechaEjecucion()))
@@ -32,6 +33,7 @@ public class GestionMigracionPanel extends Vista {
     public GestionMigracionPanel(Navegador nav) {
         super(nav, "Migración de Datos", "MIG-001 · Traslado de los registros del sistema legado (RF-27, RF-28).",
                 Rutas.INICIO);
+        this.servicio = nav.servicios().migracion();
         JPanel cuerpo = new JPanel(new BorderLayout(0, 20));
         cuerpo.setOpaque(false);
         MenuOpciones menu = new MenuOpciones(2)

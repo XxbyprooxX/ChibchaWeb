@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.consultas;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Persona;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioConsultas;
@@ -36,7 +37,7 @@ import java.util.List;
  * Seleccionar → datos básicos con opciones Más detalles y Salir → vista detallada (Cerrar).
  */
 public abstract class ConsultaPersonasPanel<T extends Persona> extends Vista {
-    protected final ServicioConsultas servicio = new ServicioConsultas();
+    protected final PuertoConsultas servicio;
     private final JComboBox<ServicioConsultas.Criterio> criterio;
     private final CampoTexto valor = new CampoTexto("Valor a buscar", 24);
     private final ModeloTabla<T> modelo;
@@ -51,6 +52,7 @@ public abstract class ConsultaPersonasPanel<T extends Persona> extends Vista {
     protected ConsultaPersonasPanel(Navegador nav, String titulo, String descripcion, String sigla,
                                     ServicioConsultas.Criterio[] criterios, Class<T> tipo) {
         super(nav, titulo, descripcion, Rutas.CONSULTAS);
+        this.servicio = nav.servicios().consultas();
         criterio = Componentes.combo(criterios);
         modelo = columnas();
         tabla = Componentes.tabla(modelo);

@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.time.YearMonth;
@@ -11,7 +13,7 @@ import java.util.regex.Pattern;
  * ACC-005 Validar Datos: verifica la estructura según el rol, que los datos no estén registrados
  * y, para clientes, la tarjeta de crédito (simulación de API de verificación).
  */
-public class ValidadorDatos {
+public class ValidadorDatos implements PuertoValidarDatos {
     public static final String MENSAJE_CLAVE =
             "La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.";
     private static final Pattern CORREO = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");

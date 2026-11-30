@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.navegacion;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
+
 import javax.swing.JPanel;
 import java.awt.CardLayout;
 import java.util.ArrayList;
@@ -14,10 +16,17 @@ public class Navegador {
     private final JPanel contenedor = new JPanel(tarjetas);
     private final Map<String, Vista> vistas = new HashMap<>();
     private final List<Consumer<Vista>> oyentes = new ArrayList<>();
+    private final ServiciosPresentacion servicios;
     private Vista actual;
 
-    public Navegador() {
+    public Navegador(ServiciosPresentacion servicios) {
+        this.servicios = servicios;
         contenedor.setOpaque(false);
+    }
+
+    /** Puertos que las vistas usan en lugar de crear servicios (ADR-003). */
+    public ServiciosPresentacion servicios() {
+        return servicios;
     }
 
     public JPanel getContenedor() {

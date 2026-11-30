@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.NivelSoporte;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Ticket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
@@ -23,7 +24,7 @@ import java.awt.FlowLayout;
 public class EscalarTicketDialog extends JDialog {
     private NivelSoporte elegido;
 
-    private EscalarTicketDialog(Component padre, Ticket ticket) {
+    private EscalarTicketDialog(Component padre, Ticket ticket, PuertoCatalogos catalogos) {
         super(Componentes.ventanaDe(padre), "Escalar ticket " + ticket.getCodigo(),
                 ModalityType.APPLICATION_MODAL);
         JPanel raiz = new JPanel(new BorderLayout(0, 14));
@@ -37,7 +38,7 @@ public class EscalarTicketDialog extends JDialog {
         ButtonGroup grupo = new ButtonGroup();
         JRadioButton[] radios = new JRadioButton[2];
         int i = 0;
-        for (NivelSoporte n : AlmacenDatos.get().niveles) {
+        for (NivelSoporte n : catalogos.niveles()) {
             if (n.getNumero() < 2) continue;
             PanelTarjeta t = new PanelTarjeta(new BorderLayout());
             t.conRelleno(10, 12);
@@ -74,8 +75,8 @@ public class EscalarTicketDialog extends JDialog {
     }
 
     /** Devuelve el nivel elegido o null si se canceló. */
-    public static NivelSoporte elegir(Component padre, Ticket ticket) {
-        EscalarTicketDialog d = new EscalarTicketDialog(padre, ticket);
+    public static NivelSoporte elegir(Component padre, Ticket ticket, PuertoCatalogos catalogos) {
+        EscalarTicketDialog d = new EscalarTicketDialog(padre, ticket, catalogos);
         d.setVisible(true);
         return d.elegido;
     }

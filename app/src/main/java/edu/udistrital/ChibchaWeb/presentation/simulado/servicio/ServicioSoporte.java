@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.time.LocalDate;
@@ -9,7 +11,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** TCK-002 Generar, TCK-003 Consultar, TCK-004 Escalar y TCK-005 Resolver tickets. */
-public class ServicioSoporte {
+public class ServicioSoporte implements PuertoGenerarTicket, PuertoConsultarTickets, PuertoEscalarTicket, PuertoResolverTicket {
     public static final class FiltroTickets {
         public String id = "";
         public EstadoTicket estado;

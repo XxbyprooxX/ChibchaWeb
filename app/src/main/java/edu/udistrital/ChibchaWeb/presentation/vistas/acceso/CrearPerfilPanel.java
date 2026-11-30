@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.acceso;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.CodigoResultadoValidacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.ResultadoValidacion;
@@ -27,12 +28,14 @@ import java.awt.FlowLayout;
  */
 public class CrearPerfilPanel extends JPanel {
     private final PanelAcceso acceso;
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
-    private final FormularioPerfil formulario = new FormularioPerfil(FormularioPerfil.Modo.REGISTRO_CLIENTE);
+    private final PuertoCrearPerfil servicio;
+    private final FormularioPerfil formulario;
     private final JScrollPane desplazamiento;
 
     public CrearPerfilPanel(PanelAcceso acceso) {
         super(new BorderLayout(0, 16));
+        this.servicio = acceso.servicios().crearPerfil();
+        this.formulario = new FormularioPerfil(FormularioPerfil.Modo.REGISTRO_CLIENTE, acceso.servicios().catalogos());
         this.acceso = acceso;
         setBackground(Tema.FONDO);
         setBorder(BorderFactory.createEmptyBorder(24, 32, 24, 32));
@@ -69,7 +72,7 @@ public class CrearPerfilPanel extends JPanel {
             Mensajes.error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje());
             return;
         }
-        if (!VerificacionCorreoDialog.verificar(this, datos.correo)) {
+        if (!VerificacionCorreoDialog.verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo))) {
             Mensajes.advertencia(this, "Correo no verificado",
                     "No se creó el perfil porque el correo electrónico no fue verificado.");
             acceso.mostrar(PanelAcceso.INICIO);

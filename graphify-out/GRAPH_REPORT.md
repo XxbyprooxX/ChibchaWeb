@@ -1,17 +1,17 @@
 # Graph Report - ChibchaWeb  (2026-11-29)
 
 ## Corpus Check
-- 263 files · ~118,040 words
+- 297 files · ~120,440 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 2, .properties 2, .jsonl 1)
 
 ## Summary
-- 2154 nodes · 6940 edges · 129 communities (71 shown, 58 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 980 edges (avg confidence: 0.86)
+- 2392 nodes · 7310 edges · 137 communities (74 shown, 63 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 1082 edges (avg confidence: 0.86)
 - Token cost: 667,925 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `76c77b9d`
+- Built from commit: `5930ac44`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,8 +35,8 @@
 - Carga de Interfaz y Acceso
 - Autenticacion en Dos Pasos
 - CU-ACC-005 Validar Datos
-- Plan de migración de la GUI Swing (ADR-003)
-- Tema
+- ServiciosPresentacion
+- Tema.java
 - ADR-002 Identificadores
 - list
 - LoteMigracion
@@ -45,98 +45,106 @@
 - Migracion de Datos
 - GrupoPermisos
 - Mapeo UML a Codigo
-- Navegador
-- javax.swing.JPanel
+- puertos
+- Componentes.java
 - SolicitudDominio
 - .main
 - Modulo
-- Insignia
+- Insignia.java
 - Rol
-- Boton
+- javax.swing.JPanel
 - .getContenido
 - javax.swing.JComponent
-- Vista
+- PanelAplicacion.java
 - Cliente
 - .lasVerificacionesFuncionalesDeLaGuiPasan
-- 2. Bitácora detallada de cambios (iteración por iteración)
-- Empleado
+- Componentes
+- ModificarEmpleadoPanel
 - .seleccionar
+- Cliente
 - PanelAcceso
+- .errorBaseDatos
 - CodigoResultadoValidacion
 - FormularioBuilder
 - Persona
 - .fuente
 - Cargo
-- Distribuidor
+- edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor
 - Criterio
 - TarjetaCredito
 - CU-EMP-002 Crear Perfil Empleado
-- OyenteDocumento
+- CampoClave
 - .cargar
 - Matriz de trazabilidad
 - Override
 - ChequeComision
 - SitioWeb
-- AlmacenDatos
+- Distribuidor
 - Ticket
-- PestanasUI
-- PeriodoPago
+- 2. Bitácora detallada de cambios (iteración por iteración)
+- TipoIdentificacion
 - Pagador
-- ServicioPerfiles
+- Usuario
 - Venta
-- NivelSoporte
-- Componentes.java
-- MigrarDatosPanel.java
+- .elegir
+- ServicioPerfiles
+- .done
 - java.awt.Component
 - CategoriaDistribuidor
-- ConsultaPersonasPanel
+- Navegador
 - DS-ACC-002 Iniciar Sesion
 - DS-ACC-006 Realizar Autenticacion en Dos Pasos
 - Modo
 - .setDatos
-- EstadoTicket
-- Variante
+- .error
+- .alMostrar
 - ServicioVerificacionCorreo
 - CU-MIG-001 Gestionar Migracion de Datos
 - Tono
 - EstadoCuenta
 - Seguridad
+- AlmacenSimulado
 - .mostrarSeleccion
-- BordeCampo
+- RegistroMigrado
 - 3.2 Capa de servicios simulada
 - .conColores
-- .enviar
+- EliminarDistribuidorPanel
 - ConsultarDistribuidorPanel
-- .SelectorPersonas
+- Override
+- EstadoMigracion
 - .convertir
 - ADR-004 Los flujos de cada caso de uso salen de su diagrama de actividades
-- Tipo
+- PuertoVerificacionCorreo
 - ChibchaWeb (sistema de hosting y dominios)
-- PanelMarca
+- OyenteDocumento
+- EstadoSolicitudEliminacion
+- .tonoPara
+- ConsultarClientePanel
+- ConsultarEmpleadoPanel
 
 ## God Nodes (most connected - your core abstractions)
-1. `Navegador` - 95 edges
-2. `Boton` - 74 edges
-3. `PanelTarjeta` - 66 edges
-4. `Componentes` - 64 edges
-5. `ModeloTabla` - 63 edges
-6. `Vista` - 63 edges
-7. `Tema` - 63 edges
-8. `AlmacenDatos` - 56 edges
-9. `Distribuidor` - 53 edges
-10. `Cliente` - 51 edges
+1. `Navegador` - 98 edges
+2. `ServicioPerfiles` - 57 edges
+3. `Cliente` - 53 edges
+4. `Persona` - 48 edges
+5. `Indice del modelo` - 48 edges
+6. `AlmacenDatos` - 46 edges
+7. `Distribuidor` - 45 edges
+8. `ServiciosPresentacion` - 42 edges
+9. `Ticket` - 42 edges
+10. `Matriz de trazabilidad` - 42 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Cobertura de casos de uso → pantallas` --references--> `ValidadorDatos`  [INFERRED]
   docs/gui/README-chibchaweb-gui.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/simulado/servicio/ValidadorDatos.java
-- `1.4.2 Rol de cada archivo: `ui.componentes`` --references--> `BarraDesplazamientoUI`  [INFERRED]
-  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/componentes/BarraDesplazamientoUI.java
-- `Iteración 4: primera verificación visual (arnés de capturas, 72 imágenes)` --references--> `BarraDesplazamientoUI`  [INFERRED]
-  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/componentes/BarraDesplazamientoUI.java
-- `1.4.2 Rol de cada archivo: `ui.componentes`` --references--> `ComparadorCeldas`  [INFERRED]
-  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/componentes/ComparadorCeldas.java
-- `4. Enfoques descartados y errores resueltos` --references--> `ComparadorCeldas`  [INFERRED]
-  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/componentes/ComparadorCeldas.java
+- `3.1 Arquitectura de la interfaz` --references--> `Modo`  [INFERRED]
+  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/componentes/FormularioPerfil.java
+- `Fase 2. Extraer interfaces de servicio (hecha)` --references--> `ServiciosSimulados`  [INFERRED]
+  docs/plan-migracion-gui.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/simulado/ServiciosSimulados.java
+- `1.4.4 Rol de cada archivo: `modelo` y `servicio`` --references--> `ServicioComisiones`  [INFERRED]
+  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/simulado/servicio/ServicioComisiones.java
+- `1.4.4 Rol de cada archivo: `modelo` y `servicio`` --references--> `ServicioConsultas`  [INFERRED]
+  docs/gui/REGISTRO_CAMBIOS_Y_CONSIDERACIONES.md → app/src/main/java/edu/udistrital/ChibchaWeb/presentation/simulado/servicio/ServicioConsultas.java
 
 ## Import Cycles
 - None detected.
@@ -160,7 +168,7 @@
 - **Flujo de eliminacion de cliente: solicitud del cliente, notificacion y eliminacion por administrador** — docs_modelo_actividades_da_cli_004_ordenar_eliminacion_perfil_cliente_registrar_solicitud_de_eliminacion, docs_modelo_actividades_da_cli_004_ordenar_eliminacion_perfil_cliente_enviar_notificacion_administrador, docs_modelo_actividades_da_cli_004_ordenar_eliminacion_perfil_cliente_datastore_solicitud_de_eliminacion, docs_modelo_actividades_da_cli_003_eliminar_perfil_cliente_datastore_solicitud_de_eliminacion, docs_modelo_actividades_da_cli_003_eliminar_perfil_cliente_eliminar_registro_cliente [INFERRED 0.85]
 - **Patron: validar datos con Reintentar/Salir** — docs_modelo_actividades_da_dom_002_solicitar_registro_de_dominio_decision_datos_validos, docs_modelo_actividades_da_emp_002_crear_perfil_empleado_decision_resultado, docs_modelo_actividades_da_emp_003_modificar_perfil_empleado_decision_resultado [INFERRED 0.85]
 
-## Communities (129 total, 58 thin omitted)
+## Communities (137 total, 63 thin omitted)
 
 ### Community 0 - "Indice del modelo"
 Cohesion: 0.12
@@ -238,21 +246,21 @@ Nodes (5): Decision: Codigo valido?, DA-ACC-006 Realizar Autenticacion en dos pa
 Cohesion: 0.11
 Nodes (26): DA-EMP-001 Gestionar Empleado, DA-EMP-002 Crear Perfil Empleado, Almacen Empleado (datastore), Almacen Usuario (datastore), Decision: Resultado? (datosValidos, DA-EMP-002), DA-EMP-003 Modificar Perfil Empleado, Decision: Resultado? (datosValidos, DA-EMP-003), DA-EMP-004 Eliminar Perfil Empleado (+18 more)
 
-### Community 19 - "Plan de migración de la GUI Swing (ADR-003)"
-Cohesion: 0.12
-Nodes (13): App, ADR-003 Reutilizar la interfaz Swing de chibchaweb-gui como capa de presentación, Alternativas consideradas, Consecuencias, Contexto, Decisión, Fase 0. Decisiones previas (resueltas), Fase 1. Importar la GUI sin cambios visuales (hecha) (+5 more)
-
-### Community 20 - "Tema"
-Cohesion: 0.10
-Nodes (5): TarjetaMetrica, Tema, VerificacionCorreoDialog, DetallePersonaDialog, XmlSolicitudDialog
+### Community 19 - "ServiciosPresentacion"
+Cohesion: 0.06
+Nodes (13): PuertoHistorialCobros, PuertoIniciarSesion, PuertoSolicitarRegistroDominio, PuertoSolicitudesDominio, PuertoTransferirDominio, ServiciosPresentacion, Fase 0. Decisiones previas (resueltas), Fase 1. Importar la GUI sin cambios visuales (hecha) (+5 more)
 
 ### Community 21 - "ADR-002 Identificadores"
 Cohesion: 0.25
 Nodes (7): Convencion de identificadores (CU-, DS-, DA-, RNF-), ADR-002 Identificadores de casos de uso y diagramas, Alternativa: renumerar CU-001..CU-038, Alternativa: codigo sin prefijo (ACC-002), docs/modelo/ids.json (ea_guid -> ID), Nombres en Java: CuAcc002IniciarSesionTest, cuAcc002_fp_, Convencion de IDs CU-003 vs ACC-002
 
+### Community 22 - "list"
+Cohesion: 0.06
+Nodes (4): ComparadorCeldas, ExcepcionBaseDatos, ExcepcionNegocio, ExcepcionRed
+
 ### Community 23 - "LoteMigracion"
-Cohesion: 0.05
-Nodes (7): EstadoMigracion, COMPLETADA, CON_ERRORES, EN_PROCESO, LoteMigracion, RegistroMigrado, SwingWorker<>
+Cohesion: 0.18
+Nodes (3): PuertoMigracion, LoteMigracion, ServicioMigracion
 
 ### Community 24 - "Servidores MCP"
 Cohesion: 0.33
@@ -274,129 +282,137 @@ Nodes (21): AlcancePermiso, AsignacionPermiso, EstadoCuenta, GrupoPermisos, Modu
 Cohesion: 0.50
 Nodes (3): Estereotipos BCE -> capas, Un interactor por caso de uso, Puertos y adaptadores (actores externos)
 
-### Community 55 - "Navegador"
-Cohesion: 0.16
-Nodes (14): Componentes, FormularioPerfil, Mensajes, Navegador, Rutas, PanelAplicacion, ExcepcionBaseDatos, ExcepcionNegocio (+6 more)
-
-### Community 56 - "javax.swing.JPanel"
+### Community 55 - "puertos"
 Cohesion: 0.12
-Nodes (14): CampoTexto, ModeloTabla, PanelDetalle, PanelVacio, SelectorPersonas, BarraSuperior, ServicioSoporte, SolicitudesEliminacionPanel (+6 more)
+Nodes (7): FormularioPerfil, ModificarPerfilClientePanel, VistaCrearPerfil, VistaModificarPerfil, CrearDistribuidorPanel, CrearEmpleadoPanel, EliminarEmpleadoPanel
+
+### Community 56 - "Componentes.java"
+Cohesion: 0.13
+Nodes (4): DetallePersonaDialog, FormularioCobroDialog, HistorialCobrosPanel, GenerarTicketPanel
 
 ### Community 57 - "SolicitudDominio"
 Cohesion: 0.09
-Nodes (9): EstadoSolicitudDominio, ENVIADA, PENDIENTE, RECHAZADA, REGISTRADA, OpcionDominio, SolicitudDominio, ServicioDominios (+1 more)
+Nodes (8): EstadoSolicitudDominio, ENVIADA, PENDIENTE, RECHAZADA, REGISTRADA, OpcionDominio, SolicitudDominio, Iteración 1: modelo de dominio y servicios simulados
 
 ### Community 58 - ".main"
-Cohesion: 0.10
-Nodes (9): VentanaPrincipal, CapturasPantallas, ChibchaWeb · Interfaz gráfica de escritorio (Java Swing), Cobertura de casos de uso → pantallas, Cuentas de demostración (contraseña `Chibcha2026*`), Estructura de paquetes, Requisitos y ejecución, Simulación de errores (+1 more)
+Cohesion: 0.08
+Nodes (15): App, VentanaPrincipal, CapturasPantallas, ADR-003 Reutilizar la interfaz Swing de chibchaweb-gui como capa de presentación, Alternativas consideradas, Consecuencias, Contexto, Decisión (+7 more)
 
 ### Community 59 - "Modulo"
-Cohesion: 0.07
-Nodes (14): Avatar, BarraLateral, ElementoMenu, java.awt.event.MouseAdapter, Modulo, CLIENTES, CONSULTAS, DISTRIBUIDORES (+6 more)
+Cohesion: 0.08
+Nodes (13): BarraLateral, ElementoMenu, java.awt.event.MouseAdapter, Modulo, CLIENTES, CONSULTAS, DISTRIBUIDORES, DOMINIOS (+5 more)
 
-### Community 60 - "Insignia"
-Cohesion: 0.12
-Nodes (5): Insignia, Formatos, Sesion, DetallesPersona, DetalleTicket
+### Community 60 - "Insignia.java"
+Cohesion: 0.16
+Nodes (3): Insignia, Formatos, GenerarChequePanel
 
 ### Community 61 - "Rol"
 Cohesion: 0.08
-Nodes (9): AreaEmpleado, DatosPerfil, Rol, ADMINISTRADOR, CLIENTE, DISTRIBUIDOR, EMPLEADO, RRHH (+1 more)
+Nodes (10): PuertoCrearPerfilEmpleado, AreaEmpleado, Empleado, Rol, ADMINISTRADOR, CLIENTE, DISTRIBUIDOR, EMPLEADO (+2 more)
 
-### Community 62 - "Boton"
-Cohesion: 0.11
-Nodes (4): Boton, PanelTarjeta, VistaSeleccionDetalle, CargarPagoPanel
-
-### Community 63 - ".getContenido"
-Cohesion: 0.18
-Nodes (3): MenuOpciones, 3.1 Arquitectura de la interfaz, Iteración 4: primera verificación visual (arnés de capturas, 72 imágenes)
+### Community 62 - "javax.swing.JPanel"
+Cohesion: 0.10
+Nodes (11): EncabezadoVista, MenuOpciones, Tile, PanelTarjeta, PanelVacio, SelectorPersonas, TarjetaMetrica, Rutas (+3 more)
 
 ### Community 64 - "javax.swing.JComponent"
-Cohesion: 0.12
-Nodes (3): BarraDesplazamientoUI, PanelDesplazable, PanelTarjeta
+Cohesion: 0.06
+Nodes (12): BarraDesplazamientoUI, Boton, Variante, ACENTO, EXITO, FANTASMA, PELIGRO, PRIMARIO (+4 more)
 
-### Community 65 - "Vista"
-Cohesion: 0.11
-Nodes (15): EncabezadoVista, Vista, PanelInicio, GestionClientePanel, OrdenarEliminacionPanel, GestionConsultasPanel, GestionDistribuidoresPanel, GestionDominiosPanel (+7 more)
+### Community 65 - "PanelAplicacion.java"
+Cohesion: 0.13
+Nodes (17): PanelInicio, GestionClientePanel, OrdenarEliminacionPanel, SolicitudesEliminacionPanel, ConsultaPersonasPanel, GestionConsultasPanel, GestionDistribuidoresPanel, SolicitarRegistroDominioPanel (+9 more)
 
 ### Community 66 - "Cliente"
-Cohesion: 0.09
-Nodes (6): Cliente, Dominio, TipoSolicitudDominio, REGISTRO, TRANSFERENCIA, ConsultarClientePanel
+Cohesion: 0.14
+Nodes (4): Dominio, TipoSolicitudDominio, REGISTRO, TRANSFERENCIA
 
 ### Community 67 - ".lasVerificacionesFuncionalesDeLaGuiPasan"
-Cohesion: 0.15
-Nodes (5): Usuario, ServicioAutenticacion, ValidadorDatos, PruebasFuncionalesTest, 5.1 Reglas de negocio implementadas
-
-### Community 68 - "2. Bitácora detallada de cambios (iteración por iteración)"
-Cohesion: 0.08
-Nodes (22): 1.1 Objetivo inicial, 1.2 Resultado alcanzado, 1.3 Origen de los requisitos: qué se extrajo del modelo `.qea`, 1. Visión general y estado final del proyecto, 2. Bitácora detallada de cambios (iteración por iteración), 4. Enfoques descartados y errores resueltos, 5.2 Matriz de acceso por rol (RF-31), 5.3 Supuestos tomados donde el modelo no era explícito (+14 more)
-
-### Community 69 - "Empleado"
 Cohesion: 0.13
-Nodes (4): Empleado, ConsultarEmpleadoPanel, EliminarEmpleadoPanel, ModificarEmpleadoPanel
+Nodes (9): AlmacenDatos, ServicioAutenticacion, ServicioDominios, ServicioPagos, ValidadorDatos, PruebasFuncionalesTest, 1.4.4 Rol de cada archivo: `modelo` y `servicio`, 5.1 Reglas de negocio implementadas (+1 more)
 
-### Community 71 - ".seleccionar"
-Cohesion: 0.12
-Nodes (5): EstadoSolicitudEliminacion, ATENDIDA, CANCELADA, PENDIENTE, SolicitudEliminacion
+### Community 68 - "Componentes"
+Cohesion: 0.09
+Nodes (12): Componentes, DefaultTableCellRenderer, 1.1 Objetivo inicial, 4. Enfoques descartados y errores resueltos, 5.2 Matriz de acceso por rol (RF-31), 5.3 Supuestos tomados donde el modelo no era explícito, 5.5 Casos borde cubiertos, 5.6 Restricciones técnicas que no deben romperse (+4 more)
+
+### Community 70 - ".seleccionar"
+Cohesion: 0.10
+Nodes (3): PanelDetalle, DetallesPersona, VistaEliminarPerfil
+
+### Community 71 - "Cliente"
+Cohesion: 0.09
+Nodes (7): PuertoCrearPerfil, PuertoModificarPerfilCliente, PuertoOrdenarEliminacionPerfilCliente, PuertoValidarDatos, Cliente, DatosPerfil, SolicitudEliminacion
 
 ### Community 72 - "PanelAcceso"
-Cohesion: 0.18
-Nodes (7): CampoClave, PanelAcceso, CrearPerfilPanel, IniciarSesionPanel, InicioAccesoPanel, MarcoAcceso, RecuperarContrasenaPanel
+Cohesion: 0.15
+Nodes (7): PanelAcceso, PanelMarca, CrearPerfilPanel, IniciarSesionPanel, InicioAccesoPanel, MarcoAcceso, RecuperarContrasenaPanel
 
 ### Community 74 - "CodigoResultadoValidacion"
-Cohesion: 0.15
-Nodes (7): CodigoResultadoValidacion, DATOS_VALIDOS, DATOS_YA_REGISTRADOS, ERROR_CONEXION_BD, ESTRUCTURA_NO_VALIDA, TARJETA_NO_VALIDA, ResultadoValidacion
+Cohesion: 0.18
+Nodes (6): CodigoResultadoValidacion, DATOS_VALIDOS, DATOS_YA_REGISTRADOS, ERROR_CONEXION_BD, ESTRUCTURA_NO_VALIDA, TARJETA_NO_VALIDA
 
 ### Community 78 - "Cargo"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (5): Cargo, EstadoCargo, APROBADO, PENDIENTE, RECHAZADO
 
-### Community 79 - "Distribuidor"
-Cohesion: 0.17
-Nodes (3): Distribuidor, EliminarDistribuidorPanel, ModificarDistribuidorPanel
-
 ### Community 80 - "Criterio"
-Cohesion: 0.15
-Nodes (8): ServicioConsultas, Criterio, CORREO, IDENTIFICACION, NOMBRE, TELEFONO, TODOS, USUARIO
+Cohesion: 0.10
+Nodes (9): PuertoConsultas, ServicioConsultas, Criterio, CORREO, IDENTIFICACION, NOMBRE, TELEFONO, TODOS (+1 more)
 
 ### Community 82 - "CU-EMP-002 Crear Perfil Empleado"
 Cohesion: 0.16
 Nodes (21): AreaEmpleado, Cargo, Direccion, Empleado, EstadoCargo, FranquiciaTarjeta, Pagador, Paquete Empleados (+13 more)
 
-### Community 83 - "OyenteDocumento"
-Cohesion: 0.16
-Nodes (3): FocusAdapter, FocusAdapter, OyenteDocumento
+### Community 83 - "CampoClave"
+Cohesion: 0.18
+Nodes (3): CampoClave, FocusAdapter, FocusAdapter
 
 ### Community 85 - "Matriz de trazabilidad"
 Cohesion: 0.15
 Nodes (20): Actor Cliente, CU-CLI-001 Gestionar Perfil Cliente, CU-CLI-003 Eliminar Perfil Cliente, CU-CLI-004 Ordenar Eliminacion Perfil Cliente, CU-DOM-001 Gestionar Dominios, CU-DOM-002 Solicitar Registro de Dominio, CU-DOM-003 Transferir Dominio Existente, DA-CLI-001 Gestionar Perfil Cliente (+12 more)
 
 ### Community 86 - "Override"
-Cohesion: 0.13
-Nodes (6): javax.swing.plaf.basic.BasicProgressBarUI, BordeCampo, java.awt.event.FocusAdapter, DefaultListCellRenderer, DefaultTableCellRenderer, DefaultTableCellRenderer
+Cohesion: 0.15
+Nodes (5): javax.swing.plaf.basic.BasicProgressBarUI, BordeCampo, java.awt.event.FocusAdapter, DefaultListCellRenderer, DefaultTableCellRenderer
 
 ### Community 87 - "ChequeComision"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (3): ChequeComision, ChequeDialog, LienzoCheque
 
-### Community 91 - "PestanasUI"
-Cohesion: 0.15
-Nodes (6): PestanasUI, 1.4.1 Rol de cada archivo: `app`, `ui.tema`, `ui.navegacion`, `ui.principal`, 1.4.2 Rol de cada archivo: `ui.componentes`, 1.4.3 Rol de cada archivo: `ui.vistas`, 1.4 Estructura definitiva del proyecto, Iteración 5: segunda pasada visual
+### Community 88 - "SitioWeb"
+Cohesion: 0.09
+Nodes (3): PeriodoPago, PlanHosting, SitioWeb
+
+### Community 89 - "Distribuidor"
+Cohesion: 0.17
+Nodes (3): Distribuidor, ServicioComisiones, DetalleComision
+
+### Community 90 - "Ticket"
+Cohesion: 0.06
+Nodes (13): PuertoConsultarTickets, PuertoEscalarTicket, PuertoGenerarTicket, PuertoResolverTicket, EstadoTicket, NO_RESUELTO, PENDIENTE, RESUELTO (+5 more)
+
+### Community 91 - "2. Bitácora detallada de cambios (iteración por iteración)"
+Cohesion: 0.10
+Nodes (20): 1.2 Resultado alcanzado, 1.3 Origen de los requisitos: qué se extrajo del modelo `.qea`, 1.4.1 Rol de cada archivo: `app`, `ui.tema`, `ui.navegacion`, `ui.principal`, 1.4.2 Rol de cada archivo: `ui.componentes`, 1.4.3 Rol de cada archivo: `ui.vistas`, 1.4 Estructura definitiva del proyecto, 1. Visión general y estado final del proyecto, 2. Bitácora detallada de cambios (iteración por iteración) (+12 more)
 
 ### Community 93 - "Pagador"
-Cohesion: 0.14
-Nodes (7): Pagador, ServicioPagos, 1.4.4 Rol de cada archivo: `modelo` y `servicio`, 6.1 Puntos abiertos, 6.2 Mejoras recomendadas, 6.3 Cómo retomar el proyecto, 6. Guía de continuidad y próximos pasos
+Cohesion: 0.19
+Nodes (3): PuertoCargarPago, Pagador, CargarPagoPanel
 
 ### Community 95 - "Venta"
 Cohesion: 0.14
 Nodes (4): EstadoVenta, ACTIVA, INACTIVA, Venta
 
-### Community 98 - "MigrarDatosPanel.java"
-Cohesion: 0.19
-Nodes (3): ServicioMigracion, MigrarDatosPanel, ResolverTicketDialog
+### Community 97 - "ServicioPerfiles"
+Cohesion: 0.10
+Nodes (7): PuertoCrearPerfilDistribuidor, PuertoEliminarPerfilCliente, PuertoEliminarPerfilEmpleado, PuertoModificarPerfilDistribuidor, PuertoModificarPerfilEmpleado, ServicioPerfiles, ServiciosSimulados
 
-### Community 100 - "CategoriaDistribuidor"
-Cohesion: 0.21
-Nodes (3): CategoriaDistribuidor, ServicioComisiones, DetalleComision
+### Community 99 - "java.awt.Component"
+Cohesion: 0.15
+Nodes (8): BordeCampo, Mensajes, Tipo, ADVERTENCIA, ERROR, EXITO, INFO, 5.4 Manejo de excepciones y mensajes
+
+### Community 101 - "Navegador"
+Cohesion: 0.17
+Nodes (4): Navegador, Vista, PanelAplicacion, GestionPagosPanel
 
 ### Community 102 - "DS-ACC-002 Iniciar Sesion"
 Cohesion: 0.35
@@ -407,16 +423,12 @@ Cohesion: 0.26
 Nodes (12): ExcepcionNegocio, Mensajes, Seguridad, ServicioAutenticacion, CrearPerfilPanel, VerificacionCorreoDialog, Componentes, NotificadorCorreo.CorreoEnviado (+4 more)
 
 ### Community 104 - "Modo"
-Cohesion: 0.18
-Nodes (7): Modo, CREAR_DISTRIBUIDOR, CREAR_EMPLEADO, EDICION_CLIENTE, EDITAR_DISTRIBUIDOR, EDITAR_EMPLEADO, REGISTRO_CLIENTE
+Cohesion: 0.14
+Nodes (8): Modo, CREAR_DISTRIBUIDOR, CREAR_EMPLEADO, EDICION_CLIENTE, EDITAR_DISTRIBUIDOR, EDITAR_EMPLEADO, REGISTRO_CLIENTE, PuertoCatalogos
 
-### Community 106 - "EstadoTicket"
-Cohesion: 0.18
-Nodes (4): EstadoTicket, NO_RESUELTO, PENDIENTE, RESUELTO
-
-### Community 107 - "Variante"
-Cohesion: 0.22
-Nodes (7): Variante, ACENTO, EXITO, FANTASMA, PELIGRO, PRIMARIO, SECUNDARIO
+### Community 108 - "ServicioVerificacionCorreo"
+Cohesion: 0.19
+Nodes (3): NotificadorCorreo, CorreoEnviado, ServicioVerificacionCorreo
 
 ### Community 109 - "CU-MIG-001 Gestionar Migracion de Datos"
 Cohesion: 0.31
@@ -431,20 +443,28 @@ Cohesion: 0.22
 Nodes (5): EstadoCuenta, ACTIVA, BLOQUEADA, INACTIVA, PENDIENTE_VERIFICACION
 
 ### Community 116 - "3.2 Capa de servicios simulada"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (5): 3.2 Capa de servicios simulada, 3.3 Estética y Look & Feel, 3.4 Datos y estructuras, 3.5 Metodología de verificación, 3. Justificación de decisiones técnicas y metodológicas
+
+### Community 118 - "EliminarDistribuidorPanel"
+Cohesion: 0.24
+Nodes (3): PuertoEliminarPerfilDistribuidor, PuertoListaDistribuidores, EliminarDistribuidorPanel
+
+### Community 121 - "EstadoMigracion"
+Cohesion: 0.18
+Nodes (4): EstadoMigracion, COMPLETADA, CON_ERRORES, EN_PROCESO
 
 ### Community 123 - "ADR-004 Los flujos de cada caso de uso salen de su diagrama de actividades"
 Cohesion: 0.33
 Nodes (5): ADR-004 Los flujos de cada caso de uso salen de su diagrama de actividades, Alternativas consideradas, Consecuencias, Contexto, Decisión
 
-### Community 124 - "Tipo"
-Cohesion: 0.40
-Nodes (5): Tipo, ADVERTENCIA, ERROR, EXITO, INFO
-
 ### Community 126 - "ChibchaWeb (sistema de hosting y dominios)"
 Cohesion: 0.50
 Nodes (4): ChibchaWeb (sistema de hosting y dominios), Java 25 + JPA/Hibernate 7.4 sin Spring, PostgreSQL 17 en Docker (chibchaweb-db), PostgreSQL 17 en Docker (chibchaweb-db)
+
+### Community 129 - "EstadoSolicitudEliminacion"
+Cohesion: 0.22
+Nodes (4): EstadoSolicitudEliminacion, ATENDIDA, CANCELADA, PENDIENTE
 
 ## Ambiguous Edges - Review These
 - `Decision: Intentos fallidos < 3?` → `MAX_INTENTOS verificacion = 3`  [AMBIGUOUS]
@@ -457,23 +477,23 @@ Nodes (4): ChibchaWeb (sistema de hosting y dominios), Java 25 + JPA/Hibernate 7
   docs/modelo/actividades/DA-DOM-001-gestionar-dominios.md · relation: references
 
 ## Knowledge Gaps
-- **191 isolated node(s):** `PRIMARIO`, `SECUNDARIO`, `PELIGRO`, `EXITO`, `FANTASMA` (+186 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 504 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **58 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **191 isolated node(s):** `REGISTRO_CLIENTE`, `EDICION_CLIENTE`, `CREAR_EMPLEADO`, `EDITAR_EMPLEADO`, `CREAR_DISTRIBUIDOR` (+186 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 503 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **63 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ADR-002 Identificadores de casos de uso y diagramas` connect `ADR-002 Identificadores` to `Trazabilidad y Git`, `Matriz de trazabilidad`, `Exportador EA (ea_export.py)`?**
-  _High betweenness centrality (0.156) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `Boton` (e.g. with `.EncabezadoVista()` and `.construir()`) actually correct?**
-  _`Boton` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `PRIMARIO`, `SECUNDARIO`, `PELIGRO` to the rest of the system?**
+  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Are the 13 inferred relationships involving `ServicioPerfiles` (e.g. with `.crearPerfil()` and `.crearPerfilDistribuidor()`) actually correct?**
+  _`ServicioPerfiles` has 13 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `REGISTRO_CLIENTE`, `EDICION_CLIENTE`, `CREAR_EMPLEADO` to the rest of the system?**
   _191 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Indice del modelo` be split into smaller, more focused modules?**
   _Cohesion score 0.11586452762923351 - nodes in this community are weakly interconnected._
 - **Why does `Matriz de trazabilidad` connect `Matriz de trazabilidad` to `Indice del modelo`, `EntidadBase`, `Modelo de Tickets`, `Actor Personal RR.HH.`, `CU-MIG-001 Gestionar Migracion de Datos`, `Discrepancias del modelo`, `CU-EMP-002 Crear Perfil Empleado`, `ADR-002 Identificadores`, `Trazabilidad y Git`, `GrupoPermisos`?**
-  _High betweenness centrality (0.142) - this node is a cross-community bridge._
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

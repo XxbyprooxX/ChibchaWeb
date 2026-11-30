@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.migracion;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.LoteMigracion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioMigracion;
@@ -41,7 +42,7 @@ import java.util.concurrent.ExecutionException;
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: MIG-002). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
 public class MigrarDatosPanel extends Vista {
-    private final ServicioMigracion servicio = new ServicioMigracion();
+    private final PuertoMigracion servicio;
     private final JComboBox<String> sistema = Componentes.combo(ServicioMigracion.SISTEMAS);
     private final JCheckBox[] entidades = new JCheckBox[ServicioMigracion.ENTIDADES.length];
     private final JCheckBox verificar = new JCheckBox("Verificar datos insertados al finalizar (MIG-003)");
@@ -56,6 +57,7 @@ public class MigrarDatosPanel extends Vista {
         super(nav, "Migrar Datos de Sistema Anterior",
                 "MIG-002 · Los registros se leen del sistema legado, se validan y se insertan en la nueva base de datos.",
                 Rutas.MIGRACION);
+        this.servicio = nav.servicios().migracion();
         PanelTarjeta config = new PanelTarjeta(new BorderLayout(0, 12));
         config.setPreferredSize(new Dimension(360, 10));
         FormularioBuilder f = new FormularioBuilder(1);

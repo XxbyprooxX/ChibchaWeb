@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.empleados;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
@@ -16,11 +17,12 @@ import java.util.List;
 
 /** EMP-003 Modificar Perfil Empleado. */
 public class ModificarEmpleadoPanel extends VistaModificarPerfil<Empleado> {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoModificarPerfilEmpleado servicio;
 
     public ModificarEmpleadoPanel(Navegador nav) {
         super(nav, "Modificar Perfil Empleado", "EMP-003 · Seleccione el empleado y elija la información a cambiar.",
                 Rutas.EMPLEADOS, "Empleados", "ME", FormularioPerfil.Modo.EDITAR_EMPLEADO);
+        this.servicio = nav.servicios().modificarPerfilEmpleado();
     }
 
     static ModeloTabla<Empleado> modeloEmpleados() {

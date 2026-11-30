@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.clientes;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.CodigoResultadoValidacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
@@ -22,12 +23,14 @@ import java.awt.BorderLayout;
 
 /** CLI-002 Modificar Perfil Cliente: formulario con datos actuales y opciones Guardar y Cancelar. */
 public class ModificarPerfilClientePanel extends Vista {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
-    private final FormularioPerfil formulario = new FormularioPerfil(FormularioPerfil.Modo.EDICION_CLIENTE);
+    private final PuertoModificarPerfilCliente servicio;
+    private final FormularioPerfil formulario;
     private final JScrollPane desplazamiento;
 
     public ModificarPerfilClientePanel(Navegador nav) {
         super(nav, "Modificar Perfil", "CLI-002 · Edite sus datos personales y su modo de pago.", Rutas.CLIENTES);
+        this.servicio = nav.servicios().modificarPerfilCliente();
+        this.formulario = new FormularioPerfil(FormularioPerfil.Modo.EDICION_CLIENTE, nav.servicios().catalogos());
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout());
         tarjeta.conRelleno(22, 26);
         tarjeta.add(formulario, BorderLayout.CENTER);

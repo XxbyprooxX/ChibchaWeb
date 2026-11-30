@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.pagos;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cargo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoCargo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 
 /** RF-16 / RF-17: historial de cargos a tarjeta de crédito registrados en el sistema. */
 public class HistorialCobrosPanel extends Vista {
-    private final ServicioPagos servicio = new ServicioPagos();
+    private final PuertoHistorialCobros servicio;
     private final ModeloTabla<Cargo> modelo = new ModeloTabla<Cargo>()
             .columna("Fecha", c -> Formatos.fechaHora(c.getFecha()))
             .columna("Pagador", c -> c.getPagador().getNombreCompleto())
@@ -42,6 +43,7 @@ public class HistorialCobrosPanel extends Vista {
 
     public HistorialCobrosPanel(Navegador nav) {
         super(nav, "Historial de cobros", "Cargos enviados a las franquicias VISA, MASTERCARD y DINERS.", Rutas.PAGOS);
+        this.servicio = nav.servicios().historialCobros();
         filtro.addActionListener(e -> alMostrar());
         getEncabezado().agregarAccion(filtro);
         JPanel cuerpo = new JPanel(new BorderLayout(0, 16));

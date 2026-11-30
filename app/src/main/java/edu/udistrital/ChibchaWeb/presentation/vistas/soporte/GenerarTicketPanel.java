@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SitioWeb;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Ticket;
@@ -30,7 +31,7 @@ import java.time.LocalDateTime;
  * del evento, con opciones Enviar y Cancelar (RF-23).
  */
 public class GenerarTicketPanel extends Vista {
-    private final ServicioSoporte servicio = new ServicioSoporte();
+    private final PuertoGenerarTicket servicio;
     private final CampoTexto titulo = new CampoTexto("Título breve que describa el problema");
     private final JComboBox<SitioWeb> sitio = Componentes.combo(new SitioWeb[0]);
     private final JTextArea acciones = Componentes.areaTexto(5);
@@ -39,6 +40,7 @@ public class GenerarTicketPanel extends Vista {
 
     public GenerarTicketPanel(Navegador nav) {
         super(nav, "Generar ticket", "TCK-002 · Describa la novedad reportada en su sitio web.", Rutas.SOPORTE);
+        this.servicio = nav.servicios().generarTicket();
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout(0, 12));
         tarjeta.conRelleno(22, 26);
         FormularioBuilder f = new FormularioBuilder(2);

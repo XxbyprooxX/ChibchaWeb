@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.migracion;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.LoteMigracion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.RegistroMigrado;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -31,7 +32,7 @@ import java.util.stream.Collectors;
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: MIG-003). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
 public class VerificarDatosPanel extends Vista {
-    private final ServicioMigracion servicio = new ServicioMigracion();
+    private final PuertoMigracion servicio;
     private final JComboBox<LoteMigracion> lote = Componentes.combo(new LoteMigracion[0]);
     private final JCheckBox soloErrores = new JCheckBox("Mostrar solo registros con inconsistencias");
     private final ModeloTabla<RegistroMigrado> modelo = new ModeloTabla<RegistroMigrado>()
@@ -50,6 +51,7 @@ public class VerificarDatosPanel extends Vista {
     public VerificarDatosPanel(Navegador nav) {
         super(nav, "Verificar Datos Insertados", "MIG-003 · Compare cada registro migrado con su hash de origen.",
                 Rutas.MIGRACION);
+        this.servicio = nav.servicios().migracion();
         PanelTarjeta barra = new PanelTarjeta(new BorderLayout(12, 0));
         barra.conRelleno(14, 18);
         lote.setPreferredSize(new Dimension(340, 38));

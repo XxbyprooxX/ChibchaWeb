@@ -28,7 +28,7 @@ public abstract class VistaCrearPerfil extends Vista {
     protected VistaCrearPerfil(Navegador nav, String titulo, String descripcion, String rutaPadre,
                                FormularioPerfil.Modo modo) {
         super(nav, titulo, descripcion, rutaPadre);
-        formulario = new FormularioPerfil(modo);
+        formulario = new FormularioPerfil(modo, nav.servicios().catalogos());
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout());
         tarjeta.conRelleno(22, 26);
         tarjeta.add(formulario, BorderLayout.CENTER);
@@ -51,7 +51,7 @@ public abstract class VistaCrearPerfil extends Vista {
 
     private void enviar() {
         DatosPerfil datos = formulario.obtenerDatos();
-        ResultadoValidacion r = new ValidadorDatos().validar(datos, rolValidacion(datos), null);
+        ResultadoValidacion r = nav.servicios().validarDatos().validar(datos, rolValidacion(datos), null);
         if (r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD) {
             Mensajes.errorBaseDatos(this, r.getMensaje());
             return;

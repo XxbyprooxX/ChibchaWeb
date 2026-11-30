@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.dominios;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SolicitudDominio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -21,7 +22,7 @@ import java.awt.BorderLayout;
 
 /** Historial de solicitudes de registro y transferencia de dominio del cliente. */
 public class SolicitudesDominioPanel extends Vista {
-    private final ServicioDominios servicio = new ServicioDominios();
+    private final PuertoSolicitudesDominio servicio;
     private final ModeloTabla<SolicitudDominio> modelo = new ModeloTabla<SolicitudDominio>()
             .columna("Código", s -> "DOM-" + s.getId())
             .columna("Tipo", s -> s.getTipo().getEtiqueta())
@@ -34,6 +35,7 @@ public class SolicitudesDominioPanel extends Vista {
     public SolicitudesDominioPanel(Navegador nav) {
         super(nav, "Mis solicitudes de dominio", "Seguimiento de las solicitudes enviadas al registrador externo.",
                 Rutas.DOMINIOS);
+        this.servicio = nav.servicios().solicitudesDominio();
         PanelTarjeta tarjeta = new PanelTarjeta(new BorderLayout(0, 12));
         tarjeta.add(Componentes.envolverTabla(tabla), BorderLayout.CENTER);
         tarjeta.add(Componentes.barraAcciones(new Boton("Ver archivo XML", Boton.Variante.PRIMARIO, e -> verXml())),

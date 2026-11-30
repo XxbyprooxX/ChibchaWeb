@@ -32,7 +32,7 @@ public abstract class VistaModificarPerfil<T extends Persona> extends VistaSelec
                                    String tituloLista, String sigla, FormularioPerfil.Modo modo) {
         super(nav, titulo, descripcion, rutaPadre, tituloLista, sigla,
                 "Seleccione un registro de la lista y pulse Seleccionar para ver su información.");
-        formulario = new FormularioPerfil(modo);
+        formulario = new FormularioPerfil(modo, nav.servicios().catalogos());
 
         PanelTarjeta panelDetalle = new PanelTarjeta(new BorderLayout(0, 12));
         panelDetalle.add(Componentes.cabeceraSeccion("Información actual", "Revise los datos antes de modificarlos", null),

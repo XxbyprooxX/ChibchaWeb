@@ -147,7 +147,7 @@ public class CapturasPantallas {
         robot = new Robot();
         edt(() -> {
             Tema.instalar();
-            v = new VentanaPrincipal();
+            v = new VentanaPrincipal(new edu.udistrital.ChibchaWeb.presentation.simulado.ServiciosSimulados());
             v.setBounds(0, 0, 1366, 860);
             v.setVisible(true);
         });
@@ -167,7 +167,8 @@ public class CapturasPantallas {
         shot("acc003_recuperar_paso2");
         click(v.getPanelAcceso(), "Abrir enlace de recuperación");
         shot("acc003_recuperar_paso3");
-        later(() -> VerificacionCorreoDialog.verificar(v.getContentPane(), "nuevo@correo.co"));
+        later(() -> VerificacionCorreoDialog.verificar(v.getContentPane(), "nuevo@correo.co",
+                v.servicios().verificacionCorreo("nuevo@correo.co")));
         shotVentana("acc006_verificacion");
         cerrarDialogos();
         edt(() -> v.getPanelAcceso().mostrar(PanelAcceso.REGISTRO));

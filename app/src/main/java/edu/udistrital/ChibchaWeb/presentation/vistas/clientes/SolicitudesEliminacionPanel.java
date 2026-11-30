@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.clientes;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SolicitudEliminacion;
@@ -30,7 +31,7 @@ import java.awt.FlowLayout;
  * Seleccionar y detalle de la solicitud y del cliente con opciones Eliminar y Cancelar.
  */
 public class SolicitudesEliminacionPanel extends Vista {
-    private final ServicioPerfiles servicio = new ServicioPerfiles();
+    private final PuertoEliminarPerfilCliente servicio;
     private final ModeloTabla<SolicitudEliminacion> modelo = new ModeloTabla<SolicitudEliminacion>()
             .columna("Solicitud", s -> "SOL-" + s.getId())
             .columna("Cliente", s -> s.getSolicitante().getNombreCompleto())
@@ -47,6 +48,7 @@ public class SolicitudesEliminacionPanel extends Vista {
     public SolicitudesEliminacionPanel(Navegador nav) {
         super(nav, "Solicitudes de Eliminación", "CLI-003 · Atienda las solicitudes enviadas por los clientes.",
                 Rutas.CLIENTES);
+        this.servicio = nav.servicios().eliminarPerfilCliente();
         PanelTarjeta lista = new PanelTarjeta(new BorderLayout(0, 12));
         lista.add(Componentes.cabeceraSeccion("Solicitudes recibidas", "Seleccione una solicitud para ver el detalle", null),
                 BorderLayout.NORTH);

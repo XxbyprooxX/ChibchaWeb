@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoTicket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Ticket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
@@ -23,16 +24,17 @@ import java.awt.FlowLayout;
 
 /** TCK-005 Resolver Ticket: formulario de solución (descripción + estado Resuelto/No resuelto) con Guardar y Cancelar. */
 public class ResolverTicketDialog extends JDialog {
-    private final ServicioSoporte servicio = new ServicioSoporte();
+    private final PuertoResolverTicket servicio;
     private final Ticket ticket;
     private final JTextArea solucion = Componentes.areaTexto(6);
     private final JComboBox<EstadoTicket> estado = Componentes.combo(new EstadoTicket[]{EstadoTicket.RESUELTO,
             EstadoTicket.NO_RESUELTO});
     private boolean guardado;
 
-    private ResolverTicketDialog(Component padre, Ticket ticket) {
+    private ResolverTicketDialog(Component padre, Ticket ticket, PuertoResolverTicket servicio) {
         super(Componentes.ventanaDe(padre), "Resolver ticket " + ticket.getCodigo(),
                 ModalityType.APPLICATION_MODAL);
+        this.servicio = servicio;
         this.ticket = ticket;
         JPanel raiz = new JPanel(new BorderLayout(0, 14));
         raiz.setBackground(Tema.SUPERFICIE);
@@ -55,8 +57,8 @@ public class ResolverTicketDialog extends JDialog {
     }
 
     /** Devuelve true si la solución se guardó. */
-    public static boolean resolver(Component padre, Ticket ticket) {
-        ResolverTicketDialog d = new ResolverTicketDialog(padre, ticket);
+    public static boolean resolver(Component padre, Ticket ticket, PuertoResolverTicket servicio) {
+        ResolverTicketDialog d = new ResolverTicketDialog(padre, ticket, servicio);
         d.setVisible(true);
         return d.guardado;
     }

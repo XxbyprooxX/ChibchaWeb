@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Usuario;
 
@@ -9,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** ACC-002 Iniciar Sesión y ACC-003 Recuperar Contraseña. */
-public class ServicioAutenticacion {
+public class ServicioAutenticacion implements PuertoIniciarSesion, PuertoRecuperarContrasena {
     public static final int MAX_INTENTOS = 5;
     private final AlmacenDatos almacen = AlmacenDatos.get();
     private final Map<String, Usuario> tokensRecuperacion = new HashMap<>();

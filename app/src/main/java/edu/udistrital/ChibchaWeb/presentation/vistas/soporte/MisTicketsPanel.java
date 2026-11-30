@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Ticket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioSoporte;
@@ -22,7 +23,7 @@ import java.awt.CardLayout;
 
 /** Seguimiento de los tickets generados por el cliente autenticado. */
 public class MisTicketsPanel extends Vista {
-    private final ServicioSoporte servicio = new ServicioSoporte();
+    private final PuertoConsultarTickets servicio;
     private final ModeloTabla<Ticket> modelo = DetalleTicket.modelo();
     private final JTable tabla = Componentes.tabla(modelo);
     private final PanelDetalle detalle = new PanelDetalle(2);
@@ -31,6 +32,7 @@ public class MisTicketsPanel extends Vista {
 
     public MisTicketsPanel(Navegador nav) {
         super(nav, "Mis tickets", "Estado, nivel de servicio y solución de los tickets que ha reportado.", Rutas.SOPORTE);
+        this.servicio = nav.servicios().consultarTickets();
         getEncabezado().agregarAccion(new Boton("Generar ticket", Boton.Variante.PRIMARIO, e -> nav.ir(Rutas.TCK_GENERAR)));
         PanelTarjeta lista = new PanelTarjeta(new BorderLayout());
         lista.add(Componentes.envolverTabla(tabla), BorderLayout.CENTER);

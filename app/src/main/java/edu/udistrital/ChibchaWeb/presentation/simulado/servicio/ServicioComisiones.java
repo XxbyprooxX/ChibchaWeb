@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.math.BigDecimal;
@@ -12,7 +14,7 @@ import java.util.stream.Collectors;
 /** DIST-005 Generar cheque, DIST-006 Calcular comisión y DIST-007 Clasificar distribuidor.
  * <p>Fuera de alcance (contrato_casos_de_uso.pdf, cláusula segunda: DIST-005, DIST-006, DIST-007). Se conserva sin cambios con su servicio simulado (ADR-003).
  */
-public class ServicioComisiones {
+public class ServicioComisiones implements PuertoComisiones {
     public static final class DetalleComision {
         public final Distribuidor distribuidor;
         public final CategoriaDistribuidor categoria;

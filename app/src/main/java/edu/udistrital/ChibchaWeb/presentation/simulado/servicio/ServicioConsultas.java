@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.util.List;
@@ -12,7 +14,7 @@ import java.util.stream.Stream;
  * CONS-002/003/004 con el control de acceso del ProxyAutorizacionConsultas:
  * cada rol solo ve lo que le corresponde (los clientes, distribuidores y empleados ven su propia información).
  */
-public class ServicioConsultas {
+public class ServicioConsultas implements PuertoConsultas {
     public enum Criterio {
         TODOS("Todos"), IDENTIFICACION("Cédula / NIT"), USUARIO("Usuario / Nickname"),
         CORREO("Correo"), TELEFONO("Teléfono"), NOMBRE("Nombre");

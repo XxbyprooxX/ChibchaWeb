@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoTicket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.NivelSoporte;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Ticket;
@@ -40,7 +41,7 @@ import java.util.List;
  * Limpiar → lista de tickets → detalle con opciones Escalar Ticket (TCK-004) y Resolver Ticket (TCK-005).
  */
 public class ConsultarTicketsPanel extends Vista {
-    private final ServicioSoporte servicio = new ServicioSoporte();
+    private final PuertoConsultarTickets servicio;
     private final CampoTexto id = new CampoTexto("TCK-00000", 10);
     private final JComboBox<Object> estado;
     private final JComboBox<Object> nivel;
@@ -59,11 +60,12 @@ public class ConsultarTicketsPanel extends Vista {
 
     public ConsultarTicketsPanel(Navegador nav) {
         super(nav, "Consultar tickets", "TCK-003 · Consulta diaria de los tickets generados (RF-25).", Rutas.SOPORTE);
+        this.servicio = nav.servicios().consultarTickets();
         Object[] estados = new Object[EstadoTicket.values().length + 1];
         estados[0] = "Todos los estados";
         System.arraycopy(EstadoTicket.values(), 0, estados, 1, EstadoTicket.values().length);
         estado = Componentes.combo(estados);
-        List<NivelSoporte> ns = AlmacenDatos.get().niveles;
+        List<NivelSoporte> ns = nav.servicios().catalogos().niveles();
         Object[] niveles = new Object[ns.size() + 1];
         niveles[0] = "Todos los niveles";
         for (int i = 0; i < ns.size(); i++) niveles[i + 1] = ns.get(i);
@@ -202,10 +204,10 @@ public class ConsultarTicketsPanel extends Vista {
 
     private void escalar() {
         if (seleccionado == null) return;
-        NivelSoporte n = EscalarTicketDialog.elegir(this, seleccionado);
+        NivelSoporte n = EscalarTicketDialog.elegir(this, seleccionado, nav.servicios().catalogos());
         if (n == null) return;
         try {
-            servicio.escalar(seleccionado, n);
+            nav.servicios().escalarTicket().escalar(seleccionado, n);
             Mensajes.exito(this, "Ticket escalado", "El ticket " + seleccionado.getCodigo() + " fue escalado a "
                     + n.getNombre() + ".");
             buscar(false);
@@ -218,7 +220,7 @@ public class ConsultarTicketsPanel extends Vista {
 
     private void resolver() {
         if (seleccionado == null) return;
-        if (ResolverTicketDialog.resolver(this, seleccionado)) {
+        if (ResolverTicketDialog.resolver(this, seleccionado, nav.servicios().resolverTicket())) {
             Mensajes.exito(this, "Ticket actualizado", "El ticket " + seleccionado.getCodigo() + " quedó en estado "
                     + seleccionado.getEstado().getEtiqueta() + ".");
             buscar(false);

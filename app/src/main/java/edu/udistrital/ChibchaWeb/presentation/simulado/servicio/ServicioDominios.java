@@ -1,5 +1,7 @@
 package edu.udistrital.ChibchaWeb.presentation.simulado.servicio;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
+
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.*;
 
 import java.time.LocalDate;
@@ -10,7 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** DOM-002 Solicitar registro (XML al registrador externo) y DOM-003 Transferir dominio existente. */
-public class ServicioDominios {
+public class ServicioDominios implements PuertoSolicitudesDominio, PuertoSolicitarRegistroDominio, PuertoTransferirDominio {
     private static final Pattern URL = Pattern.compile("^(www\\.)?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z]{2,})+$");
     private final AlmacenDatos almacen = AlmacenDatos.get();
 

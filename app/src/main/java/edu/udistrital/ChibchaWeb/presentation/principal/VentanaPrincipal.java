@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.principal;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Sesion;
 import edu.udistrital.ChibchaWeb.presentation.tema.Tema;
 
@@ -19,11 +20,13 @@ public class VentanaPrincipal extends JFrame {
 
     private final CardLayout raiz = new CardLayout();
     private final JPanel contenedor = new JPanel(raiz);
+    private final ServiciosPresentacion servicios;
     private final PanelAcceso panelAcceso;
     private PanelAplicacion panelAplicacion;
 
-    public VentanaPrincipal() {
+    public VentanaPrincipal(ServiciosPresentacion servicios) {
         super("ChibchaWeb · Sistema de Gestión de Hosting");
+        this.servicios = servicios;
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1180, 760));
         setSize(1366, 860);
@@ -33,6 +36,11 @@ public class VentanaPrincipal extends JFrame {
         contenedor.add(panelAcceso, TARJETA_ACCESO);
         setContentPane(contenedor);
         mostrarAcceso();
+    }
+
+    /** Puertos que reciben las pantallas; los crea el composition root (ADR-003). */
+    public ServiciosPresentacion servicios() {
+        return servicios;
     }
 
     /** ACC-001: carga la interfaz de arranque; si hay sesión activa abre directamente la ventana principal. */

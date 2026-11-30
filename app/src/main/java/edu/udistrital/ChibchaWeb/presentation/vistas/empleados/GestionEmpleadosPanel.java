@@ -41,8 +41,8 @@ public class GestionEmpleadosPanel extends Vista {
         metricas.removeAll();
         Color[] colores = {Tema.PRIMARIO, Tema.ACENTO, Tema.EXITO};
         int i = 0;
-        for (AreaEmpleado a : AlmacenDatos.get().areas) {
-            long n = AlmacenDatos.get().empleados.stream().filter(e -> e.getArea() == a).count();
+        for (AreaEmpleado a : nav.servicios().catalogos().areas()) {
+            long n = nav.servicios().resumen().empleados().stream().filter(e -> e.getArea() == a).count();
             metricas.add(new TarjetaMetrica(a.getNombre(), String.valueOf(n), "empleado(s) · rol "
                     + a.getRolAsociado().getEtiqueta(), colores[i++ % colores.length]));
         }

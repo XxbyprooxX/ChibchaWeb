@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.acceso;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionRed;
@@ -33,7 +34,7 @@ public class RecuperarContrasenaPanel extends MarcoAcceso {
     private static final String PASO_NUEVA = "nueva";
 
     private final PanelAcceso acceso;
-    private final ServicioAutenticacion servicio = new ServicioAutenticacion();
+    private final PuertoRecuperarContrasena servicio;
     private final CardLayout pasos = new CardLayout();
     private final JPanel contenedor = new JPanel(pasos);
     private final JLabel[] indicadores = new JLabel[3];
@@ -46,6 +47,7 @@ public class RecuperarContrasenaPanel extends MarcoAcceso {
     public RecuperarContrasenaPanel(PanelAcceso acceso) {
         super("ACC-003 · RECUPERAR CONTRASEÑA", "Recupere el acceso a su cuenta",
                 "Le enviaremos un enlace al correo registrado para definir una nueva contraseña.", 480);
+        this.servicio = acceso.servicios().recuperarContrasena();
         this.acceso = acceso;
         contenedor.setOpaque(false);
         contenedor.add(pasoSolicitar(), PASO_SOLICITAR);

@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.pagos;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cargo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Pagador;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.TarjetaCredito;
@@ -32,7 +33,7 @@ import java.math.BigDecimal;
  * distribuidor, razón o motivo del cobro y monto total a pagar.
  */
 public class FormularioCobroDialog extends JDialog {
-    private final ServicioPagos servicio = new ServicioPagos();
+    private final PuertoCargarPago servicio;
     private final Pagador pagador;
     private final CampoTexto cobrador = new CampoTexto("Nombre del cobrador");
     private final CampoTexto idPagador = new CampoTexto("");
@@ -42,9 +43,10 @@ public class FormularioCobroDialog extends JDialog {
     private final JLabel cupo = new JLabel(" ");
     private Cargo resultado;
 
-    private FormularioCobroDialog(Component padre, Pagador pagador) {
+    private FormularioCobroDialog(Component padre, Pagador pagador, PuertoCargarPago servicio) {
         super(Componentes.ventanaDe(padre), "Formulario de cobro",
                 ModalityType.APPLICATION_MODAL);
+        this.servicio = servicio;
         this.pagador = pagador;
         tarjeta = Componentes.combo(pagador.getTarjetas().toArray(new TarjetaCredito[0]));
         JPanel raiz = new JPanel(new BorderLayout(0, 14));
@@ -86,8 +88,8 @@ public class FormularioCobroDialog extends JDialog {
     }
 
     /** Abre el formulario y devuelve el cargo registrado (aprobado o rechazado) o null si se canceló. */
-    public static Cargo abrir(Component padre, Pagador pagador) {
-        FormularioCobroDialog d = new FormularioCobroDialog(padre, pagador);
+    public static Cargo abrir(Component padre, Pagador pagador, PuertoCargarPago servicio) {
+        FormularioCobroDialog d = new FormularioCobroDialog(padre, pagador, servicio);
         d.setVisible(true);
         return d.resultado;
     }

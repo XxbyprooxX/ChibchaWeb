@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.principal;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.presentation.tema.Tema;
 import edu.udistrital.ChibchaWeb.presentation.vistas.acceso.CrearPerfilPanel;
 import edu.udistrital.ChibchaWeb.presentation.vistas.acceso.IniciarSesionPanel;
@@ -67,6 +68,11 @@ public class PanelAcceso extends JPanel {
         login.alMostrar();
         registro.alMostrar();
         recuperar.alMostrar();
+    }
+
+    /** Puertos que usan las pantallas de acceso (ADR-003). */
+    public ServiciosPresentacion servicios() {
+        return ventana.servicios();
     }
 
     public VentanaPrincipal getVentana() {

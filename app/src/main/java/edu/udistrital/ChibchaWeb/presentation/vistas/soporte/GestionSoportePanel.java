@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.presentation.vistas.soporte;
 
+import edu.udistrital.ChibchaWeb.presentation.puertos.*;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoTicket;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.NivelSoporte;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
@@ -51,15 +52,16 @@ public class GestionSoportePanel extends Vista {
     @Override
     public void alMostrar() {
         metricas.removeAll();
-        AlmacenDatos a = AlmacenDatos.get();
+        PuertoResumen a = nav.servicios().resumen();
+        PuertoCatalogos catalogos = nav.servicios().catalogos();
         boolean cliente = Sesion.rol() == Rol.CLIENTE;
-        long pendientes = a.tickets.stream().filter(t -> (!cliente || t.getReportante() == Sesion.persona())
+        long pendientes = a.tickets().stream().filter(t -> (!cliente || t.getReportante() == Sesion.persona())
                 && t.getEstado() == EstadoTicket.PENDIENTE).count();
         metricas.add(new TarjetaMetrica("Pendientes", String.valueOf(pendientes), cliente ? "sus tickets abiertos"
                 : "por atender", Tema.ERROR));
         Color[] colores = {Tema.INFO, Tema.ACENTO, Tema.PRIMARIO};
-        for (NivelSoporte n : a.niveles) {
-            long c = a.tickets.stream().filter(t -> (!cliente || t.getReportante() == Sesion.persona())
+        for (NivelSoporte n : catalogos.niveles()) {
+            long c = a.tickets().stream().filter(t -> (!cliente || t.getReportante() == Sesion.persona())
                     && t.getNivelActual() == n).count();
             metricas.add(new TarjetaMetrica(n.getNombre(), String.valueOf(c), n.getDescripcion(),
                     colores[n.getNumero() - 1]));

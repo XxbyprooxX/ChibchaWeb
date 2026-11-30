@@ -59,7 +59,7 @@ public class GestionClientePanel extends Vista {
                     .dato("Paquete", c.getPlan() == null ? "—" : c.getPlan().getNombre())
                     .dato("Plan de pago", c.getPeriodoPago() == null ? "—" : c.getPeriodoPago().getNombre())
                     .dato("Tarjeta", c.getTarjetaPredeterminada() == null ? "—" : c.getTarjetaPredeterminada().toString());
-            boolean pendiente = AlmacenDatos.get().solicitudesEliminacion.stream()
+            boolean pendiente = nav.servicios().resumen().solicitudesEliminacion().stream()
                     .anyMatch(s -> s.getSolicitante() == c && s.getEstado() == EstadoSolicitudEliminacion.PENDIENTE);
             resumen.dato("Estado del perfil", pendiente
                     ? new Insignia("Eliminación pendiente", Insignia.Tono.ADVERTENCIA)

@@ -47,11 +47,12 @@ import java.awt.BorderLayout;
  * todas las vistas a las que el rol actual tiene acceso.
  */
 public class PanelAplicacion extends JPanel {
-    private final Navegador nav = new Navegador();
+    private final Navegador nav;
     private final VentanaPrincipal ventana;
 
     public PanelAplicacion(VentanaPrincipal ventana) {
         super(new BorderLayout());
+        this.nav = new Navegador(ventana.servicios());
         this.ventana = ventana;
         setBackground(Tema.FONDO);
         registrarVistas();
