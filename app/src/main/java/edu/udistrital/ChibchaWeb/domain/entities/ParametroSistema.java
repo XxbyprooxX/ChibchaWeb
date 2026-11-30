@@ -18,6 +18,8 @@ public class ParametroSistema extends CatalogoBase {
     public static final String MAX_INTENTOS_CODIGO = "MAX_INTENTOS_CODIGO";
     /** Minutos de vigencia de un token de seguridad (ACC-003, ACC-006). */
     public static final String VIGENCIA_TOKEN_MINUTOS = "VIGENCIA_TOKEN_MINUTOS";
+    /** Código del Rol que recibe la cuenta de un cliente nuevo (ACC-004, {@code ServicioPerfilCliente.crearPerfil}). */
+    public static final String ROL_CLIENTE = "ROL_CLIENTE";
 
     private final String valor;
 

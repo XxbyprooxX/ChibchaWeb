@@ -144,11 +144,12 @@ public final class RepositoriosAlmacenGui {
     private static final int VIGENCIA_CODIGO_GUI_MINUTOS = 10;
 
     /** Umbrales de la empresa con los valores de la GUI presentada (ACC-002 y ACC-006). */
-    private static final java.util.Map<String, String> PARAMETROS_GUI = java.util.Map.of(
+    static final java.util.Map<String, String> PARAMETROS_GUI = java.util.Map.of(
             ParametroSistema.MAX_INTENTOS_SESION, String.valueOf(ServicioAutenticacion.MAX_INTENTOS),
             ParametroSistema.MAX_ENVIOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_ENVIOS),
             ParametroSistema.MAX_INTENTOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_INTENTOS),
-            ParametroSistema.VIGENCIA_TOKEN_MINUTOS, String.valueOf(VIGENCIA_CODIGO_GUI_MINUTOS));
+            ParametroSistema.VIGENCIA_TOKEN_MINUTOS, String.valueOf(VIGENCIA_CODIGO_GUI_MINUTOS),
+            ParametroSistema.ROL_CLIENTE, edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol.CLIENTE.name());
 
     /** Parámetros de la empresa; el máximo de intentos es el mismo de la GUI heredada. */
     public IRepositorioParametros parametros() {
@@ -162,7 +163,7 @@ public final class RepositoriosAlmacenGui {
     }
 
     /** Caso de uso "Gestionar ..." que agrupa cada módulo (casoDeUsoGestion del modelo). */
-    private static final Map<Modulo, String> GESTION = Map.of(Modulo.CLIENTES, "CLI-001", Modulo.EMPLEADOS, "EMP-001",
+    static final Map<Modulo, String> GESTION = Map.of(Modulo.CLIENTES, "CLI-001", Modulo.EMPLEADOS, "EMP-001",
             Modulo.DISTRIBUIDORES, "DIST-001", Modulo.CONSULTAS, "CONS-001", Modulo.PAGOS, "PAG-001",
             Modulo.DOMINIOS, "DOM-001", Modulo.SOPORTE, "TCK-001", Modulo.MIGRACION, "MIG-001");
 

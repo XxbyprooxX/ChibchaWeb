@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/transicion/RepositoriosAlmacenGui.java": {
-    "mtime": 1796062528.9896758,
-    "seen": 1796062580.8509955,
-    "ast_hash": "04cfe5503bfc64716497f3c5c3818ae2",
+    "mtime": 1796077265.2767308,
+    "seen": 1796077373.1294057,
+    "ast_hash": "f00711294668564ff90c8cfb3a9bfc3f",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/ArquitecturaCapasTest.java": {
@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/domain/entities/ParametroSistema.java": {
-    "mtime": 1796062055.502278,
-    "seen": 1796062580.8506382,
-    "ast_hash": "b8d8c9281ded1e882a9e6d7a0562b069",
+    "mtime": 1796077265.2751935,
+    "seen": 1796077373.129073,
+    "ast_hash": "03597cef88661d2ede7f00bc84e1e9cf",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/domain/entities/Permiso.java": {
@@ -3057,6 +3057,24 @@
     "mtime": 1796062564.2934952,
     "seen": 1796062580.851153,
     "ast_hash": "271c06ebaefca795753fb1a0f83d8940",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/transicion/DatosInicialesDesdeGui.java": {
+    "mtime": 1796077323.1101408,
+    "seen": 1796077373.1294038,
+    "ast_hash": "84b91b6c87f3837553565c5048c2c07d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/integration/DatosInicialesDesdeGuiTest.java": {
+    "mtime": 1796077256.30259,
+    "seen": 1796077373.1294217,
+    "ast_hash": "65e40063bd21fc5dde900f41d01a9c8f",
+    "semantic_hash": ""
+  },
+  "docs/planes/plan-cu-acc-004.md": {
+    "mtime": 1796062975.2525346,
+    "seen": 1796077373.1295645,
+    "ast_hash": "a7b1ae7369c8111f60937bc734745cd8",
     "semantic_hash": ""
   }
 }
