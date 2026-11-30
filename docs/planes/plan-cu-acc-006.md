@@ -1,6 +1,6 @@
 # Plan CU-ACC-006 Realizar Autenticación en Dos Pasos
 
-- **Estado:** propuesto el 2026-11-30, pendiente de aprobación. Siguiente CU según `docs/plan-migracion-gui.md`
+- **Estado:** aprobado el 2026-11-30 con P1 = A, P2 = a y P3 = i (el usuario dejó P3 a mi criterio). Implementado; ver `docs/trazabilidad/CU-ACC-006.md`. Siguiente CU según `docs/plan-migracion-gui.md`
   (fase 4, grupo 1: ACC-002 → **ACC-006** → ACC-004 → ACC-003 → ACC-001).
 - **Trazabilidad (ADR-006):** ACC-006 es uno de los 4 CU con DS, así que su cadena es **CU → DA → DS → código →
   test** y el código debe coincidir con DS-ACC-006 o con su especificación v16 (`docs/modelo-v16/`).

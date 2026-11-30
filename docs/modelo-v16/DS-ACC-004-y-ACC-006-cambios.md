@@ -16,6 +16,8 @@ Las líneas de vida `ServicioPerfiles` y `ValidadorDatos` salen del DS-ACC-004; 
 
 ## DS-ACC-006 Realizar Autenticación en Dos Pasos (`VerificacionCorreoDialog`)
 
+> **Reemplazado** por la especificación completa [DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md](DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md) (ACC-006 ya migrado). Se conserva como historia de la fase 2.
+
 | # v15 | Mensaje v15 | Mensaje v16 (código actual) | Motivo |
 |---|---|---|---|
 | 1 | `crearPerfilPanel → VerificacionCorreoDialog: verificar(padre, correo)` | `verificar(padre, correo, servicio : PuertoVerificacionCorreo)` | D11 |

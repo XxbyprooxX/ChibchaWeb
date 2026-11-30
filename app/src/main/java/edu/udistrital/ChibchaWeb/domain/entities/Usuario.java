@@ -4,7 +4,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -14,7 +16,9 @@ import java.util.regex.Pattern;
  * intentos). No navega hacia Persona. RNF-07: la contraseña nunca se guarda en claro; el hash es
  * SHA-256(sal + credencial), el modelo básico aprobado por el equipo.
  *
- * @trace dominio:Usuario CU-ACC-002 CU-ACC-005
+ * Compone sus tokens de seguridad ({@link TokenSeguridad}, ACC-006).
+ *
+ * @trace dominio:Usuario CU-ACC-002 CU-ACC-005 CU-ACC-006
  */
 public class Usuario extends EntidadBase {
     public static final String MENSAJE_USUARIO =
@@ -33,6 +37,7 @@ public class Usuario extends EntidadBase {
     private EstadoCuenta estadoCuenta;
     private int intentosFallidos;
     private LocalDateTime fechaUltimoAcceso;
+    private final List<TokenSeguridad> tokens = new ArrayList<>();
 
     /** Cuenta candidata de un formulario de perfil (ACC-005): aún sin credencial guardada ni rol. */
     public Usuario(Long id, String nombreUsuario) {
@@ -103,6 +108,36 @@ public class Usuario extends EntidadBase {
     public void registrarAcceso(LocalDateTime fecha) {
         reiniciarIntentos();
         fechaUltimoAcceso = Objects.requireNonNull(fecha, "fecha");
+    }
+
+    /** Correo verificado (ACC-006): la cuenta queda ACTIVA. */
+    public void activar() {
+        estadoCuenta = EstadoCuenta.ACTIVA;
+    }
+
+    /**
+     * Crea un token propio de la cuenta. Si ya hay uno vigente del mismo tipo, le asigna el código nuevo y conserva sus
+     * envíos e intentos (reenvío de ACC-006): la cuenta tiene un solo token en curso por tipo.
+     */
+    public TokenSeguridad emitirToken(TipoToken tipo, String codigoHash, LocalDateTime emision, int vigenciaMinutos) {
+        removerTokensVencidos(emision);
+        Optional<TokenSeguridad> vigente = buscarTokenVigente(tipo, emision);
+        if (vigente.isPresent()) {
+            vigente.get().renovarCodigo(codigoHash, emision, vigenciaMinutos);
+            return vigente.get();
+        }
+        TokenSeguridad nuevo = new TokenSeguridad(null, tipo, codigoHash, emision, vigenciaMinutos);
+        tokens.add(nuevo);
+        return nuevo;
+    }
+
+    public Optional<TokenSeguridad> buscarTokenVigente(TipoToken tipo, LocalDateTime fecha) {
+        return tokens.stream().filter(t -> t.esDeTipo(tipo) && t.estaVigente(fecha)).findFirst();
+    }
+
+    /** Quita de la composición los tokens vencidos o usados a la fecha. */
+    public void removerTokensVencidos(LocalDateTime fecha) {
+        tokens.removeIf(t -> !t.estaVigente(fecha));
     }
 
     public static boolean esNombreUsuarioValido(String nombreUsuario) {

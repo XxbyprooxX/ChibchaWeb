@@ -98,8 +98,10 @@ public class VerificacionCorreoDialog extends JDialog {
             actualizarEstado();
             return true;
         } catch (ExcepcionNegocio ex) {
+            // @trace CU-ACC-006/FE-2: DA-ACC-006 14 → 21 «Aceptar» → 15 «Cerrar ventana (correo no verificado)».
             Mensajes.advertencia(this, "Límite de envíos alcanzado", ex.getMessage());
-            return true;
+            dispose();
+            return false;
         } catch (ExcepcionRed ex) {
             Mensajes.errorRed(this, ex.getMessage());
             dispose();

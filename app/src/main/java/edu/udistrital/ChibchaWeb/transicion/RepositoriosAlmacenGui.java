@@ -31,6 +31,7 @@ import edu.udistrital.ChibchaWeb.presentation.navegacion.Rutas;
 import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Modulo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioAutenticacion;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioVerificacionCorreo;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -139,12 +140,20 @@ public final class RepositoriosAlmacenGui {
         };
     }
 
+    /** Vigencia del código que anunciaba la GUI presentada ("Vence en 10 minutos"). */
+    private static final int VIGENCIA_CODIGO_GUI_MINUTOS = 10;
+
+    /** Umbrales de la empresa con los valores de la GUI presentada (ACC-002 y ACC-006). */
+    private static final java.util.Map<String, String> PARAMETROS_GUI = java.util.Map.of(
+            ParametroSistema.MAX_INTENTOS_SESION, String.valueOf(ServicioAutenticacion.MAX_INTENTOS),
+            ParametroSistema.MAX_ENVIOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_ENVIOS),
+            ParametroSistema.MAX_INTENTOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_INTENTOS),
+            ParametroSistema.VIGENCIA_TOKEN_MINUTOS, String.valueOf(VIGENCIA_CODIGO_GUI_MINUTOS));
+
     /** Parámetros de la empresa; el máximo de intentos es el mismo de la GUI heredada. */
     public IRepositorioParametros parametros() {
-        return codigo -> conectado(() -> ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
-                ? Optional.of(new ParametroSistema(null, codigo, "Máximo de intentos de inicio de sesión",
-                String.valueOf(ServicioAutenticacion.MAX_INTENTOS)))
-                : Optional.empty());
+        return codigo -> conectado(() -> Optional.ofNullable(PARAMETROS_GUI.get(codigo))
+                .map(valor -> new ParametroSistema(null, codigo, codigo, valor)));
     }
 
     /** Cuenta exacta por nombre de usuario (el modelo busca por Usuario/Nickname, no por correo). */

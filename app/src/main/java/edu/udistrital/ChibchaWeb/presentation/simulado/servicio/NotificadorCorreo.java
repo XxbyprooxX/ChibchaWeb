@@ -13,7 +13,7 @@ public final class NotificadorCorreo {
         public final String asunto;
         public final String cuerpo;
 
-        CorreoEnviado(String destinatario, String asunto, String cuerpo) {
+        public CorreoEnviado(String destinatario, String asunto, String cuerpo) {
             this.fecha = LocalDateTime.now();
             this.destinatario = destinatario;
             this.asunto = asunto;

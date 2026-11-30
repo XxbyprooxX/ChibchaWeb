@@ -121,7 +121,6 @@ public class IniciarSesion {
     }
 
     private int maximoIntentos() {
-        return parametros.buscarPorCodigo(ParametroSistema.MAX_INTENTOS_SESION).map(ParametroSistema::comoEntero)
-                .orElseThrow(() -> new CatalogoIncompleto("Falta el parámetro " + ParametroSistema.MAX_INTENTOS_SESION + "."));
+        return LectorParametros.entero(parametros, ParametroSistema.MAX_INTENTOS_SESION);
     }
 }

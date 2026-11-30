@@ -43,7 +43,7 @@ extensión «Iniciar sesión» de ACC-001, «extend»). La parte de la GUI (mens
 | 11 | iniciarSesion → cuenta | `estadoCuenta() : EstadoCuenta` | — |
 | 12 | iniciarSesion → iniciarSesion | `rechazoPorEstado(estado)`: `rechazo(CUENTA_BLOQUEADA \| CUENTA_INACTIVA \| CUENTA_NO_VERIFICADA, mensaje)` | `break [estado != ACTIVA]` **FE-1** (`alt` BLOQUEADA / INACTIVA / PENDIENTE_VERIFICACION) |
 | 13 | iniciarSesion → cuenta | `verificarCredencial(credencial) : boolean` (SHA-256(sal + credencial), RNF-07) | — |
-| 14 | iniciarSesion → parametros | `buscarPorCodigo(ParametroSistema.MAX_INTENTOS_SESION) : Optional<ParametroSistema>` → `comoEntero()` (sin parámetro: `throw CatalogoIncompleto`) | `break [!verificarCredencial]` **FE-1** cubre 14–17 |
+| 14 | iniciarSesion → parametros | `buscarPorCodigo(ParametroSistema.MAX_INTENTOS_SESION) : Optional<ParametroSistema>` → `comoEntero()` vía `LectorParametros.entero` (sin parámetro: `throw CatalogoIncompleto`) | `break [!verificarCredencial]` **FE-1** cubre 14–17 |
 | 15 | iniciarSesion → cuenta | `registrarIntentoFallido()`; `superaMaximoIntentos(maximo) : boolean` | — |
 | 16 | iniciarSesion → cuenta | `bloquear()` | `opt [llegoAlMaximo]` |
 | 17 | iniciarSesion → usuarios | `guardar(cuenta)`; retorno `rechazo(CUENTA_BLOQUEADA, "Se superó el número máximo de intentos…")` o `rechazo(CREDENCIALES_INVALIDAS, "… Intentos restantes: " + cuenta.intentosRestantes(maximo))` | `alt [llegoAlMaximo] / [else]` |

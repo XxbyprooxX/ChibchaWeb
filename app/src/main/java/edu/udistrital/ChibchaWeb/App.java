@@ -1,12 +1,19 @@
 package edu.udistrital.ChibchaWeb;
 
+import edu.udistrital.ChibchaWeb.application.usecases.EnviarCodigoVerificacion;
 import edu.udistrital.ChibchaWeb.application.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.application.usecases.VerificarCodigo;
+import edu.udistrital.ChibchaWeb.infrastructure.external.BandejaCorreoSimulada;
+import edu.udistrital.ChibchaWeb.infrastructure.external.GeneradorCodigoAleatorio;
 import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
 import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.infrastructure.external.PasarelaPagoSimulada;
 import edu.udistrital.ChibchaWeb.infrastructure.external.RelojDelSistema;
 import edu.udistrital.ChibchaWeb.presentation.controllers.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.presentation.controllers.ServiciosConCasosDeUso;
+import edu.udistrital.ChibchaWeb.presentation.controllers.VerificacionCorreoControlador;
+import edu.udistrital.ChibchaWeb.presentation.puertos.PuertoBandejaCorreo;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.NotificadorCorreo;
 import edu.udistrital.ChibchaWeb.presentation.controllers.ValidarDatosControlador;
 import edu.udistrital.ChibchaWeb.presentation.principal.VentanaPrincipal;
 import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
@@ -47,7 +54,15 @@ public final class App {
                 repositorios.usuarios(), verificarTarjeta);
         IniciarSesion iniciarSesion = new IniciarSesion(repositorios.usuarios(), repositorios.personas(),
                 repositorios.parametros(), new RelojDelSistema());
+        BandejaCorreoSimulada correo = new BandejaCorreoSimulada();
+        EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(repositorios.parametros(),
+                new RelojDelSistema(), new GeneradorCodigoAleatorio(), correo);
+        VerificarCodigo verificarCodigo = new VerificarCodigo(repositorios.parametros(), new RelojDelSistema());
+        PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario)
+                .map(c -> new NotificadorCorreo.CorreoEnviado(c.destinatario(), c.asunto(), c.cuerpo()))
+                .orElseThrow(() -> new IllegalStateException("No hay correo enviado a " + destinatario));
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarDatos),
-                new IniciarSesionControlador(iniciarSesion, new SesionSimulada()));
+                new IniciarSesionControlador(iniciarSesion, new SesionSimulada()),
+                destino -> new VerificacionCorreoControlador(enviarCodigo, verificarCodigo, bandeja, destino));
     }
 }

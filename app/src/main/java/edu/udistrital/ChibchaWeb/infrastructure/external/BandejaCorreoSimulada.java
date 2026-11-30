@@ -1,0 +1,45 @@
+package edu.udistrital.ChibchaWeb.infrastructure.external;
+
+import edu.udistrital.ChibchaWeb.application.ports.ErrorRed;
+import edu.udistrital.ChibchaWeb.application.ports.INotificador;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Gateway de correo simulado (decisión P3 del plan de ACC-006): en lugar de enviar por SMTP, deja el correo en una
+ * bandeja en memoria que la pantalla de verificación muestra en la demostración. Para usar correo real basta otra
+ * implementación de {@link INotificador} en el composition root. La propiedad {@code chibchaweb.simularErrorRed}
+ * reproduce el evento «Error de red al enviar el correo», como en la GUI presentada.
+ *
+ * @trace CU-ACC-006 dominio:NotificadorCorreo
+ */
+public class BandejaCorreoSimulada implements INotificador {
+    static final String ASUNTO_CODIGO = "Código de verificación ChibchaWeb";
+    static final String MENSAJE_SIN_RED = "No fue posible contactar el servidor de correo.";
+
+    /** Correo que quedó en la bandeja simulada. */
+    public record CorreoSimulado(String destinatario, String asunto, String cuerpo) {
+    }
+
+    private final List<CorreoSimulado> bandeja = new ArrayList<>();
+
+    @Override
+    public void enviarCodigoVerificacion(String correo, String codigo) {
+        if (Boolean.getBoolean("chibchaweb.simularErrorRed")) {
+            throw new ErrorRed(MENSAJE_SIN_RED);
+        }
+        bandeja.add(new CorreoSimulado(correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + "."));
+    }
+
+    /** Último correo enviado a esa dirección (lo que la pantalla muestra como bandeja). */
+    public Optional<CorreoSimulado> ultimoPara(String correo) {
+        for (int i = bandeja.size() - 1; i >= 0; i--) {
+            if (bandeja.get(i).destinatario().equalsIgnoreCase(correo)) {
+                return Optional.of(bandeja.get(i));
+            }
+        }
+        return Optional.empty();
+    }
+}

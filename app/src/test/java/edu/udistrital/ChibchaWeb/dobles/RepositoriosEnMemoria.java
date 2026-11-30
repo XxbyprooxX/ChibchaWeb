@@ -65,6 +65,11 @@ public final class RepositoriosEnMemoria {
     private final List<Persona> personasGuardadas = new ArrayList<>();
     private final Map<String, Usuario> cuentas = new HashMap<>();
     private final Map<String, edu.udistrital.ChibchaWeb.domain.entities.Rol> roles = new HashMap<>();
+    /** Parámetros de la empresa con los valores de la GUI presentada. */
+    private static final java.util.Map<String, String> PARAMETROS = java.util.Map.of(
+            ParametroSistema.MAX_INTENTOS_SESION, "5", ParametroSistema.MAX_ENVIOS_CODIGO, "5",
+            ParametroSistema.MAX_INTENTOS_CODIGO, "3", ParametroSistema.VIGENCIA_TOKEN_MINUTOS, "10");
+
     private boolean sinConexion;
     private boolean fallaEnPersonas;
     private boolean sinParametros;
@@ -154,8 +159,8 @@ public final class RepositoriosEnMemoria {
     public IRepositorioParametros parametros() {
         return codigo -> {
             conectar();
-            return !sinParametros && ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
-                    ? Optional.of(new ParametroSistema(1L, codigo, "Máximo de intentos", "5")) : Optional.empty();
+            return sinParametros ? Optional.empty() : Optional.ofNullable(PARAMETROS.get(codigo))
+                    .map(valor -> new ParametroSistema(1L, codigo, codigo, valor));
         };
     }
 

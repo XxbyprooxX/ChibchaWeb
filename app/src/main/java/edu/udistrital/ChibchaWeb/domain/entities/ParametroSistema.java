@@ -12,6 +12,12 @@ import java.util.Objects;
 public class ParametroSistema extends CatalogoBase {
     /** Código del máximo de intentos fallidos de inicio de sesión (ACC-002). */
     public static final String MAX_INTENTOS_SESION = "MAX_INTENTOS_SESION";
+    /** Máximo de envíos del código de verificación del correo (ACC-006). */
+    public static final String MAX_ENVIOS_CODIGO = "MAX_ENVIOS_CODIGO";
+    /** Máximo de intentos fallidos del código de verificación (ACC-006, decisión P2; nuevo en la v16). */
+    public static final String MAX_INTENTOS_CODIGO = "MAX_INTENTOS_CODIGO";
+    /** Minutos de vigencia de un token de seguridad (ACC-003, ACC-006). */
+    public static final String VIGENCIA_TOKEN_MINUTOS = "VIGENCIA_TOKEN_MINUTOS";
 
     private final String valor;
 
