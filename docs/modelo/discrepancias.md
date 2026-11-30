@@ -8,12 +8,13 @@ Huecos o contradicciones encontrados en el modelo de EA. La sección automática
 |---|---|---|---|---|
 | 2026-11-29 | Todos los CU | Ningún CU tiene descripción, escenarios (FP/FA/FE) ni pre/postcondiciones en EA. Los flujos solo existen en los diagramas de actividades, y algunas condiciones en notas vinculadas («Condición: {…}»). | Decidir si el DA es la fuente oficial de los flujos (FP = camino feliz, FA/FE = ramas de cada decisión) o completar los escenarios en EA. Mientras tanto, los flujos de cada CU se derivan del DA al planificar y se confirman contigo. | abierta: pregunta al usuario |
 | 2026-11-29 | Convención de IDs | `CLAUDE.md` propone `CU-003`; el modelo usa códigos por módulo (`ACC-002`). | Usar `CU-<código>` (ADR-002). | resuelta (ADR-002) |
-| 2026-11-29 | CU-MIG-001..003 | Los CU de migración no tienen diagrama de actividades ni de secuencia. | Crear al menos el DA de MIG-002 y MIG-003 antes de implementarlos. | abierta |
 | 2026-11-29 | DS-* | Solo 4 CU (ACC-002, ACC-004, ACC-005, ACC-006) tienen diagrama de secuencia, que además se obtuvo del código de una GUI Swing previa (`chibchaweb-gui`) e incluye clases de interfaz (paneles, diálogos). | Usar los DS para el orden de colaboración entre application/domain/ports y tratar las clases de GUI como adaptadores de presentation. | abierta |
-| 2026-11-29 | CU-PAG-001 / RF-16 | RF-16 carga el pago de hosting a la tarjeta **del cliente**, pero PAG-001 solo tiene como actores a Distribuidor y Empleado; Cliente no está asociado. | Confirmar qué actor dispara PAG-002. | abierta: pregunta al usuario |
-| 2026-11-29 | RF-30 | Falta en la numeración (RF-29 → RF-31). | Confirmar si se eliminó. | abierta |
-| 2026-11-29 | RNF | El modelo no tiene requisitos no funcionales. | Definir los RNF que pida el curso (seguridad de contraseñas, tiempos de respuesta, etc.). | abierta |
+| 2026-11-29 | CU-PAG-001 / RF-16 | RF-16 carga el pago de hosting a la tarjeta del cliente, pero PAG-001 y PAG-002 solo tienen como actores a Distribuidor y Empleado. | El contrato (cláusula primera) asigna PAG-001 y PAG-002 a **Distribuidor y Empleado**; se implementan con esos actores. | resuelta (contrato) |
+| 2026-11-29 | RF-30 | Falta en la numeración (RF-29 → RF-31). Ya figura como duda 1 para el profesor en `Reglas_y_Decisiones_Modelado_Estructural.md` §10. | Esperar respuesta del profesor. | abierta |
+| 2026-11-29 | RNF | El .qea no tiene elementos RNF. Los 10 RNF vigentes (RNF-01…RNF-10) están en `Requerimientos_No_Funcionales.md` del paquete del proyecto (ERS 4.5, revisados con el profesor). | Usar ese documento como fuente de los RNF; copiarlo a `docs/` si se aprueba. | abierta |
 | 2026-11-29 | Codificación del .qea | El archivo mezcla texto UTF-8 y cp1252 (p. ej. «Contraseña»). | El script lo decodifica (UTF-8 con respaldo cp1252); sin acción en EA. | resuelta |
+| 2026-11-29 | Contrato vs. modelo | El contrato toma como referencia la v9 del modelo; el modelo vigente es la v15. En la v15, ACC-005 también lo incluyen DIST-002 y DIST-003, pero el contrato solo menciona ACC-004, CLI-002, EMP-002 y EMP-003 (pendiente 4 de `02_ESTADO_ACTUAL.md`). | Implementar las inclusiones de la v15, que son las del modelo vigente. | abierta |
+| 2026-11-29 | Fuera de alcance | Los hallazgos automáticos sobre DIST-005…007, DOM-003 y MIG-001…003 (p. ej. MIG sin DA) no aplican: esos CU están en la cláusula segunda del contrato. | Ignorarlos. | resuelta (contrato) |
 
 <!-- AUTO:INICIO (generado por ea_export.py; no editar entre estas marcas) -->
 

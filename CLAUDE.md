@@ -9,6 +9,7 @@
 
 - **Descripción:** Sistema de gestión de ChibchaWeb, empresa de hosting y registro de dominios: perfiles de clientes, distribuidores y empleados; cobro con tarjeta de crédito; solicitud de dominios a un registrador externo (XML); comisiones de distribuidores (Básico/Premium); tickets de soporte técnico por niveles, y migración del sistema anterior.
 - **Curso / contexto:** Proyecto de Ingeniería de Software.
+- **Alcance:** solo se implementan los **31 CU de la cláusula primera** de `contrato_casos_de_uso.pdf` (ACC-001…006, CLI-001…004, EMP-001…004, DIST-001…004, CONS-001…004, DOM-001, DOM-002, PAG-001, PAG-002 y TCK-001…005). DIST-005, DIST-006, DIST-007, DOM-003 y MIG-001…003 quedan fuera (cláusula segunda); ver `docs/trazabilidad.md`.
 - **Lenguaje y framework:** Java 25 (toolchain Gradle 25) + JPA/Hibernate ORM 7.4 sin Spring; build con Gradle 9.9.3 (wrapper); pruebas con JUnit Jupiter 6.
 - **Base de datos:** PostgreSQL 17 en Docker (contenedor `chibchaweb-db`, BD `chibchaweb`, puerto 5432).
 - **Idioma del código:** español. Los nombres del dominio se escriben **igual que en el modelo UML**.
