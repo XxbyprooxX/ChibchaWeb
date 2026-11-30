@@ -1,21 +1,27 @@
-{"type": "entity", "name": "ChibchaWeb", "entityType": "proyecto", "observations": ["Proyecto de Ingenieria de Software: sistema de hosting y registro de dominios (clientes, distribuidores, empleados, pagos, soporte tecnico, migracion).", "Modelo fuente: docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea (EA, solo lectura).", "Estado 2026-11-29: configuracion inicial; 38 CU exportados, todos en estado pendiente."]}
-{"type": "entity", "name": "Stack ChibchaWeb", "entityType": "stack", "observations": ["Java 25 (Temurin 25.0.3), toolchain Gradle 25.", "Gradle 9.9.3 via wrapper (gradlew.bat).", "JPA/Hibernate 7.4.17.Final sin Spring; driver PostgreSQL 42.7.15.", "PostgreSQL 17 en Docker: contenedor chibchaweb-db, BD chibchaweb, puerto 5432.", "Pruebas: JUnit Jupiter 6.0.1."]}
-{"type": "entity", "name": "Decision: arquitectura limpia", "entityType": "decision", "observations": ["Capas domain, application, infrastructure, presentation segun CLAUDE.md seccion 4; dependencias solo hacia domain.", "Composition root: edu.udistrital.ChibchaWeb.App.", "Un interactor por caso de uso en application.usecases.", "Registrada en docs/adr/ADR-001."]}
-{"type": "entity", "name": "Decision: IDs de casos de uso", "entityType": "decision", "observations": ["El modelo ya numera sus CU con codigos por modulo (ACC-002, TCK-001...).", "ID estable = prefijo CLAUDE.md + codigo del modelo: CU-ACC-002, DS-ACC-002, DA-ACC-002.", "Tests: cuAcc002_fp_..., cuAcc002_fa1_...", "Registrada en docs/adr/ADR-002."]}
-{"type": "entity", "name": "Usuario", "entityType": "actor", "observations": ["Actor base del sistema (en el modelo se especializa en los demas)."]}
-{"type": "entity", "name": "Cliente", "entityType": "actor", "observations": ["Gestiona su perfil, dominios y tickets de soporte."]}
-{"type": "entity", "name": "Distribuidor", "entityType": "actor", "observations": ["Revende dominios; recibe comision (Basico 10% / Premium 15%)."]}
-{"type": "entity", "name": "Administrador", "entityType": "actor", "observations": ["Gestiona empleados, distribuidores, consultas y migracion."]}
-{"type": "entity", "name": "Empleado", "entityType": "actor", "observations": ["Personal de ChibchaWeb; participa en pagos y consultas."]}
-{"type": "entity", "name": "Personal Soporte Tecnico", "entityType": "actor", "observations": ["Atiende, escala y resuelve tickets."]}
-{"type": "entity", "name": "Personal RR.HH.", "entityType": "actor", "observations": ["Gestiona perfiles de empleados y distribuidores."]}
-{"type": "relation", "from": "ChibchaWeb", "to": "Stack ChibchaWeb", "relationType": "usa"}
-{"type": "relation", "from": "ChibchaWeb", "to": "Decision: arquitectura limpia", "relationType": "aplica"}
-{"type": "relation", "from": "ChibchaWeb", "to": "Decision: IDs de casos de uso", "relationType": "aplica"}
-{"type": "relation", "from": "Usuario", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Cliente", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Distribuidor", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Administrador", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Empleado", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Personal Soporte Tecnico", "to": "ChibchaWeb", "relationType": "es actor de"}
-{"type": "relation", "from": "Personal RR.HH.", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type":"entity","name":"ChibchaWeb","entityType":"proyecto","observations":["Proyecto de Ingenieria de Software: sistema de hosting y registro de dominios (clientes, distribuidores, empleados, pagos, soporte tecnico, migracion).","Modelo fuente: docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea (EA, solo lectura).","Estado 2026-11-29: configuracion inicial; 38 CU exportados, todos en estado pendiente."]}
+{"type":"entity","name":"Stack ChibchaWeb","entityType":"stack","observations":["Java 25 (Temurin 25.0.3), toolchain Gradle 25.","Gradle 9.9.3 via wrapper (gradlew.bat).","JPA/Hibernate 7.4.17.Final sin Spring; driver PostgreSQL 42.7.15.","PostgreSQL 17 en Docker: contenedor chibchaweb-db, BD chibchaweb, puerto 5432.","Pruebas: JUnit Jupiter 6.0.1."]}
+{"type":"entity","name":"Decision: arquitectura limpia","entityType":"decision","observations":["Capas domain, application, infrastructure, presentation segun CLAUDE.md seccion 4; dependencias solo hacia domain.","Composition root: edu.udistrital.ChibchaWeb.App.","Un interactor por caso de uso en application.usecases.","Registrada en docs/adr/ADR-001."]}
+{"type":"entity","name":"Decision: IDs de casos de uso","entityType":"decision","observations":["El modelo ya numera sus CU con codigos por modulo (ACC-002, TCK-001...).","ID estable = prefijo CLAUDE.md + codigo del modelo: CU-ACC-002, DS-ACC-002, DA-ACC-002.","Tests: cuAcc002_fp_..., cuAcc002_fa1_...","Registrada en docs/adr/ADR-002."]}
+{"type":"entity","name":"Usuario","entityType":"actor","observations":["Actor base del sistema (en el modelo se especializa en los demas)."]}
+{"type":"entity","name":"Cliente","entityType":"actor","observations":["Gestiona su perfil, dominios y tickets de soporte."]}
+{"type":"entity","name":"Distribuidor","entityType":"actor","observations":["Revende dominios; recibe comision (Basico 10% / Premium 15%)."]}
+{"type":"entity","name":"Administrador","entityType":"actor","observations":["Gestiona empleados, distribuidores, consultas y migracion."]}
+{"type":"entity","name":"Empleado","entityType":"actor","observations":["Personal de ChibchaWeb; participa en pagos y consultas."]}
+{"type":"entity","name":"Personal Soporte Tecnico","entityType":"actor","observations":["Atiende, escala y resuelve tickets."]}
+{"type":"entity","name":"Personal RR.HH.","entityType":"actor","observations":["Gestiona perfiles de empleados y distribuidores."]}
+{"type":"entity","name":"Decision: alcance segun contrato","entityType":"decision","observations":["Fuente: contrato_casos_de_uso.pdf (firmado 1-nov-2026, modelo de referencia v9).","Se implementan solo 31 CU (clausula primera): ACC-001..006, CLI-001..004, EMP-001..004, DIST-001..004, CONS-001..004, DOM-001, DOM-002, PAG-001, PAG-002, TCK-001..005.","Fuera de alcance (clausula segunda): DIST-005, DIST-006, DIST-007, DOM-003, MIG-001, MIG-002, MIG-003.","PAG-001/PAG-002: actores Distribuidor y Empleado segun el contrato.","Las metricas (puntos de funcion IFPUG, VAF 1,07) se calculan solo con los CU del contrato."]}
+{"type":"entity","name":"Paquete ChibchaWEB_Proyecto.zip","entityType":"referencia","observations":["Paquete del equipo and-CL (29-nov-2026) en Downloads: modelo v15 e historico, contrato, revision del profesor RevHAD7, metricas, documento de diseno (v9), GUI Swing chibchaweb-gui y registros de chats.","Estado vigente: 02_ESTADO_ACTUAL.md y Reglas_y_Decisiones_Modelado_Estructural.md secciones 13 (v14) y 14 (v15).","RNF vigentes: RNF-01..RNF-10 en conocimiento/Requerimientos_No_Funcionales.md (no estan en el .qea). Destacan RNF-07 (hash con sal, tarjeta nunca completa) y RNF-08 (contingencia en archivo cifrado con Strategy de 4 algoritmos).","chibchaweb-gui: Java Swing, paquete co.chibchaweb, JDK 17, Maven, servicios simulados en memoria, hecho con el modelo de octubre; los 4 DS v15 salen de ese codigo.","Decisiones con el profesor: se mantiene <<persistent>>, sin getters/setters dibujados, persistencia JPA (sin Unit of Work/Data Mapper/Identity Map), patrones Composite, State, Template Method, Adapter, Iterator, Proxy de proteccion y Strategy."]}
+{"type":"entity","name":"Decision: reutilizar GUI Swing","entityType":"decision","observations":["El usuario decidio el 2026-11-29 reutilizar las pantallas de chibchaweb-gui tal como estan, porque asi se presentaron en el trabajo.","Se conservan apariencia y flujos; el codigo pasa a edu.udistrital.ChibchaWeb.presentation con Gradle y Java 25.","Los servicios simulados (AlmacenDatos en memoria) se reemplazan por interactores de application y JPA de la v15.","Registrada en docs/adr/ADR-003; plan por fases en docs/plan-migracion-gui.md (pendiente de aprobacion)."]}
+{"type":"relation","from":"ChibchaWeb","to":"Stack ChibchaWeb","relationType":"usa"}
+{"type":"relation","from":"ChibchaWeb","to":"Decision: arquitectura limpia","relationType":"aplica"}
+{"type":"relation","from":"ChibchaWeb","to":"Decision: IDs de casos de uso","relationType":"aplica"}
+{"type":"relation","from":"Usuario","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Cliente","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Distribuidor","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Administrador","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Empleado","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Personal Soporte Tecnico","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"Personal RR.HH.","to":"ChibchaWeb","relationType":"es actor de"}
+{"type":"relation","from":"ChibchaWeb","to":"Decision: alcance segun contrato","relationType":"aplica"}
+{"type":"relation","from":"ChibchaWeb","to":"Paquete ChibchaWEB_Proyecto.zip","relationType":"se documenta en"}
+{"type":"relation","from":"ChibchaWeb","to":"Decision: reutilizar GUI Swing","relationType":"aplica"}
