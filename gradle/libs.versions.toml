@@ -4,7 +4,11 @@
 [versions]
 guava = "33.7.2-jre"
 junit-jupiter = "6.0.1"
+hibernate = "7.4.17.Final"
+postgresql = "42.7.15"
 
 [libraries]
+hibernate-core = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }

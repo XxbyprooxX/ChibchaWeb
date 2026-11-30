@@ -1,0 +1,21 @@
+{"type": "entity", "name": "ChibchaWeb", "entityType": "proyecto", "observations": ["Proyecto de Ingenieria de Software: sistema de hosting y registro de dominios (clientes, distribuidores, empleados, pagos, soporte tecnico, migracion).", "Modelo fuente: docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea (EA, solo lectura).", "Estado 2026-11-29: configuracion inicial; 38 CU exportados, todos en estado pendiente."]}
+{"type": "entity", "name": "Stack ChibchaWeb", "entityType": "stack", "observations": ["Java 25 (Temurin 25.0.3), toolchain Gradle 25.", "Gradle 9.9.3 via wrapper (gradlew.bat).", "JPA/Hibernate 7.4.17.Final sin Spring; driver PostgreSQL 42.7.15.", "PostgreSQL 17 en Docker: contenedor chibchaweb-db, BD chibchaweb, puerto 5432.", "Pruebas: JUnit Jupiter 6.0.1."]}
+{"type": "entity", "name": "Decision: arquitectura limpia", "entityType": "decision", "observations": ["Capas domain, application, infrastructure, presentation segun CLAUDE.md seccion 4; dependencias solo hacia domain.", "Composition root: edu.udistrital.ChibchaWeb.App.", "Un interactor por caso de uso en application.usecases.", "Registrada en docs/adr/ADR-001."]}
+{"type": "entity", "name": "Decision: IDs de casos de uso", "entityType": "decision", "observations": ["El modelo ya numera sus CU con codigos por modulo (ACC-002, TCK-001...).", "ID estable = prefijo CLAUDE.md + codigo del modelo: CU-ACC-002, DS-ACC-002, DA-ACC-002.", "Tests: cuAcc002_fp_..., cuAcc002_fa1_...", "Registrada en docs/adr/ADR-002."]}
+{"type": "entity", "name": "Usuario", "entityType": "actor", "observations": ["Actor base del sistema (en el modelo se especializa en los demas)."]}
+{"type": "entity", "name": "Cliente", "entityType": "actor", "observations": ["Gestiona su perfil, dominios y tickets de soporte."]}
+{"type": "entity", "name": "Distribuidor", "entityType": "actor", "observations": ["Revende dominios; recibe comision (Basico 10% / Premium 15%)."]}
+{"type": "entity", "name": "Administrador", "entityType": "actor", "observations": ["Gestiona empleados, distribuidores, consultas y migracion."]}
+{"type": "entity", "name": "Empleado", "entityType": "actor", "observations": ["Personal de ChibchaWeb; participa en pagos y consultas."]}
+{"type": "entity", "name": "Personal Soporte Tecnico", "entityType": "actor", "observations": ["Atiende, escala y resuelve tickets."]}
+{"type": "entity", "name": "Personal RR.HH.", "entityType": "actor", "observations": ["Gestiona perfiles de empleados y distribuidores."]}
+{"type": "relation", "from": "ChibchaWeb", "to": "Stack ChibchaWeb", "relationType": "usa"}
+{"type": "relation", "from": "ChibchaWeb", "to": "Decision: arquitectura limpia", "relationType": "aplica"}
+{"type": "relation", "from": "ChibchaWeb", "to": "Decision: IDs de casos de uso", "relationType": "aplica"}
+{"type": "relation", "from": "Usuario", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Cliente", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Distribuidor", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Administrador", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Empleado", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Personal Soporte Tecnico", "to": "ChibchaWeb", "relationType": "es actor de"}
+{"type": "relation", "from": "Personal RR.HH.", "to": "ChibchaWeb", "relationType": "es actor de"}

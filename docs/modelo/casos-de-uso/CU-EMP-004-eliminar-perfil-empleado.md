@@ -1,0 +1,36 @@
+<!-- Generado por scripts/ea_export.py desde Nuevo_Modelado_and-CL_29_11_2026_v15.qea. NO EDITAR A MANO: se regenera desde el modelo. -->
+
+
+# CU-EMP-004 Eliminar Perfil Empleado
+
+- **ID estable:** `CU-EMP-004` · **ea_guid:** `{0F1863C8-020B-4667-9558-479F2EE14487}`
+- **Paquete:** Model / Casos de Uso / Empleados
+- **Actores:** _(ninguno directo)_ · por relación: Administrador (vía CU-EMP-001), Personal RR.HH. (vía CU-EMP-001)
+- **Diagrama de actividades:** DA-EMP-004
+- **Diagrama de secuencia:** _(no hay)_
+
+## Descripción
+
+_El modelo no tiene descripción para este caso de uso._
+
+## Precondiciones
+
+_No hay precondiciones en el modelo._
+
+## Postcondiciones
+
+_No hay postcondiciones en el modelo._
+
+## Flujos
+
+_El modelo no tiene escenarios (t_objectscenarios) para este caso de uso._ La lógica paso a paso está en su diagrama de actividades (DA-EMP-004).
+
+## Relaciones
+
+| Relación | Caso de uso |
+|---|---|
+| «extend» → | CU-EMP-001 Gestionar Empleado |
+
+## Requisitos relacionados
+
+- RF-07 Eliminar perfil de empleado
