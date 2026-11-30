@@ -40,9 +40,13 @@ import edu.udistrital.ChibchaWeb.presentation.tema.Tema;
 import edu.udistrital.ChibchaWeb.transicion.DatosInicialesDesdeGui;
 import edu.udistrital.ChibchaWeb.transicion.PersonasConEspejoGui;
 import edu.udistrital.ChibchaWeb.transicion.RepositoriosAlmacenGui;
-import edu.udistrital.ChibchaWeb.transicion.SesionConEspejoGui;
+import edu.udistrital.ChibchaWeb.transicion.CopiaInicialEnLaGui;
+import edu.udistrital.ChibchaWeb.transicion.UsuariosEnTransicion;
+import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceException;
 
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 /**
@@ -58,6 +62,8 @@ public final class App {
     static final String ESQUEMA = "chibchaweb";
     /** Hibernate crea las tablas que falten y conserva los datos entre ejecuciones. */
     private static final String GENERACION_ESQUEMA = "update";
+    private static final String MENSAJE_SIN_BASE = "No fue posible establecer conexión con la base de datos.\n"
+            + "Inicie el contenedor con: docker start chibchaweb-db";
 
     private App() {
     }
@@ -65,7 +71,15 @@ public final class App {
     public static void main(String[] args) {
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
-        ServiciosPresentacion servicios = componerServicios();
+        ServiciosPresentacion servicios;
+        try {
+            servicios = componerServicios();
+        } catch (PersistenceException | ErrorAccesoDatos e) {
+            // Evento «Error al conectar a la base de datos»: sin PostgreSQL la app no puede arrancar.
+            JOptionPane.showMessageDialog(null, MENSAJE_SIN_BASE, "Error de base de datos", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             Tema.instalar();
             VentanaPrincipal ventana = new VentanaPrincipal(servicios);
@@ -87,8 +101,12 @@ public final class App {
         CatalogosPerfil catalogos = new CatalogosPerfil(catalogosJpa.tiposIdentificacion(), catalogosJpa.franquicias(),
                 catalogosJpa.areas(), catalogosJpa.niveles(), catalogosJpa.categorias(), catalogosJpa.planes(),
                 catalogosJpa.periodos());
-        IRepositorioPersonas personas = new RepositorioPersonasJpa(fabrica);
-        IRepositorioUsuarios usuarios = new RepositorioUsuariosJpa(fabrica);
+        IRepositorioPersonas personasJpa = new RepositorioPersonasJpa(fabrica);
+        IRepositorioUsuarios usuariosJpa = new RepositorioUsuariosJpa(fabrica);
+        new CopiaInicialEnLaGui(fabrica, almacen, usuariosJpa, personasJpa, gui.personas()).ejecutar();
+        // Transición (Q1 = a): unicidad y cuentas miran PostgreSQL y lo que cambian las pantallas aún simuladas.
+        IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas());
+        IRepositorioUsuarios usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
         VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), reloj);
@@ -109,13 +127,12 @@ public final class App {
         VerificacionesRecientes verificaciones = new VerificacionesRecientes();
 
         CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos,
-                new PersonasConEspejoGui(personas, gui.personas()), new RepositorioRolesJpa(fabrica), parametros,
+                personas, new RepositorioRolesJpa(fabrica), parametros,
                 new GeneradorSalAleatoria());
         ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro);
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
-                new IniciarSesionControlador(iniciarSesion,
-                        new SesionConEspejoGui(new SesionSimulada(), almacen, usuarios, personas, gui.personas())),
+                new IniciarSesionControlador(iniciarSesion, new SesionSimulada()),
                 destino -> {
                     VerificacionCorreoControlador controlador =
                             new VerificacionCorreoControlador(enviarCodigo, verificarCodigo, bandeja, destino);
@@ -123,6 +140,7 @@ public final class App {
                     return controlador;
                 },
                 () -> new CrearPerfilControlador(validarRegistroCliente, crearPerfil, verificaciones,
-                        nombre -> almacen.buscarUsuario(nombre).map(u -> (Cliente) u.getPersona()).orElse(null)));
+                        nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
+                                .orElse(null)));
     }
 }

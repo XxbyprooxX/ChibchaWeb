@@ -20,6 +20,7 @@
 | 15 Guardar datos del cliente en el almacén Cliente | 39 | `IRepositorioPersonas.guardar` → `RepositorioPersonasJpa` (`EscritorPersonaJpa`, una transacción) + `PersonasConEspejoGui` (copia de la GUI) | `GuardarPerfilJpaTest.guardaClienteCuentaTarjetaYSitioYLaCuentaPuedeIniciarSesion` | ✓ v16 (G5) |
 | 12 Mostrar registro exitoso → 14 Aceptar → inicio | 40–42 | `PERFIL_CREADO` → `Mensajes.exito`, `acceso.mostrar(INICIO)` | `cuAcc004_fp_elClienteQuedaEnPostgreSQLYPuedeIniciarSesion` | ✓ |
 | 27 evento «Error al conectar a la base de datos» → 11 mensaje | 13, 22, 41 | `ErrorAccesoDatos` → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` → `Mensajes.errorBaseDatos` | `cuAcc004_fe4_errorDeBaseDeDatosAlGuardar`, `GuardarPerfilJpaTest.siFallaLaBaseNoQuedaNadaAMedias` | ✓ |
+| — (transición Q1 = a) | — | `PersonasConEspejoGui` y `UsuariosEnTransicion` (unicidad en los dos almacenes, cuentas eliminadas o cambiadas por pantallas simuladas), `CopiaInicialEnLaGui` | `TransicionGuiPostgreSQLTest.*` | ✓ (registrado en discrepancias.md) |
 | 31/32 almacenes Usuario y Cliente | — | PostgreSQL (`usuario`, `persona`, `cliente`, `tarjeta_credito`, `sitio_web`); datos iniciales `DatosInicialesDesdeGui` | `DatosInicialesDesdeGuiTest.*`, `AppConPostgreSQLTest` | ✓ (Q1) |
 
 ## Diferencias DS-ACC-004 v15 ↔ código

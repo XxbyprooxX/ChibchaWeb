@@ -12,7 +12,7 @@
 - **Interfaz:** la GUI Swing de `chibchaweb-gui` se conserva tal como se presentó, en `presentation` (ADR-003, `docs/plan-migracion-gui.md`). Ejecutar: `.\gradlew.bat run`.
 - **Alcance:** solo se implementan los **31 CU de la cláusula primera** de `contrato_casos_de_uso.pdf` (ACC-001…006, CLI-001…004, EMP-001…004, DIST-001…004, CONS-001…004, DOM-001, DOM-002, PAG-001, PAG-002 y TCK-001…005). DIST-005, DIST-006, DIST-007, DOM-003 y MIG-001…003 quedan fuera (cláusula segunda); ver `docs/trazabilidad.md`.
 - **Lenguaje y framework:** Java 25 (toolchain Gradle 25) + JPA/Hibernate ORM 7.4 sin Spring; build con Gradle 9.9.3 (wrapper); pruebas con JUnit Jupiter 6.
-- **Base de datos:** PostgreSQL 17 en Docker (contenedor `chibchaweb-db`, BD `chibchaweb`, puerto 5432).
+- **Base de datos:** PostgreSQL 17 en Docker (contenedor `chibchaweb-db`, BD `chibchaweb`, puerto 5432). Desde ACC-004 la app usa el esquema `chibchaweb` para los CU migrados y carga los datos iniciales al arrancar (`docker start chibchaweb-db` antes de `.\gradlew.bat run`).
 - **Idioma del código:** español. Los nombres del dominio se escriben **igual que en el modelo UML**.
 - **Modelo fuente:** `docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea` (Enterprise Architect).
 
@@ -22,7 +22,7 @@
 |---|---|
 | Instalar dependencias | `.\gradlew.bat build -x test` (Gradle descarga las dependencias) |
 | Compilar | `.\gradlew.bat build` |
-| Ejecutar tests | `.\gradlew.bat test` |
+| Ejecutar tests | `docker start chibchaweb-db` y luego `.\gradlew.bat test` (sin PostgreSQL las pruebas de integración fallan; `-Dchibchaweb.requiereBD=false` las salta a propósito) |
 | Tests de un caso de uso | `.\gradlew.bat test --tests "*CuAcc002*"` |
 | Lint / formato | _no configurado todavía_ (proponer Spotless o Checkstyle y pedir aprobación) |
 | Regenerar modelo desde EA | `python scripts/ea_export.py docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea` |

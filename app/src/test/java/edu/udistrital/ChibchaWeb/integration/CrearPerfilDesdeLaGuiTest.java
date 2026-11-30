@@ -132,21 +132,4 @@ class CrearPerfilDesdeLaGuiTest {
         assertEquals("No se creó el perfil porque el correo electrónico no fue verificado.", e.getMessage());
         assertFalse(new RepositorioUsuariosJpa(fabrica).existeNombreUsuario("csinverificar"));
     }
-
-    @Test
-    void unaCuentaQueSoloEstaEnPostgreSQLTambienAbreSesionEnLaGui() throws Exception {
-        PuertoCrearPerfil registro = servicios.crearPerfil();
-        registro.nuevoRegistro();
-        DatosPerfil datos = cliente("cotrarun", "otra.ejecucion@correo.co", "1077000555");
-        verificarCorreo(datos.correo);
-        registro.crearCliente(datos);
-        // Simula una ejecución anterior: la copia de la GUI ya no existe, solo la fila de PostgreSQL.
-        almacen.usuarios.removeIf(u -> u.getNombreUsuario().equals("cotrarun"));
-        almacen.clientes.removeIf(c -> c.getCorreo().equals("otra.ejecucion@correo.co"));
-
-        var enSesion = servicios.iniciarSesion().iniciarSesion("cotrarun", "Clave#2026a".toCharArray());
-
-        assertEquals("cotrarun", enSesion.getNombreUsuario());
-        assertEquals("Camila Torres", Sesion.persona().getNombreCompleto());
-    }
 }

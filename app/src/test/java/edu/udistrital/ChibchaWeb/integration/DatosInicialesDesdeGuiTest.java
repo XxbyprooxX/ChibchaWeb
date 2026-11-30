@@ -43,7 +43,7 @@ class DatosInicialesDesdeGuiTest {
 
     @BeforeAll
     static void preparar() {
-        assumeTrue(baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db para estas pruebas.");
+        exigirBase();
         fabrica = UnidadPersistencia.crear(ESQUEMA, "drop-and-create");
         new DatosInicialesDesdeGui(fabrica, AlmacenDatos.get()).cargar();
     }
@@ -125,6 +125,21 @@ class DatosInicialesDesdeGuiTest {
             }
             return total;
         }
+    }
+
+    /**
+     * Sin PostgreSQL estas pruebas no pueden correr. Por defecto {@code gradlew test} falla (CLAUDE.md §9: no se saltan
+     * pruebas para que el build pase); con {@code -Dchibchaweb.requiereBD=false} se saltan a propósito.
+     */
+    static void exigirBase() {
+        if (baseDisponible()) {
+            return;
+        }
+        String mensaje = "PostgreSQL no está disponible: inicie el contenedor con docker start chibchaweb-db.";
+        if (Boolean.getBoolean("chibchaweb.requiereBD")) {
+            org.junit.jupiter.api.Assertions.fail(mensaje);
+        }
+        assumeTrue(false, mensaje);
     }
 
     static boolean baseDisponible() {

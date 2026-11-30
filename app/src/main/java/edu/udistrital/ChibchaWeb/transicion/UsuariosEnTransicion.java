@@ -1,0 +1,79 @@
+package edu.udistrital.ChibchaWeb.transicion;
+
+import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Cuentas durante la transición (plan de ACC-004, Q1 = a). PostgreSQL guarda las cuentas de los CU migrados, pero
+ * las pantallas aún simuladas crean, cambian la clave o eliminan cuentas en la memoria de la GUI. Al arrancar, toda
+ * cuenta de PostgreSQL tiene copia en la GUI ({@link CopiaInicialEnLaGui}) y aquí se toma una foto del hash que tenía
+ * cada cuenta de la GUI. Por eso:
+ * <ul>
+ *   <li>si la cuenta ya no está en la GUI, se eliminó en una pantalla simulada y no puede entrar;</li>
+ *   <li>si no está en PostgreSQL, o su hash de la GUI cambió desde la foto (y no es el de PostgreSQL), una pantalla
+ *   simulada la creó o le cambió la clave, y se usa la cuenta de la GUI;</li>
+ *   <li>en otro caso se usa la cuenta de PostgreSQL.</li>
+ * </ul>
+ * Se retira cuando migren los CU que escriben cuentas (CLI, EMP, DIST, ACC-003).
+ *
+ * @trace CU-ACC-002 CU-ACC-004
+ */
+public final class UsuariosEnTransicion implements IRepositorioUsuarios {
+    private final IRepositorioUsuarios postgres;
+    private final IRepositorioUsuarios gui;
+    private final AlmacenDatos almacen;
+    private final Set<String> desdePostgres = ConcurrentHashMap.newKeySet();
+    private final Map<String, String> hashAlArrancar = new ConcurrentHashMap<>();
+
+    public UsuariosEnTransicion(IRepositorioUsuarios postgres, IRepositorioUsuarios gui, AlmacenDatos almacen) {
+        this.postgres = Objects.requireNonNull(postgres, "postgres");
+        this.gui = Objects.requireNonNull(gui, "gui");
+        this.almacen = Objects.requireNonNull(almacen, "almacen");
+        almacen.usuarios.forEach(u -> hashAlArrancar.put(clave(u.getNombreUsuario()), u.getHashCredencial()));
+    }
+
+    @Override
+    public boolean existeNombreUsuario(String nombreUsuario) {
+        return postgres.existeNombreUsuario(nombreUsuario) || gui.existeNombreUsuario(nombreUsuario);
+    }
+
+    @Override
+    public Optional<Usuario> buscarPorNombreUsuario(String nombreUsuario) {
+        String clave = clave(nombreUsuario);
+        desdePostgres.remove(clave);
+        var cuentaGui = almacen.usuarios.stream().filter(u -> u.getNombreUsuario().equalsIgnoreCase(nombreUsuario)).findFirst();
+        if (cuentaGui.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Usuario> cuentaPostgres = postgres.buscarPorNombreUsuario(nombreUsuario);
+        String hashGui = cuentaGui.get().getHashCredencial();
+        boolean sinCambiosEnLaGui = hashGui.equals(hashAlArrancar.get(clave))
+                || cuentaPostgres.map(c -> c.hashCredencial().equals(hashGui)).orElse(false);
+        if (cuentaPostgres.isPresent() && sinCambiosEnLaGui) {
+            desdePostgres.add(clave);
+            return cuentaPostgres;
+        }
+        return gui.buscarPorNombreUsuario(nombreUsuario);
+    }
+
+    /** Intentos, estado y último acceso: en PostgreSQL si la cuenta vino de ahí, y siempre en la copia de la GUI. */
+    @Override
+    public void guardar(Usuario usuario) {
+        if (desdePostgres.contains(clave(usuario.nombreUsuario()))) {
+            postgres.guardar(usuario);
+        }
+        gui.guardar(usuario);
+    }
+
+    private static String clave(String nombreUsuario) {
+        return nombreUsuario == null ? "" : nombreUsuario.trim().toLowerCase(Locale.ROOT);
+    }
+}

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import java.sql.DriverManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Arranque de la app como en producción (Q1 = a): el esquema se crea o se actualiza ({@code update}) y los datos
@@ -30,7 +29,7 @@ class AppConPostgreSQLTest {
 
     @Test
     void dosArranquesSeguidosDejanLaAppLista() throws Exception {
-        assumeTrue(DatosInicialesDesdeGuiTest.baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db.");
+        DatosInicialesDesdeGuiTest.exigirBase();
         borrarEsquema();
         for (int arranque = 1; arranque <= 2; arranque++) {
             EntityManagerFactory fabrica = UnidadPersistencia.crear(ESQUEMA, "update");

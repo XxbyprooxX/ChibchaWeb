@@ -34,7 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * {@code IRepositorioPersonas.guardar} con JPA (ACC-004): el cliente, su cuenta, su tarjeta (sin CVV) y su sitio se
@@ -49,7 +48,7 @@ class GuardarPerfilJpaTest {
 
     @BeforeAll
     static void preparar() {
-        assumeTrue(DatosInicialesDesdeGuiTest.baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db.");
+        DatosInicialesDesdeGuiTest.exigirBase();
         fabrica = UnidadPersistencia.crear(ESQUEMA, "drop-and-create");
         new DatosInicialesDesdeGui(fabrica, AlmacenDatos.get()).cargar();
     }

@@ -8,9 +8,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Repository de personas de la transición (plan de ACC-004, Q1 = a). Lee de PostgreSQL. Al guardar, escribe primero
- * en PostgreSQL y después copia la persona en la memoria de la GUI, para que las pantallas aún simuladas la vean. Se
- * retira cuando migren los CU que leen perfiles.
+ * Repository de personas de la transición (plan de ACC-004, Q1 = a). Lee las personas de PostgreSQL. Las
+ * comprobaciones de unicidad (ACC-005) miran PostgreSQL y la memoria de la GUI, porque las pantallas aún simuladas
+ * crean perfiles solo ahí. Al guardar, escribe primero en PostgreSQL y después copia la persona en la GUI. Se retira
+ * cuando migren los CU que escriben perfiles.
  *
  * @trace CU-ACC-004
  */
@@ -41,21 +42,21 @@ public final class PersonasConEspejoGui implements IRepositorioPersonas {
 
     @Override
     public boolean existeIdentificacion(String codigoTipo, String identificacion) {
-        return base.existeIdentificacion(codigoTipo, identificacion);
+        return base.existeIdentificacion(codigoTipo, identificacion) || espejo.existeIdentificacion(codigoTipo, identificacion);
     }
 
     @Override
     public boolean existeCorreo(String correo) {
-        return base.existeCorreo(correo);
+        return base.existeCorreo(correo) || espejo.existeCorreo(correo);
     }
 
     @Override
     public boolean existeCodigoEmpleado(String codigoEmpleado) {
-        return base.existeCodigoEmpleado(codigoEmpleado);
+        return base.existeCodigoEmpleado(codigoEmpleado) || espejo.existeCodigoEmpleado(codigoEmpleado);
     }
 
     @Override
     public boolean existeCodigoDistribuidor(String codigoDistribuidor) {
-        return base.existeCodigoDistribuidor(codigoDistribuidor);
+        return base.existeCodigoDistribuidor(codigoDistribuidor) || espejo.existeCodigoDistribuidor(codigoDistribuidor);
     }
 }

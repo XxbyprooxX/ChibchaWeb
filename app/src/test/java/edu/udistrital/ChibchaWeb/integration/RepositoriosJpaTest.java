@@ -40,7 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Repository JPA de ACC-005 contra PostgreSQL ({@code chibchaweb-db}), en un esquema propio que se crea y se borra en
@@ -56,7 +55,7 @@ class RepositoriosJpaTest {
 
     @BeforeAll
     static void prepararBase() {
-        assumeTrue(baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db para estas pruebas.");
+        DatosInicialesDesdeGuiTest.exigirBase();
         fabrica = UnidadPersistencia.crear(ESQUEMA, "drop-and-create");
         idCliente = sembrar();
     }

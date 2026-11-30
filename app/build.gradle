@@ -47,6 +47,9 @@ tasks.named('test') {
     useJUnitPlatform()
     // Las pruebas no abren ventanas Swing (ADR-003).
     systemProperty 'java.awt.headless', 'true'
+    // Las pruebas de integracion necesitan PostgreSQL (docker start chibchaweb-db): sin base fallan, no se saltan.
+    // Para saltarlas a proposito: .\gradlew.bat test -Dchibchaweb.requiereBD=false
+    systemProperty 'chibchaweb.requiereBD', System.getProperty('chibchaweb.requiereBD', 'true')
 }
 
 // Las fuentes tienen textos con tildes; en Windows el valor por defecto seria cp1252.
