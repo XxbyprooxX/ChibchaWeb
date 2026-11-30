@@ -1,15 +1,15 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
-import edu.udistrital.ChibchaWeb.presentation.puertos.PuertoValidarDatos;
-import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.CodigoResultadoValidacion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.DatosPerfil;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Direccion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoValidarDatos;
+import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Direccion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -108,7 +108,7 @@ class ValidarDatosDesdeLaGuiTest {
     void cuAcc005_todosLosPerfilesSembradosSonValidosAlModificarlosSinCambios() {
         java.util.List<String> fallas = new java.util.ArrayList<>();
         // Los perfiles que editan CLI-002, EMP-003 y DIST-003 (el admin sembrado no aparece en esas pantallas).
-        java.util.List<edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Persona> editables = new java.util.ArrayList<>();
+        java.util.List<edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona> editables = new java.util.ArrayList<>();
         editables.addAll(almacen.clientes);
         editables.addAll(almacen.empleados);
         editables.addAll(almacen.distribuidores);
@@ -124,7 +124,7 @@ class ValidarDatosDesdeLaGuiTest {
                 d.direccion = p.getDireccion().copia();
             }
             Rol rol = Rol.CLIENTE;
-            if (p instanceof edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente c) {
+            if (p instanceof edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente c) {
                 d.plan = c.getPlan();
                 d.periodoPago = c.getPeriodoPago();
             } else if (p instanceof Empleado e) {
@@ -132,7 +132,7 @@ class ValidarDatosDesdeLaGuiTest {
                 d.area = e.getArea();
                 d.nivelSoporte = e.getNivelSoporte();
                 rol = e.getArea().getRolAsociado();
-            } else if (p instanceof edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor ds) {
+            } else if (p instanceof edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor ds) {
                 d.codigoDistribuidor = ds.getCodigoDistribuidor();
                 rol = Rol.DISTRIBUIDOR;
             }

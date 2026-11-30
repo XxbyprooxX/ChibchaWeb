@@ -1,9 +1,9 @@
 package edu.udistrital.ChibchaWeb.unit.domain;
 
-import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
-import edu.udistrital.ChibchaWeb.domain.entities.TipoToken;
-import edu.udistrital.ChibchaWeb.domain.entities.TokenSeguridad;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoToken;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TokenSeguridad;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

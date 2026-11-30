@@ -1,17 +1,17 @@
 package edu.udistrital.ChibchaWeb.transicion;
 
-import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.*;
-import edu.udistrital.ChibchaWeb.presentation.navegacion.Rutas;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Modulo;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Pagador;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Persona;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Usuario;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.*;
+import edu.udistrital.ChibchaWeb.vista.navegacion.Rutas;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Modulo;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Pagador;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
@@ -170,7 +170,7 @@ public final class DatosInicialesDesdeGui {
         UsuarioJpa cuenta = new UsuarioJpa();
         cuenta.nombreUsuario = cuentaGui.getNombreUsuario();
         cuenta.sal = HexFormat.of().formatHex(bytesAleatorios());
-        cuenta.hashCredencial = edu.udistrital.ChibchaWeb.domain.entities.Usuario.calcularHash(cuenta.sal, AlmacenDatos.CLAVE_DEMO);
+        cuenta.hashCredencial = edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario.calcularHash(cuenta.sal, AlmacenDatos.CLAVE_DEMO);
         cuenta.estadoCuenta = cuentaGui.getEstadoCuenta().name();
         cuenta.rol = roles.get(cuentaGui.getRol());
         Optional<PersonaJpa> persona = persona(em, cuentaGui.getPersona());
@@ -254,7 +254,7 @@ public final class DatosInicialesDesdeGui {
 
     /** La tarjeta se guarda sin el código de seguridad: el modelo no lo almacena (TarjetaCredito). */
     private TarjetaCreditoJpa tarjeta(EntityManager em, PersonaJpa pagador,
-                                      edu.udistrital.ChibchaWeb.presentation.simulado.modelo.TarjetaCredito t) {
+                                      edu.udistrital.ChibchaWeb.controlador.simulado.modelo.TarjetaCredito t) {
         TarjetaCreditoJpa tarjeta = new TarjetaCreditoJpa();
         tarjeta.pagador = pagador;
         tarjeta.numero = t.getNumero();

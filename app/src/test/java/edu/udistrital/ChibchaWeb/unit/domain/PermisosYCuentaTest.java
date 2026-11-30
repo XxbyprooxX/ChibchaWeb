@@ -1,15 +1,15 @@
 package edu.udistrital.ChibchaWeb.unit.domain;
 
-import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
-import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
-import edu.udistrital.ChibchaWeb.domain.entities.GrupoPermisos;
-import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
-import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
-import edu.udistrital.ChibchaWeb.domain.entities.Permiso;
-import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
-import edu.udistrital.ChibchaWeb.domain.entities.Rol;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.GrupoPermisos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Permiso;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PermisoSimple;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

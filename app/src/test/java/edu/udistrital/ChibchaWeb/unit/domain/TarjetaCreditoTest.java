@@ -1,11 +1,11 @@
 package edu.udistrital.ChibchaWeb.unit.domain;
 
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.entities.CategoriaDistribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.FranquiciaTarjeta;
-import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
-import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.CategoriaDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.FranquiciaTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -73,7 +73,7 @@ class TarjetaCreditoTest {
 
     @Test
     void alReconstituirSeConservaLaTarjetaPredeterminadaGuardada() {
-        var cliente = new edu.udistrital.ChibchaWeb.domain.entities.Cliente(1L, R.tipos.get(0), "1012345678", "Ana",
+        var cliente = new edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente(1L, R.tipos.get(0), "1012345678", "Ana",
                 "ana@correo.co", "3001234567", null, null);
         cliente.restaurarTarjeta(new TarjetaCredito(10L, "4111111111111111", "ANA", 12, 2030, VISA, false));
         cliente.restaurarTarjeta(new TarjetaCredito(11L, "4012888888881881", "ANA", 12, 2030, VISA, true));

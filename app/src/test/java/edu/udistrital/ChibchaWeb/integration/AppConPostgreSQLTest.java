@@ -1,10 +1,10 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
-import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Sesion;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.config.UnidadPersistencia;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

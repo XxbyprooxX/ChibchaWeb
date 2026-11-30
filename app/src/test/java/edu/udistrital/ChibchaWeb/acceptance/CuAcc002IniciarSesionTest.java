@@ -1,12 +1,12 @@
 package edu.udistrital.ChibchaWeb.acceptance;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoInicioSesion;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoInicioSesion;
-import edu.udistrital.ChibchaWeb.application.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoInicioSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoInicioSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

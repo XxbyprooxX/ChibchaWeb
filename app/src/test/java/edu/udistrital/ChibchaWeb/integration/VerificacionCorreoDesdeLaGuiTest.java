@@ -1,10 +1,10 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
-import edu.udistrital.ChibchaWeb.presentation.puertos.PuertoVerificacionCorreo;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionRed;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.NotificadorCorreo;
+import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoVerificacionCorreo;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.NotificadorCorreo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

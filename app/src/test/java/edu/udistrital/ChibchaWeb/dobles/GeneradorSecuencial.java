@@ -1,6 +1,6 @@
 package edu.udistrital.ChibchaWeb.dobles;
 
-import edu.udistrital.ChibchaWeb.application.ports.GeneradorCodigo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.GeneradorCodigo;
 
 /** Generador de prueba: 111111, 222222, 333333… para saber qué código se envió. */
 public final class GeneradorSecuencial implements GeneradorCodigo {

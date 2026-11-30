@@ -1,33 +1,33 @@
 package edu.udistrital.ChibchaWeb.dobles;
 
-import edu.udistrital.ChibchaWeb.application.usecases.CatalogosPerfil;
-import edu.udistrital.ChibchaWeb.domain.entities.AreaEmpleado;
-import edu.udistrital.ChibchaWeb.domain.entities.CategoriaDistribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
-import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Empleado;
-import edu.udistrital.ChibchaWeb.domain.entities.FranquiciaTarjeta;
-import edu.udistrital.ChibchaWeb.domain.entities.NivelSoporte;
-import edu.udistrital.ChibchaWeb.domain.entities.PeriodoPago;
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.entities.PlanHosting;
-import edu.udistrital.ChibchaWeb.domain.entities.Rol;
-import edu.udistrital.ChibchaWeb.domain.entities.SitioWeb;
-import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
-import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
-import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
-import edu.udistrital.ChibchaWeb.domain.entities.GrupoPermisos;
-import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
-import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
-import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioParametros;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioRoles;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AreaEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.CategoriaDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.FranquiciaTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.NivelSoporte;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PeriodoPago;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PlanHosting;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.GrupoPermisos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PermisoSimple;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioParametros;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioRoles;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
+import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -65,7 +65,7 @@ public final class RepositoriosEnMemoria {
 
     private final List<Persona> personasGuardadas = new ArrayList<>();
     private final Map<String, Usuario> cuentas = new HashMap<>();
-    private final Map<String, edu.udistrital.ChibchaWeb.domain.entities.Rol> roles = new HashMap<>();
+    private final Map<String, edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol> roles = new HashMap<>();
     /** Parámetros de la empresa con los valores de la GUI presentada. */
     private static final java.util.Map<String, String> PARAMETROS = java.util.Map.of(
             ParametroSistema.MAX_INTENTOS_SESION, "5", ParametroSistema.MAX_ENVIOS_CODIGO, "5",
@@ -145,9 +145,9 @@ public final class RepositoriosEnMemoria {
         return cuentas.get(nombre.toLowerCase());
     }
 
-    private edu.udistrital.ChibchaWeb.domain.entities.Rol rol(String codigo) {
+    private edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol rol(String codigo) {
         return roles.computeIfAbsent(codigo, c -> {
-            var rol = new edu.udistrital.ChibchaWeb.domain.entities.Rol((long) roles.size() + 1, c, c);
+            var rol = new edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol((long) roles.size() + 1, c, c);
             rol.agregarPermiso(new PermisoSimple(1L, "VER_CLIENTES", "Clientes", modulos.get(0), "CLI-001"), AlcancePermiso.PROPIO);
             if (c.equals("ADMINISTRADOR")) {
                 GrupoPermisos administracion = new GrupoPermisos(2L, "ADMINISTRACION", "Administración", modulos.get(1));
@@ -270,7 +270,7 @@ public final class RepositoriosEnMemoria {
         }
     }
 
-    private static <T extends edu.udistrital.ChibchaWeb.domain.entities.CatalogoBase> Optional<T> porCodigo(List<T> lista, String codigo) {
+    private static <T extends edu.udistrital.ChibchaWeb.modelo.dominio.entities.CatalogoBase> Optional<T> porCodigo(List<T> lista, String codigo) {
         return lista.stream().filter(x -> x.tieneCodigo(codigo)).findFirst();
     }
 }

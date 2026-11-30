@@ -1,12 +1,12 @@
 package edu.udistrital.ChibchaWeb.unit.application;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

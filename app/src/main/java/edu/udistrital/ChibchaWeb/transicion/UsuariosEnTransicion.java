@@ -1,8 +1,8 @@
 package edu.udistrital.ChibchaWeb.transicion;
 
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 
 import java.util.Locale;
 import java.util.Map;

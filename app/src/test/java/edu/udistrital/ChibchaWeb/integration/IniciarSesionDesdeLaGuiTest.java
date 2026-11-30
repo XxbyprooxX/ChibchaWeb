@@ -1,14 +1,14 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
-import edu.udistrital.ChibchaWeb.presentation.puertos.PuertoIniciarSesion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoCuenta;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Modulo;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Usuario;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionNegocio;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.Sesion;
+import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoIniciarSesion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Modulo;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -71,7 +71,7 @@ class IniciarSesionDesdeLaGuiTest {
 
     @Test
     void cuAcc002_fe1_mensajeDeCredencialesYIntentoGuardadoEnLaBase() {
-        var cuentas = new edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioUsuariosJpa(fabrica);
+        var cuentas = new edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa(fabrica);
         int antes = cuentas.buscarPorNombreUsuario("rrhh").orElseThrow().intentosFallidos();
 
         ExcepcionNegocio e = assertThrows(ExcepcionNegocio.class, () -> login.iniciarSesion("rrhh", "mala".toCharArray()));

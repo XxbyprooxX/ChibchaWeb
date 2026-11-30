@@ -1,10 +1,10 @@
 package edu.udistrital.ChibchaWeb.acceptance;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoVerificacionCorreo;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoVerificacionCorreo;
-import edu.udistrital.ChibchaWeb.application.usecases.EnviarCodigoVerificacion;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificacionEnCurso;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificarCodigo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoVerificacionCorreo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoVerificacionCorreo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificacionEnCurso;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarCodigo;
 import edu.udistrital.ChibchaWeb.dobles.GeneradorSecuencial;
 import edu.udistrital.ChibchaWeb.dobles.NotificadorFalso;
 import edu.udistrital.ChibchaWeb.dobles.RelojAjustable;

@@ -1,7 +1,7 @@
 package edu.udistrital.ChibchaWeb.dobles;
 
-import edu.udistrital.ChibchaWeb.application.ports.ErrorRed;
-import edu.udistrital.ChibchaWeb.application.ports.INotificador;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.ErrorRed;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.INotificador;
 
 import java.util.ArrayList;
 import java.util.List;

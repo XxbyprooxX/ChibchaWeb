@@ -1,16 +1,16 @@
 package edu.udistrital.ChibchaWeb.integration;
 
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoInicioSesion;
-import edu.udistrital.ChibchaWeb.application.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoInicioSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
-import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioParametrosJpa;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioPersonasJpa;
-import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioUsuariosJpa;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Modulo;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.config.UnidadPersistencia;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Modulo;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.transicion.DatosInicialesDesdeGui;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterAll;

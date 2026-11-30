@@ -1,16 +1,16 @@
 package edu.udistrital.ChibchaWeb.acceptance;
 
-import edu.udistrital.ChibchaWeb.application.dto.CodigoResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.DatosPerfil;
-import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.SolicitudValidacion;
-import edu.udistrital.ChibchaWeb.application.dto.TipoPerfil;
-import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

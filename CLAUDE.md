@@ -9,7 +9,7 @@
 
 - **Descripción:** Sistema de gestión de ChibchaWeb, empresa de hosting y registro de dominios: perfiles de clientes, distribuidores y empleados; cobro con tarjeta de crédito; solicitud de dominios a un registrador externo (XML); comisiones de distribuidores (Básico/Premium); tickets de soporte técnico por niveles, y migración del sistema anterior.
 - **Curso / contexto:** Proyecto de Ingeniería de Software.
-- **Interfaz:** la GUI Swing de `chibchaweb-gui` se conserva tal como se presentó, en `presentation` (ADR-003, `docs/plan-migracion-gui.md`). Ejecutar: `.\gradlew.bat run`.
+- **Interfaz:** la GUI Swing de `chibchaweb-gui` se conserva tal como se presentó, en `vista` (ADR-003, ADR-007, `docs/plan-migracion-gui.md`). Ejecutar: `.\gradlew.bat run`.
 - **Alcance:** solo se implementan los **31 CU de la cláusula primera** de `contrato_casos_de_uso.pdf` (ACC-001…006, CLI-001…004, EMP-001…004, DIST-001…004, CONS-001…004, DOM-001, DOM-002, PAG-001, PAG-002 y TCK-001…005). DIST-005, DIST-006, DIST-007, DOM-003 y MIG-001…003 quedan fuera (cláusula segunda); ver `docs/trazabilidad.md`.
 - **Lenguaje y framework:** Java 25 (toolchain Gradle 25) + JPA/Hibernate ORM 7.4 sin Spring; build con Gradle 9.9.3 (wrapper); pruebas con JUnit Jupiter 6.
 - **Base de datos:** PostgreSQL 17 en Docker (contenedor `chibchaweb-db`, BD `chibchaweb`, puerto 5432). Desde ACC-004 la app usa el esquema `chibchaweb` para los CU migrados y carga los datos iniciales al arrancar (`docker start chibchaweb-db` antes de `.\gradlew.bat run`).
@@ -95,24 +95,27 @@ Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
 
 ### 4.1 Capas y regla de dependencia
 
+Estructura MVC (ADR-007): **vista** (Swing) → **controlador** → **modelo** (`modelo.servicios` = Capa de Servicios,
+`modelo.dominio` = Modelo de negocio, `modelo.persistencia` = JPA/PostgreSQL, `modelo.integracion` = Gateways externos).
+
 ```
-   presentation  ──►  application  ──►  domain
-   infrastructure ──►  application  ──►  domain
+   vista  ──►  controlador  ──►  modelo.servicios  ──►  modelo.dominio
+                       modelo.persistencia, modelo.integracion  ──►  modelo.dominio (y puertos de modelo.servicios)
 ```
 
-- Las dependencias **solo apuntan hacia adentro** (hacia `domain`).
-- `domain` no importa nada de `application`, `infrastructure`, `presentation` ni de frameworks (ORM, web, etc.).
-- `application` conoce `domain` y define **puertos** (interfaces); no conoce implementaciones concretas.
-- `infrastructure` y `presentation` son **adaptadores**: implementan puertos o invocan casos de uso.
+- Las dependencias **solo apuntan hacia adentro** (hacia `modelo.dominio`).
+- `modelo.dominio` no importa nada de las otras capas ni de frameworks (ORM, web, etc.).
+- `modelo.servicios` conoce `modelo.dominio` y define **puertos** (interfaces); no conoce implementaciones concretas.
+- `vista` y `controlador` (entrada) y `modelo.persistencia` y `modelo.integracion` (salida) son **adaptadores**.
 - Solo el **composition root** (`edu.udistrital.ChibchaWeb.App`) crea las implementaciones concretas y las inyecta.
 
 ### 4.1.1 Orden estricto de capas (ADR-005, regla del equipo)
 
 **GUI → Capa de Servicios → Modelo de dominio → Base de datos.** Nunca se salta una capa:
-- La GUI (`presentation`) solo llama a la Capa de Servicios (`application`) por sus puertos; nunca importa `domain` ni `infrastructure`.
+- La `vista` solo usa el `controlador` (sus puertos y modelos de pantalla); el `controlador` solo llama a `modelo.servicios`; nunca importan `modelo.dominio`, `modelo.persistencia` ni `modelo.integracion`.
 - La Capa de Servicios (Fowler, Service Layer) orquesta: obtiene y guarda los objetos del dominio por las interfaces Repository del dominio; no usa JPA ni contiene reglas que son de una entidad.
 - El Modelo de dominio (Fowler, Domain Model) tiene las reglas y define los Repository; no conoce la base de datos.
-- `infrastructure.persistence` implementa los Repository con JPA sobre PostgreSQL. Los sistemas externos se alcanzan con Adapter/Gateway desde la Capa de Servicios.
+- `modelo.persistencia` implementa los Repository con JPA sobre PostgreSQL y depende solo de `modelo.dominio`. Los sistemas externos se alcanzan con Adapter/Gateway desde la Capa de Servicios.
 - Patrones según el modelo v15: Gamma et al. como origen y Kuchana para la estructura (Composite, State, Template Method, Adapter, Iterator, Proxy de protección, Strategy). Unit of Work, Data Mapper e Identity Map no se usan (los cubre JPA).
 - La prueba `ArquitecturaCapasTest` falla si algún paquete importa una capa que no le corresponde.
 
@@ -160,28 +163,28 @@ scripts/
 └── ea_export.py
 ```
 
-**En este proyecto (Java):** el código vive en `app/src/main/java/edu/udistrital/ChibchaWeb/` y los tests en `app/src/test/java/edu/udistrital/ChibchaWeb/`. Los paquetes son `edu.udistrital.ChibchaWeb.domain.{entities, valueobjects, services, events, exceptions, repositories}`, `...application.{usecases, dto, ports}`, `...infrastructure.{persistence, external, config}` y `...presentation.{controllers, mappers}`; los tests van en `...unit.domain`, `...unit.application`, `...integration` y `...acceptance`. `docs/`, `scripts/` y `graphify-out/` están en la raíz.
+**En este proyecto (Java):** el código vive en `app/src/main/java/edu/udistrital/ChibchaWeb/` y los tests en `app/src/test/java/edu/udistrital/ChibchaWeb/`. Los paquetes (MVC, ADR-007) son `edu.udistrital.ChibchaWeb.vista.{vistas, componentes, principal, navegacion, tema}`, `...controlador` (controladores) con `...controlador.{puertos, mappers, simulado}`, `...modelo.servicios.{usecases, dto, ports}`, `...modelo.dominio.{entities, valueobjects, services, events, exceptions, repositories}`, `...modelo.persistencia` (+ `config`) y `...modelo.integracion`; el puente temporal es `...transicion` (ADR-003); los tests van en `...unit.domain`, `...unit.application`, `...integration` y `...acceptance`. `docs/`, `scripts/` y `graphify-out/` están en la raíz.
 
 ### 4.3 De UML a código
 
 | Elemento UML | Dónde vive en el código | Regla |
 |---|---|---|
-| **Caso de uso** | `application/use_cases/` | Una clase interactor por CU, con un único método público (`ejecutar`/`execute`). Nombre = verbo + objeto del CU. |
+| **Caso de uso** | `modelo/servicios/usecases/` | Una clase interactor por CU, con un único método público (`ejecutar`/`execute`). Nombre = verbo + objeto del CU. |
 | Flujo principal / alterno / excepción | Ramas del interactor + tests | Cada flujo tiene al menos un test de aceptación. Las excepciones del CU son excepciones de dominio o resultados explícitos. |
 | Precondiciones | Validación al inicio del interactor | Si no se cumplen → error de dominio con mensaje claro. |
 | Postcondiciones | Aserciones de los tests | Todo test de aceptación verifica las postcondiciones. |
 | `<<include>>` | Otro interactor o servicio reutilizado | Se inyecta; no se copia código. |
 | `<<extend>>` | Punto de extensión explícito (estrategia, evento o flag del DTO) | El CU base no depende del que lo extiende. |
-| **Actor humano** | `presentation/controllers/` | Un adaptador de entrada por actor o rol; los permisos del actor se aplican aquí. |
-| **Actor sistema externo** | Puerto en `application/ports/` + adaptador en `infrastructure/external/` | El dominio nunca llama a un sistema externo directamente. |
-| **Clase del modelo de dominio** | `domain/entities/` o `domain/value_objects/` | Mismo nombre, atributos y tipos que el modelo. Sin anotaciones de framework en el dominio: JPA/Hibernate solo en `infrastructure.persistence` (ADR-001). |
+| **Actor humano** | `controlador/` | Un adaptador de entrada por actor o rol; los permisos del actor se aplican aquí. |
+| **Actor sistema externo** | Puerto en `modelo/servicios/ports/` + adaptador en `modelo/integracion/` | El dominio nunca llama a un sistema externo directamente. |
+| **Clase del modelo de dominio** | `modelo/dominio/entities/` o `modelo/dominio/valueobjects/` | Mismo nombre, atributos y tipos que el modelo. Sin anotaciones de framework en el dominio: JPA/Hibernate solo en `infrastructure.persistence` (ADR-001). |
 | Atributo | Campo privado + comportamiento | Nada de getters/setters vacíos por defecto: expón comportamiento (`pedido.agregarLinea(...)`), no datos. |
 | Operación | Método de la entidad | Si la operación del modelo involucra varias entidades → servicio de dominio. |
 | Asociación / multiplicidad | Referencias o colecciones | Respeta la multiplicidad: `1` = obligatorio en el constructor, `0..1` = opcional explícito, `*` = colección encapsulada. |
 | Composición | Agregado | La raíz del agregado controla el ciclo de vida de sus partes; un repositorio por raíz. |
 | Generalización | Herencia o interfaz | Solo si la relación "es-un" cumple LSP (ver 5.3). |
 | **Diagrama de secuencia** | Orden de llamadas | Cada *lifeline* corresponde a una clase o puerto; cada mensaje, a una llamada. El orden en el código coincide con el del diagrama. |
-| Estereotipos BCE | Capas | `<<boundary>>` → presentation · `<<control>>` → application · `<<entity>>` → domain. |
+| Estereotipos BCE | Capas | `<<boundary>>` → vista/controlador · `<<control>>` → modelo.servicios · `<<entity>>` → modelo.dominio. |
 | Fragmentos `alt` / `opt` / `loop` | `if/else` / condición / iteración | Cada rama `alt` tiene su test. |
 | **Diagrama de actividades** | Algoritmo del interactor o servicio de dominio | Cada nodo de decisión con guarda → una condición con nombre (método o constante) y un test por rama. |
 | Carriles (*swimlanes*) | Componente responsable | La acción se implementa en la capa o clase del carril, no en otra. |
@@ -210,7 +213,7 @@ scripts/
 - Un repositorio por agregado, solo con los métodos que usan los casos de uso.
 
 ### 5.5 DIP — Inversión de dependencias
-- `domain` y `application` dependen de **abstracciones** (puertos) definidas por ellas mismas.
+- `modelo.dominio` y `modelo.servicios` dependen de **abstracciones** (puertos) definidas por ellas mismas.
 - Inyección por constructor. Prohibido instanciar infraestructura (`new RepositorioSQL()`) fuera del composition root.
 - Reloj, generador de IDs y aleatoriedad también se inyectan, para que los tests sean deterministas.
 
@@ -252,7 +255,7 @@ Toda clase o función que implemente un artefacto del modelo lleva una etiqueta 
 | CU-ACC-002 | Iniciar Sesion | Usuario | Usuario, Rol, ModuloSistema | IniciarSesion | IniciarSesionController, UsuarioRepositorioJpa | DS-ACC-002 | DA-ACC-002 | 1/2/1 | pendiente · en progreso · hecho |
 
 - Se actualiza **en el mismo commit** que cambia la implementación.
-- Comprobación: ningún CU en "hecho" puede tener un flujo sin test; ninguna clase de `application/use_cases` puede quedar sin `@trace`.
+- Comprobación: ningún CU en "hecho" puede tener un flujo sin test; ninguna clase de `modelo/servicios/usecases` puede quedar sin `@trace`.
 
 ### 6.5 Sincronización con el modelo
 Cuando cambie el `.qea`:
@@ -283,7 +286,7 @@ Si el plugin Superpowers está instalado, úsalo en este orden: brainstorming �
 - [ ] Cada rama del DA asociado tiene test.
 - [ ] El orden de colaboración coincide con el DS.
 - [ ] Las entidades coinciden con el modelo de dominio (nombres, atributos, multiplicidades).
-- [ ] `domain` no importa frameworks ni capas externas.
+- [ ] `modelo.dominio` no importa frameworks ni capas externas.
 - [ ] No hay instanciación de infraestructura fuera del composition root.
 - [ ] Lint y formato sin errores.
 - [ ] Cobertura: dominio ≥ 90 %, aplicación ≥ 80 % (JaCoCo aún no configurado: pedir aprobación para añadirlo).

@@ -1,8 +1,8 @@
 package edu.udistrital.ChibchaWeb.transicion;
 
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.List;

@@ -1,8 +1,8 @@
 package edu.udistrital.ChibchaWeb.transicion;
 
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 
 import java.util.Objects;
 import java.util.Optional;

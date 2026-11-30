@@ -1,16 +1,16 @@
 package edu.udistrital.ChibchaWeb.transicion;
 
-import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
-import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
-import edu.udistrital.ChibchaWeb.domain.entities.Empleado;
-import edu.udistrital.ChibchaWeb.domain.entities.Pagador;
-import edu.udistrital.ChibchaWeb.domain.entities.Persona;
-import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Direccion;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.SitioWeb;
-import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Pagador;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Direccion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.SitioWeb;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,7 +32,7 @@ final class EspejoPersonaGui {
     }
 
     void copiar(Persona persona) {
-        edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Persona copia = switch (persona) {
+        edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona copia = switch (persona) {
             case Cliente c -> cliente(c);
             case Empleado e -> empleado(e);
             case Distribuidor d -> distribuidor(d);
@@ -47,14 +47,14 @@ final class EspejoPersonaGui {
         persona.direccion().ifPresent(d -> copia.setDireccion(new Direccion(d.linea(), d.ciudad(), d.departamento(),
                 d.pais(), d.codigoPostal())));
         if (persona instanceof Pagador pagador
-                && copia instanceof edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Pagador destino) {
+                && copia instanceof edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Pagador destino) {
             pagador.tarjetas().forEach(t -> destino.getTarjetas().add(tarjeta(t)));
         }
         registrarCuenta(persona.cuenta(), copia);
     }
 
-    private edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente cliente(Cliente c) {
-        var copia = new edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Cliente(almacen.siguienteId());
+    private edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente cliente(Cliente c) {
+        var copia = new edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente(almacen.siguienteId());
         c.sitiosWeb().stream().findFirst().ifPresent(s -> {
             copia.setPlan(almacen.planes.stream().filter(p -> p.getCodigo().equals(s.plan().codigo())).findFirst().orElseThrow());
             copia.setPeriodoPago(almacen.periodos.stream().filter(p -> p.getCodigo().equals(s.periodoPago().codigo()))
@@ -66,8 +66,8 @@ final class EspejoPersonaGui {
         return copia;
     }
 
-    private edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado empleado(Empleado e) {
-        var copia = new edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado(almacen.siguienteId());
+    private edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado empleado(Empleado e) {
+        var copia = new edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado(almacen.siguienteId());
         copia.setCodigoEmpleado(e.codigoEmpleado());
         copia.setArea(almacen.area(e.area().codigo()));
         e.nivelSoporte().ifPresent(n -> copia.setNivelSoporte(almacen.nivel(n.numero())));
@@ -75,15 +75,15 @@ final class EspejoPersonaGui {
         return copia;
     }
 
-    private edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor distribuidor(Distribuidor d) {
-        var copia = new edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Distribuidor(almacen.siguienteId());
+    private edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor distribuidor(Distribuidor d) {
+        var copia = new edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor(almacen.siguienteId());
         copia.setCodigoDistribuidor(d.codigoDistribuidor());
         copia.setCategoria(almacen.categoria(d.categoria().codigo()));
         almacen.distribuidores.add(copia);
         return copia;
     }
 
-    private TarjetaCredito tarjeta(edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito t) {
+    private TarjetaCredito tarjeta(edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito t) {
         TarjetaCredito copia = new TarjetaCredito(almacen.siguienteId(), t.numero(), t.nombreTitular(), t.mesVencimiento(),
                 t.anioVencimiento(), "", almacen.franquicia(t.franquicia().codigo()), CUPO_SIMULADO);
         copia.setPredeterminada(t.esPredeterminada());
@@ -91,9 +91,9 @@ final class EspejoPersonaGui {
     }
 
     /** Como {@code AlmacenDatos.registrarUsuario}, pero con el hash ya calculado (la clave en claro no llega aquí). */
-    private void registrarCuenta(Usuario cuenta, edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Persona persona) {
+    private void registrarCuenta(Usuario cuenta, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona persona) {
         Rol rol = Rol.valueOf(cuenta.rol().orElseThrow().codigo());
-        var copia = new edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Usuario(almacen.siguienteId(),
+        var copia = new edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario(almacen.siguienteId(),
                 cuenta.nombreUsuario(), cuenta.hashCredencial(), rol);
         copia.setPersona(persona);
         copia.setCorreoVerificado(true);

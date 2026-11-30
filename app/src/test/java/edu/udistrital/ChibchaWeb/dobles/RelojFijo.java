@@ -1,6 +1,6 @@
 package edu.udistrital.ChibchaWeb.dobles;
 
-import edu.udistrital.ChibchaWeb.application.ports.Reloj;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.Reloj;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

@@ -1,8 +1,8 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
-import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
-import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.config.UnidadPersistencia;
+import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
 import jakarta.persistence.EntityManagerFactory;
 
 
