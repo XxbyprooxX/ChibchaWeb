@@ -20,14 +20,14 @@ Convenciones como en `CU-ACC-005.md`.
 
 ## Diferencias DS-ACC-002 ↔ código / plan
 
-| ID | Diferencia | Propuesta |
-|---|---|---|
-| E1 | Líneas de vida: el DS va `IniciarSesionPanel → ServicioAutenticacion → AlmacenDatos / Usuario / Seguridad / Sesion`; el código va `IniciarSesionPanel → IniciarSesionControlador → IniciarSesion (Capa de Servicios) → Usuario, Rol (dominio) → IRepositorioUsuarios/IRepositorioPersonas/IRepositorioParametros → JPA`. | **(b)** ADR-005. |
-| E2 | El DS compara `u.getHashCredencial()` con `Seguridad.hash(clave)` dentro del servicio; el código delega en `Usuario.verificarCredencial` con sal (operación y RNF-07 del modelo). | **(b)** |
-| E3 | El DS usa setters (`setIntentosFallidos`, `setEstadoCuenta`, `setFechaUltimoAcceso`); el código usa las operaciones del modelo (`registrarIntentoFallido`, `superaMaximoIntentos`, `bloquear`, `registrarAcceso`). | **(b)** |
-| E4 | El código guarda la cuenta con `IRepositorioUsuarios.guardar` (la GUI mutaba objetos en memoria); el DS no tiene ese mensaje. | **(b)** |
-| E5 | El DS verifica la conexión con `almacen.verificarConexion()` al inicio; el código la detecta al primer acceso de un Repository. | **(b)** |
-| E6 | El código añade la rama "cuenta pendiente de verificar el correo" (decisión 2 del plan, `Usuario.estaHabilitado` del modelo); el DS no la tiene. | **(b)** |
-| E7 | El DS decide los módulos con `m.permite(Sesion.rol())` en un `loop` sobre `Modulo`; el código obtiene los módulos del Composite `Rol → Permiso → ModuloSistema` y la GUI pregunta `Sesion.permite(m)`. | **(b)** (RF-31 y Composite del modelo; decisión 1 del plan). |
-| E8 | El máximo de intentos es la constante `MAX_INTENTOS (5)` en el DS; en el código es el parámetro `MAX_INTENTOS_SESION` de `ParametroSistema`. | **(b)** (ParametroSistema del modelo). |
-| E9 | El DS llama `Sesion.iniciar(u)` desde el servicio; el código abre la sesión de la GUI desde el controlador (`PuertoSesionGui.abrir`), porque la Capa de Servicios no conoce la GUI. | **(b)** |
+| ID | Diferencia | Propuesta | Decisión (2026-11-30) |
+|---|---|---|---|
+| E1 | Líneas de vida: el DS va `IniciarSesionPanel → ServicioAutenticacion → AlmacenDatos / Usuario / Seguridad / Sesion`; el código va `IniciarSesionPanel → IniciarSesionControlador → IniciarSesion (Capa de Servicios) → Usuario, Rol (dominio) → IRepositorioUsuarios/IRepositorioPersonas/IRepositorioParametros → JPA`. | **(b)** ADR-005. | **(b)** DS en la v16 |
+| E2 | El DS compara `u.getHashCredencial()` con `Seguridad.hash(clave)` dentro del servicio; el código delega en `Usuario.verificarCredencial` con sal (operación y RNF-07 del modelo). | **(b)** | **(b)** DS en la v16 |
+| E3 | El DS usa setters (`setIntentosFallidos`, `setEstadoCuenta`, `setFechaUltimoAcceso`); el código usa las operaciones del modelo (`registrarIntentoFallido`, `superaMaximoIntentos`, `bloquear`, `registrarAcceso`). | **(b)** | **(b)** DS en la v16 |
+| E4 | El código guarda la cuenta con `IRepositorioUsuarios.guardar` (la GUI mutaba objetos en memoria); el DS no tiene ese mensaje. | **(b)** | **(b)** DS en la v16 |
+| E5 | El DS verifica la conexión con `almacen.verificarConexion()` al inicio; el código la detecta al primer acceso de un Repository. | **(b)** | **(b)** DS en la v16 |
+| E6 | El código añade la rama "cuenta pendiente de verificar el correo" (decisión 2 del plan, `Usuario.estaHabilitado` del modelo); el DS no la tiene. | **(b)** | **(b)** DS en la v16 |
+| E7 | El DS decide los módulos con `m.permite(Sesion.rol())` en un `loop` sobre `Modulo`; el código obtiene los módulos del Composite `Rol → Permiso → ModuloSistema` y la GUI pregunta `Sesion.permite(m)`. | **(b)** (RF-31 y Composite del modelo; decisión 1 del plan). | **(b)** DS en la v16 |
+| E8 | El máximo de intentos es la constante `MAX_INTENTOS (5)` en el DS; en el código es el parámetro `MAX_INTENTOS_SESION` de `ParametroSistema`. | **(b)** (ParametroSistema del modelo). | **(b)** DS en la v16 |
+| E9 | El DS llama `Sesion.iniciar(u)` desde el servicio; el código abre la sesión de la GUI desde el controlador (`PuertoSesionGui.abrir`), porque la Capa de Servicios no conoce la GUI. | **(b)** | **(b)** DS en la v16 |

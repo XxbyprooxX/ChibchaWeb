@@ -70,9 +70,9 @@ public class ValidarDatos {
             return new ResultadoValidacion(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS,
                     "Ya existe un perfil registrado con: " + String.join(", ", registrados) + ".");
         }
-        if (esCliente(solicitud) && candidata.tarjetaNueva() != null) {
+        if (esCliente(solicitud) && solicitud.datos().incluyeTarjeta) {
             // @trace CU-ACC-005/FP y CU-ACC-005/FE-3: ¿Es Cliente? = Sí → ¿Tarjeta válida?
-            ResultadoValidacion tarjeta = verificarTarjeta.ejecutar(candidata.tarjetaNueva(), solicitud.datos().codigoSeguridad);
+            ResultadoValidacion tarjeta = verificarTarjetaNueva(candidata, solicitud.datos());
             if (!tarjeta.valido()) {
                 return tarjeta;
             }
@@ -88,7 +88,6 @@ public class ValidarDatos {
         }
         InformeEstructura informe = new InformeEstructura();
         candidata.persona().verificarEstructura(informe);
-        informe.exigir(!d.incluyeTarjeta || candidata.tarjetaNueva() != null, MENSAJE_FRANQUICIA);
         informe.exigir(Usuario.esNombreUsuarioValido(d.nombreUsuario), Usuario.MENSAJE_USUARIO);
         if (d.incluyeCredencial && informe.exigir(Usuario.esCredencialSegura(d.credencial), Usuario.MENSAJE_CLAVE)) {
             informe.exigir(d.credencial.equals(d.confirmacionCredencial), Usuario.MENSAJE_CONFIRMACION);
@@ -141,6 +140,17 @@ public class ValidarDatos {
 
     private static boolean cambiaCodigoDistribuidor(Persona existente, DatosPerfil d) {
         return !(existente instanceof Distribuidor ds && ds.tieneCodigoDistribuidor(d.codigoDistribuidor));
+    }
+
+    /**
+     * "Verificar datos de la Tarjeta de Crédito". Sin franquicia la tarjeta no se puede armar: como en DS-ACC-005
+     * (validarTarjeta), es TARJETA_NO_VALIDA (D6, decisión (a) de ADR-006).
+     */
+    private ResultadoValidacion verificarTarjetaNueva(EnsambladorPersona.Candidata candidata, DatosPerfil d) {
+        if (candidata.tarjetaNueva() == null) {
+            return new ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, MENSAJE_FRANQUICIA);
+        }
+        return verificarTarjeta.ejecutar(candidata.tarjetaNueva(), d.codigoSeguridad);
     }
 
     /** Decisión "¿Es Cliente?" de DA-ACC-005. */

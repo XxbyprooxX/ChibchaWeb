@@ -88,7 +88,7 @@ class EnsambladorPersona {
             cliente.agregarSitio(new SitioWeb(null, "", plan.get(), periodo.get(), true));
         }
         TarjetaCredito nueva = tarjetaNueva(d).orElse(null);
-        conservarTarjetas(existente, cliente, d);
+        conservarTarjetas(existente, cliente, nueva);
         if (nueva != null) {
             cliente.agregarTarjeta(nueva);
         }
@@ -122,7 +122,7 @@ class EnsambladorPersona {
         Distribuidor distribuidor = new Distribuidor(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo,
                 d.telefono, direccion, cuenta, d.codigoDistribuidor, categoria);
         TarjetaCredito nueva = tarjetaNueva(d).orElse(null);
-        conservarTarjetas(existente, distribuidor, d);
+        conservarTarjetas(existente, distribuidor, nueva);
         if (nueva != null) {
             distribuidor.agregarTarjeta(nueva);
         }
@@ -140,12 +140,12 @@ class EnsambladorPersona {
     }
 
     /**
-     * Al modificar SIN diligenciar tarjeta, el perfil conserva las que ya tenía (copias, sin compartir objetos con la
-     * persona guardada). Si el formulario trae tarjeta, solo cuenta esa: así una tarjeta mal diligenciada no queda
-     * oculta tras las anteriores.
+     * Al modificar, si el formulario no trae una tarjeta que se pueda armar, el perfil conserva las que ya tenía
+     * (copias, sin compartir objetos con la persona guardada). Una tarjeta diligenciada pero incompleta no queda
+     * oculta: ValidarDatos la rechaza en el paso de la tarjeta (FE-3).
      */
-    private static void conservarTarjetas(Persona existente, Pagador candidato, DatosPerfil d) {
-        if (!d.incluyeTarjeta && existente instanceof Pagador anterior) {
+    private static void conservarTarjetas(Persona existente, Pagador candidato, TarjetaCredito nueva) {
+        if (nueva == null && existente instanceof Pagador anterior) {
             anterior.tarjetas().forEach(t -> candidato.restaurarTarjeta(t.copia()));
         }
     }
