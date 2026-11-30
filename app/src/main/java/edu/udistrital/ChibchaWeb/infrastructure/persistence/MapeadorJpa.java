@@ -1,0 +1,98 @@
+package edu.udistrital.ChibchaWeb.infrastructure.persistence;
+
+import edu.udistrital.ChibchaWeb.domain.entities.AreaEmpleado;
+import edu.udistrital.ChibchaWeb.domain.entities.CategoriaDistribuidor;
+import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
+import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
+import edu.udistrital.ChibchaWeb.domain.entities.Empleado;
+import edu.udistrital.ChibchaWeb.domain.entities.FranquiciaTarjeta;
+import edu.udistrital.ChibchaWeb.domain.entities.NivelSoporte;
+import edu.udistrital.ChibchaWeb.domain.entities.Pagador;
+import edu.udistrital.ChibchaWeb.domain.entities.PeriodoPago;
+import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.entities.PlanHosting;
+import edu.udistrital.ChibchaWeb.domain.entities.Rol;
+import edu.udistrital.ChibchaWeb.domain.entities.SitioWeb;
+import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
+import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
+import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
+import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.*;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Traduce las filas JPA a objetos del dominio. Las entidades del dominio no llevan anotaciones (ADR-001), así que el
+ * Modelo de Persistencia tiene sus propias clases y este mapeo entre ambas.
+ *
+ * @trace CU-ACC-005
+ */
+final class MapeadorJpa {
+    private MapeadorJpa() {
+    }
+
+    static Persona persona(PersonaJpa p) {
+        TipoIdentificacion tipo = tipo(p.tipoIdentificacion);
+        Usuario cuenta = p.cuenta == null ? null : new Usuario(p.cuenta.id, p.cuenta.nombreUsuario);
+        Direccion direccion = p.direccion == null ? null : new Direccion(p.direccion.linea, p.direccion.ciudad,
+                p.direccion.departamento, p.direccion.pais, p.direccion.codigoPostal);
+        Persona persona = switch (p) {
+            case ClienteJpa c -> cliente(c, tipo, direccion, cuenta);
+            case EmpleadoJpa e -> new Empleado(e.id, tipo, e.identificacion, e.nombreCompleto, e.correo, e.telefono,
+                    direccion, cuenta, e.codigoEmpleado, area(e.area), e.nivelSoporte == null ? null : nivel(e.nivelSoporte));
+            case DistribuidorJpa d -> new Distribuidor(d.id, tipo, d.identificacion, d.nombreCompleto, d.correo,
+                    d.telefono, direccion, cuenta, d.codigoDistribuidor, categoria(d.categoria));
+            default -> throw new IllegalStateException("tipo_persona desconocido: " + p.getClass().getSimpleName());
+        };
+        if (persona instanceof Pagador pagador) {
+            p.tarjetas.forEach(t -> pagador.restaurarTarjeta(new TarjetaCredito(t.id, t.numero, t.nombreTitular,
+                    t.mesVencimiento, t.anioVencimiento, franquicia(t.franquicia), t.esPredeterminada)));
+        }
+        return persona;
+    }
+
+    private static Cliente cliente(ClienteJpa c, TipoIdentificacion tipo, Direccion direccion, Usuario cuenta) {
+        Cliente cliente = new Cliente(c.id, tipo, c.identificacion, c.nombreCompleto, c.correo, c.telefono, direccion, cuenta);
+        c.sitiosWeb.forEach(s -> cliente.agregarSitio(new SitioWeb(s.id, s.nombre, plan(s.plan), periodo(s.periodoPago), s.activo)));
+        return cliente;
+    }
+
+    static TipoIdentificacion tipo(TipoIdentificacionJpa t) {
+        return new TipoIdentificacion(t.id, t.codigo, t.nombre, t.patronFormato, t.longitudMinima, t.longitudMaxima);
+    }
+
+    static FranquiciaTarjeta franquicia(FranquiciaTarjetaJpa f) {
+        return new FranquiciaTarjeta(f.id, f.codigo, f.nombre, enteros(f.longitudesNumero), f.longitudCodigoSeguridad,
+                lista(f.prefijos));
+    }
+
+    static AreaEmpleado area(AreaEmpleadoJpa a) {
+        return new AreaEmpleado(a.id, a.codigo, a.nombre, new Rol(a.rolAsociado.id, a.rolAsociado.codigo, a.rolAsociado.nombre));
+    }
+
+    static NivelSoporte nivel(NivelSoporteJpa n) {
+        return new NivelSoporte(n.id, n.codigo, n.nombre, n.numero);
+    }
+
+    static CategoriaDistribuidor categoria(CategoriaDistribuidorJpa c) {
+        return new CategoriaDistribuidor(c.id, c.codigo, c.nombre, c.porcentajeComision, c.ventasActivasMinimas, c.ventasActivasMaximas);
+    }
+
+    static PlanHosting plan(PlanHostingJpa p) {
+        return new PlanHosting(p.id, p.codigo, p.nombre, p.precioMensual);
+    }
+
+    static PeriodoPago periodo(PeriodoPagoJpa p) {
+        return new PeriodoPago(p.id, p.codigo, p.nombre, p.numeroMeses, p.porcentajeDescuento);
+    }
+
+    /** Los catálogos guardan listas como texto separado por comas ('13,16,19'), como en el modelo. */
+    private static List<String> lista(String valor) {
+        return Arrays.stream(valor.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
+    private static List<Integer> enteros(String valor) {
+        return lista(valor).stream().map(Integer::valueOf).toList();
+    }
+}

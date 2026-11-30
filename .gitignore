@@ -41,3 +41,5 @@ graphify-out/cache/
 # Sistema operativo
 Thumbs.db
 .DS_Store
+graphify-out/.graphify_python
+graphify-out/20*/
