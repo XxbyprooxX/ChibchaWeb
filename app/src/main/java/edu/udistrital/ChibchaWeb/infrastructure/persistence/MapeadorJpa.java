@@ -46,8 +46,8 @@ final class MapeadorJpa {
             default -> throw new IllegalStateException("tipo_persona desconocido: " + p.getClass().getSimpleName());
         };
         if (persona instanceof Pagador pagador) {
-            p.tarjetas.forEach(t -> pagador.agregarTarjeta(new TarjetaCredito(t.id, t.numero, t.nombreTitular,
-                    t.mesVencimiento, t.anioVencimiento, franquicia(t.franquicia))));
+            p.tarjetas.forEach(t -> pagador.restaurarTarjeta(new TarjetaCredito(t.id, t.numero, t.nombreTitular,
+                    t.mesVencimiento, t.anioVencimiento, franquicia(t.franquicia), t.esPredeterminada)));
         }
         return persona;
     }

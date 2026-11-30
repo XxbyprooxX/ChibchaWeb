@@ -25,6 +25,7 @@ Huecos o contradicciones encontrados en el modelo de EA. La sección automática
 | 2026-11-30 | CU-ACC-005 / IRepositorioPersonas | Para conservar la regla de la GUI de no repetir "ID de empleado" ni "ID de distribuidor" (también son UQ en el modelo relacional) se agregaron `existeCodigoEmpleado` y `existeCodigoDistribuidor`. La identificación duplicada ahora se busca por tipo + número, como `existeIdentificacion(codigoTipo, identificacion)` del modelo (la GUI ignoraba el tipo). | Agregar las dos operaciones al modelo en la v16. | abierta |
 | 2026-11-30 | Administrador | El `admin` sembrado es un Empleado sin área ni código EMP; el modelo exige `Empleado.area [1]` (duda 3 de las reglas). Ninguna pantalla del contrato lo edita hoy. | Decidir el área del Administrador antes de migrar EMP-003. | abierta |
 | 2026-11-30 | CU-ACC-005 / tarjeta al modificar | Con la decisión 2 ("¿Es Cliente?"), al modificar un cliente sin cambiar la tarjeta no hay tarjeta nueva que verificar; el perfil conserva las suyas (que ya se verificaron al registrarlas). | Así quedó implementado. | resuelta (registrada) |
+| 2026-11-30 | DA-ACC-005 vs. RF-17 | El DA solo verifica la tarjeta si "¿Es Cliente?", pero el Distribuidor también es Pagador (RF-17). Hoy el formulario de distribuidor no pide tarjeta (duda 5 de las reglas), así que no ocurre. | Decidir si DIST-002/003 deben pedir y verificar tarjeta. | abierta |
 
 <!-- AUTO:INICIO (generado por ea_export.py; no editar entre estas marcas) -->
 

@@ -33,6 +33,8 @@ import java.util.Objects;
  * @trace CU-ACC-005 DS-ACC-005 DA-ACC-005
  */
 public class ValidarDatos {
+    static final String MENSAJE_FRANQUICIA = "Seleccione la franquicia de la tarjeta (VISA, MASTERCARD o DINERS).";
+
     private final EnsambladorPersona ensamblador;
     private final IRepositorioPersonas personas;
     private final IRepositorioUsuarios usuarios;
@@ -86,6 +88,7 @@ public class ValidarDatos {
         }
         InformeEstructura informe = new InformeEstructura();
         candidata.persona().verificarEstructura(informe);
+        informe.exigir(!d.incluyeTarjeta || candidata.tarjetaNueva() != null, MENSAJE_FRANQUICIA);
         informe.exigir(Usuario.esNombreUsuarioValido(d.nombreUsuario), Usuario.MENSAJE_USUARIO);
         if (d.incluyeCredencial && informe.exigir(Usuario.esCredencialSegura(d.credencial), Usuario.MENSAJE_CLAVE)) {
             informe.exigir(d.credencial.equals(d.confirmacionCredencial), Usuario.MENSAJE_CONFIRMACION);

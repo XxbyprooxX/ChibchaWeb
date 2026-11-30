@@ -104,18 +104,6 @@ public abstract class Persona extends EntidadBase {
         return Optional.ofNullable(direccion);
     }
 
-    public String identificacion() {
-        return identificacion;
-    }
-
-    public String correo() {
-        return correo;
-    }
-
-    public TipoIdentificacion tipoIdentificacion() {
-        return tipoIdentificacion;
-    }
-
     protected static String texto(String valor) {
         return valor == null ? "" : valor.trim();
     }

@@ -33,6 +33,8 @@ class ArquitecturaCapasTest {
             new Regla("domain", List.of("application", "infrastructure", "presentation", "transicion", "jakarta.persistence", "org.hibernate")),
             new Regla("application", List.of("infrastructure", "presentation", "transicion", "jakarta.persistence", "org.hibernate")),
             new Regla("infrastructure", List.of("presentation", "transicion")),
+            // La base de datos implementa los Repository del dominio; no depende de la Capa de Servicios (ADR-005).
+            new Regla("infrastructure/persistence", List.of("application", "presentation", "transicion")),
             new Regla("presentation", List.of("domain", "infrastructure", "transicion", "jakarta.persistence", "org.hibernate")));
 
     @Test

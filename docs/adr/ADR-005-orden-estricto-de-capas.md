@@ -57,7 +57,7 @@ GUI (presentation) ──► Capa de Servicios (application) ──► Modelo de
 | Repositorios JPA en `infrastructure.persistence` | Sí: implementan los Repository del dominio | — |
 | La GUI resolvía catálogos (tipo de identificación, franquicia) como objetos propios | Sí, mientras use sus propios objetos de pantalla | El DTO lleva **códigos** de catálogo (como `DatosPerfil` del v15: `codigoTipoIdentificacion`, `codigoFranquicia`…); el servicio los resuelve con los Repository de catálogos. |
 | Adaptador transitorio sobre el almacén en memoria de la GUI | Riesgo: si viviera en `presentation`, la GUI implementaría interfaces del dominio | Vive en `edu.udistrital.ChibchaWeb.transicion`, junto al composition root, y se elimina cuando migren los CU que guardan perfiles. |
-| Exclusión de la propia persona al modificar (CLI-002, EMP-003, DIST-003) | El plan cargaba la persona con `buscarPorId` desde la GUI | La GUI envía en el DTO la identificación, el correo y el usuario actuales; el servicio solo consulta los que cambiaron. |
+| Exclusión de la propia persona al modificar (CLI-002, EMP-003, DIST-003) | Sí, si la carga la Capa de Servicios | La GUI envía solo el id de la persona; el servicio la carga con `IRepositorioPersonas.buscarPorId` (operación del modelo), conserva sus tarjetas y solo consulta los datos que cambiaron. |
 
 ## Alternativas consideradas
 
@@ -69,5 +69,5 @@ GUI (presentation) ──► Capa de Servicios (application) ──► Modelo de
 - Durante la migración (ADR-003) el "almacén" de la GUI simulada hace el papel de la base de datos: los
   adaptadores en memoria implementan las mismas interfaces Repository que luego implementa JPA, así que el orden
   de capas ya es el definitivo.
-- La revisión de cada CU (CLAUDE.md §8) comprueba que ninguna clase de `presentation` importe `domain` o
-  `infrastructure`, ni ninguna de `application` importe `infrastructure`.
+- `ArquitecturaCapasTest` comprueba que `presentation` no importe `domain` ni `infrastructure`, que `application` no
+  importe `infrastructure` y que `infrastructure.persistence` (la base de datos) dependa solo del dominio.

@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.application.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.application.dto.SolicitudValidacion;
 import edu.udistrital.ChibchaWeb.application.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.application.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
 import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
@@ -82,7 +83,10 @@ class RepositoriosJpaTest {
 
     @Test
     void cuAcc005_conRepositoriosJpa() {
-        ValidarDatos validar = new ValidarDatos(new RepositoriosCatalogoJpa(fabrica).catalogos(),
+        RepositoriosCatalogoJpa c = new RepositoriosCatalogoJpa(fabrica);
+        CatalogosPerfil catalogos = new CatalogosPerfil(c.tiposIdentificacion(), c.franquicias(), c.areas(), c.niveles(),
+                c.categorias(), c.planes(), c.periodos());
+        ValidarDatos validar = new ValidarDatos(catalogos,
                 new RepositorioPersonasJpa(fabrica), new RepositorioUsuariosJpa(fabrica),
                 new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojFijo(LocalDate.of(2026, 11, 30))));
 

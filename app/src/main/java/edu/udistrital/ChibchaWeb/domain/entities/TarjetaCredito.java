@@ -24,7 +24,14 @@ public class TarjetaCredito extends EntidadBase {
 
     public TarjetaCredito(Long id, String numero, String nombreTitular, int mesVencimiento, int anioVencimiento,
                           FranquiciaTarjeta franquicia) {
+        this(id, numero, nombreTitular, mesVencimiento, anioVencimiento, franquicia, false);
+    }
+
+    /** Reconstitución desde la base de datos, con la marca de predeterminada guardada. */
+    public TarjetaCredito(Long id, String numero, String nombreTitular, int mesVencimiento, int anioVencimiento,
+                          FranquiciaTarjeta franquicia, boolean esPredeterminada) {
         super(id);
+        this.esPredeterminada = esPredeterminada;
         this.numero = numero == null ? "" : numero.replaceAll("[\\s-]", "");
         this.nombreTitular = nombreTitular == null ? "" : nombreTitular.trim();
         this.mesVencimiento = mesVencimiento;
@@ -85,6 +92,12 @@ public class TarjetaCredito extends EntidadBase {
     public String obtenerNumeroEnmascarado() {
         int visibles = Math.min(DIGITOS_VISIBLES, numero.length());
         return "*".repeat(numero.length() - visibles) + numero.substring(numero.length() - visibles);
+    }
+
+    /** Copia independiente (misma identidad y datos) para armar otra versión del perfil sin compartir objetos. */
+    public TarjetaCredito copia() {
+        return new TarjetaCredito(id().orElse(null), numero, nombreTitular, mesVencimiento, anioVencimiento, franquicia,
+                esPredeterminada);
     }
 
     boolean tieneMismoNumeroQue(TarjetaCredito otra) {

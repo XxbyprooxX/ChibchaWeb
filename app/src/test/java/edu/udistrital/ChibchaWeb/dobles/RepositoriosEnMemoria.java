@@ -72,6 +72,27 @@ public final class RepositoriosEnMemoria {
         return c;
     }
 
+    public Empleado registrarEmpleado(Long id, String identificacion, String correo, String usuario, String codigo) {
+        Empleado e = new Empleado(id, tipos.get(0), identificacion, "Pedro Ruiz", correo, "3001112233", null,
+                new Usuario(id, usuario), codigo, areas.get(0), null);
+        personasGuardadas.add(e);
+        return e;
+    }
+
+    public Distribuidor registrarDistribuidor(Long id, String nit, String correo, String usuario, String codigo) {
+        Distribuidor d = new Distribuidor(id, tipos.get(1), nit, "Redes S.A.S.", correo, "3001112233", null,
+                new Usuario(id, usuario), codigo, categorias.get(1));
+        personasGuardadas.add(d);
+        return d;
+    }
+
+    /** Catálogos sin categorías de distribuidor activas (configuración incompleta). */
+    public CatalogosPerfil catalogosSinCategorias() {
+        CatalogosPerfil c = catalogos();
+        return new CatalogosPerfil(c.tiposIdentificacion(), c.franquicias(), c.areas(), c.niveles(), List::of,
+                c.planes(), c.periodos());
+    }
+
     public CatalogosPerfil catalogos() {
         return new CatalogosPerfil(c -> porCodigo(tipos, c), c -> porCodigo(franquicias, c), c -> porCodigo(areas, c),
                 n -> niveles.stream().filter(x -> x.numero() == n).findFirst(), () -> categorias,

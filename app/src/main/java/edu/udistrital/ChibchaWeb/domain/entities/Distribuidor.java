@@ -42,10 +42,6 @@ public class Distribuidor extends Pagador {
         return codigoDistribuidor.equalsIgnoreCase(texto(codigo));
     }
 
-    public String codigoDistribuidor() {
-        return codigoDistribuidor;
-    }
-
     public CategoriaDistribuidor categoria() {
         return categoria;
     }

@@ -111,8 +111,9 @@ public final class RepositoriosAlmacenGui {
             default -> throw new IllegalStateException("Tipo de persona desconocido: " + p.getClass());
         };
         if (resultado instanceof Pagador pagador && p instanceof edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Pagador origen) {
-            origen.getTarjetas().forEach(t -> pagador.agregarTarjeta(new TarjetaCredito(t.getId(), t.getNumero(),
-                    t.getNombreTitular(), t.getMesVencimiento(), t.getAnioVencimiento(), franquicia(t.getFranquicia()))));
+            origen.getTarjetas().forEach(t -> pagador.restaurarTarjeta(new TarjetaCredito(t.getId(), t.getNumero(),
+                    t.getNombreTitular(), t.getMesVencimiento(), t.getAnioVencimiento(), franquicia(t.getFranquicia()),
+                    t.isPredeterminada())));
         }
         return resultado;
     }

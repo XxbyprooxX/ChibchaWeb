@@ -72,6 +72,15 @@ class TarjetaCreditoTest {
     }
 
     @Test
+    void alReconstituirSeConservaLaTarjetaPredeterminadaGuardada() {
+        var cliente = new edu.udistrital.ChibchaWeb.domain.entities.Cliente(1L, R.tipos.get(0), "1012345678", "Ana",
+                "ana@correo.co", "3001234567", null, null);
+        cliente.restaurarTarjeta(new TarjetaCredito(10L, "4111111111111111", "ANA", 12, 2030, VISA, false));
+        cliente.restaurarTarjeta(new TarjetaCredito(11L, "4012888888881881", "ANA", 12, 2030, VISA, true));
+        assertEquals(11L, cliente.obtenerTarjetaPredeterminada().orElseThrow().id().orElseThrow());
+    }
+
+    @Test
     void laCategoriaInicialEsLaDeMenorUmbral() {
         assertEquals("BASICO", CategoriaDistribuidor.inicial(R.categorias).orElseThrow().codigo());
     }

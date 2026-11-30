@@ -52,9 +52,7 @@ public final class ValidacionMapper {
         d.confirmacionCredencial = f.confirmacionCredencial;
         d.incluyeCredencial = f.incluyeCredencial;
         d.codigoArea = f.area == null ? null : f.area.getCodigo();
-        // El combo de nivel solo está habilitado para el área de soporte: un campo deshabilitado no envía valor.
-        d.numeroNivelSoporte = f.area != null && f.area.getRolAsociado() == Rol.SOPORTE && f.nivelSoporte != null
-                ? f.nivelSoporte.getNumero() : null;
+        d.numeroNivelSoporte = f.nivelSoporte == null ? null : f.nivelSoporte.getNumero();
         d.codigoEmpleado = f.codigoEmpleado;
         d.codigoDistribuidor = f.codigoDistribuidor;
         d.codigoPlan = f.plan == null ? null : f.plan.getCodigo();

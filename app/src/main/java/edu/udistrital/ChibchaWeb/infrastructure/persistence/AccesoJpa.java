@@ -3,6 +3,7 @@ package edu.udistrital.ChibchaWeb.infrastructure.persistence;
 import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceException;
 
 import java.util.function.Function;
 
@@ -21,10 +22,23 @@ final class AccesoJpa {
         this.fabrica = fabrica;
     }
 
+    /**
+     * Solo las fallas de JPA/JDBC (y una fábrica cerrada) son "sin conexión"; un error de mapeo o de datos es un defecto
+     * y se deja pasar para no esconderlo detrás del mensaje de base de datos.
+     */
     <T> T leer(Function<EntityManager, T> consulta) {
-        try (EntityManager em = fabrica.createEntityManager()) {
+        EntityManager em = abrir();
+        try (em) {
             return consulta.apply(em);
-        } catch (RuntimeException e) {
+        } catch (PersistenceException e) {
+            throw new ErrorAccesoDatos(MENSAJE_ERROR, e);
+        }
+    }
+
+    private EntityManager abrir() {
+        try {
+            return fabrica.createEntityManager();
+        } catch (PersistenceException | IllegalStateException e) {
             throw new ErrorAccesoDatos(MENSAJE_ERROR, e);
         }
     }

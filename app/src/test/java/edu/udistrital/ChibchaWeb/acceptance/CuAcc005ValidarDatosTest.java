@@ -10,6 +10,7 @@ import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
+import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -134,6 +136,33 @@ class CuAcc005ValidarDatosTest {
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo(), r.mensaje());
     }
 
+    @Test
+    void cuAcc005_fe2_usuarioYCodigosDeEmpleadoYDistribuidorRepetidos() {
+        repositorios.registrarEmpleado(7L, "1022334455", "pedro@chibchaweb.co", "pruiz", "EMP-001");
+        repositorios.registrarDistribuidor(8L, "900111222-3", "redes@correo.co", "redes", "DIS-001");
+        DatosPerfil empleado = empleadoValido();
+        empleado.nombreUsuario = "PRuiz";
+        empleado.codigoEmpleado = "EMP-001";
+        DatosPerfil distribuidor = distribuidorValido();
+        distribuidor.codigoDistribuidor = "DIS-001";
+
+        assertEquals("Ya existe un perfil registrado con: usuario, ID de empleado.",
+                validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, empleado)).mensaje());
+        assertEquals("Ya existe un perfil registrado con: ID de distribuidor.",
+                validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidor)).mensaje());
+    }
+
+    @Test
+    void cuAcc005_fe2_alModificarUnDistribuidorConservaSuPropioCodigo() {
+        repositorios.registrarDistribuidor(8L, "900123456-7", "laura@correo.co", "lgomez", "DIS-099");
+        DatosPerfil d = distribuidorValido();
+        d.incluyeCredencial = false;
+
+        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.DISTRIBUIDOR, d, 8L));
+
+        assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo(), r.mensaje());
+    }
+
     // ---------------------------------------------------------------- FE-3
     @Test
     void cuAcc005_fe3_tarjetaNoValida() {
@@ -153,6 +182,41 @@ class CuAcc005ValidarDatosTest {
         ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
 
         assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo());
+    }
+
+    @Test
+    void cuAcc005_fe3_alModificarConTarjetaNuevaSeVerificaEsaTarjeta() {
+        repositorios.registrarCliente(42L, "CC", "1098765432", "laura@correo.co", "lgomez");
+        DatosPerfil d = clienteValido();
+        d.incluyeCredencial = false;
+        d.anioVencimiento = 2020;
+
+        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
+
+        assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo(), "la tarjeta guardada no oculta la nueva");
+        assertEquals("La tarjeta está vencida.", r.mensaje());
+    }
+
+    @Test
+    void cuAcc005_fe1_tarjetaDiligenciadaSinFranquicia() {
+        repositorios.registrarCliente(42L, "CC", "1098765432", "laura@correo.co", "lgomez");
+        DatosPerfil d = clienteValido();
+        d.incluyeCredencial = false;
+        d.codigoFranquicia = null;
+
+        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
+
+        assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
+        assertTrue(r.mensaje().contains("Seleccione la franquicia de la tarjeta"), r.mensaje());
+    }
+
+    @Test
+    void sinCategoriasDeDistribuidorEsUnErrorDeConfiguracion() {
+        ValidarDatos sinCategorias = new ValidarDatos(repositorios.catalogosSinCategorias(), repositorios.personas(),
+                repositorios.usuarios(), new VerificarTarjeta(pasarela, new RelojFijo(LocalDate.of(2026, 11, 30))));
+
+        assertThrows(CatalogoIncompleto.class,
+                () -> sinCategorias.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido())));
     }
 
     // ---------------------------------------------------------------- FE-4

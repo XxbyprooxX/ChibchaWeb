@@ -50,8 +50,4 @@ public class Empleado extends Persona {
     public boolean tieneCodigoEmpleado(String codigo) {
         return codigoEmpleado.equalsIgnoreCase(texto(codigo));
     }
-
-    public String codigoEmpleado() {
-        return codigoEmpleado;
-    }
 }

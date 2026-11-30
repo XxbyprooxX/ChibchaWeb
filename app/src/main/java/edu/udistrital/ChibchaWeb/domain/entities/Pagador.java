@@ -30,6 +30,14 @@ public abstract class Pagador extends Persona {
         tarjetas.add(tarjeta);
     }
 
+    /**
+     * Reconstituye una tarjeta ya guardada (Repository): conserva su marca de predeterminada y no reaplica las reglas
+     * de alta, que se cumplieron cuando se registró.
+     */
+    public void restaurarTarjeta(TarjetaCredito tarjeta) {
+        tarjetas.add(tarjeta);
+    }
+
     /** Vista de solo lectura de las tarjetas (la composición la controla el Pagador). */
     public List<TarjetaCredito> tarjetas() {
         return List.copyOf(tarjetas);

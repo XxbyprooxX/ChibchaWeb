@@ -17,11 +17,13 @@ import edu.udistrital.ChibchaWeb.domain.entities.SitioWeb;
 import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
+import edu.udistrital.ChibchaWeb.domain.exceptions.CatalogoIncompleto;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -62,7 +64,7 @@ class EnsambladorPersona {
         if (tipo.isEmpty()) {
             errores.add(MENSAJE_TIPO_IDENTIFICACION);
         }
-        Usuario cuenta = new Usuario(null, d.nombreUsuario);
+        Usuario cuenta = new Usuario(null, Objects.requireNonNullElse(d.nombreUsuario, ""));
         Direccion direccion = new Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento,
                 d.direccionPais, d.direccionCodigoPostal);
         Long id = existente == null ? null : existente.id().orElse(null);
@@ -86,7 +88,7 @@ class EnsambladorPersona {
             cliente.agregarSitio(new SitioWeb(null, "", plan.get(), periodo.get(), true));
         }
         TarjetaCredito nueva = tarjetaNueva(d).orElse(null);
-        conservarTarjetas(existente, cliente, nueva);
+        conservarTarjetas(existente, cliente, d);
         if (nueva != null) {
             cliente.agregarTarjeta(nueva);
         }
@@ -116,11 +118,11 @@ class EnsambladorPersona {
         }
         CategoriaDistribuidor categoria = existente instanceof Distribuidor actual ? actual.categoria()
                 : CategoriaDistribuidor.inicial(catalogos.categorias().listarActivos())
-                .orElseThrow(() -> new IllegalStateException("No hay categorías de distribuidor activas."));
+                .orElseThrow(() -> new CatalogoIncompleto("No hay categorías de distribuidor activas."));
         Distribuidor distribuidor = new Distribuidor(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo,
                 d.telefono, direccion, cuenta, d.codigoDistribuidor, categoria);
         TarjetaCredito nueva = tarjetaNueva(d).orElse(null);
-        conservarTarjetas(existente, distribuidor, nueva);
+        conservarTarjetas(existente, distribuidor, d);
         if (nueva != null) {
             distribuidor.agregarTarjeta(nueva);
         }
@@ -137,10 +139,14 @@ class EnsambladorPersona {
                 d.anioVencimiento, f));
     }
 
-    /** Al modificar sin cambiar la tarjeta, el perfil conserva las que ya tenía (composición del Pagador). */
-    private static void conservarTarjetas(Persona existente, Pagador candidato, TarjetaCredito nueva) {
-        if (nueva == null && existente instanceof Pagador anterior) {
-            anterior.tarjetas().forEach(candidato::agregarTarjeta);
+    /**
+     * Al modificar SIN diligenciar tarjeta, el perfil conserva las que ya tenía (copias, sin compartir objetos con la
+     * persona guardada). Si el formulario trae tarjeta, solo cuenta esa: así una tarjeta mal diligenciada no queda
+     * oculta tras las anteriores.
+     */
+    private static void conservarTarjetas(Persona existente, Pagador candidato, DatosPerfil d) {
+        if (!d.incluyeTarjeta && existente instanceof Pagador anterior) {
+            anterior.tarjetas().forEach(t -> candidato.restaurarTarjeta(t.copia()));
         }
     }
 

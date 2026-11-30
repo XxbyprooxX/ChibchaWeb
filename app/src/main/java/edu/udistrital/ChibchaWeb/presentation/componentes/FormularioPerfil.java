@@ -217,7 +217,8 @@ public class FormularioPerfil extends JPanel {
         d.incluyeCredencial = modo.esCreacion() || !d.credencial.isEmpty();
         d.codigoEmpleado = codigoEmpleado.valor();
         d.area = (AreaEmpleado) area.getSelectedItem();
-        d.nivelSoporte = (NivelSoporte) nivel.getSelectedItem();
+        // Un campo deshabilitado no envía valor: el nivel solo se diligencia para el área de soporte (ADR-005).
+        d.nivelSoporte = nivel.isEnabled() ? (NivelSoporte) nivel.getSelectedItem() : null;
         d.codigoDistribuidor = codigoDistribuidor.valor();
         d.plan = (PlanHosting) plan.getSelectedItem();
         d.periodoPago = (PeriodoPago) periodo.getSelectedItem();

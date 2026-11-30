@@ -1,6 +1,6 @@
 package edu.udistrital.ChibchaWeb.infrastructure.persistence;
 
-import edu.udistrital.ChibchaWeb.application.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.domain.repositories.*;
 import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -22,17 +22,34 @@ public class RepositoriosCatalogoJpa {
         this.acceso = new AccesoJpa(fabrica);
     }
 
-    public CatalogosPerfil catalogos() {
-        return new CatalogosPerfil(
-                c -> porCodigo(TipoIdentificacionJpa.class, c, MapeadorJpa::tipo),
-                c -> porCodigo(FranquiciaTarjetaJpa.class, c, MapeadorJpa::franquicia),
-                c -> porCodigo(AreaEmpleadoJpa.class, c, MapeadorJpa::area),
-                n -> acceso.leer(em -> em.createQuery("select n from NivelSoporteJpa n where n.numero = ?1 and n.activo = true",
-                        NivelSoporteJpa.class).setParameter(1, n).getResultStream().findFirst().map(MapeadorJpa::nivel)),
-                () -> acceso.leer(em -> em.createQuery("select c from CategoriaDistribuidorJpa c where c.activo = true order by c.id",
-                        CategoriaDistribuidorJpa.class).getResultStream().map(MapeadorJpa::categoria).toList()),
-                c -> porCodigo(PlanHostingJpa.class, c, MapeadorJpa::plan),
-                c -> porCodigo(PeriodoPagoJpa.class, c, MapeadorJpa::periodo));
+    public IRepositorioTiposIdentificacion tiposIdentificacion() {
+        return c -> porCodigo(TipoIdentificacionJpa.class, c, MapeadorJpa::tipo);
+    }
+
+    public IRepositorioFranquicias franquicias() {
+        return c -> porCodigo(FranquiciaTarjetaJpa.class, c, MapeadorJpa::franquicia);
+    }
+
+    public IRepositorioAreasEmpleado areas() {
+        return c -> porCodigo(AreaEmpleadoJpa.class, c, MapeadorJpa::area);
+    }
+
+    public IRepositorioNivelesSoporte niveles() {
+        return n -> acceso.leer(em -> em.createQuery("select n from NivelSoporteJpa n where n.numero = ?1 and n.activo = true",
+                NivelSoporteJpa.class).setParameter(1, n).getResultStream().findFirst().map(MapeadorJpa::nivel));
+    }
+
+    public IRepositorioCategoriasDistribuidor categorias() {
+        return () -> acceso.leer(em -> em.createQuery("select c from CategoriaDistribuidorJpa c where c.activo = true order by c.id",
+                CategoriaDistribuidorJpa.class).getResultStream().map(MapeadorJpa::categoria).toList());
+    }
+
+    public IRepositorioPlanesHosting planes() {
+        return c -> porCodigo(PlanHostingJpa.class, c, MapeadorJpa::plan);
+    }
+
+    public IRepositorioPeriodosPago periodos() {
+        return c -> porCodigo(PeriodoPagoJpa.class, c, MapeadorJpa::periodo);
     }
 
     private <J, D> Optional<D> porCodigo(Class<J> clase, String codigo, Function<J, D> mapear) {
