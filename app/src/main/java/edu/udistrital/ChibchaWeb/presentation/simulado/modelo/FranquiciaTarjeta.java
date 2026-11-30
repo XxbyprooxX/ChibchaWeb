@@ -15,6 +15,14 @@ public class FranquiciaTarjeta extends ItemCatalogo {
         this.prefijos = prefijos;
     }
 
+    public int[] getLongitudesNumero() {
+        return longitudesNumero.clone();
+    }
+
+    public String[] getPrefijos() {
+        return prefijos.clone();
+    }
+
     public int getLongitudCodigoSeguridad() { return longitudCodigoSeguridad; }
 
     public boolean longitudValida(int longitud) {

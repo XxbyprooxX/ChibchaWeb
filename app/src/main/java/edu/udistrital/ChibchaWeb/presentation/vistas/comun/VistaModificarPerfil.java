@@ -74,7 +74,7 @@ public abstract class VistaModificarPerfil<T extends Persona> extends VistaSelec
 
     private void enviar() {
         DatosPerfil datos = formulario.obtenerDatos();
-        ResultadoValidacion r = new edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ValidadorDatos()
+        ResultadoValidacion r = nav.servicios().validarDatos()
                 .validar(datos, rolValidacion(seleccionado), seleccionado);
         if (r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD) {
             Mensajes.errorBaseDatos(this, r.getMensaje());

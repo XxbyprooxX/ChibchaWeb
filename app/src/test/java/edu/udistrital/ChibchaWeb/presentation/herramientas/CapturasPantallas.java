@@ -147,7 +147,7 @@ public class CapturasPantallas {
         robot = new Robot();
         edt(() -> {
             Tema.instalar();
-            v = new VentanaPrincipal(new edu.udistrital.ChibchaWeb.presentation.simulado.ServiciosSimulados());
+            v = new VentanaPrincipal(edu.udistrital.ChibchaWeb.App.componerServicios());
             v.setBounds(0, 0, 1366, 860);
             v.setVisible(true);
         });
