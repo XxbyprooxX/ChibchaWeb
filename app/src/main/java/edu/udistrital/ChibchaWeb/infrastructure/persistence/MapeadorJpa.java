@@ -1,6 +1,13 @@
 package edu.udistrital.ChibchaWeb.infrastructure.persistence;
 
+import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
 import edu.udistrital.ChibchaWeb.domain.entities.AreaEmpleado;
+import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.domain.entities.GrupoPermisos;
+import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.Permiso;
+import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
 import edu.udistrital.ChibchaWeb.domain.entities.CategoriaDistribuidor;
 import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
 import edu.udistrital.ChibchaWeb.domain.entities.Distribuidor;
@@ -34,7 +41,7 @@ final class MapeadorJpa {
 
     static Persona persona(PersonaJpa p) {
         TipoIdentificacion tipo = tipo(p.tipoIdentificacion);
-        Usuario cuenta = p.cuenta == null ? null : new Usuario(p.cuenta.id, p.cuenta.nombreUsuario);
+        Usuario cuenta = p.cuenta == null ? null : usuario(p.cuenta);
         Direccion direccion = p.direccion == null ? null : new Direccion(p.direccion.linea, p.direccion.ciudad,
                 p.direccion.departamento, p.direccion.pais, p.direccion.codigoPostal);
         Persona persona = switch (p) {
@@ -58,6 +65,36 @@ final class MapeadorJpa {
         return cliente;
     }
 
+    static Usuario usuario(UsuarioJpa u) {
+        return new Usuario(u.id, u.nombreUsuario, u.hashCredencial, u.sal, rol(u.rol), EstadoCuenta.valueOf(u.estadoCuenta),
+                u.intentosFallidos, u.fechaUltimoAcceso);
+    }
+
+    /** Rol con sus permisos (Composite) y el alcance de cada asignación. */
+    static Rol rol(RolJpa r) {
+        Rol rol = new Rol(r.id, r.codigo, r.nombre);
+        r.asignaciones.forEach(a -> rol.agregarPermiso(permiso(a.permiso), AlcancePermiso.valueOf(a.alcance)));
+        return rol;
+    }
+
+    private static Permiso permiso(PermisoJpa p) {
+        ModuloSistema modulo = modulo(p.modulo);
+        if ("SIMPLE".equals(p.tipoPermiso)) {
+            return new PermisoSimple(p.id, p.codigo, p.nombre, modulo, p.codigoOperacion);
+        }
+        GrupoPermisos grupo = new GrupoPermisos(p.id, p.codigo, p.nombre, modulo);
+        p.hijos.forEach(h -> grupo.agregar(permiso(h)));
+        return grupo;
+    }
+
+    static ModuloSistema modulo(ModuloSistemaJpa m) {
+        return new ModuloSistema(m.id, m.codigo, m.nombre, m.orden, m.rutaVista, m.casoDeUsoGestion);
+    }
+
+    static ParametroSistema parametro(ParametroSistemaJpa p) {
+        return new ParametroSistema(p.id, p.codigo, p.nombre, p.valor);
+    }
+
     static TipoIdentificacion tipo(TipoIdentificacionJpa t) {
         return new TipoIdentificacion(t.id, t.codigo, t.nombre, t.patronFormato, t.longitudMinima, t.longitudMaxima);
     }
@@ -68,7 +105,7 @@ final class MapeadorJpa {
     }
 
     static AreaEmpleado area(AreaEmpleadoJpa a) {
-        return new AreaEmpleado(a.id, a.codigo, a.nombre, new Rol(a.rolAsociado.id, a.rolAsociado.codigo, a.rolAsociado.nombre));
+        return new AreaEmpleado(a.id, a.codigo, a.nombre, rol(a.rolAsociado));
     }
 
     static NivelSoporte nivel(NivelSoporteJpa n) {

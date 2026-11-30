@@ -100,6 +100,15 @@ public abstract class Persona extends EntidadBase {
         return cuenta != null && cuenta.tieneNombreUsuario(nombreUsuario);
     }
 
+    /** ¿Esta persona es la dueña de la cuenta? (la navegación va de Persona a Usuario) */
+    public boolean esDuenaDe(Usuario usuario) {
+        return cuenta != null && usuario != null && cuenta.tieneNombreUsuario(usuario.nombreUsuario());
+    }
+
+    public String nombreCompleto() {
+        return nombreCompleto;
+    }
+
     public Optional<Direccion> direccion() {
         return Optional.ofNullable(direccion);
     }

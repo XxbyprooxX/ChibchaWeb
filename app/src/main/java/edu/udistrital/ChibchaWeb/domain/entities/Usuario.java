@@ -1,13 +1,20 @@
 package edu.udistrital.ChibchaWeb.domain.entities;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Cuenta de acceso. Por ahora solo lo que usa ACC-005: el nombre de usuario y las reglas de formato de la cuenta
- * (DS-ACC-005). La credencial con hash y sal (RNF-07), el estado y los tokens llegan con ACC-002/ACC-003/ACC-006.
+ * Cuenta de acceso: SOLO datos de acceso (nombre de usuario, credencial con hash y sal, estado y control de
+ * intentos). No navega hacia Persona. RNF-07: la contraseña nunca se guarda en claro; el hash es
+ * SHA-256(sal + credencial), el modelo básico aprobado por el equipo.
  *
- * @trace dominio:Usuario
+ * @trace dominio:Usuario CU-ACC-002 CU-ACC-005
  */
 public class Usuario extends EntidadBase {
     public static final String MENSAJE_USUARIO =
@@ -20,10 +27,82 @@ public class Usuario extends EntidadBase {
     private static final int LONGITUD_MINIMA_CLAVE = 8;
 
     private final String nombreUsuario;
+    private final String hashCredencial;
+    private final String sal;
+    private final Rol rol;
+    private EstadoCuenta estadoCuenta;
+    private int intentosFallidos;
+    private LocalDateTime fechaUltimoAcceso;
 
+    /** Cuenta candidata de un formulario de perfil (ACC-005): aún sin credencial guardada ni rol. */
     public Usuario(Long id, String nombreUsuario) {
         super(id);
         this.nombreUsuario = Objects.requireNonNull(nombreUsuario, "nombreUsuario").trim();
+        this.hashCredencial = "";
+        this.sal = "";
+        this.rol = null;
+        this.estadoCuenta = EstadoCuenta.PENDIENTE_VERIFICACION;
+    }
+
+    /** Cuenta guardada, con su credencial ya convertida en hash y su rol [1]. */
+    public Usuario(Long id, String nombreUsuario, String hashCredencial, String sal, Rol rol,
+                   EstadoCuenta estadoCuenta, int intentosFallidos, LocalDateTime fechaUltimoAcceso) {
+        super(id);
+        this.nombreUsuario = Objects.requireNonNull(nombreUsuario, "nombreUsuario").trim();
+        this.hashCredencial = Objects.requireNonNull(hashCredencial, "hashCredencial");
+        this.sal = Objects.requireNonNull(sal, "sal");
+        this.rol = Objects.requireNonNull(rol, "rol");
+        this.estadoCuenta = Objects.requireNonNull(estadoCuenta, "estadoCuenta");
+        this.intentosFallidos = intentosFallidos;
+        this.fechaUltimoAcceso = fechaUltimoAcceso;
+    }
+
+    /** Hash de la credencial con la sal de la cuenta (RNF-07). */
+    public static String calcularHash(String sal, String credencial) {
+        try {
+            byte[] resumen = MessageDigest.getInstance("SHA-256")
+                    .digest((sal + credencial).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(resumen);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 no disponible en la JVM", e);
+        }
+    }
+
+    public boolean verificarCredencial(String credencial) {
+        return credencial != null && MessageDigest.isEqual(
+                hashCredencial.getBytes(StandardCharsets.UTF_8),
+                calcularHash(sal, credencial).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** El estado de la cuenta permite iniciar sesión. */
+    public boolean estaHabilitado() {
+        return estadoCuenta == EstadoCuenta.ACTIVA;
+    }
+
+    public void registrarIntentoFallido() {
+        intentosFallidos++;
+    }
+
+    public boolean superaMaximoIntentos(int maximo) {
+        return intentosFallidos >= maximo;
+    }
+
+    public int intentosRestantes(int maximo) {
+        return Math.max(0, maximo - intentosFallidos);
+    }
+
+    public void reiniciarIntentos() {
+        intentosFallidos = 0;
+    }
+
+    public void bloquear() {
+        estadoCuenta = EstadoCuenta.BLOQUEADA;
+    }
+
+    /** Acceso exitoso: reinicia los intentos y guarda la fecha. */
+    public void registrarAcceso(LocalDateTime fecha) {
+        reiniciarIntentos();
+        fechaUltimoAcceso = Objects.requireNonNull(fecha, "fecha");
     }
 
     public static boolean esNombreUsuarioValido(String nombreUsuario) {
@@ -41,5 +120,38 @@ public class Usuario extends EntidadBase {
 
     public boolean tieneNombreUsuario(String otro) {
         return otro != null && nombreUsuario.equalsIgnoreCase(otro.trim());
+    }
+
+    public boolean mismoHashQue(Usuario otro) {
+        return hashCredencial.equals(otro.hashCredencial);
+    }
+
+    public String nombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public Optional<Rol> rol() {
+        return Optional.ofNullable(rol);
+    }
+
+    public EstadoCuenta estadoCuenta() {
+        return estadoCuenta;
+    }
+
+    public int intentosFallidos() {
+        return intentosFallidos;
+    }
+
+    public Optional<LocalDateTime> fechaUltimoAcceso() {
+        return Optional.ofNullable(fechaUltimoAcceso);
+    }
+
+    /** Datos para que el Repository guarde la cuenta (hash y sal nunca salen hacia la GUI). */
+    public String hashCredencial() {
+        return hashCredencial;
+    }
+
+    public String sal() {
+        return sal;
     }
 }

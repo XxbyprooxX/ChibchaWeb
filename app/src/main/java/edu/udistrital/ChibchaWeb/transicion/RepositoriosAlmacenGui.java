@@ -17,13 +17,23 @@ import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
+import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioParametros;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
 import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.presentation.navegacion.Rutas;
+import edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Modulo;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.ServicioAutenticacion;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,6 +75,13 @@ public final class RepositoriosAlmacenGui {
             }
 
             @Override
+            public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+                return conectado(() -> almacen.todasLasPersonas().stream()
+                        .filter(p -> p.getNombreUsuario().equalsIgnoreCase(usuario.nombreUsuario())).findFirst()
+                        .map(RepositoriosAlmacenGui.this::persona));
+            }
+
+            @Override
             public boolean existeIdentificacion(String codigoTipo, String identificacion) {
                 return conectado(() -> almacen.todasLasPersonas().stream().anyMatch(p ->
                         p.getTipoIdentificacion().getCodigo().equalsIgnoreCase(codigoTipo)
@@ -89,7 +106,68 @@ public final class RepositoriosAlmacenGui {
     }
 
     public IRepositorioUsuarios usuarios() {
-        return nombre -> conectado(() -> almacen.usuarios.stream().anyMatch(u -> u.getNombreUsuario().equalsIgnoreCase(nombre)));
+        return new IRepositorioUsuarios() {
+            @Override
+            public boolean existeNombreUsuario(String nombre) {
+                return conectado(() -> cuentaGui(nombre).isPresent());
+            }
+
+            /** La GUI guarda SHA-256 de la clave sin sal: con sal vacía el hash del dominio coincide (plan ACC-002). */
+            @Override
+            public Optional<Usuario> buscarPorNombreUsuario(String nombre) {
+                return conectado(() -> cuentaGui(nombre).map(u -> new Usuario(u.getId(), u.getNombreUsuario(),
+                        u.getHashCredencial(), "", rol(u.getRol()), EstadoCuenta.valueOf(u.getEstadoCuenta().name()),
+                        u.getIntentosFallidos(), u.getFechaUltimoAcceso())));
+            }
+
+            /** Escribe en la cuenta de la GUI los intentos, el estado y el último acceso. */
+            @Override
+            public void guardar(Usuario usuario) {
+                conectado(() -> {
+                    cuentaGui(usuario.nombreUsuario()).ifPresent(u -> {
+                        u.setIntentosFallidos(usuario.intentosFallidos());
+                        u.setEstadoCuenta(edu.udistrital.ChibchaWeb.presentation.simulado.modelo.EstadoCuenta
+                                .valueOf(usuario.estadoCuenta().name()));
+                        usuario.fechaUltimoAcceso().ifPresent(u::setFechaUltimoAcceso);
+                    });
+                    return null;
+                });
+            }
+        };
+    }
+
+    /** Parámetros de la empresa; el máximo de intentos es el mismo de la GUI heredada. */
+    public IRepositorioParametros parametros() {
+        return codigo -> conectado(() -> ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
+                ? Optional.of(new ParametroSistema(null, codigo, "Máximo de intentos de inicio de sesión",
+                String.valueOf(ServicioAutenticacion.MAX_INTENTOS)))
+                : Optional.empty());
+    }
+
+    /** Cuenta exacta por nombre de usuario (el modelo busca por Usuario/Nickname, no por correo). */
+    private Optional<edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Usuario> cuentaGui(String nombre) {
+        return almacen.usuarios.stream().filter(u -> u.getNombreUsuario().equalsIgnoreCase(nombre)).findFirst();
+    }
+
+    /** Caso de uso "Gestionar ..." que agrupa cada módulo (casoDeUsoGestion del modelo). */
+    private static final Map<Modulo, String> GESTION = Map.of(Modulo.CLIENTES, "CLI-001", Modulo.EMPLEADOS, "EMP-001",
+            Modulo.DISTRIBUIDORES, "DIST-001", Modulo.CONSULTAS, "CONS-001", Modulo.PAGOS, "PAG-001",
+            Modulo.DOMINIOS, "DOM-001", Modulo.SOPORTE, "TCK-001", Modulo.MIGRACION, "MIG-001");
+
+    /**
+     * Rol del dominio con sus permisos sembrados desde la tabla rol → módulos de la GUI (Modulo.permite), para que
+     * cada usuario vea lo mismo que antes. Inicio no es un módulo del modelo: la GUI lo muestra siempre.
+     */
+    private edu.udistrital.ChibchaWeb.domain.entities.Rol rol(edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Rol r) {
+        var rol = new edu.udistrital.ChibchaWeb.domain.entities.Rol(null, r.name(), r.getEtiqueta());
+        for (Modulo m : Modulo.values()) {
+            if (m != Modulo.INICIO && m.permite(r)) {
+                ModuloSistema modulo = new ModuloSistema(null, m.name(), m.getTitulo(), m.ordinal(), Rutas.rutaDe(m), GESTION.get(m));
+                rol.agregarPermiso(new PermisoSimple(null, "GESTIONAR_" + m.name(), m.getTitulo(), modulo, GESTION.get(m)),
+                        AlcancePermiso.TODOS);
+            }
+        }
+        return rol;
     }
 
     // ------------------------------------------------------------ conversión GUI → dominio

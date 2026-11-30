@@ -1,17 +1,21 @@
 package edu.udistrital.ChibchaWeb.domain.repositories;
 
 import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import java.util.Optional;
 
 /**
  * Repository del agregado Persona (clientes, empleados y distribuidores).
  * Repository (Fowler, PoEAA p. 322): interfaz del modelo de dominio; la implementa la capa de persistencia.
  *
- * @trace dominio:IRepositorioPersonas CU-ACC-005
+ * @trace dominio:IRepositorioPersonas CU-ACC-002 CU-ACC-005
  */
 public interface IRepositorioPersonas {
     /** Persona con ese id, con su subclase concreta y sus partes (tarjetas, sitios). */
     Optional<Persona> buscarPorId(Long id);
+
+    /** Persona dueña de la cuenta (perfil del usuario en sesión, ACC-002). */
+    Optional<Persona> buscarPorCuenta(Usuario usuario);
 
     /** ¿Ya existe una persona con ese tipo e identificación? (ACC-005) */
     boolean existeIdentificacion(String codigoTipo, String identificacion);

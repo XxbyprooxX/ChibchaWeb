@@ -22,4 +22,8 @@ public class RolJpa {
 
     @Column(nullable = false)
     public boolean activo = true;
+
+    @OneToMany(mappedBy = "rol", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("id")
+    public java.util.List<AsignacionPermisoJpa> asignaciones = new java.util.ArrayList<>();
 }

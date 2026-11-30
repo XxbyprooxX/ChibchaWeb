@@ -35,6 +35,26 @@ final class AccesoJpa {
         }
     }
 
+    /** Ejecuta una escritura dentro de una transacción; si falla la deshace. */
+    void escribir(java.util.function.Consumer<EntityManager> escritura) {
+        EntityManager em = abrir();
+        try (em) {
+            var transaccion = em.getTransaction();
+            transaccion.begin();
+            try {
+                escritura.accept(em);
+                transaccion.commit();
+            } catch (RuntimeException e) {
+                if (transaccion.isActive()) {
+                    transaccion.rollback();
+                }
+                throw e;
+            }
+        } catch (PersistenceException e) {
+            throw new ErrorAccesoDatos(MENSAJE_ERROR, e);
+        }
+    }
+
     private EntityManager abrir() {
         try {
             return fabrica.createEntityManager();

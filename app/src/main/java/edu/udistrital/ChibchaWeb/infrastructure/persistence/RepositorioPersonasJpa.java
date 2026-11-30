@@ -1,6 +1,7 @@
 package edu.udistrital.ChibchaWeb.infrastructure.persistence;
 
 import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.PersonaJpa;
 import jakarta.persistence.EntityManagerFactory;
@@ -22,6 +23,12 @@ public class RepositorioPersonasJpa implements IRepositorioPersonas {
     @Override
     public Optional<Persona> buscarPorId(Long id) {
         return acceso.leer(em -> Optional.ofNullable(em.find(PersonaJpa.class, id)).map(MapeadorJpa::persona));
+    }
+
+    @Override
+    public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+        return acceso.leer(em -> em.createQuery("select p from PersonaJpa p where upper(p.cuenta.nombreUsuario) = upper(?1)",
+                PersonaJpa.class).setParameter(1, usuario.nombreUsuario()).getResultStream().findFirst().map(MapeadorJpa::persona));
     }
 
     @Override

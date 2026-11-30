@@ -17,6 +17,13 @@ import edu.udistrital.ChibchaWeb.domain.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.domain.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.domain.entities.Usuario;
 import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.domain.entities.AlcancePermiso;
+import edu.udistrital.ChibchaWeb.domain.entities.EstadoCuenta;
+import edu.udistrital.ChibchaWeb.domain.entities.GrupoPermisos;
+import edu.udistrital.ChibchaWeb.domain.entities.ModuloSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.domain.entities.PermisoSimple;
+import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioParametros;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.domain.repositories.IRepositorioUsuarios;
 import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
@@ -24,6 +31,8 @@ import edu.udistrital.ChibchaWeb.domain.valueobjects.Direccion;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /** Dobles en memoria de los Repository del dominio, con los catálogos de la GUI de demostración. */
@@ -47,7 +56,15 @@ public final class RepositoriosEnMemoria {
     public final List<PlanHosting> planes = List.of(new PlanHosting(1L, "ORO", "Oro", new BigDecimal("45000")));
     public final List<PeriodoPago> periodos = List.of(new PeriodoPago(1L, "ANU", "Anual", 12, new BigDecimal("15")));
 
+    /** Módulos de la interfaz, con su orden del menú. */
+    public final List<ModuloSistema> modulos = List.of(
+            new ModuloSistema(1L, "CLIENTES", "Gestión del Cliente", 1, "clientes", "CLI-001"),
+            new ModuloSistema(2L, "EMPLEADOS", "Gestión de Empleados", 2, "empleados", "EMP-001"),
+            new ModuloSistema(3L, "CONSULTAS", "Consultas", 4, "consultas", "CONS-001"));
+
     private final List<Persona> personasGuardadas = new ArrayList<>();
+    private final Map<String, Usuario> cuentas = new HashMap<>();
+    private final Map<String, edu.udistrital.ChibchaWeb.domain.entities.Rol> roles = new HashMap<>();
     private boolean sinConexion;
 
     private RepositoriosEnMemoria() {
@@ -93,6 +110,43 @@ public final class RepositoriosEnMemoria {
                 c.planes(), c.periodos());
     }
 
+    /**
+     * Cuenta guardada con sal propia (la sal es el nombre de usuario invertido: distinta por cuenta y determinista).
+     * Roles: ADMINISTRADOR ve Clientes y, por un grupo de permisos anidado, Empleados y Consultas; CLIENTE ve Clientes.
+     */
+    public Usuario registrarCuenta(Long id, String nombre, String clave, String codigoRol, EstadoCuenta estado) {
+        String sal = new StringBuilder(nombre).reverse().toString();
+        Usuario u = new Usuario(id, nombre, Usuario.calcularHash(sal, clave), sal, rol(codigoRol), estado, 0, null);
+        cuentas.put(nombre.toLowerCase(), u);
+        return u;
+    }
+
+    public Usuario cuenta(String nombre) {
+        return cuentas.get(nombre.toLowerCase());
+    }
+
+    private edu.udistrital.ChibchaWeb.domain.entities.Rol rol(String codigo) {
+        return roles.computeIfAbsent(codigo, c -> {
+            var rol = new edu.udistrital.ChibchaWeb.domain.entities.Rol((long) roles.size() + 1, c, c);
+            rol.agregarPermiso(new PermisoSimple(1L, "VER_CLIENTES", "Clientes", modulos.get(0), "CLI-001"), AlcancePermiso.PROPIO);
+            if (c.equals("ADMINISTRADOR")) {
+                GrupoPermisos administracion = new GrupoPermisos(2L, "ADMINISTRACION", "Administración", modulos.get(1));
+                administracion.agregar(new PermisoSimple(3L, "EMP-002", "Crear empleado", modulos.get(1), "EMP-002"));
+                administracion.agregar(new PermisoSimple(4L, "CONS-004", "Consultar empleado", modulos.get(2), "CONS-004"));
+                rol.agregarPermiso(administracion, AlcancePermiso.TODOS);
+            }
+            return rol;
+        });
+    }
+
+    public IRepositorioParametros parametros() {
+        return codigo -> {
+            conectar();
+            return ParametroSistema.MAX_INTENTOS_SESION.equals(codigo)
+                    ? Optional.of(new ParametroSistema(1L, codigo, "Máximo de intentos", "5")) : Optional.empty();
+        };
+    }
+
     public CatalogosPerfil catalogos() {
         return new CatalogosPerfil(c -> porCodigo(tipos, c), c -> porCodigo(franquicias, c), c -> porCodigo(areas, c),
                 n -> niveles.stream().filter(x -> x.numero() == n).findFirst(), () -> categorias,
@@ -105,6 +159,12 @@ public final class RepositoriosEnMemoria {
             public Optional<Persona> buscarPorId(Long id) {
                 conectar();
                 return personasGuardadas.stream().filter(p -> p.id().filter(id::equals).isPresent()).findFirst();
+            }
+
+            @Override
+            public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+                conectar();
+                return personasGuardadas.stream().filter(p -> p.esDuenaDe(usuario)).findFirst();
             }
 
             @Override
@@ -134,9 +194,24 @@ public final class RepositoriosEnMemoria {
     }
 
     public IRepositorioUsuarios usuarios() {
-        return nombre -> {
-            conectar();
-            return personasGuardadas.stream().anyMatch(p -> p.tieneNombreUsuario(nombre));
+        return new IRepositorioUsuarios() {
+            @Override
+            public boolean existeNombreUsuario(String nombre) {
+                conectar();
+                return personasGuardadas.stream().anyMatch(p -> p.tieneNombreUsuario(nombre)) || cuentas.containsKey(nombre.toLowerCase());
+            }
+
+            @Override
+            public Optional<Usuario> buscarPorNombreUsuario(String nombre) {
+                conectar();
+                return Optional.ofNullable(cuentas.get(nombre.toLowerCase()));
+            }
+
+            @Override
+            public void guardar(Usuario usuario) {
+                conectar();
+                cuentas.put(usuario.nombreUsuario().toLowerCase(), usuario);
+            }
         };
     }
 
