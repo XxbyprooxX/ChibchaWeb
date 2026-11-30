@@ -125,4 +125,10 @@ Decisiones que tomo salvo que digas otra cosa, porque las fija el modelo:
 - `CrearPerfilPanel`: tras el tercer rechazo vuelve al inicio, y `alMostrar` reinicia el registro.
 - El controlador recuerda la `VerificacionEnCurso` del último diálogo de ese correo.
 
-**Estado:** diseño listo; falta implementar con TDD (paso 5).
+**Estado:** implementado el 2026-11-30 (commits 753b5c7, adc15b7, e816272, 498c73f); trazabilidad en `docs/trazabilidad/CU-ACC-004.md` y DS v16 en `docs/modelo-v16/DS-ACC-004-Crear-Perfil.md`.
+
+### Cómo levantar la app con PostgreSQL
+
+1. Arrancar Docker Desktop y el contenedor: `docker start chibchaweb-db`.
+2. `.\gradlew.bat run`: crea o actualiza el esquema `chibchaweb` y carga los datos iniciales que falten.
+3. Las cuentas de demostración entran con `Chibcha2026*`; los clientes creados con ACC-004 quedan guardados entre ejecuciones.
