@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "enterprise-architect": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "enterprise-architect-mcp@3.0.1"],
+      "env": {
+        "EA_QEA_PATH": "docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea"
+      }
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory@2.2.2"],
+      "env": {
+        "MEMORY_FILE_PATH": "C:/Users/User/Documents/NetBeansProjects/ChibchaWeb/.claude/memoria/memory.jsonl"
+      }
+    }
+  }
+}

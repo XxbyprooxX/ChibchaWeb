@@ -23,12 +23,17 @@ dependencies {
 
     // This dependency is used by the application.
     implementation libs.guava
+
+    // Persistencia: JPA/Hibernate sin Spring sobre PostgreSQL (ver docs/adr/ADR-001).
+    // Solo la usa infrastructure/persistence; domain y application no deben importarla.
+    implementation libs.hibernate.core
+    runtimeOnly libs.postgresql
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(27)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
