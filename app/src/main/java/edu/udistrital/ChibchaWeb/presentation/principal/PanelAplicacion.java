@@ -66,7 +66,7 @@ public class PanelAplicacion extends JPanel {
     }
 
     private boolean permite(Modulo m) {
-        return m.permite(Sesion.rol());
+        return Sesion.permite(m);
     }
 
     private void registrarVistas() {

@@ -76,9 +76,12 @@ public final class RepositoriosAlmacenGui {
 
             @Override
             public Optional<Persona> buscarPorCuenta(Usuario usuario) {
+                // El admin sembrado es un Empleado sin área (discrepancia "Administrador"): el dominio exige área [1]
+                // y no se puede reconstruir; se devuelve vacío y el servicio usa el nombre de usuario.
                 return conectado(() -> almacen.todasLasPersonas().stream()
-                        .filter(p -> p.getNombreUsuario().equalsIgnoreCase(usuario.nombreUsuario())).findFirst()
-                        .map(RepositoriosAlmacenGui.this::persona));
+                        .filter(p -> p.getNombreUsuario().equalsIgnoreCase(usuario.nombreUsuario()))
+                        .filter(p -> !(p instanceof edu.udistrital.ChibchaWeb.presentation.simulado.modelo.Empleado e && e.getArea() == null))
+                        .findFirst().map(RepositoriosAlmacenGui.this::persona));
             }
 
             @Override

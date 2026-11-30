@@ -125,7 +125,7 @@ public class CapturasPantallas {
     private static void login(String usuario) throws Exception {
         edt(() -> {
             try {
-                new ServicioAutenticacion().iniciarSesion(usuario, AlmacenDatos.CLAVE_DEMO.toCharArray());
+                v.servicios().iniciarSesion().iniciarSesion(usuario, AlmacenDatos.CLAVE_DEMO.toCharArray());
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }

@@ -56,7 +56,7 @@ public class BarraLateral extends JPanel {
         seccion.setAlignmentX(Component.LEFT_ALIGNMENT);
         arriba.add(seccion);
         for (Modulo m : Modulo.values()) {
-            if (m.permite(Sesion.rol())) {
+            if (Sesion.permite(m)) {
                 ElementoMenu e = new ElementoMenu(m, () -> nav.ir(Rutas.rutaDe(m)));
                 elementos.put(m, e);
                 arriba.add(e);

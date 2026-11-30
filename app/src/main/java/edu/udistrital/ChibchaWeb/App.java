@@ -1,15 +1,18 @@
 package edu.udistrital.ChibchaWeb;
 
+import edu.udistrital.ChibchaWeb.application.usecases.IniciarSesion;
 import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
 import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.infrastructure.external.PasarelaPagoSimulada;
 import edu.udistrital.ChibchaWeb.infrastructure.external.RelojDelSistema;
+import edu.udistrital.ChibchaWeb.presentation.controllers.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.presentation.controllers.ServiciosConCasosDeUso;
 import edu.udistrital.ChibchaWeb.presentation.controllers.ValidarDatosControlador;
 import edu.udistrital.ChibchaWeb.presentation.principal.VentanaPrincipal;
 import edu.udistrital.ChibchaWeb.presentation.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.presentation.simulado.ServiciosSimulados;
 import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.AlmacenDatos;
+import edu.udistrital.ChibchaWeb.presentation.simulado.servicio.SesionSimulada;
 import edu.udistrital.ChibchaWeb.presentation.tema.Tema;
 import edu.udistrital.ChibchaWeb.transicion.RepositoriosAlmacenGui;
 
@@ -42,6 +45,9 @@ public final class App {
         VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), new RelojDelSistema());
         ValidarDatos validarDatos = new ValidarDatos(repositorios.catalogos(), repositorios.personas(),
                 repositorios.usuarios(), verificarTarjeta);
-        return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarDatos));
+        IniciarSesion iniciarSesion = new IniciarSesion(repositorios.usuarios(), repositorios.personas(),
+                repositorios.parametros(), new RelojDelSistema());
+        return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarDatos),
+                new IniciarSesionControlador(iniciarSesion, new SesionSimulada()));
     }
 }

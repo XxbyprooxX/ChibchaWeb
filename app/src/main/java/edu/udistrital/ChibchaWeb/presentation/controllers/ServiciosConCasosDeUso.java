@@ -13,17 +13,26 @@ import java.util.Objects;
 /**
  * Fábrica de puertos de la migración (ADR-003): los CU ya migrados van a la Capa de Servicios real y el resto sigue
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
- * DIST-002/003 lo piden directamente con {@link #validarDatos()}).
+ * DIST-002/003 lo piden directamente con {@link #validarDatos()}), y ACC-002 Iniciar Sesión.
  *
- * @trace CU-ACC-005
+ * @trace CU-ACC-005 CU-ACC-002
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
     private final PuertoValidarDatos validarDatos;
+    private final PuertoIniciarSesion iniciarSesion;
 
-    public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos) {
+    public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
+                                  PuertoIniciarSesion iniciarSesion) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
+        this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
+    }
+
+    /** ACC-002 Iniciar Sesión con el caso de uso real (autenticación y módulos según el Rol). */
+    @Override
+    public PuertoIniciarSesion iniciarSesion() {
+        return iniciarSesion;
     }
 
     @Override
@@ -66,7 +75,6 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     }
 
     // ---------------------------------------------------------------- todavía simulados
-    @Override public PuertoIniciarSesion iniciarSesion() { return simulados.iniciarSesion(); }
     @Override public PuertoRecuperarContrasena recuperarContrasena() { return simulados.recuperarContrasena(); }
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return simulados.verificacionCorreo(correo); }
     @Override public PuertoEliminarPerfilCliente eliminarPerfilCliente() { return simulados.eliminarPerfilCliente(); }

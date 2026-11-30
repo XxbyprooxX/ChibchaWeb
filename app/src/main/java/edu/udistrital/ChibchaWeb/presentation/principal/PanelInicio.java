@@ -39,7 +39,7 @@ public class PanelInicio extends Vista {
                 BorderLayout.NORTH);
         MenuOpciones menu = new MenuOpciones(3);
         for (Modulo m : Modulo.values()) {
-            if (m != Modulo.INICIO && m.permite(Sesion.rol())) {
+            if (m != Modulo.INICIO && Sesion.permite(m)) {
                 menu.agregar(m.getSigla(), m.getTitulo(), m.getDescripcion(), "MÓDULO", () -> nav.ir(Rutas.rutaDe(m)));
             }
         }
