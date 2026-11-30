@@ -29,6 +29,9 @@ Huecos o contradicciones encontrados en el modelo de EA. La sección automática
 | 2026-11-30 | CU-ACC-002 / RF-31 | La GUI decide los módulos por rol con una lista fija (Modulo.permite); el modelo los obtiene del Composite Rol → Permiso → ModuloSistema. | Migrarlo con ACC-002 sembrando los permisos con la misma tabla rol → módulos. | abierta: pregunta al usuario |
 | 2026-11-30 | CU-ACC-002 / PENDIENTE_VERIFICACION | El modelo (Usuario.estaHabilitado) solo deja entrar cuentas ACTIVA; la GUI también deja entrar las pendientes de verificar correo. | Seguir el modelo. | abierta: pregunta al usuario |
 | 2026-11-30 | CU-ACC-002 / hash | Modelo y GUI usan SHA-256; RNF-07 exige hash con sal. | SHA-256(sal + credencial); sal vacía es compatible con la GUI. Alternativa: PBKDF2 (v16 del modelo). | abierta: pregunta al usuario |
+| 2026-11-30 | DS-ACC-005 vs. código (ADR-006) | 11 diferencias D1–D11 entre el DS (sacado de la GUI heredada) y el código por capas; detalle en `docs/trazabilidad/CU-ACC-005.md`. | (b) actualizar el DS en la v16 para D1–D5, D7, D9–D11; (a) ajustar el código para D6 (tarjeta sin franquicia → TARJETA_NO_VALIDA); D8 (orden de mensajes) admite (a) o (b). | abierta: decide el equipo |
+| 2026-11-30 | DS-ACC-002 vs. código (ADR-006) | 9 diferencias E1–E9 entre el DS y el código de ACC-002 (en pausa); detalle en `docs/trazabilidad/CU-ACC-002.md`. | (b) actualizar el DS en la v16 para todas. | abierta: decide el equipo |
+| 2026-11-30 | DS de los demás CU | Solo ACC-002/004/005/006 tienen DS; ADR-006 exige DS fiel al código para marcar un CU "hecho". | Dibujar los DS faltantes en la v16 a partir del código por capas, CU por CU. | abierta |
 
 <!-- AUTO:INICIO (generado por ea_export.py; no editar entre estas marcas) -->
 

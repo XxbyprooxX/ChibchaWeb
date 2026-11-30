@@ -116,6 +116,12 @@ Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
 - Patrones según el modelo v15: Gamma et al. como origen y Kuchana para la estructura (Composite, State, Template Method, Adapter, Iterator, Proxy de protección, Strategy). Unit of Work, Data Mapper e Identity Map no se usan (los cubre JPA).
 - La prueba `ArquitecturaCapasTest` falla si algún paquete importa una capa que no le corresponde.
 
+### 4.1.2 Trazabilidad DS = código (ADR-006, regla del equipo)
+
+- Debe haber trazabilidad **CU → DA → DS → código → test** en todo momento: matriz por CU en `docs/trazabilidad/CU-XXX.md`.
+- El diagrama de secuencia representa el código **literalmente**: cada lifeline es una clase real y cada mensaje una llamada real, con el mismo nombre, el mismo orden y los mismos fragmentos `alt`/`opt`/`loop`/`ref`.
+- Cada diferencia DS ↔ código se registra con su salida (a) ajustar el código o (b) actualizar el DS en la v16; decide el equipo. Un CU no está "hecho" con diferencias abiertas.
+
 ### 4.2 Estructura de carpetas
 
 ```
@@ -280,6 +286,7 @@ Si el plugin Superpowers está instalado, úsalo en este orden: brainstorming �
 - [ ] Lint y formato sin errores.
 - [ ] Cobertura: dominio ≥ 90 %, aplicación ≥ 80 % (JaCoCo aún no configurado: pedir aprobación para añadirlo).
 - [ ] Etiquetas `@trace` presentes; `docs/trazabilidad.md` actualizado.
+- [ ] Matriz `docs/trazabilidad/CU-XXX.md` (DA → DS → código → test) sin diferencias abiertas con el DS (ADR-006).
 - [ ] Sin TODOs sin ID ni código comentado.
 
 ---
