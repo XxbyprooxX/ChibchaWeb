@@ -1,6 +1,6 @@
 # Plan de migración de la GUI Swing (ADR-003)
 
-**Estado:** aprobado por el equipo el 2026-11-29. Fases 0, 1 y 2 hechas; la fase 3 espera a PostgreSQL.
+**Estado:** aprobado por el equipo el 2026-11-29. Fases 0, 1 y 2 hechas; fase 3 (CU-ACC-005) implementada, ver docs/planes/plan-cu-acc-005.md.
 
 Objetivo: conservar las pantallas de `chibchaweb-gui` tal como se presentaron y sustituir sus servicios
 simulados por la capa `application` + JPA de la v15, caso de uso por caso de uso, sin romper la aplicación.

@@ -7,6 +7,7 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 - **Actores:** directos o heredados por «include»/«extend» (detalle en cada `docs/modelo/casos-de-uso/CU-*.md`).
 - **Entidades:** clases del dominio cuya nota en el modelo cita el código del CU en su línea "Origen". Revísalas al planificar cada CU.
 - **Tests (FP/FA/FE):** el modelo todavía no tiene escenarios por CU (ver `docs/modelo/discrepancias.md`), así que el número de flujos se fija al planificar cada CU desde su DA.
+- **CU-ACC-005:** flujos FP, FA-1 (empleado y distribuidor) y FE-1…FE-4 con test (CuAcc005ValidarDatosTest); "en progreso" porque la app aún usa el puente en memoria (decisión 1) y faltan cobertura con JaCoCo y lint (sin aprobar).
 - Estados: `pendiente` · `en progreso` · `hecho` · `requiere revisión` · `fuera de alcance (contrato, cláusula segunda)`.
 - **Alcance:** `documentos/contrato_casos_de_uso.pdf` (firmado el 1-nov-2026). Cláusula primera: 31 CU a desarrollar. Cláusula segunda: DIST-005, DIST-006, DIST-007, DOM-003, MIG-001, MIG-002 y MIG-003 no se desarrollan.
 
@@ -16,7 +17,7 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 | CU-ACC-002 | Iniciar Sesion | Cliente, Usuario | ModuloSistema, Rol, Usuario | - | - | DS-ACC-002 | DA-ACC-002 | 0/0/0 | pendiente |
 | CU-ACC-003 | Recuperar Contraseña | Cliente, Usuario | TokenSeguridad, Usuario | - | - | - | DA-ACC-003 | 0/0/0 | pendiente |
 | CU-ACC-004 | Crear Perfil | Cliente, Usuario | Cliente, ParametroSistema, PeriodoPago, Persona, PlanHosting, SitioWeb, TarjetaCredito, TipoIdentificacion, Usuario | - | - | DS-ACC-004 | DA-ACC-004 | 0/0/0 | pendiente |
-| CU-ACC-005 | Validar Datos | Administrador, Cliente, Personal RR.HH., Usuario | TarjetaCredito | - | - | DS-ACC-005 | DA-ACC-005 | 0/0/0 | pendiente |
+| CU-ACC-005 | Validar Datos | (incluido por ACC-004, CLI-002, EMP-002, EMP-003, DIST-002, DIST-003) | Persona, Cliente, Empleado, Distribuidor, Pagador, TarjetaCredito, SitioWeb, Usuario, TipoIdentificacion, FranquiciaTarjeta, AreaEmpleado, NivelSoporte, CategoriaDistribuidor, PlanHosting, PeriodoPago, Direccion | ValidarDatos, VerificarTarjeta | ValidarDatosControlador, ValidacionMapper, PasarelaPagoSimulada, RepositorioPersonasJpa, RepositorioUsuariosJpa, RepositoriosCatalogoJpa (la app usa aún RepositoriosAlmacenGui) | DS-ACC-005 | DA-ACC-005 | 1/2/6 | en progreso |
 | CU-ACC-006 | Realizar Autenticacion en Dos Pasos | Cliente, Usuario | ParametroSistema, TokenSeguridad, Usuario | - | - | DS-ACC-006 | DA-ACC-006 | 0/0/0 | pendiente |
 | CU-CLI-001 | Gestionar Perfil Cliente | Cliente, Usuario | Cliente, GrupoPermisos | - | - | - | DA-CLI-001 | 0/0/0 | pendiente |
 | CU-CLI-002 | Modificar Perfil Cliente | Cliente, Usuario | - | - | - | - | DA-CLI-002 | 0/0/0 | pendiente |

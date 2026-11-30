@@ -1,0 +1,237 @@
+package edu.udistrital.ChibchaWeb.integration;
+
+import edu.udistrital.ChibchaWeb.application.dto.CodigoResultadoValidacion;
+import edu.udistrital.ChibchaWeb.application.dto.DatosPerfil;
+import edu.udistrital.ChibchaWeb.application.dto.ResultadoValidacion;
+import edu.udistrital.ChibchaWeb.application.dto.SolicitudValidacion;
+import edu.udistrital.ChibchaWeb.application.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.application.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.application.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
+import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
+import edu.udistrital.ChibchaWeb.domain.entities.Cliente;
+import edu.udistrital.ChibchaWeb.domain.entities.Persona;
+import edu.udistrital.ChibchaWeb.domain.exceptions.ErrorAccesoDatos;
+import edu.udistrital.ChibchaWeb.infrastructure.config.UnidadPersistencia;
+import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioPersonasJpa;
+import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositorioUsuariosJpa;
+import edu.udistrital.ChibchaWeb.infrastructure.persistence.RepositoriosCatalogoJpa;
+import edu.udistrital.ChibchaWeb.infrastructure.persistence.entidades.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.sql.DriverManager;
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+/**
+ * Repository JPA de ACC-005 contra PostgreSQL ({@code chibchaweb-db}), en un esquema propio que se crea y se borra en
+ * cada ejecución. Si la base no está arriba las pruebas se saltan con un aviso (no fallan el build).
+ *
+ * @trace CU-ACC-005 DA-ACC-005
+ */
+class RepositoriosJpaTest {
+    private static final String ESQUEMA = "pruebas_integracion";
+    private static EntityManagerFactory fabrica;
+    private static Long idCliente;
+
+    @BeforeAll
+    static void prepararBase() {
+        assumeTrue(baseDisponible(), "PostgreSQL no está disponible: levante chibchaweb-db para estas pruebas.");
+        fabrica = UnidadPersistencia.crear(ESQUEMA, "drop-and-create");
+        idCliente = sembrar();
+    }
+
+    @AfterAll
+    static void cerrar() {
+        if (fabrica != null) {
+            fabrica.close();
+        }
+    }
+
+    @Test
+    void buscaPorIdConSuSubtipoTarjetasYSitios() {
+        Optional<Persona> p = new RepositorioPersonasJpa(fabrica).buscarPorId(idCliente);
+        Cliente cliente = assertInstanceOf(Cliente.class, p.orElseThrow());
+        assertTrue(cliente.tieneTarjetas());
+        assertTrue(cliente.tieneSitiosActivos());
+        assertTrue(cliente.verificarEstructura(), "un cliente guardado completo tiene estructura válida");
+    }
+
+    @Test
+    void consultasDeExistenciaDeAcc005() {
+        RepositorioPersonasJpa personas = new RepositorioPersonasJpa(fabrica);
+        assertTrue(personas.existeIdentificacion("cc", "1012345678"));
+        assertFalse(personas.existeIdentificacion("CE", "1012345678"), "la identificación se busca por tipo y número");
+        assertTrue(personas.existeCorreo("ANA@CORREO.CO"));
+        assertTrue(personas.existeCodigoEmpleado("emp-001"));
+        assertFalse(personas.existeCodigoDistribuidor("DIS-001"));
+        assertTrue(new RepositorioUsuariosJpa(fabrica).existeNombreUsuario("AnaPerez"));
+    }
+
+    @Test
+    void cuAcc005_conRepositoriosJpa() {
+        ValidarDatos validar = new ValidarDatos(new RepositoriosCatalogoJpa(fabrica).catalogos(),
+                new RepositorioPersonasJpa(fabrica), new RepositorioUsuariosJpa(fabrica),
+                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojFijo(LocalDate.of(2026, 11, 30))));
+
+        DatosPerfil nuevo = clienteNuevo("1098765432", "laura@correo.co", "lgomez");
+        assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS,
+                validar.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, nuevo)).codigo());
+
+        ResultadoValidacion duplicado = validar.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE,
+                clienteNuevo("1012345678", "ana@correo.co", "anaperez")));
+        assertEquals(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS, duplicado.codigo());
+        assertEquals("Ya existe un perfil registrado con: identificación, correo electrónico, usuario.", duplicado.mensaje());
+
+        DatosPerfil sinCambios = clienteNuevo("1012345678", "ana@correo.co", "anaperez");
+        sinCambios.incluyeTarjeta = false;
+        sinCambios.incluyeCredencial = false;
+        assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS,
+                validar.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, sinCambios, idCliente)).codigo(),
+                "al modificar conserva su tarjeta y no se cuenta a sí mismo");
+    }
+
+    @Test
+    void cuAcc005_fe4_unaBaseInalcanzableEsErrorDeAccesoADatos() {
+        EntityManagerFactory cerrada = UnidadPersistencia.crear(ESQUEMA, "none");
+        cerrada.close();
+        assertThrows(ErrorAccesoDatos.class, () -> new RepositorioPersonasJpa(cerrada).existeCorreo("x@y.co"));
+    }
+
+    // ------------------------------------------------------------------ datos
+    private static DatosPerfil clienteNuevo(String identificacion, String correo, String usuario) {
+        DatosPerfil d = new DatosPerfil();
+        d.codigoTipoIdentificacion = "CC";
+        d.identificacion = identificacion;
+        d.nombreCompleto = "Laura Gómez";
+        d.correo = correo;
+        d.telefono = "3001234567";
+        d.direccionLinea = "Calle 26 # 13-19";
+        d.direccionCiudad = "Bogotá";
+        d.nombreUsuario = usuario;
+        d.credencial = "Clave#2026a";
+        d.confirmacionCredencial = "Clave#2026a";
+        d.incluyeCredencial = true;
+        d.codigoPlan = "ORO";
+        d.codigoPeriodoPago = "ANU";
+        d.incluyeTarjeta = true;
+        d.codigoFranquicia = "VISA";
+        d.numeroTarjeta = "4111111111111111";
+        d.nombreTitular = "LAURA GOMEZ";
+        d.mesVencimiento = 12;
+        d.anioVencimiento = 2028;
+        d.codigoSeguridad = "123";
+        return d;
+    }
+
+    private static Long sembrar() {
+        EntityManager em = fabrica.createEntityManager();
+        em.getTransaction().begin();
+        RolJpa rol = catalogo(new RolJpa(), "SOPORTE", "Soporte");
+        em.persist(rol);
+        TipoIdentificacionJpa cc = catalogo(new TipoIdentificacionJpa(), "CC", "Cédula de ciudadanía");
+        cc.patronFormato = "\\d+";
+        cc.longitudMinima = 6;
+        cc.longitudMaxima = 10;
+        em.persist(cc);
+        TipoIdentificacionJpa ce = catalogo(new TipoIdentificacionJpa(), "CE", "Cédula de extranjería");
+        ce.patronFormato = "[A-Za-z0-9]+";
+        ce.longitudMinima = 6;
+        ce.longitudMaxima = 12;
+        em.persist(ce);
+        FranquiciaTarjetaJpa visa = catalogo(new FranquiciaTarjetaJpa(), "VISA", "VISA");
+        visa.longitudesNumero = "13,16,19";
+        visa.longitudCodigoSeguridad = 3;
+        visa.prefijos = "4";
+        em.persist(visa);
+        AreaEmpleadoJpa soporte = new AreaEmpleadoJpa();
+        soporte.codigo = "SOP";
+        soporte.nombre = "Soporte Técnico";
+        soporte.rolAsociado = rol;
+        em.persist(soporte);
+        CategoriaDistribuidorJpa basico = catalogo(new CategoriaDistribuidorJpa(), "BASICO", "Básico");
+        basico.porcentajeComision = new BigDecimal("10");
+        em.persist(basico);
+        PlanHostingJpa oro = catalogo(new PlanHostingJpa(), "ORO", "Oro");
+        oro.precioMensual = new BigDecimal("45000");
+        em.persist(oro);
+        PeriodoPagoJpa anual = catalogo(new PeriodoPagoJpa(), "ANU", "Anual");
+        anual.numeroMeses = 12;
+        anual.porcentajeDescuento = new BigDecimal("15");
+        em.persist(anual);
+
+        ClienteJpa ana = new ClienteJpa();
+        persona(ana, cc, "1012345678", "Ana Pérez", "ana@correo.co", "anaperez");
+        ana.direccion = new DireccionJpa();
+        ana.direccion.linea = "Cra 7 # 40-62";
+        ana.direccion.ciudad = "Bogotá";
+        TarjetaCreditoJpa tarjeta = new TarjetaCreditoJpa();
+        tarjeta.pagador = ana;
+        tarjeta.numero = "4111111111111111";
+        tarjeta.nombreTitular = "ANA PEREZ";
+        tarjeta.mesVencimiento = 12;
+        tarjeta.anioVencimiento = 2029;
+        tarjeta.esPredeterminada = true;
+        tarjeta.franquicia = visa;
+        ana.tarjetas.add(tarjeta);
+        SitioWebJpa sitio = new SitioWebJpa();
+        sitio.cliente = ana;
+        sitio.nombre = "ana.co";
+        sitio.plan = oro;
+        sitio.periodoPago = anual;
+        ana.sitiosWeb.add(sitio);
+        em.persist(ana);
+
+        EmpleadoJpa pedro = new EmpleadoJpa();
+        persona(pedro, cc, "1022334455", "Pedro Ruiz", "pedro@chibchaweb.co", "pruiz");
+        pedro.codigoEmpleado = "EMP-001";
+        pedro.area = soporte;
+        em.persist(pedro);
+        em.getTransaction().commit();
+        em.close();
+        return ana.id;
+    }
+
+    private static void persona(PersonaJpa p, TipoIdentificacionJpa tipo, String id, String nombre, String correo, String usuario) {
+        p.tipoIdentificacion = tipo;
+        p.identificacion = id;
+        p.nombreCompleto = nombre;
+        p.correo = correo;
+        p.telefono = "3001112233";
+        p.cuenta = new UsuarioJpa();
+        p.cuenta.nombreUsuario = usuario;
+    }
+
+    private static <T> T catalogo(T fila, String codigo, String nombre) {
+        try {
+            fila.getClass().getField("codigo").set(fila, codigo);
+            fila.getClass().getField("nombre").set(fila, nombre);
+            return fila;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static boolean baseDisponible() {
+        String url = Optional.ofNullable(System.getenv(UnidadPersistencia.URL)).orElse("jdbc:postgresql://localhost:5432/chibchaweb");
+        String usuario = Optional.ofNullable(System.getenv(UnidadPersistencia.USUARIO)).orElse("chibcha");
+        String clave = Optional.ofNullable(System.getenv(UnidadPersistencia.CLAVE)).orElse("chibcha");
+        try (var conexion = DriverManager.getConnection(url, usuario, clave)) {
+            return conexion.isValid(2);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

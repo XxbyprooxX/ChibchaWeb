@@ -1,6 +1,6 @@
 # Plan CU-ACC-005 Validar Datos
 
-**Estado:** propuesta, pendiente de aprobación (CLAUDE.md §7.3: toca el dominio y más de 5 archivos).
+**Estado:** aprobado el 2026-11-30 con las 3 propuestas e implementado (ver §7). Corregido según ADR-005: la Persona la construye la Capa de Servicios, no la GUI.
 
 ## 1. Qué se construye (resumen)
 
@@ -95,3 +95,12 @@ negocio. Según el modelo v15:
 No se agregan librerías: Hibernate y el driver de PostgreSQL ya están (ADR-001). Las pruebas de integración
 usan el contenedor `chibchaweb-db` y se saltan con un mensaje claro si no está arriba (`Assumptions`), para que
 `gradlew build` siga funcionando sin Docker.
+
+## 7. Resultado
+
+- 45 pruebas en verde: 11 de aceptación, 21 unitarias, 10 de integración (6 por el camino de la GUI y 4 JPA contra
+  PostgreSQL), 2 de arquitectura y la red de seguridad de la GUI.
+- Cadena en la app: pantalla → `ValidarDatosControlador` → `ValidarDatos` → dominio → Repository
+  (`RepositoriosAlmacenGui` mientras migran los CU que guardan perfiles; los JPA ya están probados).
+- Capturas: mismos mensajes que antes; cambia solo el orden de algunos (registrado en discrepancias.md).
+- Pendiente para "hecho": cobertura con JaCoCo y lint (CLAUDE.md §8, requieren aprobación) y pasar la app a JPA.
