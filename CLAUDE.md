@@ -9,6 +9,7 @@
 
 - **Descripción:** Sistema de gestión de ChibchaWeb, empresa de hosting y registro de dominios: perfiles de clientes, distribuidores y empleados; cobro con tarjeta de crédito; solicitud de dominios a un registrador externo (XML); comisiones de distribuidores (Básico/Premium); tickets de soporte técnico por niveles, y migración del sistema anterior.
 - **Curso / contexto:** Proyecto de Ingeniería de Software.
+- **Interfaz:** la GUI Swing de `chibchaweb-gui` se conserva tal como se presentó, en `presentation` (ADR-003, `docs/plan-migracion-gui.md`). Ejecutar: `.\gradlew.bat run`.
 - **Alcance:** solo se implementan los **31 CU de la cláusula primera** de `contrato_casos_de_uso.pdf` (ACC-001…006, CLI-001…004, EMP-001…004, DIST-001…004, CONS-001…004, DOM-001, DOM-002, PAG-001, PAG-002 y TCK-001…005). DIST-005, DIST-006, DIST-007, DOM-003 y MIG-001…003 quedan fuera (cláusula segunda); ver `docs/trazabilidad.md`.
 - **Lenguaje y framework:** Java 25 (toolchain Gradle 25) + JPA/Hibernate ORM 7.4 sin Spring; build con Gradle 9.9.3 (wrapper); pruebas con JUnit Jupiter 6.
 - **Base de datos:** PostgreSQL 17 en Docker (contenedor `chibchaweb-db`, BD `chibchaweb`, puerto 5432).
@@ -83,6 +84,8 @@ Si existe el servidor MCP `enterprise-architect`, puedes usarlo para consultar e
 | Requisito no funcional | `RNF-` | `RNF-002 Tiempo de respuesta < 2 s` |
 
 Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
+
+**Flujos (ADR-004):** el modelo no tiene escenarios; los flujos de cada CU se derivan de su diagrama de actividades. FP = camino principal hasta el éxito; FA-n = otra rama de decisión que termina de forma válida; FE-n = rama que termina en error o evento de interrupción.
 
 **En este proyecto** el modelo ya numera sus CU por módulo (`ACC`, `CLI`, `CONS`, `DIST`, `DOM`, `EMP`, `MIG`, `PAG`, `TCK`), así que el ID es `CU-<código>`: `CU-ACC-002`, `CU-ACC-002/FA-1`, `DS-ACC-002`, `DA-ACC-002`. Los requisitos funcionales conservan su código (`RF-29`). Los nombres en Java siguen ese patrón: `CuAcc002IniciarSesionTest` y `cuAcc002_fa1_...`. Ver ADR-002.
 

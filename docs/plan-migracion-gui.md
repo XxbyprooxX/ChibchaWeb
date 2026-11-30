@@ -1,19 +1,19 @@
 # Plan de migración de la GUI Swing (ADR-003)
 
-**Estado:** propuesta, pendiente de aprobación. No se ha movido ni implementado código.
+**Estado:** aprobado por el equipo el 2026-11-29. Fase 0 resuelta; fase 1 hecha.
 
 Objetivo: conservar las pantallas de `chibchaweb-gui` tal como se presentaron y sustituir sus servicios
 simulados por la capa `application` + JPA de la v15, caso de uso por caso de uso, sin romper la aplicación.
 
-## Fase 0. Decisiones previas (necesito tu respuesta)
+## Fase 0. Decisiones previas (resueltas)
 
-1. **Flujos de los CU:** ningún CU tiene escenarios en EA. Propuesta: el diagrama de actividades es la fuente
+1. **Flujos de los CU** (ADR-004): ningún CU tiene escenarios en EA. Aprobado: el diagrama de actividades es la fuente
    (FP = camino principal; FA/FE = cada rama de decisión o evento de interrupción).
-2. **Pantallas fuera del contrato** (DIST-005…007, DOM-003, MIG-001…003). Propuesta: se importan sin cambios
-   y siguen con sus servicios simulados, marcadas como fuera de alcance. La otra opción es ocultarlas del menú.
+2. **Pantallas fuera del contrato** (DIST-005…007, DOM-003, MIG-001…003). Aprobado: se importan sin cambios,
+   visibles y con sus servicios simulados; sus clases llevan la nota "Fuera de alcance" en el Javadoc.
 3. **PostgreSQL:** hace falta levantar el contenedor `chibchaweb-db` (comando en `CLAUDE.md`) para la fase 3.
 
-## Fase 1. Importar la GUI sin cambios visuales
+## Fase 1. Importar la GUI sin cambios visuales (hecha)
 
 - Copiar `co.chibchaweb.ui.*` a `edu.udistrital.ChibchaWeb.presentation.*`. Mientras dure la transición,
   `modelo` y `servicio` se copian a `presentation.simulado` (código heredado, sin `@trace`).
