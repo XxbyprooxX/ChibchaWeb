@@ -20,5 +20,9 @@ actualizar el DS en la v16.
 | CU-CLI-004 Ordenar Eliminación de Perfil (sin DS) | [CU-CLI-004.md](CU-CLI-004.md) | K1–K3 (U4 = a) |
 | CU-ACC-001 Cargar Interfaz (sin DS: DA → dominio → código) | [CU-ACC-001.md](CU-ACC-001.md) | J1–J2 (S1 = a, S2 = a; J1 → v16) |
 | CU-ACC-003 Recuperar Contraseña (sin DS: DA → dominio → código) | [CU-ACC-003.md](CU-ACC-003.md) | H1–H4 (R1 = a, R2 = a; H1 y H3 → v16, H2 por confirmar) |
+| CU-DIST-001 Gestionar Distribuidores y Comisiones (sin DS) | [CU-DIST-001.md](CU-DIST-001.md) | — (T5) |
+| CU-DIST-002 Crear Perfil Distribuidor (sin DS) | [CU-DIST-002.md](CU-DIST-002.md) | Z1–Z2 |
+| CU-DIST-003 Modificar Perfil Distribuidor (sin DS) | [CU-DIST-003.md](CU-DIST-003.md) | AA1–AA2 (T1 = a) |
+| CU-DIST-004 Eliminar Perfil Distribuidor (sin DS) | [CU-DIST-004.md](CU-DIST-004.md) | AB1 (T4 = a) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).

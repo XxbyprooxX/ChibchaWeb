@@ -20,6 +20,8 @@ public class ParametroSistema extends CatalogoBase {
     public static final String VIGENCIA_TOKEN_MINUTOS = "VIGENCIA_TOKEN_MINUTOS";
     /** Código del Rol que recibe la cuenta de un cliente nuevo (ACC-004, {@code ServicioPerfilCliente.crearPerfil}). */
     public static final String ROL_CLIENTE = "ROL_CLIENTE";
+    /** Código del Rol que recibe la cuenta de un distribuidor nuevo (DIST-002, {@code ServicioPerfilDistribuidor.crearPerfil}). */
+    public static final String ROL_DISTRIBUIDOR = "ROL_DISTRIBUIDOR";
 
     private final String valor;
 

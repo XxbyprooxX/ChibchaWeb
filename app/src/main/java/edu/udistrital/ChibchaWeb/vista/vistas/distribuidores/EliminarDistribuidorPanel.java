@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.vista.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
@@ -38,7 +39,7 @@ public class EliminarDistribuidorPanel extends VistaEliminarPerfil<Distribuidor>
     }
 
     @Override
-    protected void eliminar(Distribuidor persona) throws ExcepcionBaseDatos {
+    protected void eliminar(Distribuidor persona) throws ExcepcionBaseDatos, ExcepcionNegocio {
         servicio.eliminarDistribuidor(persona);
     }
 }

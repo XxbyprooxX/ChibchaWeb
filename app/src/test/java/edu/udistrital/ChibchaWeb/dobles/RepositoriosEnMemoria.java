@@ -70,7 +70,7 @@ public final class RepositoriosEnMemoria {
     private static final java.util.Map<String, String> PARAMETROS = java.util.Map.of(
             ParametroSistema.MAX_INTENTOS_SESION, "5", ParametroSistema.MAX_ENVIOS_CODIGO, "5",
             ParametroSistema.MAX_INTENTOS_CODIGO, "3", ParametroSistema.VIGENCIA_TOKEN_MINUTOS, "10",
-            ParametroSistema.ROL_CLIENTE, "CLIENTE");
+            ParametroSistema.ROL_CLIENTE, "CLIENTE", ParametroSistema.ROL_DISTRIBUIDOR, "DISTRIBUIDOR");
 
     private boolean sinConexion;
     private boolean fallaEnPersonas;

@@ -11,5 +11,5 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
  * @trace CU-DIST-004
  */
 public interface PuertoEliminarPerfilDistribuidor extends PuertoListaDistribuidores {
-    void eliminarDistribuidor(Distribuidor ds) throws ExcepcionBaseDatos;
+    void eliminarDistribuidor(Distribuidor ds) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }
