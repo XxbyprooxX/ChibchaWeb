@@ -1,0 +1,20 @@
+# Base de datos de desarrollo de ChibchaWeb (PostgreSQL 17).
+# Primera vez:      docker compose up -d
+# Siguientes veces: docker start chibchaweb-db
+# Usuario, clave y BD coinciden con los valores por defecto de UnidadPersistencia
+# (se pueden cambiar con CHIBCHAWEB_DB_URL, CHIBCHAWEB_DB_USUARIO y CHIBCHAWEB_DB_CLAVE).
+services:
+  db:
+    image: postgres:17
+    container_name: chibchaweb-db
+    environment:
+      POSTGRES_DB: chibchaweb
+      POSTGRES_USER: chibcha
+      POSTGRES_PASSWORD: chibcha
+    ports:
+      - "5432:5432"
+    volumes:
+      - chibchaweb-datos:/var/lib/postgresql/data
+
+volumes:
+  chibchaweb-datos:
