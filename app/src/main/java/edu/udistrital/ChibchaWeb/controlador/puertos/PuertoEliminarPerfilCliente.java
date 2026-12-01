@@ -13,5 +13,6 @@ import java.util.List;
  */
 public interface PuertoEliminarPerfilCliente {
     List<SolicitudEliminacion> solicitudesEliminacion() throws ExcepcionBaseDatos;
-    void atenderEliminacion(SolicitudEliminacion s) throws ExcepcionBaseDatos;
+    /** @throws ExcepcionNegocio si la solicitud ya fue atendida (CLI-003 FE-1) */
+    void atenderEliminacion(SolicitudEliminacion s) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }

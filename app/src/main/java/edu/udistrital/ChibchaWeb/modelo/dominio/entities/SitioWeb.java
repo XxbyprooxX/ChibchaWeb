@@ -10,8 +10,8 @@ import java.util.Objects;
  */
 public class SitioWeb extends EntidadBase {
     private final String nombre;
-    private final PlanHosting plan;
-    private final PeriodoPago periodoPago;
+    private PlanHosting plan;
+    private PeriodoPago periodoPago;
     private final boolean activo;
 
     public SitioWeb(Long id, String nombre, PlanHosting plan, PeriodoPago periodoPago, boolean activo) {
@@ -25,6 +25,12 @@ public class SitioWeb extends EntidadBase {
     /** Valor por periodo = precio del plan × meses del periodo, con el descuento del periodo. */
     public BigDecimal calcularValorPeriodo() {
         return periodoPago.aplicarDescuento(plan.calcularValor(periodoPago.numeroMeses()));
+    }
+
+    /** CLI-002 «Modo de Pago» (U1 = a): el cliente cambia el paquete de hosting y el plan de pago del sitio. */
+    public void cambiarPlan(PlanHosting nuevoPlan, PeriodoPago nuevoPeriodo) {
+        this.plan = Objects.requireNonNull(nuevoPlan, "plan");
+        this.periodoPago = Objects.requireNonNull(nuevoPeriodo, "periodoPago");
     }
 
     public boolean estaActivo() {

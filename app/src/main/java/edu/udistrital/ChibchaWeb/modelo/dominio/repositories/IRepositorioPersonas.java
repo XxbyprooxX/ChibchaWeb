@@ -33,4 +33,7 @@ public interface IRepositorioPersonas {
      * ({@code repositorioClientes.guardar} del modelo, ACC-004). Si falla no queda nada a medias.
      */
     void guardar(Persona persona);
+
+    /** Borra la persona y su cuenta (EMP-004, {@code eliminarCuenta} del modelo; decisión V3 = a). */
+    void eliminar(Persona persona);
 }

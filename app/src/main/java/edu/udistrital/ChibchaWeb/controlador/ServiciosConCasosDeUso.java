@@ -1,12 +1,6 @@
 package edu.udistrital.ChibchaWeb.controlador;
 
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -17,9 +11,10 @@ import java.util.function.Supplier;
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
  * DIST-002/003 lo piden directamente con {@link #validarDatos()}), ACC-002 Iniciar Sesión y ACC-006 Realizar
  * Autenticación en Dos Pasos (un controlador por diálogo de verificación), ACC-004 Crear Perfil y ACC-003 Recuperar
- * Contraseña (un controlador por formulario de recuperación).
+ * Contraseña (un controlador por formulario de recuperación), ACC-001 Cargar Interfaz y CLI-003/CLI-004 (solicitudes
+ * de eliminación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002 CU-EMP-002 CU-EMP-003 CU-EMP-004
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -28,18 +23,49 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final Function<String, PuertoVerificacionCorreo> verificacionCorreo;
     private final Supplier<PuertoCrearPerfil> crearPerfil;
     private final Supplier<PuertoRecuperarContrasena> recuperarContrasena;
+    private final PuertoCargarInterfaz cargarInterfaz;
+    private final Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion;
+    private final Supplier<PuertoEliminarPerfilCliente> eliminarPerfil;
+    private final PuertoModificarPerfilCliente modificarPerfil;
+    private final ControladoresEmpleados empleados;
+
+    /** Puertos de EMP-002, EMP-003 y EMP-004 con los casos de uso reales. */
+    public record ControladoresEmpleados(PuertoCrearPerfilEmpleado crear, PuertoModificarPerfilEmpleado modificar,
+                                         PuertoEliminarPerfilEmpleado eliminar) {
+        public ControladoresEmpleados {
+            Objects.requireNonNull(crear, "crear");
+            Objects.requireNonNull(modificar, "modificar");
+            Objects.requireNonNull(eliminar, "eliminar");
+        }
+    }
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
                                   Function<String, PuertoVerificacionCorreo> verificacionCorreo,
                                   Supplier<PuertoCrearPerfil> crearPerfil,
-                                  Supplier<PuertoRecuperarContrasena> recuperarContrasena) {
+                                  Supplier<PuertoRecuperarContrasena> recuperarContrasena,
+                                  PuertoCargarInterfaz cargarInterfaz,
+                                  Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion,
+                                  Supplier<PuertoEliminarPerfilCliente> eliminarPerfil,
+                                  java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil,
+                                  ControladoresEmpleados empleados) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
         this.verificacionCorreo = Objects.requireNonNull(verificacionCorreo, "verificacionCorreo");
         this.crearPerfil = Objects.requireNonNull(crearPerfil, "crearPerfil");
         this.recuperarContrasena = Objects.requireNonNull(recuperarContrasena, "recuperarContrasena");
+        this.cargarInterfaz = Objects.requireNonNull(cargarInterfaz, "cargarInterfaz");
+        this.ordenarEliminacion = Objects.requireNonNull(ordenarEliminacion, "ordenarEliminacion");
+        this.eliminarPerfil = Objects.requireNonNull(eliminarPerfil, "eliminarPerfil");
+        this.modificarPerfil = Objects.requireNonNull(modificarPerfil, "modificarPerfil").apply(validarDatos);
+        this.empleados = Objects.requireNonNull(empleados, "empleados");
+    }
+
+    /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
+    @Override
+    public PuertoCargarInterfaz cargarInterfaz() {
+        return cargarInterfaz;
     }
 
     /** ACC-002 Iniciar Sesión con el caso de uso real (autenticación y módulos según el Rol). */
@@ -65,30 +91,44 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return recuperarContrasena.get();
     }
 
-    /** CLI-002 incluye ACC-005: igual que {@link #crearPerfil()}. */
+    /** CLI-003 Eliminar Perfil Cliente (Administrador) con los casos de uso reales. */
+    @Override
+    public PuertoEliminarPerfilCliente eliminarPerfilCliente() {
+        return eliminarPerfil.get();
+    }
+
+    /** CLI-004 Ordenar Eliminación de Perfil con el caso de uso real. */
+    @Override
+    public PuertoOrdenarEliminacionPerfilCliente ordenarEliminacionPerfilCliente() {
+        return ordenarEliminacion.get();
+    }
+
+    /** EMP-002 Crear Perfil Empleado con el caso de uso real (incluye ACC-005). */
+    @Override
+    public PuertoCrearPerfilEmpleado crearPerfilEmpleado() {
+        return empleados.crear();
+    }
+
+    /** EMP-003 Modificar Perfil Empleado con el caso de uso real (incluye ACC-005). */
+    @Override
+    public PuertoModificarPerfilEmpleado modificarPerfilEmpleado() {
+        return empleados.modificar();
+    }
+
+    /** EMP-004 Eliminar Perfil Empleado con el caso de uso real. */
+    @Override
+    public PuertoEliminarPerfilEmpleado eliminarPerfilEmpleado() {
+        return empleados.eliminar();
+    }
+
+    /** CLI-002 Modificar Perfil Cliente con el caso de uso real (incluye ACC-005). */
     @Override
     public PuertoModificarPerfilCliente modificarPerfilCliente() {
-        PuertoModificarPerfilCliente simulado = simulados.modificarPerfilCliente();
-        return new PuertoModificarPerfilCliente() {
-            @Override
-            public ResultadoValidacion validar(DatosPerfil datos, Rol rol, Persona excluir) {
-                return validarDatos.validar(datos, rol, excluir);
-            }
-
-            @Override
-            public void actualizarCliente(Cliente c, DatosPerfil d) throws ExcepcionBaseDatos {
-                simulado.actualizarCliente(c, d);
-            }
-        };
+        return modificarPerfil;
     }
 
     // ---------------------------------------------------------------- todavía simulados
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
-    @Override public PuertoEliminarPerfilCliente eliminarPerfilCliente() { return simulados.eliminarPerfilCliente(); }
-    @Override public PuertoOrdenarEliminacionPerfilCliente ordenarEliminacionPerfilCliente() { return simulados.ordenarEliminacionPerfilCliente(); }
-    @Override public PuertoCrearPerfilEmpleado crearPerfilEmpleado() { return simulados.crearPerfilEmpleado(); }
-    @Override public PuertoModificarPerfilEmpleado modificarPerfilEmpleado() { return simulados.modificarPerfilEmpleado(); }
-    @Override public PuertoEliminarPerfilEmpleado eliminarPerfilEmpleado() { return simulados.eliminarPerfilEmpleado(); }
     @Override public PuertoListaDistribuidores listaDistribuidores() { return simulados.listaDistribuidores(); }
     @Override public PuertoCrearPerfilDistribuidor crearPerfilDistribuidor() { return simulados.crearPerfilDistribuidor(); }
     @Override public PuertoModificarPerfilDistribuidor modificarPerfilDistribuidor() { return simulados.modificarPerfilDistribuidor(); }

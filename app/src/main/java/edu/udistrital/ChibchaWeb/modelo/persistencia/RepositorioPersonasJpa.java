@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * Implementación JPA del Repository de Persona (Modelo de Persistencia v15, "Implementaciones JPA").
  *
- * @trace dominio:IRepositorioPersonas CU-ACC-005 CU-ACC-004
+ * @trace dominio:IRepositorioPersonas CU-ACC-005 CU-ACC-004 CU-CLI-002 CU-EMP-003 CU-EMP-004
  */
 public class RepositorioPersonasJpa implements IRepositorioPersonas {
     private final AccesoJpa acceso;
@@ -20,10 +20,28 @@ public class RepositorioPersonasJpa implements IRepositorioPersonas {
         this.acceso = new AccesoJpa(fabrica);
     }
 
-    /** Persona, cuenta, tarjetas y sitios en una sola transacción (la cuenta va en cascada). */
+    /** EMP-004: borra la persona y, en cascada, su cuenta (decisión V3 = a). */
+    @Override
+    public void eliminar(Persona persona) {
+        // EMP-004 (V3 = a): la cuenta se borra con la persona (cascada de la composición persona → usuario).
+        acceso.escribir(em -> persona.id().map(id -> em.find(PersonaJpa.class, id)).ifPresent(em::remove));
+    }
+
+    /**
+     * Persona, cuenta, tarjetas y sitios en una sola transacción (la cuenta va en cascada). Si la persona ya existe
+     * (CLI-002, EMP-003) se actualiza.
+     */
     @Override
     public void guardar(Persona persona) {
-        acceso.escribir(em -> em.persist(new EscritorPersonaJpa(em).nueva(persona)));
+        acceso.escribir(em -> {
+            EscritorPersonaJpa escritor = new EscritorPersonaJpa(em);
+            if (persona.id().isPresent()) {
+                // CLI-002: la persona ya existe; se actualizan sus datos, su cuenta y sus partes.
+                escritor.actualizar(em.find(PersonaJpa.class, persona.id().get()), persona);
+            } else {
+                em.persist(escritor.nueva(persona));
+            }
+        });
     }
 
     @Override

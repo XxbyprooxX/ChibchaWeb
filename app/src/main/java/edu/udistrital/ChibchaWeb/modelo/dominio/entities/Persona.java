@@ -25,12 +25,12 @@ public abstract class Persona extends EntidadBase {
     private static final Pattern CORREO = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\+?\\d{7,13}$");
 
-    private final TipoIdentificacion tipoIdentificacion;
-    private final String identificacion;
-    private final String nombreCompleto;
-    private final String correo;
-    private final String telefono;
-    private final Direccion direccion;
+    private TipoIdentificacion tipoIdentificacion;
+    private String identificacion;
+    private String nombreCompleto;
+    private String correo;
+    private String telefono;
+    private Direccion direccion;
     private final Usuario cuenta;
 
     protected Persona(Long id, TipoIdentificacion tipoIdentificacion, String identificacion, String nombreCompleto,
@@ -43,6 +43,21 @@ public abstract class Persona extends EntidadBase {
         this.telefono = texto(telefono);
         this.direccion = direccion;
         this.cuenta = cuenta;
+    }
+
+    /**
+     * CLI-002 «Editar Datos Personales» ({@code Persona.setCorreo/setTelefono/setDireccion} de la orquestación de
+     * {@code modificarPerfil} en el modelo v15; por la decisión U1 = a también nombre e identificación, como la GUI).
+     * La Capa de Servicios valida los datos (ACC-005) antes de aplicarlos.
+     */
+    public void actualizarDatosPersonales(TipoIdentificacion nuevoTipo, String nuevaIdentificacion, String nuevoNombre,
+                                          String nuevoCorreo, String nuevoTelefono, Direccion nuevaDireccion) {
+        this.tipoIdentificacion = Objects.requireNonNull(nuevoTipo, "tipoIdentificacion");
+        this.identificacion = texto(nuevaIdentificacion);
+        this.nombreCompleto = texto(nuevoNombre);
+        this.correo = texto(nuevoCorreo);
+        this.telefono = texto(nuevoTelefono);
+        this.direccion = nuevaDireccion;
     }
 
     /** Método plantilla sin informe, con la firma del modelo v15. */

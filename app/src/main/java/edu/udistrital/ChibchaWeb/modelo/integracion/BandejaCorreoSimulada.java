@@ -18,6 +18,9 @@ import java.util.Optional;
 public class BandejaCorreoSimulada implements INotificador {
     static final String ASUNTO_CODIGO = "Código de verificación ChibchaWeb";
     static final String ASUNTO_RECUPERACION = "Recuperación de contraseña ChibchaWeb";
+    static final String ASUNTO_SOLICITUD = "Nueva solicitud de eliminación de perfil";
+    /** Buzón del Administrador (el mismo de la GUI presentada). */
+    static final String CORREO_ADMINISTRADOR = "admin@chibchaweb.co";
     static final String MENSAJE_SIN_RED = "No fue posible contactar el servidor de correo.";
 
     /** Correo que quedó en la bandeja simulada. */
@@ -32,6 +35,15 @@ public class BandejaCorreoSimulada implements INotificador {
             throw new ErrorRed(MENSAJE_SIN_RED);
         }
         bandeja.add(new CorreoSimulado(correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + "."));
+    }
+
+    @Override
+    public void notificarSolicitudEliminacion(String nombreCliente) {
+        if (Boolean.getBoolean("chibchaweb.simularErrorRed")) {
+            throw new ErrorRed(MENSAJE_SIN_RED);
+        }
+        bandeja.add(new CorreoSimulado(CORREO_ADMINISTRADOR, ASUNTO_SOLICITUD,
+                "El cliente " + nombreCliente + " solicitó la eliminación de su perfil."));
     }
 
     @Override

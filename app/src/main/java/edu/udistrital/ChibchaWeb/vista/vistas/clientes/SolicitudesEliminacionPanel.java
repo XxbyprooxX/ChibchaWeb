@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.EstadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.SolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Formatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.vista.componentes.Boton;
@@ -128,6 +129,9 @@ public class SolicitudesEliminacionPanel extends Vista {
             volver();
         } catch (ExcepcionBaseDatos ex) {
             Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            Mensajes.advertencia(this, "Solicitud ya atendida", ex.getMessage());
+            alMostrar();
         }
     }
 }

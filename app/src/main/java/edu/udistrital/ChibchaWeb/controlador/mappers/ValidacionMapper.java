@@ -33,7 +33,8 @@ public final class ValidacionMapper {
                 CodigoResultadoValidacion.valueOf(r.codigo().name()), r.mensaje());
     }
 
-    private static DatosPerfil aDatos(edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil f) {
+    /** Datos del formulario de la GUI como DTO de la Capa de Servicios (ACC-005, CLI-002). */
+    public static DatosPerfil aDatos(edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil f) {
         DatosPerfil d = new DatosPerfil();
         d.codigoTipoIdentificacion = f.tipoIdentificacion == null ? null : f.tipoIdentificacion.getCodigo();
         d.identificacion = f.identificacion;

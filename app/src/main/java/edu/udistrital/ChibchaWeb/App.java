@@ -1,6 +1,14 @@
 package edu.udistrital.ChibchaWeb;
 
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
@@ -23,9 +31,18 @@ import edu.udistrital.ChibchaWeb.modelo.integracion.RelojDelSistema;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioRolesJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesEliminacionJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
+import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
+import edu.udistrital.ChibchaWeb.controlador.CrearPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilClienteControlador;
+import edu.udistrital.ChibchaWeb.controlador.EspejoSolicitudesGui;
+import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilClienteControlador;
+import edu.udistrital.ChibchaWeb.controlador.OrdenarEliminacionControlador;
 import edu.udistrital.ChibchaWeb.controlador.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.controlador.RecuperarContrasenaControlador;
 import edu.udistrital.ChibchaWeb.controlador.ServiciosConCasosDeUso;
@@ -37,9 +54,11 @@ import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoBandejaCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.ServiciosSimulados;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.NotificadorCorreo;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.SesionSimulada;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.vista.tema.Tema;
 import edu.udistrital.ChibchaWeb.transicion.DatosInicialesDesdeGui;
 import edu.udistrital.ChibchaWeb.transicion.PersonasConEspejoGui;
@@ -51,6 +70,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 
 import javax.swing.JOptionPane;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
 
 /**
@@ -69,10 +90,18 @@ public final class App {
     private static final String MENSAJE_SIN_BASE = "No fue posible establecer conexión con la base de datos.\n"
             + "Inicie el contenedor con: docker start chibchaweb-db";
 
+    /**
+     * Registro de Hibernate (java.util.logging). Al arrancar escribe avisos informativos en la salida de errores
+     * (versión, «built-in connection pool», «No JTA platform»), que NetBeans muestra en rojo como si fueran fallos.
+     * Solo se dejan los errores graves. Se guarda la referencia para que JUL no descarte la configuración.
+     */
+    private static final Logger REGISTRO_HIBERNATE = Logger.getLogger("org.hibernate");
+
     private App() {
     }
 
     public static void main(String[] args) {
+        REGISTRO_HIBERNATE.setLevel(Level.SEVERE);
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
         ServiciosPresentacion servicios;
@@ -87,6 +116,11 @@ public final class App {
         SwingUtilities.invokeLater(() -> {
             Tema.instalar();
             VentanaPrincipal ventana = new VentanaPrincipal(servicios);
+            if (!ventana.cargarInterfaz()) {
+                // ACC-001 FE-1/FE-2 (S2 = a): sin los datos iniciales de la empresa no se muestran las opciones.
+                System.exit(1);
+                return;
+            }
             ventana.setVisible(true);
         });
     }
@@ -110,7 +144,8 @@ public final class App {
         new CopiaInicialEnLaGui(fabrica, almacen, usuariosJpa, personasJpa, gui.personas()).ejecutar();
         // Transición (Q1 = a): unicidad y cuentas miran PostgreSQL y lo que cambian las pantallas aún simuladas.
         IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas());
-        IRepositorioUsuarios usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen);
+        UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen);
+        gui.alCopiarCuenta(usuarios::tomarFoto);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
         VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), reloj);
@@ -137,6 +172,23 @@ public final class App {
         // ACC-003 (R2 = a): el enlace de recuperación se guarda en PostgreSQL con la cuenta.
         SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj,
                 new GeneradorEnlaceAleatorio(), correo);
+        // CLI-003 / CLI-004 (U2 = a): solicitudes y clientes en PostgreSQL, con espejo en la GUI desde el controlador.
+        var solicitudesJpa = new RepositorioSolicitudesEliminacionJpa(fabrica);
+        ListarSolicitudesEliminacion listarSolicitudes = new ListarSolicitudesEliminacion(solicitudesJpa);
+        OrdenarEliminacionPerfil ordenarEliminacion = new OrdenarEliminacionPerfil(usuariosJpa, personasJpa,
+                solicitudesJpa, reloj, correo);
+        EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, reloj);
+        EspejoSolicitudesGui espejoSolicitudes = new EspejoSolicitudesGui(almacen);
+        // EMP-002/003/004 (V1–V4): crear guarda en PostgreSQL y en la GUI (Repository en transición); modificar y
+        // eliminar trabajan sobre PostgreSQL y el controlador deja el cambio en la GUI.
+        CrearPerfilEmpleado crearEmpleado = new CrearPerfilEmpleado(validarRegistro, catalogos, personas,
+                new GeneradorSalAleatoria());
+        ModificarPerfilEmpleado modificarEmpleado = new ModificarPerfilEmpleado(usuariosJpa, personasJpa, catalogos,
+                validarRegistro, new GeneradorSalAleatoria());
+        EliminarPerfilEmpleado eliminarEmpleado = new EliminarPerfilEmpleado(usuariosJpa, personasJpa);
+        // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
+        ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
+                validarRegistro, new GeneradorSalAleatoria());
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -150,6 +202,16 @@ public final class App {
                 () -> new CrearPerfilControlador(validarRegistroCliente, crearPerfil, verificaciones,
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
                                 .orElse(null)),
-                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja));
+                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja),
+                new CargarInterfazControlador(new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))),
+                () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, espejoSolicitudes),
+                () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, espejoSolicitudes),
+                validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla,
+                        new ServicioPerfiles()),
+                new ServiciosConCasosDeUso.ControladoresEmpleados(
+                        new CrearPerfilEmpleadoControlador(crearEmpleado, nombre -> almacen.buscarUsuario(nombre)
+                                .map(u -> u.getPersona() instanceof Empleado e ? e : null)),
+                        new ModificarPerfilEmpleadoControlador(modificarEmpleado, new ServicioPerfiles()),
+                        new EliminarPerfilEmpleadoControlador(eliminarEmpleado, new ServicioPerfiles(), almacen)));
     }
 }

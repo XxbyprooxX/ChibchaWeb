@@ -5,6 +5,7 @@ package edu.udistrital.ChibchaWeb.controlador.puertos;
  * Cada llamada entrega una instancia nueva, como cuando cada pantalla creaba su propio servicio.
  */
 public interface ServiciosPresentacion {
+    PuertoCargarInterfaz cargarInterfaz();
     PuertoIniciarSesion iniciarSesion();
     PuertoRecuperarContrasena recuperarContrasena();
     PuertoVerificacionCorreo verificacionCorreo(String correo);

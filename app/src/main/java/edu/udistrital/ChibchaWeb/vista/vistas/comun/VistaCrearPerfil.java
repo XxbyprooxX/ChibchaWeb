@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ValidadorDatos;
 import edu.udistrital.ChibchaWeb.vista.componentes.Boton;
 import edu.udistrital.ChibchaWeb.vista.componentes.Componentes;
@@ -41,7 +42,7 @@ public abstract class VistaCrearPerfil extends Vista {
 
     protected abstract Rol rolValidacion(DatosPerfil datos);
 
-    protected abstract String crear(DatosPerfil datos) throws ExcepcionBaseDatos;
+    protected abstract String crear(DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio;
 
     @Override
     public void alMostrar() {
@@ -69,6 +70,10 @@ public abstract class VistaCrearPerfil extends Vista {
             volver();
         } catch (ExcepcionBaseDatos ex) {
             Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            if (!Mensajes.errorDatosReintentar(this, ex.getMessage())) {
+                volver();
+            }
         }
     }
 }

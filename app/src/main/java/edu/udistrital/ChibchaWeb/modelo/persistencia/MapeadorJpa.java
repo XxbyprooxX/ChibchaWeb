@@ -24,6 +24,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoToken;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoSolicitudEliminacion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TokenSeguridad;
 import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.*;
@@ -65,6 +67,12 @@ final class MapeadorJpa {
         Cliente cliente = new Cliente(c.id, tipo, c.identificacion, c.nombreCompleto, c.correo, c.telefono, direccion, cuenta);
         c.sitiosWeb.forEach(s -> cliente.agregarSitio(new SitioWeb(s.id, s.nombre, plan(s.plan), periodo(s.periodoPago), s.activo)));
         return cliente;
+    }
+
+    /** Solicitud de eliminación con su solicitante (CLI-003, CLI-004). */
+    static SolicitudEliminacion solicitud(SolicitudEliminacionJpa s) {
+        return new SolicitudEliminacion(s.id, (Cliente) persona(s.solicitante), s.fechaSolicitud, s.motivo,
+                EstadoSolicitudEliminacion.valueOf(s.estado), s.fechaAtencion);
     }
 
     static Usuario usuario(UsuarioJpa u) {

@@ -4,6 +4,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -28,6 +29,18 @@ public abstract class Pagador extends Persona {
             tarjeta.marcarPredeterminada();
         }
         tarjetas.add(tarjeta);
+    }
+
+    /**
+     * CLI-002 «Modo de Pago»: la tarjeta nueva pasa a ser la predeterminada y las demás se conservan. Si el número ya
+     * estaba registrado, la anterior se reemplaza por la nueva (con sus datos actualizados).
+     */
+    public void establecerTarjetaPredeterminada(TarjetaCredito nueva) {
+        Objects.requireNonNull(nueva, "tarjeta");
+        tarjetas.removeIf(t -> t.tieneMismoNumeroQue(nueva));
+        tarjetas.forEach(TarjetaCredito::desmarcarPredeterminada);
+        nueva.marcarPredeterminada();
+        tarjetas.addFirst(nueva);
     }
 
     /**

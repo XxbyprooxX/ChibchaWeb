@@ -32,6 +32,20 @@ public final class NotificadorFalso implements INotificador {
         enlaces.add(correo + ":" + enlace);
     }
 
+    private final List<String> avisosAdministrador = new ArrayList<>();
+
+    @Override
+    public void notificarSolicitudEliminacion(String nombreCliente) {
+        if (sinRed) {
+            throw new ErrorRed("No fue posible contactar el servidor de correo.");
+        }
+        avisosAdministrador.add(nombreCliente);
+    }
+
+    public List<String> avisosAdministrador() {
+        return List.copyOf(avisosAdministrador);
+    }
+
     public List<String> enlaces() {
         return List.copyOf(enlaces);
     }

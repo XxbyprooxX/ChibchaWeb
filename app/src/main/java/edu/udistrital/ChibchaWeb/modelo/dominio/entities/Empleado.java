@@ -18,9 +18,9 @@ public class Empleado extends Persona {
 
     private static final Pattern CODIGO = Pattern.compile("^EMP-\\d{3}$");
 
-    private final String codigoEmpleado;
-    private final AreaEmpleado area;
-    private final NivelSoporte nivelSoporte;
+    private String codigoEmpleado;
+    private AreaEmpleado area;
+    private NivelSoporte nivelSoporte;
 
     public Empleado(Long id, TipoIdentificacion tipoIdentificacion, String identificacion, String nombreCompleto,
                     String correo, String telefono, Direccion direccion, Usuario cuenta,
@@ -37,6 +37,20 @@ public class Empleado extends Persona {
         boolean valida = informe.exigir(validarCodigoEmpleado(), MENSAJE_CODIGO);
         valida &= informe.exigir(nivelSoporte == null || area.esSoporteTecnico(), MENSAJE_NIVEL);
         return valida;
+    }
+
+    /**
+     * EMP-003 (decisión V1 = a): código, área y nivel de soporte nuevos; el modelo v15 solo cambia el nivel. El nivel
+     * es solo para el área de Soporte Técnico (lo comprueba ACC-005 antes de aplicarlo).
+     */
+    public void cambiarDatosLaborales(String nuevoCodigo, AreaEmpleado nuevaArea, NivelSoporte nuevoNivel) {
+        Objects.requireNonNull(nuevaArea, "area");
+        if (nuevoNivel != null && !nuevaArea.esSoporteTecnico()) {
+            throw new IllegalArgumentException(MENSAJE_NIVEL);
+        }
+        this.codigoEmpleado = texto(nuevoCodigo);
+        this.area = Objects.requireNonNull(nuevaArea, "area");
+        this.nivelSoporte = nuevoNivel;
     }
 
     public boolean validarCodigoEmpleado() {
