@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.EstadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.SolicitudDominio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioDominios;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
@@ -94,6 +95,8 @@ public class SolicitarRegistroDominioPanel extends Vista {
             Mensajes.errorBaseDatos(this, ex.getMessage());
         } catch (ExcepcionRed ex) {
             Mensajes.errorRed(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            Mensajes.error(this, "Error en los datos", ex.getMessage());
         }
     }
 }

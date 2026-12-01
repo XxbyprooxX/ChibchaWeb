@@ -20,6 +20,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PlanHosting;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Dominio;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
@@ -66,6 +68,8 @@ final class MapeadorJpa {
     private static Cliente cliente(ClienteJpa c, TipoIdentificacion tipo, Direccion direccion, Usuario cuenta) {
         Cliente cliente = new Cliente(c.id, tipo, c.identificacion, c.nombreCompleto, c.correo, c.telefono, direccion, cuenta);
         c.sitiosWeb.forEach(s -> cliente.agregarSitio(new SitioWeb(s.id, s.nombre, plan(s.plan), periodo(s.periodoPago), s.activo)));
+        c.dominios.forEach(d -> cliente.agregarDominio(new Dominio(d.id, d.url, d.fechaRegistro, d.fechaVencimiento,
+                TipoSolicitudDominio.valueOf(d.origen))));
         return cliente;
     }
 

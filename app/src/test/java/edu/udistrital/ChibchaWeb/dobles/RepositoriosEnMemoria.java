@@ -332,6 +332,23 @@ public final class RepositoriosEnMemoria {
         return List.copyOf(solicitudes);
     }
 
+    private final List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio> solicitudesDominio = new ArrayList<>();
+
+    /** Solicitudes de dominio (DOM-002). */
+    public edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioSolicitudesDominio solicitudesDominio() {
+        return s -> {
+            conectar();
+            if (fallaAlGuardar) {
+                throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+            }
+            solicitudesDominio.add(s);
+        };
+    }
+
+    public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio> solicitudesDominioGuardadas() {
+        return List.copyOf(solicitudesDominio);
+    }
+
     private void conectar() {
         if (sinConexion) {
             throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
