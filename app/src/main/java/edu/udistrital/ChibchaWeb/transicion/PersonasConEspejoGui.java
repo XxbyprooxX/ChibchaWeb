@@ -37,6 +37,11 @@ public final class PersonasConEspejoGui implements IRepositorioPersonas {
     }
 
     @Override
+    public <T extends Persona> java.util.List<T> listarPorTipo(Class<T> tipo) {
+        return base.listarPorTipo(tipo);
+    }
+
+    @Override
     public Optional<Persona> buscarPorId(Long id) {
         return base.buscarPorId(id);
     }

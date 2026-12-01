@@ -3,6 +3,7 @@ package edu.udistrital.ChibchaWeb.vista.vistas.consultas;
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioConsultas;
 import edu.udistrital.ChibchaWeb.vista.componentes.Boton;
 import edu.udistrital.ChibchaWeb.vista.componentes.CampoTexto;
@@ -103,7 +104,7 @@ public abstract class ConsultaPersonasPanel<T extends Persona> extends Vista {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 if (e.getClickCount() == 2 && seleccionado != null) {
-                    new DetallePersonaDialog(ConsultaPersonasPanel.this, seleccionado).setVisible(true);
+                    verDetalle();
                 }
             }
         });
@@ -113,7 +114,7 @@ public abstract class ConsultaPersonasPanel<T extends Persona> extends Vista {
         tarjetaBasicos.add(Componentes.filaBotones(FlowLayout.RIGHT,
                 new Boton("Salir", Boton.Variante.SECUNDARIO, e -> volver()),
                 new Boton("Más detalles", Boton.Variante.PRIMARIO, e -> {
-                    if (seleccionado != null) new DetallePersonaDialog(this, seleccionado).setVisible(true);
+                    if (seleccionado != null) verDetalle();
                 })), BorderLayout.SOUTH);
         panelBasicos = tarjetaBasicos;
         panelBasicos.setVisible(false);
@@ -124,6 +125,18 @@ public abstract class ConsultaPersonasPanel<T extends Persona> extends Vista {
         cuerpo.add(lista, BorderLayout.CENTER);
         cuerpo.add(panelBasicos, BorderLayout.SOUTH);
         getContenido().add(cuerpo, BorderLayout.CENTER);
+    }
+
+    /** «¿Opción seleccionada?» = Más detalles → «Consultar datos detallados» → vista detallada (opción Cerrar). */
+    private void verDetalle() {
+        try {
+            servicio.verDetalle(seleccionado);
+            new DetallePersonaDialog(this, seleccionado).setVisible(true);
+        } catch (ExcepcionBaseDatos ex) {
+            Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            Mensajes.error(this, "Consulta no permitida", ex.getMessage());
+        }
     }
 
     protected abstract ModeloTabla<T> columnas();

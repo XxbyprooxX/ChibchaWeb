@@ -127,6 +127,13 @@ public final class RepositoriosAlmacenGui {
                 return conectado(() -> almacen.distribuidores.stream().anyMatch(d -> d.getCodigoDistribuidor().equalsIgnoreCase(codigo)));
             }
 
+            @Override
+            public <T extends Persona> List<T> listarPorTipo(Class<T> tipo) {
+                return conectado(() -> almacen.todasLasPersonas().stream()
+                        .filter(p -> !(p instanceof edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado e && e.getArea() == null))
+                        .map(RepositoriosAlmacenGui.this::persona).filter(tipo::isInstance).map(tipo::cast).toList());
+            }
+
             /** Quita de la GUI la persona dueña de esa cuenta y su cuenta (EMP-004). */
             @Override
             public void eliminar(Persona persona) {

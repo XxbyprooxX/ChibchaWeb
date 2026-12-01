@@ -20,4 +20,11 @@ public interface PuertoConsultas {
     List<Cliente> consultarClientes(Criterio c, String valor) throws ExcepcionBaseDatos;
     List<Distribuidor> consultarDistribuidores(Criterio c, String valor) throws ExcepcionBaseDatos;
     List<Empleado> consultarEmpleados(Criterio c, String valor) throws ExcepcionBaseDatos;
+
+    /**
+     * «Consultar datos detallados» (DA-CONS-00n, paso 19) antes de abrir la vista detallada.
+     *
+     * @throws ExcepcionNegocio si el rol no puede ver ese registro (Proxy de protección)
+     */
+    void verDetalle(Persona persona) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }
