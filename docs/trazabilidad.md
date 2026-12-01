@@ -9,6 +9,7 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 - **Tests (FP/FA/FE):** el modelo todavía no tiene escenarios por CU (ver `docs/modelo/discrepancias.md`), así que el número de flujos se fija al planificar cada CU desde su DA.
 - **CU-ACC-005:** flujos FP, FA-1 (empleado y distribuidor) y FE-1…FE-4 con test (CuAcc005ValidarDatosTest); "en progreso" porque la app aún usa el puente en memoria (decisión 1) y faltan cobertura con JaCoCo y lint (sin aprobar).
 - **Matrices DA → DS → código → test:** `docs/trazabilidad/` (ADR-006).
+- **Conformidad con la v16 (2026-12-01):** `ConformidadDiagramasActividadesTest` comprueba que cada flujo principal, rama de decisión y evento de los 31 DA del alcance (`docs/modelo-v16/modelo/actividades`) tiene prueba en `app/src/test/resources/trazabilidad/ramas-da.tsv`; `ModeloEstructuralTest` comprueba en ambos sentidos que clases, atributos, multiplicidades, asociaciones, herencia, operaciones y literales del modelo v16 (`docs/modelo-v16/modelo/estructural.tsv`) coinciden con `modelo.dominio`.
 - Estados: `pendiente` · `en progreso` · `hecho` · `requiere revisión` · `fuera de alcance (contrato, cláusula segunda)`.
 - **Alcance:** `documentos/contrato_casos_de_uso.pdf` (firmado el 1-nov-2026). Cláusula primera: 31 CU a desarrollar. Cláusula segunda: DIST-005, DIST-006, DIST-007, DOM-003, MIG-001, MIG-002 y MIG-003 no se desarrollan.
 

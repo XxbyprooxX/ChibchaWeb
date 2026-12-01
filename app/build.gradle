@@ -55,4 +55,6 @@ tasks.named('test') {
 // Las fuentes tienen textos con tildes; en Windows el valor por defecto seria cp1252.
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // Nombres de parámetros en el bytecode: scripts/VolcarCodigo.java los lleva al modelo v16 (docs/modelo-v16).
+    options.compilerArgs << '-parameters'
 }

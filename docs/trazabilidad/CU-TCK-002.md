@@ -21,3 +21,8 @@
 |---|---|---|
 | AT1 | La fecha del incidente no futura y el sitio obligatorio son reglas de la GUI presentada; el modelo tiene el sitio [0..1]. | v16: `Ticket.fechaIncidenteValida` y confirmar la multiplicidad del sitio. |
 | AT2 | `fechaCreacion` no está en el modelo; la GUI la muestra y filtra por ella. | v16: agregar `fechaCreacion` a `Ticket`. |
+
+## Cambios 2026-12-01 (auditoría y modelo v16)
+
+- Si falta el nivel 1 en el catálogo, `GenerarTicket` devuelve `ERROR_CONEXION_BD` (FE-2) en lugar de una `IllegalStateException`; test `cuTck002_fe2_sinElNivel1EnElCatalogoSaleComoErrorDeDatosSinExcepcion`.
+- Ramas del DA cubiertas en `app/src/test/resources/trazabilidad/ramas-da.tsv` (`ConformidadDiagramasActividadesTest`).

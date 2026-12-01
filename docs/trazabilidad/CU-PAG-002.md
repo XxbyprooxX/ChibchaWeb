@@ -27,3 +27,8 @@
 | AP3 | El cobrador del modelo es una Persona [1] (`idCobrador`); la pantalla tiene un campo de texto. Se toma la persona en sesión. El motivo obligatorio es regla de la GUI. | v16: confirmar. |
 | AP4 | El modelo cobra a la tarjeta predeterminada; la pantalla deja escoger la tarjeta. | v16: `cargarPago(..., numeroTarjeta)`. |
 | AP5 | La regla de aprobación de la franquicia simulada (cupo y 8 % al azar) y `descontarCupo` no están en el modelo; vienen de la GUI presentada. | v16: agregar `descontarCupo` a `TarjetaCredito`. |
+
+## Cambios 2026-12-01 (auditoría y modelo v16)
+
+- `TarjetaCredito.tieneCupo` se renombró a `verificarSaldo`, el nombre de la operación en el modelo de dominio.
+- Ramas del DA cubiertas en `app/src/test/resources/trazabilidad/ramas-da.tsv` (`ConformidadDiagramasActividadesTest`).

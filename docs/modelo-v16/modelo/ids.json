@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "ids": {
+    "{9A2E150B-9E8F-F571-BCDA-89C410601B90}": {
+      "id": "DA-ACC-001",
+      "tipo": "actividades",
+      "nombre": "ACC-001 Cargar Interfaz"
+    },
+    "{AFD3ED27-1CFF-1CC4-A698-78F29F335E72}": {
+      "id": "DA-ACC-002",
+      "tipo": "actividades",
+      "nombre": "ACC-002 Iniciar Sesion"
+    },
+    "{ADA6D753-B5BE-06CC-B9CC-E4259E9809DB}": {
+      "id": "DA-ACC-003",
+      "tipo": "actividades",
+      "nombre": "ACC-003 Recuperar Contraseña"
+    },
+    "{B06CFBB3-51C5-F1FC-A773-BB01CAB09189}": {
+      "id": "DA-ACC-004",
+      "tipo": "actividades",
+      "nombre": "ACC-004 Crear Perfil"
+    },
+    "{B0420BF9-94B7-C87B-A290-C01B9EE24D53}": {
+      "id": "DA-ACC-005",
+      "tipo": "actividades",
+      "nombre": "ACC-005 Validar Datos"
+    },
+    "{82B12FC0-9E0A-3030-A941-B8AC84584490}": {
+      "id": "DA-ACC-006",
+      "tipo": "actividades",
+      "nombre": "ACC-006 Realizar Autenticacion en dos pasos"
+    },
+    "{8483D06B-2C42-C5E6-B19C-9378403A0E20}": {
+      "id": "DA-CLI-001",
+      "tipo": "actividades",
+      "nombre": "CLI-001 Gestionar Perfil Cliente"
+    },
+    "{909B4E96-3865-877C-AEA6-2D384E705F1F}": {
+      "id": "DA-CLI-002",
+      "tipo": "actividades",
+      "nombre": "CLI-002 Modificar Perfil Cliente"
+    },
+    "{8AC02147-6D0B-C0CF-B44A-E721936AA206}": {
+      "id": "DA-CLI-003",
+      "tipo": "actividades",
+      "nombre": "CLI-003 Eliminar Perfil Cliente"
+    },
+    "{AA7839C5-C921-0E00-B8D6-2CB55FED7C98}": {
+      "id": "DA-CLI-004",
+      "tipo": "actividades",
+      "nombre": "CLI-004 Ordenar Eliminacion Perfil Cliente"
+    },
+    "{853C5C6E-1618-BDA6-A021-5576344B4484}": {
+      "id": "DA-CONS-001",
+      "tipo": "actividades",
+      "nombre": "CONS-001 Gestionar Consultas"
+    },
+    "{AAC57237-F64A-75B8-9553-A3C5E0421CD4}": {
+      "id": "DA-CONS-002",
+      "tipo": "actividades",
+      "nombre": "CONS-002 Consultar Cliente"
+    },
+    "{92CC0B69-702F-A27D-98DC-66A1211A34FD}": {
+      "id": "DA-CONS-003",
+      "tipo": "actividades",
+      "nombre": "CONS-003 Consultar Distribuidor"
+    },
+    "{B72BD153-16AE-8048-A9C9-6E28C5045D9A}": {
+      "id": "DA-CONS-004",
+      "tipo": "actividades",
+      "nombre": "CONS-004 Consultar Empleado"
+    },
+    "{A0D122AB-E2B3-13AC-AEB9-2F8EB4543DFC}": {
+      "id": "DA-DIST-001",
+      "tipo": "actividades",
+      "nombre": "DIST-001 Gestionar Distribuidores y Comisiones"
+    },
+    "{A2A8EA1F-E15F-CF1B-B0F6-2F55D9E23C0E}": {
+      "id": "DA-DIST-002",
+      "tipo": "actividades",
+      "nombre": "DIST-002 Crear Perfil Distribuidor"
+    },
+    "{A5582563-ACF2-1FF9-983F-5B98F0F3D4D3}": {
+      "id": "DA-DIST-003",
+      "tipo": "actividades",
+      "nombre": "DIST-003 Modificar Perfil Distribuidor"
+    },
+    "{978E1212-FA5B-A4CB-AEE2-9531CD07D628}": {
+      "id": "DA-DIST-004",
+      "tipo": "actividades",
+      "nombre": "DIST-004 Eliminar Perfil Distribuidor"
+    },
+    "{AD399394-125D-6112-AA78-934D34DDE8D0}": {
+      "id": "DA-DIST-005",
+      "tipo": "actividades",
+      "nombre": "DIST-005 Generar Cheque a Distribuidor"
+    },
+    "{AB647857-93BB-7ED0-936B-0EF970367E3C}": {
+      "id": "DA-DIST-006",
+      "tipo": "actividades",
+      "nombre": "DIST-006 Calcular Comision de Distribuidor"
+    },
+    "{87C6DD60-3C76-5349-9CAD-C301A4B07EAA}": {
+      "id": "DA-DIST-007",
+      "tipo": "actividades",
+      "nombre": "DIST-007 Clasificar Distribuidor"
+    },
+    "{067709B2-B534-48d2-9AAE-06CFF3082823}": {
+      "id": "DA-DOM-001",
+      "tipo": "actividades",
+      "nombre": "DOM-001 Gestionar Dominios"
+    },
+    "{717CC7AC-C257-40a7-A1F6-CDEAFB358D07}": {
+      "id": "DA-DOM-002",
+      "tipo": "actividades",
+      "nombre": "DOM-002 Solicitar Registro de Dominio"
+    },
+    "{95818BA2-90D5-4fa2-A583-4750B6F9B09A}": {
+      "id": "DA-DOM-003",
+      "tipo": "actividades",
+      "nombre": "DOM-003 Transferir Dominio Existente"
+    },
+    "{7E48D3BF-170D-43b3-B9E8-5E92AA74FEB5}": {
+      "id": "DA-EMP-001",
+      "tipo": "actividades",
+      "nombre": "EMP-001 Gestionar Empleado"
+    },
+    "{11AF5D93-FC2D-43c5-94D1-17DC8B7E6D6F}": {
+      "id": "DA-EMP-002",
+      "tipo": "actividades",
+      "nombre": "EMP-002 Crear Perfil Empleado"
+    },
+    "{70B64BB8-CB0A-4141-92BC-534D0CF33A6C}": {
+      "id": "DA-EMP-003",
+      "tipo": "actividades",
+      "nombre": "EMP-003 Modificar Perfil Empleado"
+    },
+    "{AD4428AB-A196-4157-98AD-A0D2C97E41B7}": {
+      "id": "DA-EMP-004",
+      "tipo": "actividades",
+      "nombre": "EMP-004 Eliminar Perfil Empleado"
+    },
+    "{E5E4A30A-C4EE-40f4-9940-BBB5B6C8EDEB}": {
+      "id": "DA-PAG-001",
+      "tipo": "actividades",
+      "nombre": "PAG-001 Gestionar Pagos Y Facturacion"
+    },
+    "{EE733817-FA70-47c5-9B09-FF7EE25B3C06}": {
+      "id": "DA-PAG-002",
+      "tipo": "actividades",
+      "nombre": "PAG-002 Cargar Pago a Tarjeta de Credito"
+    },
+    "{33EE4458-6026-4862-BFDE-4506D12EC799}": {
+      "id": "DA-TCK-001",
+      "tipo": "actividades",
+      "nombre": "TCK-001 Gestionar Soporte Tecnico"
+    },
+    "{957AC6D5-E99E-48c2-88DC-F7A2F4B3A170}": {
+      "id": "DA-TCK-002",
+      "tipo": "actividades",
+      "nombre": "TCK-002 Generar Ticket"
+    },
+    "{CABFF219-FD59-4f38-AA0A-6D33580D73CB}": {
+      "id": "DA-TCK-003",
+      "tipo": "actividades",
+      "nombre": "TCK-003 Consultar Tickets"
+    },
+    "{3C85C5FA-EB12-44e9-A676-8A26216ECDB5}": {
+      "id": "DA-TCK-004",
+      "tipo": "actividades",
+      "nombre": "TCK-004 Escalar Ticket"
+    },
+    "{8DAD1B28-68BC-4c0e-9B5F-818165710A94}": {
+      "id": "DA-TCK-005",
+      "tipo": "actividades",
+      "nombre": "TCK-005 Resolver Ticket"
+    },
+    "{1D40FEAB-1099-413d-9FC5-B49B5149842E}": {
+      "id": "CU-ACC-001",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-001 Cargar Interfaz"
+    },
+    "{8D7FC340-B485-4e9a-8339-DEA4BAC5EA73}": {
+      "id": "CU-ACC-002",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-002 Iniciar Sesion"
+    },
+    "{D6A12969-DCD7-46ef-B2A3-4BD4442A9B29}": {
+      "id": "CU-ACC-003",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-003 Recuperar Contraseña"
+    },
+    "{DE6E2F8C-7FBC-45ee-9BE4-9928007BA4C2}": {
+      "id": "CU-ACC-004",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-004 Crear Perfil"
+    },
+    "{EC8EA740-DF7A-491f-A732-1CAEE638AA73}": {
+      "id": "CU-ACC-005",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-005 Validar Datos"
+    },
+    "{5B74D943-5E2A-4ac3-86F4-18BDD3064E6A}": {
+      "id": "CU-ACC-006",
+      "tipo": "caso_de_uso",
+      "nombre": "ACC-006 Realizar Autenticacion en Dos Pasos"
+    },
+    "{FF529F94-CC88-4f56-8F5C-B21696D004C0}": {
+      "id": "CU-CLI-001",
+      "tipo": "caso_de_uso",
+      "nombre": "CLI-001 Gestionar Perfil Cliente"
+    },
+    "{13850A6D-2ECC-4769-9ED8-DE6F570BB3C9}": {
+      "id": "CU-CLI-002",
+      "tipo": "caso_de_uso",
+      "nombre": "CLI-002 Modificar Perfil Cliente"
+    },
+    "{801AFAFA-670B-491f-AD31-C6E86BC077A3}": {
+      "id": "CU-CLI-003",
+      "tipo": "caso_de_uso",
+      "nombre": "CLI-003 Eliminar Perfil Cliente"
+    },
+    "{0EE2067F-3F89-47b0-A868-5880DC8A053D}": {
+      "id": "CU-CLI-004",
+      "tipo": "caso_de_uso",
+      "nombre": "CLI-004 Ordenar Eliminacion Perfil Cliente"
+    },
+    "{7FCED925-AFC1-4a54-85EB-C6F9A8BD14E9}": {
+      "id": "CU-CONS-001",
+      "tipo": "caso_de_uso",
+      "nombre": "CONS-001 Gestionar Consultas"
+    },
+    "{D9582215-89F0-4d2e-BAD9-51784893CFA6}": {
+      "id": "CU-CONS-002",
+      "tipo": "caso_de_uso",
+      "nombre": "CONS-002 Consultar Cliente"
+    },
+    "{A209248A-7E60-43c1-B447-15F186994A0E}": {
+      "id": "CU-CONS-003",
+      "tipo": "caso_de_uso",
+      "nombre": "CONS-003 Consultar Distribuidor"
+    },
+    "{3247D8AC-BD98-4050-A311-611B7BC1A3B3}": {
+      "id": "CU-CONS-004",
+      "tipo": "caso_de_uso",
+      "nombre": "CONS-004 Consultar Empleado"
+    },
+    "{63CFC812-7192-4ff9-8B1B-3B17AB5D306D}": {
+      "id": "CU-DIST-001",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-001 Gestionar Distribuidores y Comisiones"
+    },
+    "{709238F0-69F7-4fba-9D99-9C3CBC80A086}": {
+      "id": "CU-DIST-002",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-002 Crear Perfil Distribuidor"
+    },
+    "{EEAE6937-773B-45e2-800D-E2954ACB2576}": {
+      "id": "CU-DIST-003",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-003 Modificar Perfil Distribuidor"
+    },
+    "{EF2F570F-4908-4eb7-BB1F-48D2ADE75309}": {
+      "id": "CU-DIST-004",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-004 Eliminar Perfil Distribuidor"
+    },
+    "{98DC1031-2EA0-4fb6-9530-F13B742E7C5E}": {
+      "id": "CU-DIST-005",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-005 Generar Cheque a Distribuidor"
+    },
+    "{8A20862D-F04F-463b-BDA9-DF3AFBD99A4D}": {
+      "id": "CU-DIST-006",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-006 Calcular Comision de Distribuidor"
+    },
+    "{5B03F9DA-08C8-484f-A7D1-40981A3F4ED1}": {
+      "id": "CU-DIST-007",
+      "tipo": "caso_de_uso",
+      "nombre": "DIST-007 Clasificar Distribuidor"
+    },
+    "{71FF434A-3ACB-4c04-8552-42E7B7AF6F6C}": {
+      "id": "CU-DOM-001",
+      "tipo": "caso_de_uso",
+      "nombre": "DOM-001 Gestionar Dominios"
+    },
+    "{D5B12C28-E65A-4692-A798-4B5FABD89532}": {
+      "id": "CU-DOM-002",
+      "tipo": "caso_de_uso",
+      "nombre": "DOM-002 Solicitar Registro de Dominio"
+    },
+    "{D20E6477-2D4A-4b29-8EE1-17C42562DBE0}": {
+      "id": "CU-DOM-003",
+      "tipo": "caso_de_uso",
+      "nombre": "DOM-003 Transferir Dominio Existente"
+    },
+    "{469D6482-6407-4a77-8B2C-D6ECEC0F9259}": {
+      "id": "CU-EMP-001",
+      "tipo": "caso_de_uso",
+      "nombre": "EMP-001 Gestionar Empleado"
+    },
+    "{285BE2A4-1F5A-4718-81B3-E6FF16FD0400}": {
+      "id": "CU-EMP-002",
+      "tipo": "caso_de_uso",
+      "nombre": "EMP-002 Crear Perfil Empleado"
+    },
+    "{1B6D03B0-D2F5-4794-AC72-18A7CCDE5C86}": {
+      "id": "CU-EMP-003",
+      "tipo": "caso_de_uso",
+      "nombre": "EMP-003 Modificar Perfil Empleado"
+    },
+    "{0F1863C8-020B-4667-9558-479F2EE14487}": {
+      "id": "CU-EMP-004",
+      "tipo": "caso_de_uso",
+      "nombre": "EMP-004 Eliminar Perfil Empleado"
+    },
+    "{1784A34E-6C32-43f5-BF0B-78D4761F718D}": {
+      "id": "CU-MIG-001",
+      "tipo": "caso_de_uso",
+      "nombre": "MIG-001 Gestionar Migracion de Datos"
+    },
+    "{1DAEBEFF-D8AA-4b0e-90C8-012EE656BEA6}": {
+      "id": "CU-MIG-002",
+      "tipo": "caso_de_uso",
+      "nombre": "MIG-002 Migrar Datos de Sistema Anterior"
+    },
+    "{8045BF2B-99BE-43fc-9805-0E934887199C}": {
+      "id": "CU-MIG-003",
+      "tipo": "caso_de_uso",
+      "nombre": "MIG-003 Verificar Datos Insertados"
+    },
+    "{CED0B4F9-1727-440e-9F2B-56B6DD0CF32E}": {
+      "id": "CU-PAG-001",
+      "tipo": "caso_de_uso",
+      "nombre": "PAG-001 Gestionar Pagos Y Facturacion"
+    },
+    "{92A2D3E5-17E0-4ae2-A9D3-219FAD830E43}": {
+      "id": "CU-PAG-002",
+      "tipo": "caso_de_uso",
+      "nombre": "PAG-002 Cargar Pago a Tarjeta de Credito"
+    },
+    "{00993656-4461-4aae-B0C8-944F0885B7D2}": {
+      "id": "CU-TCK-001",
+      "tipo": "caso_de_uso",
+      "nombre": "TCK-001 Gestionar Soporte Tecnico"
+    },
+    "{1E86F25E-B1A8-460f-85E2-09CA5FD0C566}": {
+      "id": "CU-TCK-002",
+      "tipo": "caso_de_uso",
+      "nombre": "TCK-002 Generar Ticket"
+    },
+    "{552ABBF3-FD31-4874-8E67-FA0F8FC88CC1}": {
+      "id": "CU-TCK-003",
+      "tipo": "caso_de_uso",
+      "nombre": "TCK-003 Consultar Tickets"
+    },
+    "{6B2ECD48-01A8-4f7a-873D-6BFFCBCBC9A6}": {
+      "id": "CU-TCK-004",
+      "tipo": "caso_de_uso",
+      "nombre": "TCK-004 Escalar Ticket"
+    },
+    "{78177C35-ACD9-4ac5-9F71-67FF36E3B324}": {
+      "id": "CU-TCK-005",
+      "tipo": "caso_de_uso",
+      "nombre": "TCK-005 Resolver Ticket"
+    },
+    "{A98332F7-3D11-2639-91F6-E201912FC8C7}": {
+      "id": "RF-01",
+      "tipo": "requisito",
+      "nombre": "RF-01 Crear perfil de cliente (datos personales, sitio Web, modo de pago)"
+    },
+    "{B63EBAAA-6524-BC81-8ABA-A3E075FC28BC}": {
+      "id": "RF-02",
+      "tipo": "requisito",
+      "nombre": "RF-02 Modificar perfil de cliente"
+    },
+    "{9DBB3ACF-1041-D1C5-8D67-80B055F385A7}": {
+      "id": "RF-03",
+      "tipo": "requisito",
+      "nombre": "RF-03 Eliminar (borrar) perfil de cliente"
+    },
+    "{87F4D54E-90B5-54BE-B7F4-762704089CAF}": {
+      "id": "RF-04",
+      "tipo": "requisito",
+      "nombre": "RF-04 Validar dirección y tarjeta de crédito del cliente antes de persistir en la base de datos"
+    },
+    "{88F9CB95-648B-B2EF-9F5E-95167A09684E}": {
+      "id": "RF-05",
+      "tipo": "requisito",
+      "nombre": "RF-05 Crear perfil de empleado"
+    },
+    "{8F1E095F-CCE0-0EC8-8E62-39B109CBA42A}": {
+      "id": "RF-06",
+      "tipo": "requisito",
+      "nombre": "RF-06 Modificar perfil de empleado"
+    },
+    "{8ACE6C6A-C38F-AF79-A798-A708214BC862}": {
+      "id": "RF-07",
+      "tipo": "requisito",
+      "nombre": "RF-07 Eliminar perfil de empleado"
+    },
+    "{876D8EA7-2C0D-1DB0-9883-8E14BF0FD7B9}": {
+      "id": "RF-08",
+      "tipo": "requisito",
+      "nombre": "RF-08 Crear perfil de distribuidor"
+    },
+    "{B745B9DC-8CBD-28F1-8496-79B3B6F83454}": {
+      "id": "RF-09",
+      "tipo": "requisito",
+      "nombre": "RF-09 Modificar perfil de distribuidor"
+    },
+    "{9084BA90-D672-4D7B-B2FE-4873A3ADC21D}": {
+      "id": "RF-10",
+      "tipo": "requisito",
+      "nombre": "RF-10 Eliminar perfil de distribuidor"
+    },
+    "{A38894C3-07F7-34A4-8047-34ED6BD83C18}": {
+      "id": "RF-11",
+      "tipo": "requisito",
+      "nombre": "RF-11  Clasificar al distribuidor como Básico o Premium según cantidad de dominios"
+    },
+    "{A9741B77-F425-4B25-84C5-D4D91A406E7E}": {
+      "id": "RF-12",
+      "tipo": "requisito",
+      "nombre": "RF-12 Consultar cliente (vista básica)"
+    },
+    "{BDBE2420-C544-DB8D-A93F-D6F497E38F6E}": {
+      "id": "RF-13",
+      "tipo": "requisito",
+      "nombre": "RF-13 Consultar distribuidor (vista básica)"
+    },
+    "{A64158B2-F448-07C8-B882-8171A4464298}": {
+      "id": "RF-14",
+      "tipo": "requisito",
+      "nombre": "RF-14 Consultar empleado (vista básica)"
+    },
+    "{8F2A208E-64DF-52F6-8A54-8AA0094BC1F6}": {
+      "id": "RF-15",
+      "tipo": "requisito",
+      "nombre": "RF-15 Ver más detalles (vista detallada) de cliente/distribuidor/empleado"
+    },
+    "{BD14B518-7FBE-C6F1-A7C6-37C969A391FF}": {
+      "id": "RF-16",
+      "tipo": "requisito",
+      "nombre": "RF-16 Cargar pago de hosting a la tarjeta de crédito del cliente (VISA, MASTERCARD, DINERS)"
+    },
+    "{B8E91E72-BA92-16DC-A082-4E1C8B98E332}": {
+      "id": "RF-17",
+      "tipo": "requisito",
+      "nombre": "RF-17 Registrar el cobro a distribuidores autorizados por parte de ChibchaWeb"
+    },
+    "{9FC5E947-0063-B40A-8F93-36A109DC5E12}": {
+      "id": "RF-18",
+      "tipo": "requisito",
+      "nombre": "RF-18 Registrar solicitud de registro de dominio nuevo (diligenciar datos)"
+    },
+    "{B97989C6-CA9B-CE7E-B244-8717AEF16B71}": {
+      "id": "RF-19",
+      "tipo": "requisito",
+      "nombre": "RF-19 Generar archivo XML con los datos de la solicitud de dominio"
+    },
+    "{852D1521-81CB-D25D-B2DA-2BDB2E82E088}": {
+      "id": "RF-20",
+      "tipo": "requisito",
+      "nombre": "RF-20 Enviar la solicitud de dominio al registrador externo"
+    },
+    "{B277B2D2-3E9D-1AB3-ACFE-DB39E7366D69}": {
+      "id": "RF-21",
+      "tipo": "requisito",
+      "nombre": "RF-21 Calcular la comisión del distribuidor (10% Básico / 15% Premium)"
+    },
+    "{B91D4A85-8918-79A7-8C21-E046EE810259}": {
+      "id": "RF-22",
+      "tipo": "requisito",
+      "nombre": "RF-22 Generar el cheque de pago de comisión al distribuidor"
+    },
+    "{89D7F704-E28E-D7B6-B163-3FA5802F3BF8}": {
+      "id": "RF-23",
+      "tipo": "requisito",
+      "nombre": "RF-23 Generar ticket de soporte técnico por novedad reportada en un sitio Web"
+    },
+    "{8DBDC9FA-0C9E-3AE3-87E4-2BE6D85E8574}": {
+      "id": "RF-24",
+      "tipo": "requisito",
+      "nombre": "RF-24\tEnrutar el ticket a través de los niveles de servicio de soporte técnico"
+    },
+    "{BA70B819-D21A-1ACB-9C7E-85B963245DBC}": {
+      "id": "RF-25",
+      "tipo": "requisito",
+      "nombre": "RF-25 Consultar diariamente los tickets generados (equipo de soporte)"
+    },
+    "{B9095C70-7B68-B224-A723-F19E7AB04670}": {
+      "id": "RF-26",
+      "tipo": "requisito",
+      "nombre": "RF-26 Resolver el ticket de soporte técnico"
+    },
+    "{9FBCD64B-8D94-D8CC-89D0-31866CA282D4}": {
+      "id": "RF-27",
+      "tipo": "requisito",
+      "nombre": "RF-27 Migrar los registros del sistema legado a la nueva versión del sistema"
+    },
+    "{8451BFC5-B611-2B56-BBAE-4BAF23647681}": {
+      "id": "RF-28",
+      "tipo": "requisito",
+      "nombre": "RF-28 Validar los registros de hosting migrados para garantizar su confiabilidad"
+    },
+    "{91397580-93A1-809D-ACBA-F1366457977E}": {
+      "id": "RF-29",
+      "tipo": "requisito",
+      "nombre": "RF-29 Iniciar sesión en el sistema"
+    },
+    "{8F1F44BD-2D77-DBB0-B823-AF249BCAD3D9}": {
+      "id": "RF-31",
+      "tipo": "requisito",
+      "nombre": "RF-31 Cargar la interfaz principal según el perfil del usuario"
+    },
+    "{D6FD143A-165C-41ED-9C79-4E6E575A80D8}": {
+      "id": "DS-ACC-002",
+      "tipo": "secuencia",
+      "nombre": "ACC-002 Iniciar Sesion"
+    },
+    "{9A8A9E73-19AD-4B00-A75C-05883A9AAD63}": {
+      "id": "DS-ACC-004",
+      "tipo": "secuencia",
+      "nombre": "ACC-004 Crear Perfil"
+    },
+    "{52A31514-8E73-49B3-B7BA-709A22B9DFD5}": {
+      "id": "DS-ACC-005",
+      "tipo": "secuencia",
+      "nombre": "ACC-005 Validar Datos"
+    },
+    "{8E056A3C-EF2F-4952-B7D6-A80249556D03}": {
+      "id": "DS-ACC-006",
+      "tipo": "secuencia",
+      "nombre": "ACC-006 Realizar Autenticacion en Dos Pasos"
+    }
+  }
+}

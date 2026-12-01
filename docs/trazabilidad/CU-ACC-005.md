@@ -40,3 +40,8 @@ mensaje en el DS (—).
 | D9 | Textos abreviados en el DS ("…corresponde a la franquicia."); el código (como la GUI real) dice el nombre de la franquicia ("…corresponde a VISA."). | **(b)** | **(b)** DS en la v16 |
 | D10 | El DS llama `tipoIdentificacion.esValida(...)` (nombre de la GUI); el código llama `TipoIdentificacion.validarFormato(...)` (nombre del modelo estructural). | **(b)** | **(b)** DS en la v16 |
 | D11 | DS-ACC-004/006: `VerificacionCorreoDialog` crea `ServicioVerificacionCorreo` con «create»; desde la fase 2 lo recibe ya creado (ADR-003). | **(b)** (o (a) cuando se migre ACC-006, si se decide crearlo dentro del diálogo a través de una fábrica). | **(b)** DS en la v16 |
+
+## Cambios 2026-12-01 (auditoría y modelo v16)
+
+- `ValidarDatos` informa un catálogo de categorías incompleto como error de datos (FE-4) en lugar de dejar escapar `CatalogoIncompleto`; test `cuAcc005_fe4_sinCategoriasDeDistribuidorSaleComoErrorDeDatosSinExcepcion`.
+- Ramas del DA cubiertas en `app/src/test/resources/trazabilidad/ramas-da.tsv` (`ConformidadDiagramasActividadesTest`).

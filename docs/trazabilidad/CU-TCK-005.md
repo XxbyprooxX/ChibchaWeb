@@ -20,3 +20,8 @@
 |---|---|---|
 | AT5 | La GUI presentada no tiene el estado En atención ni un paso para tomar el ticket. «Guardar» toma el ticket y registra el resultado. Si falla la solución, el ticket queda En atención y asignado, como el «Cancelar» del modelo. En la GUI, En atención se ve como Pendiente con técnico. | Confirmar con el equipo. |
 | AT6 | `registrarSolucion(solucion)` del modelo guarda la fecha; aquí la recibe (`registrarSolucion(solucion, momento)`), porque el dominio no lee el reloj (CLAUDE.md 5.5). | v16: agregar el parámetro. |
+
+## Cambios 2026-12-01 (auditoría y modelo v16)
+
+- La regla "el técnico atiende el nivel del ticket" pasó a `Empleado.atiendeNivel(NivelSoporte)` (operación de la v16), usada por `EstadoPendiente.tomar`; tests `TicketEstadosTest#atiendeNivel_*`.
+- Ramas del DA cubiertas en `app/src/test/resources/trazabilidad/ramas-da.tsv` (`ConformidadDiagramasActividadesTest`).
