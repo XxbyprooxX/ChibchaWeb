@@ -1,6 +1,9 @@
 package edu.udistrital.ChibchaWeb.vista.principal;
 
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
+import edu.udistrital.ChibchaWeb.vista.componentes.Mensajes;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import edu.udistrital.ChibchaWeb.vista.tema.Tema;
 
@@ -36,6 +39,26 @@ public class VentanaPrincipal extends JFrame {
         contenedor.add(panelAcceso, TARJETA_ACCESO);
         setContentPane(contenedor);
         mostrarAcceso();
+    }
+
+    /**
+     * ACC-001 «Cargar Datos Iniciales De Empresa»: se pide después de cargar la interfaz de arranque y antes de mostrar
+     * las opciones de acceso. Si falla, muestra el mensaje y devuelve {@code false} (decisión S2 = a).
+     *
+     * @trace CU-ACC-001 DA-ACC-001
+     */
+    public boolean cargarInterfaz() {
+        try {
+            servicios.cargarInterfaz().cargarInterfaz();
+            return true;
+        } catch (ExcepcionBaseDatos e) {
+            // @trace CU-ACC-001/FE-2
+            Mensajes.errorBaseDatos(this, e.getMessage());
+        } catch (ExcepcionNegocio e) {
+            // @trace CU-ACC-001/FE-1
+            Mensajes.error(this, "Datos iniciales incompletos", e.getMessage());
+        }
+        return false;
     }
 
     /** Puertos que reciben las pantallas; los crea el composition root (ADR-003). */

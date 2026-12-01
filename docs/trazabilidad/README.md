@@ -10,6 +10,7 @@ actualizar el DS en la v16.
 | CU-ACC-002 Iniciar Sesión (código = DS v16) | [CU-ACC-002.md](CU-ACC-002.md) | E1–E9 (todas (b)) |
 | CU-ACC-006 Realizar Autenticación en Dos Pasos (código = DS v16) | [CU-ACC-006.md](CU-ACC-006.md) | F1–F8 (todas (b); P1 = A, P2 = a; F7 ajusta el código al DA) |
 | CU-ACC-004 Crear Perfil (código = DS v16) | [CU-ACC-004.md](CU-ACC-004.md) | G1–G7 (todas (b); Q1 = a, Q2 = a) |
+| CU-ACC-001 Cargar Interfaz (sin DS: DA → dominio → código) | [CU-ACC-001.md](CU-ACC-001.md) | J1–J2 (S1 = a, S2 = a; J1 → v16) |
 | CU-ACC-003 Recuperar Contraseña (sin DS: DA → dominio → código) | [CU-ACC-003.md](CU-ACC-003.md) | H1–H4 (R1 = a, R2 = a; H1 y H3 → v16, H2 por confirmar) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).

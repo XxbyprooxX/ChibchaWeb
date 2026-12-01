@@ -6,6 +6,11 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.*;
 /** Implementa los puertos con los servicios simulados en memoria de chibchaweb-gui (transición, ADR-003). */
 public final class ServiciosSimulados implements ServiciosPresentacion {
     @Override
+    public PuertoCargarInterfaz cargarInterfaz() {
+        return () -> AlmacenDatos.get().verificarConexion();
+    }
+
+    @Override
     public PuertoIniciarSesion iniciarSesion() {
         return new ServicioAutenticacion();
     }

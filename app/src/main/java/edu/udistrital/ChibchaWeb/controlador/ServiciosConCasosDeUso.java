@@ -17,9 +17,9 @@ import java.util.function.Supplier;
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
  * DIST-002/003 lo piden directamente con {@link #validarDatos()}), ACC-002 Iniciar Sesión y ACC-006 Realizar
  * Autenticación en Dos Pasos (un controlador por diálogo de verificación), ACC-004 Crear Perfil y ACC-003 Recuperar
- * Contraseña (un controlador por formulario de recuperación).
+ * Contraseña (un controlador por formulario de recuperación) y ACC-001 Cargar Interfaz.
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -28,18 +28,27 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final Function<String, PuertoVerificacionCorreo> verificacionCorreo;
     private final Supplier<PuertoCrearPerfil> crearPerfil;
     private final Supplier<PuertoRecuperarContrasena> recuperarContrasena;
+    private final PuertoCargarInterfaz cargarInterfaz;
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
                                   Function<String, PuertoVerificacionCorreo> verificacionCorreo,
                                   Supplier<PuertoCrearPerfil> crearPerfil,
-                                  Supplier<PuertoRecuperarContrasena> recuperarContrasena) {
+                                  Supplier<PuertoRecuperarContrasena> recuperarContrasena,
+                                  PuertoCargarInterfaz cargarInterfaz) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
         this.verificacionCorreo = Objects.requireNonNull(verificacionCorreo, "verificacionCorreo");
         this.crearPerfil = Objects.requireNonNull(crearPerfil, "crearPerfil");
         this.recuperarContrasena = Objects.requireNonNull(recuperarContrasena, "recuperarContrasena");
+        this.cargarInterfaz = Objects.requireNonNull(cargarInterfaz, "cargarInterfaz");
+    }
+
+    /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
+    @Override
+    public PuertoCargarInterfaz cargarInterfaz() {
+        return cargarInterfaz;
     }
 
     /** ACC-002 Iniciar Sesión con el caso de uso real (autenticación y módulos según el Rol). */

@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb;
 
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
@@ -25,6 +26,7 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioRolesJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
+import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
 import edu.udistrital.ChibchaWeb.controlador.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.controlador.RecuperarContrasenaControlador;
@@ -87,6 +89,11 @@ public final class App {
         SwingUtilities.invokeLater(() -> {
             Tema.instalar();
             VentanaPrincipal ventana = new VentanaPrincipal(servicios);
+            if (!ventana.cargarInterfaz()) {
+                // ACC-001 FE-1/FE-2 (S2 = a): sin los datos iniciales de la empresa no se muestran las opciones.
+                System.exit(1);
+                return;
+            }
             ventana.setVisible(true);
         });
     }
@@ -150,6 +157,7 @@ public final class App {
                 () -> new CrearPerfilControlador(validarRegistroCliente, crearPerfil, verificaciones,
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
                                 .orElse(null)),
-                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja));
+                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja),
+                new CargarInterfazControlador(new CargarInterfaz(parametros)));
     }
 }
