@@ -60,6 +60,7 @@ public final class DatosInicialesDesdeGui {
                 almacen.usuarios.forEach(u -> cargarCuenta(em, u, roles));
                 em.flush();
                 cargarSolicitudesEliminacion(em);
+                completarCupos(em);
                 em.getTransaction().commit();
             } catch (RuntimeException e) {
                 if (em.getTransaction().isActive()) {
@@ -227,6 +228,16 @@ public final class DatosInicialesDesdeGui {
      * Solicitudes de eliminación de la demostración (CLI-003, CLI-004): solo para los clientes que todavía no tienen
      * ninguna en la base, así no se duplican al volver a arrancar.
      */
+    /** PAG-002 (G3): las tarjetas guardadas antes de existir el cupo toman el de la GUI presentada. */
+    private void completarCupos(EntityManager em) {
+        java.util.stream.Stream.concat(almacen.clientes.stream(), almacen.distribuidores.stream())
+                .flatMap(p -> p.getTarjetas().stream())
+                .forEach(t -> em.createQuery("select t from TarjetaCreditoJpa t where t.numero = :n"
+                                + " and t.cupoDisponible is null", TarjetaCreditoJpa.class)
+                        .setParameter("n", t.getNumero()).getResultList()
+                        .forEach(fila -> fila.cupoDisponible = t.getCupoDisponible()));
+    }
+
     private void cargarSolicitudesEliminacion(EntityManager em) {
         for (var s : almacen.solicitudesEliminacion) {
             String usuario = s.getSolicitante().getNombreUsuario();
@@ -327,6 +338,7 @@ public final class DatosInicialesDesdeGui {
         tarjeta.mesVencimiento = t.getMesVencimiento();
         tarjeta.anioVencimiento = t.getAnioVencimiento();
         tarjeta.esPredeterminada = t.isPredeterminada();
+        tarjeta.cupoDisponible = t.getCupoDisponible();
         tarjeta.franquicia = porCodigo(em, FranquiciaTarjetaJpa.class, t.getFranquicia().getCodigo(), null);
         return tarjeta;
     }

@@ -45,8 +45,8 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 | CU-MIG-001 | Gestionar Migracion de Datos | Administrador | GrupoPermisos, LoteMigracion | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-MIG-002 | Migrar Datos de Sistema Anterior | Administrador | RegistroMigrado | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-MIG-003 | Verificar Datos Insertados | Administrador | RegistroMigrado | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
-| CU-PAG-001 | Gestionar Pagos Y Facturacion | Distribuidor, Empleado | GrupoPermisos | - | - | - | DA-PAG-001 | 0/0/0 | pendiente |
-| CU-PAG-002 | Cargar Pago a Tarjeta de Credito | Distribuidor, Empleado | Cargo, Pagador, TarjetaCredito | - | - | - | DA-PAG-002 | 0/0/0 | pendiente |
+| CU-PAG-001 | Gestionar Pagos Y Facturacion | Distribuidor, Empleado | ModuloSistema, Rol | - (menú del módulo) | GestionPagosPanel | - (sin DS) | DA-PAG-001 | 1/0/0 (vía PAG-002) | hecho (matriz en `docs/trazabilidad/CU-PAG-001.md`) |
+| CU-PAG-002 | Cargar Pago a Tarjeta de Credito | Distribuidor, Empleado | Cargo, Pagador, TarjetaCredito | CargarPago, ListarPagadores | CargarPagoControlador, RepositorioCargosJpa, PasarelaPagoSimulada | - (sin DS) | DA-PAG-002 | 5/2/10 | hecho; diferencias AP2–AP5 por confirmar con el equipo (matriz en `docs/trazabilidad/CU-PAG-002.md`) |
 | CU-TCK-001 | Gestionar Soporte Tecnico | Cliente, Personal Soporte Tecnico | GrupoPermisos | - | - | - | DA-TCK-001 | 0/0/0 | pendiente |
 | CU-TCK-002 | Generar Ticket | Cliente, Personal Soporte Tecnico | EntidadBase, EstadoPendiente, EstadoTicket, NivelSoporte, Ticket | - | - | - | DA-TCK-002 | 0/0/0 | pendiente |
 | CU-TCK-003 | Consultar Tickets | Cliente, Personal Soporte Tecnico | Empleado | - | - | - | DA-TCK-003 | 0/0/0 | pendiente |

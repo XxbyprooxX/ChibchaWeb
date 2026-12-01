@@ -12,7 +12,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.SitioWeb;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
@@ -23,8 +22,6 @@ import java.time.LocalDate;
  * @trace CU-ACC-004
  */
 final class EspejoPersonaGui {
-    private static final BigDecimal CUPO_SIMULADO = new BigDecimal("3500000");
-
     private final AlmacenDatos almacen;
 
     EspejoPersonaGui(AlmacenDatos almacen) {
@@ -85,7 +82,7 @@ final class EspejoPersonaGui {
 
     private TarjetaCredito tarjeta(edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito t) {
         TarjetaCredito copia = new TarjetaCredito(almacen.siguienteId(), t.numero(), t.nombreTitular(), t.mesVencimiento(),
-                t.anioVencimiento(), "", almacen.franquicia(t.franquicia().codigo()), CUPO_SIMULADO);
+                t.anioVencimiento(), "", almacen.franquicia(t.franquicia().codigo()), t.cupoDisponible());
         copia.setPredeterminada(t.esPredeterminada());
         return copia;
     }

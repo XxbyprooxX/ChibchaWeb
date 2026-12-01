@@ -349,6 +349,23 @@ public final class RepositoriosEnMemoria {
         return List.copyOf(solicitudesDominio);
     }
 
+    private final List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cargo> cargos = new ArrayList<>();
+
+    /** Cargos (PAG-002). */
+    public edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioCargos cargos() {
+        return c -> {
+            conectar();
+            if (fallaAlGuardar) {
+                throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+            }
+            cargos.add(c);
+        };
+    }
+
+    public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cargo> cargosGuardados() {
+        return List.copyOf(cargos);
+    }
+
     private void conectar() {
         if (sinConexion) {
             throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");

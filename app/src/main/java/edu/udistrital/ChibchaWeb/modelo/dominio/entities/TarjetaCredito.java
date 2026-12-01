@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.modelo.dominio.entities;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Objects;
@@ -14,6 +15,8 @@ public class TarjetaCredito extends EntidadBase {
     private static final int MES_MINIMO = 1;
     private static final int MES_MAXIMO = 12;
     private static final int DIGITOS_VISIBLES = 4;
+    /** Cupo con el que la franquicia simulada abre una tarjeta (el de la GUI presentada, G3). */
+    public static final BigDecimal CUPO_SIMULADO = new BigDecimal("5000000");
 
     private final String numero;
     private final String nombreTitular;
@@ -21,6 +24,7 @@ public class TarjetaCredito extends EntidadBase {
     private final int anioVencimiento;
     private final FranquiciaTarjeta franquicia;
     private boolean esPredeterminada;
+    private BigDecimal cupoDisponible = CUPO_SIMULADO;
 
     public TarjetaCredito(Long id, String numero, String nombreTitular, int mesVencimiento, int anioVencimiento,
                           FranquiciaTarjeta franquicia) {
@@ -37,6 +41,31 @@ public class TarjetaCredito extends EntidadBase {
         this.mesVencimiento = mesVencimiento;
         this.anioVencimiento = anioVencimiento;
         this.franquicia = Objects.requireNonNull(franquicia, "franquicia");
+    }
+
+    /** Reconstitución desde la base de datos con el cupo simulado guardado (PAG-002). */
+    public TarjetaCredito(Long id, String numero, String nombreTitular, int mesVencimiento, int anioVencimiento,
+                          FranquiciaTarjeta franquicia, boolean esPredeterminada, BigDecimal cupoDisponible) {
+        this(id, numero, nombreTitular, mesVencimiento, anioVencimiento, franquicia, esPredeterminada);
+        this.cupoDisponible = Objects.requireNonNullElse(cupoDisponible, CUPO_SIMULADO);
+    }
+
+    /** Cupo disponible simulado (la franquicia es simulada, PAG-002). */
+    public BigDecimal cupoDisponible() {
+        return cupoDisponible;
+    }
+
+    /** ¿Alcanza el cupo para ese monto? (franquicia simulada, G3) */
+    public boolean tieneCupo(BigDecimal monto) {
+        return cupoDisponible.compareTo(monto) >= 0;
+    }
+
+    /** Un cargo aprobado consume cupo (G3). */
+    public void descontarCupo(BigDecimal monto) {
+        if (!tieneCupo(monto)) {
+            throw new IllegalStateException("El cargo supera el cupo disponible de la tarjeta.");
+        }
+        cupoDisponible = cupoDisponible.subtract(monto);
     }
 
     public boolean numeroSoloDigitos() {
@@ -97,7 +126,7 @@ public class TarjetaCredito extends EntidadBase {
     /** Copia independiente (misma identidad y datos) para armar otra versión del perfil sin compartir objetos. */
     public TarjetaCredito copia() {
         return new TarjetaCredito(id().orElse(null), numero, nombreTitular, mesVencimiento, anioVencimiento, franquicia,
-                esPredeterminada);
+                esPredeterminada, cupoDisponible);
     }
 
     boolean tieneMismoNumeroQue(TarjetaCredito otra) {

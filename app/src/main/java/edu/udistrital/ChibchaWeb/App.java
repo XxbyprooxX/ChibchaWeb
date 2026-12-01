@@ -1,6 +1,10 @@
 package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
+import edu.udistrital.ChibchaWeb.controlador.CargarPagoControlador;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioCargosJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
 import edu.udistrital.ChibchaWeb.controlador.SolicitarRegistroDominioControlador;
@@ -165,7 +169,8 @@ public final class App {
         gui.alCopiarCuenta(usuarios::tomarFoto);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
-        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), reloj);
+        PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada();
+        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj);
 
         // ACC-005 desde CLI-002, EMP-002/003 y DIST-002/003, que siguen simulados: valida contra la memoria de la GUI.
         ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta);
@@ -219,6 +224,9 @@ public final class App {
         SolicitarRegistroDominio solicitarDominio = new SolicitarRegistroDominio(usuariosJpa, personasJpa,
                 new RepositorioSolicitudesDominioJpa(fabrica), new RegistradorDominiosSimulado(Math::random),
                 new GeneradorXmlSolicitud(), reloj);
+        // PAG-002 (G1–G5): cargo en PostgreSQL con la franquicia simulada (Adapter); espejo en la GUI.
+        CargarPago cargarPago = new CargarPago(usuariosJpa, personasJpa, new RepositorioCargosJpa(fabrica),
+                verificarTarjeta, franquicia, reloj);
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -249,6 +257,8 @@ public final class App {
                         new ModificarPerfilDistribuidorControlador(modificarDistribuidor, new ServicioPerfiles()),
                         new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)),
                 () -> new ConsultasControlador(consultas, almacen),
-                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen));
+                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen),
+                () -> new CargarPagoControlador(new ListarPagadores(personasJpa), cargarPago, almacen,
+                        new edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos()));
     }
 }

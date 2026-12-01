@@ -30,5 +30,7 @@ actualizar el DS en la v16.
 | CU-CONS-004 Consultar Empleado (sin DS) | [CU-CONS-004.md](CU-CONS-004.md) | AC1 |
 | CU-DOM-001 Gestionar Dominios (sin DS) | [CU-DOM-001.md](CU-DOM-001.md) | AD1 |
 | CU-DOM-002 Solicitar Registro de Dominio (sin DS) | [CU-DOM-002.md](CU-DOM-002.md) | AD2–AD5 (S1–S5) |
+| CU-PAG-001 Gestionar Pagos y Facturación (sin DS) | [CU-PAG-001.md](CU-PAG-001.md) | AP1 |
+| CU-PAG-002 Cargar Pago a Tarjeta de Crédito (sin DS) | [CU-PAG-002.md](CU-PAG-002.md) | AP2–AP5 (G1–G5) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).

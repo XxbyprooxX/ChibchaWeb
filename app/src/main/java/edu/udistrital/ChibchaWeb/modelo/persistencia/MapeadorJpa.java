@@ -60,7 +60,7 @@ final class MapeadorJpa {
         };
         if (persona instanceof Pagador pagador) {
             p.tarjetas.forEach(t -> pagador.restaurarTarjeta(new TarjetaCredito(t.id, t.numero, t.nombreTitular,
-                    t.mesVencimiento, t.anioVencimiento, franquicia(t.franquicia), t.esPredeterminada)));
+                    t.mesVencimiento, t.anioVencimiento, franquicia(t.franquicia), t.esPredeterminada, t.cupoDisponible)));
         }
         return persona;
     }
