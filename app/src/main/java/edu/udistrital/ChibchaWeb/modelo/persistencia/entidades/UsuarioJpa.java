@@ -36,4 +36,9 @@ public class UsuarioJpa {
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "rol_id", foreignKey = @ForeignKey(name = "FK_usuario_rol"))
     public RolJpa rol;
+
+    /** Tokens de seguridad de la cuenta (composición: se guardan y se borran con ella). */
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("id")
+    public java.util.List<TokenSeguridadJpa> tokens = new java.util.ArrayList<>();
 }

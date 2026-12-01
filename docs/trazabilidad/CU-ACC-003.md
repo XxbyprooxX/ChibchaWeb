@@ -1,0 +1,49 @@
+# Trazabilidad CU-ACC-003 Recuperar Contraseña
+
+- **Estado:** implementado.
+- **Cadena:** CU → DA → modelo de dominio → código → test (ADR-006). ACC-003 **no tiene DS** (decisión del profesor).
+- **Operaciones del modelo v15:** `ServicioAutenticacion.solicitarRecuperacion(correoOUsuario)` y
+  `ServicioAutenticacion.restablecerCredencial(nombreUsuario, codigo, nueva, confirmacion)`, implementadas como los
+  interactores `SolicitarRecuperacion` y `RestablecerCredencial` (un interactor por operación).
+- **Decisiones del usuario (2026-11-30):** R1 = a, R2 = a ([plan](../planes/plan-cu-acc-003.md)).
+
+## Matriz
+
+| Paso de DA-ACC-003 | Elemento del dominio (v15) | Código (clase.método) | Test | Estado |
+|---|---|---|---|---|
+| 2 Seleccionar «Recuperar Contraseña» / 3 Mostrar formulario (Enviar y Cancelar) | — (pantalla) | `PanelAcceso` → `RecuperarContrasenaPanel.alMostrar` | (GUI presentada, sin cambios) | ✓ |
+| 4 Ingresar correo o usuario y seleccionar «Enviar» | parámetro `correoOUsuario` | `RecuperarContrasenaPanel.enviar` → `PuertoRecuperarContrasena.solicitarRecuperacion` → `RecuperarContrasenaControlador.solicitarRecuperacion` → `SolicitarRecuperacion.ejecutar` | `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fp_*` | ✓ |
+| 5 Buscar cuenta asociada | `IRepositorioUsuarios.buscarPorNombreUsuario`, `buscarPorCorreo`; `IRepositorioPersonas.buscarPorCuenta` | `SolicitarRecuperacion.enviarEnlace` → `RepositorioUsuariosJpa.buscarPorNombreUsuario/buscarPorCorreo` (transición: `UsuariosEnTransicion`) | `cuAcc003_fp_tambienSeBuscaPorCorreo` | ✓ |
+| 6 ¿Cuenta encontrada? [No] → 7 Mensaje de cuenta no encontrada | `Usuario.estaHabilitado()` | `SolicitarRecuperacion.puedeRecuperar` → `ResultadoRecuperacion(CUENTA_NO_ENCONTRADA)` → `ExcepcionNegocio` | `cuAcc003_fe1_cuentaNoEncontrada`, `cuAcc003_fe1_unaCuentaInactivaNoRecibeEnlace`, `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fe1_cuentaNoEncontrada` | ✓ (H2) |
+| 6 [Sí] → 8 Generar enlace de recuperación | `ParametroSistema.VIGENCIA_TOKEN_MINUTOS`, `Usuario.emitirToken(RECUPERACION_CREDENCIAL, hash, vigencia)`, `TokenSeguridad` | `SolicitarRecuperacion.enviarEnlace` → `GeneradorCodigo.generar` (`GeneradorEnlaceAleatorio`, 32 bytes aleatorios) → `TokenSeguridad.hashDe` → `Usuario.emitirToken` → `IRepositorioUsuarios.guardar` (tabla `token_seguridad`) | `cuAcc003_fp_elEnlaceLlegaAlCorreoYLaNuevaClaveQuedaGuardada`, `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fe4_alPedirOtroEnlaceElAnteriorDejaDeValer` | ✓ |
+| 10 Enviar enlace al correo registrado | `INotificador.enviarEnlaceRecuperacion(correo, enlace)` | `BandejaCorreoSimulada.enviarEnlaceRecuperacion` | `cuAcc003_fp_elEnlaceLlegaAlCorreoYLaNuevaClaveQuedaGuardada` | ✓ (H3) |
+| Evento 27 «Error de red al enviar el correo» → 22 | `ErrorRed` | `SolicitarRecuperacion.ejecutar` (catch) → `ResultadoRecuperacion(ERROR_RED)` → `ExcepcionRed` | `cuAcc003_fe2_errorDeRedAlEnviarElEnlace` | ✓ |
+| Eventos 25/26 «Error al conectar a la base de datos» → 21 | `ErrorAccesoDatos` | `SolicitarRecuperacion.ejecutar` y `RestablecerCredencial.ejecutar` (catch) → `ResultadoRecuperacion(ERROR_CONEXION_BD)` → `ExcepcionBaseDatos` | `cuAcc003_fe3_errorDeBaseDeDatos` | ✓ |
+| 12 Abrir el enlace recibido / 14 Formulario de nueva contraseña | `TokenSeguridad.estaVigente`, `coincide` | Simulado con el enlace de la bandeja que muestra `RecuperarContrasenaPanel`; `RestablecerCredencial.actualizar` → `Usuario.buscarTokenVigente` → `TokenSeguridad.coincide` | `cuAcc003_fe4_unEnlaceUsadoVencidoOAjenoNoSirve` | ✓ (H4) |
+| 16 Ingresar / 17 Confirmar nueva contraseña / 18 «Guardar» | `restablecerCredencial`: `nueva = confirmacion`; `Usuario.esCredencialSegura` | `RecuperarContrasenaPanel.guardar` → `RecuperarContrasenaControlador.cambiarContrasena` → `RestablecerCredencial.ejecutar` | `cuAcc003_fe5_laConfirmacionDebeCoincidir`, `cuAcc003_fe5_laNuevaClaveDebeSerSegura`, `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fe5_*` | Δ H1 (R1 = a) |
+| 19 Actualizar contraseña en el almacén Usuario | `Usuario.cambiarCredencial`, `TokenSeguridad.marcarUsado`, `Usuario.reiniciarIntentos`, `Usuario.activar`, `IRepositorioUsuarios.guardar` | `RestablecerCredencial.actualizar` → `GeneradorSal.generar` → `RepositorioUsuariosJpa.guardar` | `cuAcc003_fp_*`, `cuAcc003_fa1_unaCuentaBloqueadaQuedaActivaConLaNuevaClave`, `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fa1_unaCuentaBloqueadaPorAcc002VuelveAEntrar` | Δ H1 (R1 = a) |
+| 20 Mensaje de cambio exitoso | — | `ResultadoRecuperacion(CLAVE_ACTUALIZADA)` → `RecuperarContrasenaPanel.guardar` | `RecuperarContrasenaDesdeLaGuiTest.cuAcc003_fp_conElEnlaceDelCorreoLaNuevaClaveSirveParaIniciarSesion` | ✓ |
+| «datastore» Usuario (31, 32) | `IRepositorioUsuarios`, composición `Usuario` → `TokenSeguridad` | `RepositorioUsuariosJpa`, `UsuarioJpa.tokens`, `TokenSeguridadJpa`, `MapeadorJpa.usuario` | `RecuperarContrasenaDesdeLaGuiTest.*` | ✓ |
+
+## Diferencias DA / modelo ↔ código
+
+| ID | Diferencia | Salida |
+|---|---|---|
+| H1 | El DA va directo de «Guardar» a «Actualizar contraseña». El código, como la GUI presentada, exige que la confirmación coincida (también lo pide `restablecerCredencial` del modelo) y que la clave sea segura (`Usuario.esCredencialSegura`), y al guardar reinicia los intentos y activa la cuenta si ACC-002 la había bloqueado. | Decisión del usuario R1 = a. v16: añadir al DA las decisiones «¿Confirmación coincide?» y «¿Contraseña segura?» y la acción «Desbloquear cuenta». |
+| H2 | `estaHabilitado()`: una cuenta INACTIVA o PENDIENTE_VERIFICACION recibe el mensaje de «cuenta no encontrada» (no se revela su estado). Una BLOQUEADA sí recibe el enlace. | Decisión del plan (sección 3). Confirmar con el equipo. |
+| H3 | `INotificador` del modelo no tiene operación para el enlace de recuperación. | v16: `INotificador.enviarEnlaceRecuperacion(correo, enlace)`. |
+| H4 | «Abrir el enlace recibido» es una acción del actor fuera de la aplicación; en la demo la bandeja simulada muestra el enlace en la misma pantalla. | Sin cambio al DA. |
+
+## Transición con las pantallas simuladas (revisión de código, 2026-11-30)
+
+- Las cuentas que solo están en la GUI (creadas o cambiadas por pantallas simuladas) guardan su enlace en memoria
+  (`RepositoriosAlmacenGui`) y también pueden recuperar la clave. La sal nueva solo vale mientras la GUI conserve ese
+  hash. Pruebas: `TransicionGuiPostgreSQLTest.cuAcc003_*`.
+- El correo del enlace sale de la copia de la GUI, que tiene los cambios de CLI-002 simulado (`PersonasConEspejoGui`).
+- Las cuentas de PostgreSQL reflejan en la GUI los intentos, el estado y el último acceso, sin su hash con sal.
+
+## Pendientes conocidos (no bloquean)
+
+- Si falla el envío del correo (FE-2) al pedir un segundo enlace, el enlace anterior ya quedó reemplazado. Se mantiene
+  el orden del modelo (`emitirToken` → `guardar` → `enviarEnlaceRecuperacion`); el usuario puede pedir otro enlace.
+- `RepositorioUsuariosJpa.guardar` reescribe las filas de `token_seguridad` en cada guardado de la cuenta.

@@ -257,6 +257,13 @@ public final class RepositoriosEnMemoria {
             }
 
             @Override
+            public Optional<Usuario> buscarPorCorreo(String correo) {
+                conectar();
+                return personasGuardadas.stream().filter(p -> p.tieneCorreo(correo)).findFirst()
+                        .map(p -> cuentas.get(p.cuenta().nombreUsuario().toLowerCase()));
+            }
+
+            @Override
             public void guardar(Usuario usuario) {
                 conectar();
                 cuentas.put(usuario.nombreUsuario().toLowerCase(), usuario);

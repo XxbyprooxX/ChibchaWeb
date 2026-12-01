@@ -23,6 +23,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoToken;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TokenSeguridad;
 import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.*;
 
@@ -66,8 +68,11 @@ final class MapeadorJpa {
     }
 
     static Usuario usuario(UsuarioJpa u) {
-        return new Usuario(u.id, u.nombreUsuario, u.hashCredencial, u.sal, rol(u.rol), EstadoCuenta.valueOf(u.estadoCuenta),
-                u.intentosFallidos, u.fechaUltimoAcceso);
+        Usuario cuenta = new Usuario(u.id, u.nombreUsuario, u.hashCredencial, u.sal, rol(u.rol),
+                EstadoCuenta.valueOf(u.estadoCuenta), u.intentosFallidos, u.fechaUltimoAcceso);
+        u.tokens.forEach(t -> cuenta.restaurarToken(new TokenSeguridad(t.id, TipoToken.valueOf(t.tipo), t.codigoHash,
+                t.fechaEmision, t.fechaExpiracion, t.usado, t.enviosRealizados, t.intentosFallidos)));
+        return cuenta;
     }
 
     /** Rol con sus permisos (Composite) y el alcance de cada asignación; solo permisos y módulos activos. */

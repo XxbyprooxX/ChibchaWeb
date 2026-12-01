@@ -16,9 +16,10 @@ import java.util.function.Supplier;
  * Fábrica de puertos de la migración (ADR-003): los CU ya migrados van a la Capa de Servicios real y el resto sigue
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
  * DIST-002/003 lo piden directamente con {@link #validarDatos()}), ACC-002 Iniciar Sesión y ACC-006 Realizar
- * Autenticación en Dos Pasos (un controlador por diálogo de verificación) y ACC-004 Crear Perfil.
+ * Autenticación en Dos Pasos (un controlador por diálogo de verificación), ACC-004 Crear Perfil y ACC-003 Recuperar
+ * Contraseña (un controlador por formulario de recuperación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -26,16 +27,19 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final PuertoIniciarSesion iniciarSesion;
     private final Function<String, PuertoVerificacionCorreo> verificacionCorreo;
     private final Supplier<PuertoCrearPerfil> crearPerfil;
+    private final Supplier<PuertoRecuperarContrasena> recuperarContrasena;
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
                                   Function<String, PuertoVerificacionCorreo> verificacionCorreo,
-                                  Supplier<PuertoCrearPerfil> crearPerfil) {
+                                  Supplier<PuertoCrearPerfil> crearPerfil,
+                                  Supplier<PuertoRecuperarContrasena> recuperarContrasena) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
         this.verificacionCorreo = Objects.requireNonNull(verificacionCorreo, "verificacionCorreo");
         this.crearPerfil = Objects.requireNonNull(crearPerfil, "crearPerfil");
+        this.recuperarContrasena = Objects.requireNonNull(recuperarContrasena, "recuperarContrasena");
     }
 
     /** ACC-002 Iniciar Sesión con el caso de uso real (autenticación y módulos según el Rol). */
@@ -53,6 +57,12 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     @Override
     public PuertoCrearPerfil crearPerfil() {
         return crearPerfil.get();
+    }
+
+    /** ACC-003 Recuperar Contraseña con los casos de uso reales; cada formulario recibe su propio controlador. */
+    @Override
+    public PuertoRecuperarContrasena recuperarContrasena() {
+        return recuperarContrasena.get();
     }
 
     /** CLI-002 incluye ACC-005: igual que {@link #crearPerfil()}. */
@@ -73,7 +83,6 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     }
 
     // ---------------------------------------------------------------- todavía simulados
-    @Override public PuertoRecuperarContrasena recuperarContrasena() { return simulados.recuperarContrasena(); }
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
     @Override public PuertoEliminarPerfilCliente eliminarPerfilCliente() { return simulados.eliminarPerfilCliente(); }
     @Override public PuertoOrdenarEliminacionPerfilCliente ordenarEliminacionPerfilCliente() { return simulados.ordenarEliminacionPerfilCliente(); }

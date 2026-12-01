@@ -39,6 +39,7 @@ public final class UnidadPersistencia {
                 .managedClass(TarjetaCreditoJpa.class).managedClass(SitioWebJpa.class)
                 .managedClass(ModuloSistemaJpa.class).managedClass(PermisoJpa.class)
                 .managedClass(AsignacionPermisoJpa.class).managedClass(ParametroSistemaJpa.class)
+                .managedClass(TokenSeguridadJpa.class)
                 .property(PersistenceConfiguration.JDBC_URL, entorno(URL, URL_DESARROLLO))
                 .property(PersistenceConfiguration.JDBC_USER, entorno(USUARIO, USUARIO_DESARROLLO))
                 .property(PersistenceConfiguration.JDBC_PASSWORD, entorno(CLAVE, USUARIO_DESARROLLO))

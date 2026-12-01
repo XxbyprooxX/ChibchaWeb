@@ -13,10 +13,11 @@ import java.util.Optional;
  * implementación de {@link INotificador} en el composition root. La propiedad {@code chibchaweb.simularErrorRed}
  * reproduce el evento «Error de red al enviar el correo», como en la GUI presentada.
  *
- * @trace CU-ACC-006 dominio:NotificadorCorreo
+ * @trace CU-ACC-006 CU-ACC-003 dominio:NotificadorCorreo
  */
 public class BandejaCorreoSimulada implements INotificador {
     static final String ASUNTO_CODIGO = "Código de verificación ChibchaWeb";
+    static final String ASUNTO_RECUPERACION = "Recuperación de contraseña ChibchaWeb";
     static final String MENSAJE_SIN_RED = "No fue posible contactar el servidor de correo.";
 
     /** Correo que quedó en la bandeja simulada. */
@@ -31,6 +32,15 @@ public class BandejaCorreoSimulada implements INotificador {
             throw new ErrorRed(MENSAJE_SIN_RED);
         }
         bandeja.add(new CorreoSimulado(correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + "."));
+    }
+
+    @Override
+    public void enviarEnlaceRecuperacion(String correo, String enlace) {
+        if (Boolean.getBoolean("chibchaweb.simularErrorRed")) {
+            throw new ErrorRed(MENSAJE_SIN_RED);
+        }
+        bandeja.add(new CorreoSimulado(correo, ASUNTO_RECUPERACION,
+                "Abra el enlace " + enlace + " para definir una nueva contraseña."));
     }
 
     /** Último correo enviado a esa dirección (lo que la pantalla muestra como bandeja). */

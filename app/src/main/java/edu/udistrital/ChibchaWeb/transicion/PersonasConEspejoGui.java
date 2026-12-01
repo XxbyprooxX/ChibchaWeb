@@ -37,7 +37,9 @@ public final class PersonasConEspejoGui implements IRepositorioPersonas {
 
     @Override
     public Optional<Persona> buscarPorCuenta(Usuario usuario) {
-        return base.buscarPorCuenta(usuario);
+        // La copia de la GUI tiene a todas las personas y los cambios de las pantallas simuladas (p. ej. un correo
+        // nuevo en CLI-002), así que se prefiere; si no se puede reconstruir (admin sin área), se usa PostgreSQL.
+        return espejo.buscarPorCuenta(usuario).or(() -> base.buscarPorCuenta(usuario));
     }
 
     @Override

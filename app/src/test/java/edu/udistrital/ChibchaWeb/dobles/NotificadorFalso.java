@@ -9,6 +9,7 @@ import java.util.List;
 /** Gateway de correo de prueba: guarda los códigos enviados o simula el error de red. */
 public final class NotificadorFalso implements INotificador {
     private final List<String> codigos = new ArrayList<>();
+    private final List<String> enlaces = new ArrayList<>();
     private boolean sinRed;
 
     public void simularErrorDeRed() {
@@ -21,6 +22,18 @@ public final class NotificadorFalso implements INotificador {
             throw new ErrorRed("No fue posible contactar el servidor de correo.");
         }
         codigos.add(correo + ":" + codigo);
+    }
+
+    @Override
+    public void enviarEnlaceRecuperacion(String correo, String enlace) {
+        if (sinRed) {
+            throw new ErrorRed("No fue posible contactar el servidor de correo.");
+        }
+        enlaces.add(correo + ":" + enlace);
+    }
+
+    public List<String> enlaces() {
+        return List.copyOf(enlaces);
     }
 
     public List<String> enviados() {

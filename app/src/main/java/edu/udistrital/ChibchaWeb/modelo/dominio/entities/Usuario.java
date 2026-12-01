@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  *
  * Compone sus tokens de seguridad ({@link TokenSeguridad}, ACC-006).
  *
- * @trace dominio:Usuario CU-ACC-002 CU-ACC-004 CU-ACC-005 CU-ACC-006
+ * @trace dominio:Usuario CU-ACC-002 CU-ACC-003 CU-ACC-004 CU-ACC-005 CU-ACC-006
  */
 public class Usuario extends EntidadBase {
     public static final String MENSAJE_USUARIO =
@@ -147,6 +147,16 @@ public class Usuario extends EntidadBase {
 
     public Optional<TokenSeguridad> buscarTokenVigente(TipoToken tipo, LocalDateTime fecha) {
         return tokens.stream().filter(t -> t.esDeTipo(tipo) && t.estaVigente(fecha)).findFirst();
+    }
+
+    /** Token guardado en la base que vuelve a formar parte de la cuenta (reconstitución, ACC-003). */
+    public void restaurarToken(TokenSeguridad token) {
+        tokens.add(Objects.requireNonNull(token, "token"));
+    }
+
+    /** Tokens de la cuenta, para que el Repository los guarde. */
+    public List<TokenSeguridad> tokens() {
+        return List.copyOf(tokens);
     }
 
     /** Quita de la composición los tokens vencidos o usados a la fecha. */
