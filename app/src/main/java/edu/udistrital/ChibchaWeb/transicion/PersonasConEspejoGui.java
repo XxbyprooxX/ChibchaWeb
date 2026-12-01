@@ -25,6 +25,12 @@ public final class PersonasConEspejoGui implements IRepositorioPersonas {
     }
 
     @Override
+    public void eliminar(Persona persona) {
+        base.eliminar(persona);
+        espejo.eliminar(persona);
+    }
+
+    @Override
     public void guardar(Persona persona) {
         base.guardar(persona);
         espejo.guardar(persona);

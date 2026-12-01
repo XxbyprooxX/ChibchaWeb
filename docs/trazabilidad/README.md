@@ -10,6 +10,10 @@ actualizar el DS en la v16.
 | CU-ACC-002 Iniciar Sesión (código = DS v16) | [CU-ACC-002.md](CU-ACC-002.md) | E1–E9 (todas (b)) |
 | CU-ACC-006 Realizar Autenticación en Dos Pasos (código = DS v16) | [CU-ACC-006.md](CU-ACC-006.md) | F1–F8 (todas (b); P1 = A, P2 = a; F7 ajusta el código al DA) |
 | CU-ACC-004 Crear Perfil (código = DS v16) | [CU-ACC-004.md](CU-ACC-004.md) | G1–G7 (todas (b); Q1 = a, Q2 = a) |
+| CU-EMP-001 Gestionar Empleado (sin DS) | [CU-EMP-001.md](CU-EMP-001.md) | — |
+| CU-EMP-002 Crear Perfil Empleado (sin DS) | [CU-EMP-002.md](CU-EMP-002.md) | W1–W2 |
+| CU-EMP-003 Modificar Perfil Empleado (sin DS) | [CU-EMP-003.md](CU-EMP-003.md) | X1–X3 (V1 = a) |
+| CU-EMP-004 Eliminar Perfil Empleado (sin DS) | [CU-EMP-004.md](CU-EMP-004.md) | Y1–Y2 (V3 = a, V4 = a) |
 | CU-CLI-001 Gestionar Perfil Cliente (sin DS) | [CU-CLI-001.md](CU-CLI-001.md) | M1 |
 | CU-CLI-002 Modificar Perfil Cliente (sin DS) | [CU-CLI-002.md](CU-CLI-002.md) | N1–N3 (U1 = a) |
 | CU-CLI-003 Eliminar Perfil Cliente (sin DS) | [CU-CLI-003.md](CU-CLI-003.md) | L1–L3 (U3 = a, U5 = a) |

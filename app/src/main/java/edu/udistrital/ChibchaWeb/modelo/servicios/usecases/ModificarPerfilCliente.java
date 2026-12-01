@@ -5,13 +5,10 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.FranquiciaTarjeta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PeriodoPago;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PlanHosting;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
-import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.modelo.dominio.valueobjects.Direccion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoResultadoValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoModificacionPerfil;
@@ -64,7 +61,7 @@ public class ModificarPerfilCliente {
         Optional<Cliente> encontrado = usuarios.buscarPorNombreUsuario(nombreUsuario).flatMap(personas::buscarPorCuenta)
                 .filter(Cliente.class::isInstance).map(Cliente.class::cast);
         if (encontrado.isEmpty()) {
-            return new ResultadoModificacionPerfil(Codigo.CLIENTE_NO_ENCONTRADO, MENSAJE_SIN_CLIENTE);
+            return new ResultadoModificacionPerfil(Codigo.PERFIL_NO_ENCONTRADO, MENSAJE_SIN_CLIENTE);
         }
         Cliente cliente = encontrado.get();
         ResultadoValidacion validacion = validarDatos.ejecutar(
@@ -76,29 +73,12 @@ public class ModificarPerfilCliente {
             // @trace CU-CLI-002/FE-1: «¿Datos Válidos?» = No.
             return new ResultadoModificacionPerfil(Codigo.DATOS_NO_VALIDOS, validacion.mensaje());
         }
-        aplicarDatosPersonales(cliente, datos);
-        aplicarCuenta(cliente.cuenta(), datos);
+        AplicadorDatosPerfil.aplicarDatosPersonales(cliente, datos, catalogos);
+        // @trace CU-CLI-002/FA-1 (U1 = a): usuario y, si la trae, contraseña nueva con sal nueva (RNF-07).
+        AplicadorDatosPerfil.aplicarCuenta(cliente.cuenta(), datos, generadorSal);
         aplicarModoDePago(cliente, datos);
         personas.guardar(cliente);
         return new ResultadoModificacionPerfil(Codigo.CAMBIOS_GUARDADOS, "");
-    }
-
-    private void aplicarDatosPersonales(Cliente cliente, DatosPerfil d) {
-        TipoIdentificacion tipo = catalogos.tiposIdentificacion().buscarPorCodigo(d.codigoTipoIdentificacion)
-                .orElseThrow(() -> new CatalogoIncompleto("Falta el tipo de identificación " + d.codigoTipoIdentificacion + "."));
-        cliente.actualizarDatosPersonales(tipo, d.identificacion, d.nombreCompleto, d.correo, d.telefono,
-                new Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais,
-                        d.direccionCodigoPostal));
-    }
-
-    private void aplicarCuenta(Usuario cuenta, DatosPerfil d) {
-        if (d.nombreUsuario != null && !d.nombreUsuario.isBlank() && !cuenta.nombreUsuario().equals(d.nombreUsuario.trim())) {
-            cuenta.cambiarNombreUsuario(d.nombreUsuario);
-        }
-        if (d.incluyeCredencial && d.credencial != null && !d.credencial.isEmpty()) {
-            // @trace CU-CLI-002/FA-1 (U1 = a): contraseña nueva con sal nueva (RNF-07).
-            cuenta.cambiarCredencial(d.credencial, generadorSal.generar());
-        }
     }
 
     /** «Modo de Pago»: paquete y plan de pago de sus sitios y, si la trae, una tarjeta nueva predeterminada. */

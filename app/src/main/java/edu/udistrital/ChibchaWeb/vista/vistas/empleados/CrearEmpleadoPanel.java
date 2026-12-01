@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.vista.componentes.FormularioPerfil;
 import edu.udistrital.ChibchaWeb.vista.navegacion.Navegador;
@@ -28,7 +29,7 @@ public class CrearEmpleadoPanel extends VistaCrearPerfil {
     }
 
     @Override
-    protected String crear(DatosPerfil datos) throws ExcepcionBaseDatos {
+    protected String crear(DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio {
         Empleado e = servicio.crearEmpleado(datos);
         return "Se registró el empleado " + e.getNombreCompleto() + " (" + e.getCodigoEmpleado() + ") en el área "
                 + e.getArea().getNombre() + ".";

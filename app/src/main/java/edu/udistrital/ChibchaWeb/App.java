@@ -2,6 +2,9 @@ package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilEmpleado;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilCliente;
@@ -33,6 +36,9 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
+import edu.udistrital.ChibchaWeb.controlador.CrearPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilEmpleadoControlador;
 import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilClienteControlador;
 import edu.udistrital.ChibchaWeb.controlador.EspejoSolicitudesGui;
 import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilClienteControlador;
@@ -48,6 +54,7 @@ import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoBandejaCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.ServiciosSimulados;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.NotificadorCorreo;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.SesionSimulada;
@@ -127,7 +134,8 @@ public final class App {
         new CopiaInicialEnLaGui(fabrica, almacen, usuariosJpa, personasJpa, gui.personas()).ejecutar();
         // Transición (Q1 = a): unicidad y cuentas miran PostgreSQL y lo que cambian las pantallas aún simuladas.
         IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas());
-        IRepositorioUsuarios usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen);
+        UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen);
+        gui.alCopiarCuenta(usuarios::tomarFoto);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
         VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), reloj);
@@ -161,6 +169,13 @@ public final class App {
                 solicitudesJpa, reloj, correo);
         EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, reloj);
         EspejoSolicitudesGui espejoSolicitudes = new EspejoSolicitudesGui(almacen);
+        // EMP-002/003/004 (V1–V4): crear guarda en PostgreSQL y en la GUI (Repository en transición); modificar y
+        // eliminar trabajan sobre PostgreSQL y el controlador deja el cambio en la GUI.
+        CrearPerfilEmpleado crearEmpleado = new CrearPerfilEmpleado(validarRegistro, catalogos, personas,
+                new GeneradorSalAleatoria());
+        ModificarPerfilEmpleado modificarEmpleado = new ModificarPerfilEmpleado(usuariosJpa, personasJpa, catalogos,
+                validarRegistro, new GeneradorSalAleatoria());
+        EliminarPerfilEmpleado eliminarEmpleado = new EliminarPerfilEmpleado(usuariosJpa, personasJpa);
         // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
         ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
                 validarRegistro, new GeneradorSalAleatoria());
@@ -182,6 +197,11 @@ public final class App {
                 () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, espejoSolicitudes),
                 () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, espejoSolicitudes),
                 validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla,
-                        new ServicioPerfiles()));
+                        new ServicioPerfiles()),
+                new ServiciosConCasosDeUso.ControladoresEmpleados(
+                        new CrearPerfilEmpleadoControlador(crearEmpleado, nombre -> almacen.buscarUsuario(nombre)
+                                .map(u -> u.getPersona() instanceof Empleado e ? e : null)),
+                        new ModificarPerfilEmpleadoControlador(modificarEmpleado, new ServicioPerfiles()),
+                        new EliminarPerfilEmpleadoControlador(eliminarEmpleado, new ServicioPerfiles(), almacen)));
     }
 }

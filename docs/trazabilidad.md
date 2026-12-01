@@ -38,10 +38,10 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 | CU-DOM-001 | Gestionar Dominios | Cliente | GrupoPermisos | - | - | - | DA-DOM-001 | 0/0/0 | pendiente |
 | CU-DOM-002 | Solicitar Registro de Dominio | Cliente | Cliente, Dominio, OpcionDominio, SolicitudDominio | - | - | - | DA-DOM-002 | 0/0/0 | pendiente |
 | CU-DOM-003 | Transferir Dominio Existente | Cliente | Dominio, SolicitudDominio | - | - | - | DA-DOM-003 | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
-| CU-EMP-001 | Gestionar Empleado | Administrador, Personal RR.HH. | Empleado, GrupoPermisos | - | - | - | DA-EMP-001 | 0/0/0 | pendiente |
-| CU-EMP-002 | Crear Perfil Empleado | Administrador, Personal RR.HH. | AreaEmpleado, Empleado, GrupoPermisos, PermisoSimple, Persona, TipoIdentificacion, Usuario | - | - | - | DA-EMP-002 | 0/0/0 | pendiente |
-| CU-EMP-003 | Modificar Perfil Empleado | Administrador, Personal RR.HH. | GrupoPermisos | - | - | - | DA-EMP-003 | 0/0/0 | pendiente |
-| CU-EMP-004 | Eliminar Perfil Empleado | Administrador, Personal RR.HH. | GrupoPermisos | - | - | - | DA-EMP-004 | 0/0/0 | pendiente |
+| CU-EMP-001 | Gestionar Empleado | Administrador, Personal RR.HH. | Empleado, GrupoPermisos, ModuloSistema | - (menú del módulo) | GestionEmpleadosPanel | - (sin DS) | DA-EMP-001 | 1/0/0 (vía EMP-002/003/004) | hecho (matriz en `docs/trazabilidad/CU-EMP-001.md`) |
+| CU-EMP-002 | Crear Perfil Empleado | Administrador, Personal RR.HH. | AreaEmpleado, Empleado, GrupoPermisos, PermisoSimple, Persona, TipoIdentificacion, Usuario | CrearPerfilEmpleado (incluye ValidarDatos) | CrearPerfilEmpleadoControlador, PersonasConEspejoGui, RepositorioPersonasJpa | - (sin DS) | DA-EMP-002 | 1/0/4 | hecho (matriz en `docs/trazabilidad/CU-EMP-002.md`; W1–W2 → v16) |
+| CU-EMP-003 | Modificar Perfil Empleado | Administrador, Personal RR.HH. | Empleado, AreaEmpleado, NivelSoporte, Usuario | ModificarPerfilEmpleado (incluye ValidarDatos) | ModificarPerfilEmpleadoControlador, RepositorioPersonasJpa, EscritorPersonaJpa | - (sin DS) | DA-EMP-003 | 1/2/4 | hecho (matriz en `docs/trazabilidad/CU-EMP-003.md`; X1–X3 → v16) |
+| CU-EMP-004 | Eliminar Perfil Empleado | Administrador, Personal RR.HH. | Empleado, Usuario | EliminarPerfilEmpleado | EliminarPerfilEmpleadoControlador, RepositorioPersonasJpa | - (sin DS) | DA-EMP-004 | 1/0/3 | hecho (matriz en `docs/trazabilidad/CU-EMP-004.md`; Y1–Y2 → v16) |
 | CU-MIG-001 | Gestionar Migracion de Datos | Administrador | GrupoPermisos, LoteMigracion | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-MIG-002 | Migrar Datos de Sistema Anterior | Administrador | RegistroMigrado | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-MIG-003 | Verificar Datos Insertados | Administrador | RegistroMigrado | - | - | - | - | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |

@@ -486,9 +486,9 @@
     "semantic_hash": "01c4c0246fce535d84a80ae74f0e6f88"
   },
   "docs/modelo/discrepancias.md": {
-    "mtime": 1796088437.7846196,
-    "seen": 1796089089.6129472,
-    "ast_hash": "e095fd45d9bf1190284c4aac9f829ef0",
+    "mtime": 1796089732.0879722,
+    "seen": 1796090041.5871425,
+    "ast_hash": "1db7ef3779d1238962a7a678d8de0811",
     "semantic_hash": ""
   },
   "docs/modelo/dominio.md": {
@@ -540,15 +540,15 @@
     "semantic_hash": "12ef7a0fd2bd3dc4c4f9ab31f739be55"
   },
   "docs/trazabilidad.md": {
-    "mtime": 1796088437.78211,
-    "seen": 1796089089.6129663,
-    "ast_hash": "abeaae05a9905705714a161fc1ae2fe0",
+    "mtime": 1796089732.0849035,
+    "seen": 1796090041.5871618,
+    "ast_hash": "db566586d21aef05456596f8f62c5a99",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/App.java": {
-    "mtime": 1796089008.2745736,
-    "seen": 1796089089.612318,
-    "ast_hash": "e0fb918b3aa8b4caa551d1cd293d9325",
+    "mtime": 1796089989.8139198,
+    "seen": 1796090041.586519,
+    "ast_hash": "fb9259de408513b9c1dc574bb6ebab2b",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/package-info.java": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/transicion/RepositoriosAlmacenGui.java": {
-    "mtime": 1796086338.0289626,
-    "seen": 1796086492.307077,
-    "ast_hash": "ec6fd6b1dc6bbdd8d20ccc76f7c5732d",
+    "mtime": 1796089989.8129184,
+    "seen": 1796090041.5868719,
+    "ast_hash": "602fa9e45f25c6f2c092327afa91a60a",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/ArquitecturaCapasTest.java": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/dobles/RepositoriosEnMemoria.java": {
-    "mtime": 1796088141.8518858,
-    "seen": 1796089089.6127977,
-    "ast_hash": "307ea2e297aca2efa549f5b08dfeb2fd",
+    "mtime": 1796089435.5909297,
+    "seen": 1796090041.586998,
+    "ast_hash": "473947fa21b306045b707b19f8663852",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/integration/RepositoriosJpaTest.java": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "docs/trazabilidad/README.md": {
-    "mtime": 1796088437.7836142,
-    "seen": 1796089089.6129837,
-    "ast_hash": "bdfe580a5fd5b45dcc1341bbd12c71f6",
+    "mtime": 1796089732.0869026,
+    "seen": 1796090041.5871792,
+    "ast_hash": "7f9cc8aa135d30f0bbc964f8141ad06b",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuAcc006RealizarAutenticacionEnDosPasosTest.java": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/transicion/PersonasConEspejoGui.java": {
-    "mtime": 1796086338.0304673,
-    "seen": 1796086492.307075,
-    "ast_hash": "fcc546de61910e6842de773a21374872",
+    "mtime": 1796089281.6262412,
+    "seen": 1796090041.5868702,
+    "ast_hash": "011d7222977df64b4fca25637e5964b2",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/integration/AppConPostgreSQLTest.java": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/transicion/UsuariosEnTransicion.java": {
-    "mtime": 1796088892.2214682,
-    "seen": 1796089089.6126652,
-    "ast_hash": "27100348a2dff9acf33e5506859eb941",
+    "mtime": 1796089989.8139198,
+    "seen": 1796090041.5868728,
+    "ast_hash": "99214332cafcac238eb28819eb5ae967",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/integration/TransicionGuiPostgreSQLTest.java": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/ServiciosConCasosDeUso.java": {
-    "mtime": 1796088460.066168,
-    "seen": 1796089089.6123374,
-    "ast_hash": "1125749c651d86e9039dd4707e599fa9",
+    "mtime": 1796089524.4487574,
+    "seen": 1796090041.5865426,
+    "ast_hash": "a62704932a9434b94751cadf0b4a824d",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/ValidarDatosControlador.java": {
@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/puertos/PuertoCrearPerfilEmpleado.java": {
-    "mtime": 1796078719.530693,
-    "seen": 1796078861.462223,
-    "ast_hash": "239106d2e192832f41087f71de4aaab4",
+    "mtime": 1796089256.6365452,
+    "seen": 1796090041.5865657,
+    "ast_hash": "9f065c41fd86d4bc30a8d01f0ff5f2c5",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/puertos/PuertoEliminarPerfilCliente.java": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/puertos/PuertoModificarPerfilEmpleado.java": {
-    "mtime": 1796078719.5389135,
-    "seen": 1796078861.4622402,
-    "ast_hash": "f4f68aaef490ea4a19370c26c33a839d",
+    "mtime": 1796089256.6375487,
+    "seen": 1796090041.5865831,
+    "ast_hash": "f439f20b1feed1125b3f35469cf17009",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/puertos/PuertoOrdenarEliminacionPerfilCliente.java": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/dominio/entities/Empleado.java": {
-    "mtime": 1796078719.5894306,
-    "seen": 1796078861.4623463,
-    "ast_hash": "7715c2e2b9c3c681b64c95664d0e8e42",
+    "mtime": 1796089989.8159204,
+    "seen": 1796090041.586683,
+    "ast_hash": "3e3c385ae69b69ba6afb79cb45c81051",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/dominio/entities/EntidadBase.java": {
@@ -2208,9 +2208,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/dominio/repositories/IRepositorioPersonas.java": {
-    "mtime": 1796078719.609547,
-    "seen": 1796078861.4623964,
-    "ast_hash": "952a14ebd7490f14f5d59bdc2fba0cc8",
+    "mtime": 1796089256.6385522,
+    "seen": 1796090041.5867264,
+    "ast_hash": "8d12a3cdec1a399974819ec0bcd00452",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/dominio/repositories/IRepositorioPlanesHosting.java": {
@@ -2316,9 +2316,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/persistencia/EscritorPersonaJpa.java": {
-    "mtime": 1796089031.8415182,
-    "seen": 1796089089.612551,
-    "ast_hash": "fc90d0c5fcdf77dd91b94de7bc14aa53",
+    "mtime": 1796089989.8124132,
+    "seen": 1796090041.5867536,
+    "ast_hash": "880054fe98291674c3ea08b87e29567f",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/persistencia/MapeadorJpa.java": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/persistencia/RepositorioPersonasJpa.java": {
-    "mtime": 1796088210.9179828,
-    "seen": 1796089089.6125546,
-    "ast_hash": "3374f2d0312605ff6212422d9040e695",
+    "mtime": 1796089989.7998726,
+    "seen": 1796090041.586757,
+    "ast_hash": "5ffcaf5ffc27fad5644a0e0edf6ab06a",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/persistencia/RepositorioRolesJpa.java": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/comun/VistaCrearPerfil.java": {
-    "mtime": 1796078719.695751,
-    "seen": 1796078861.4625378,
-    "ast_hash": "66b3997e5a57d6e8361091eb01e61824",
+    "mtime": 1796089256.633877,
+    "seen": 1796090041.5869277,
+    "ast_hash": "923604a0eaedf7fc4252fa2da4e0a0a3",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/comun/VistaEliminarPerfil.java": {
@@ -2988,9 +2988,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/comun/VistaModificarPerfil.java": {
-    "mtime": 1796078719.6968522,
-    "seen": 1796078861.4625394,
-    "ast_hash": "a97a12db19dd05255965153fd175a2de",
+    "mtime": 1796089256.6348798,
+    "seen": 1796090041.58693,
+    "ast_hash": "dd3f558b2f6b02fca3e2743f53dfb239",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/comun/VistaSeleccionDetalle.java": {
@@ -3102,9 +3102,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/empleados/CrearEmpleadoPanel.java": {
-    "mtime": 1796078719.710002,
-    "seen": 1796078861.462557,
-    "ast_hash": "cc5fc070076e8f5b93019a51b3bc22c9",
+    "mtime": 1796089256.6348798,
+    "seen": 1796090041.5869534,
+    "ast_hash": "d6f976dcd9b7a72a0c1ee9de64279d77",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/empleados/EliminarEmpleadoPanel.java": {
@@ -3120,9 +3120,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/empleados/ModificarEmpleadoPanel.java": {
-    "mtime": 1796078719.7110033,
-    "seen": 1796078861.4625597,
-    "ast_hash": "e83b85b358485a005319fcbb0dbc5b49",
+    "mtime": 1796089256.6365452,
+    "seen": 1796090041.5869565,
+    "ast_hash": "9dc419dfa2c7755a21b2f2f2e4193e47",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/vista/vistas/migracion/GestionMigracionPanel.java": {
@@ -3492,21 +3492,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/dto/ResultadoModificacionPerfil.java": {
-    "mtime": 1796088131.1158617,
-    "seen": 1796089089.6126094,
-    "ast_hash": "390e3caa3f8a296c676eadb8eaf9423d",
+    "mtime": 1796089321.7286065,
+    "seen": 1796090041.5868134,
+    "ast_hash": "323c195d46f7e7ee2916628f647d90a8",
     "semantic_hash": ""
   },
   "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/usecases/ModificarPerfilCliente.java": {
-    "mtime": 1796088141.5814924,
-    "seen": 1796089089.6126432,
-    "ast_hash": "8bc89308cb4861f86ebafbf04fc503e0",
+    "mtime": 1796089321.7286065,
+    "seen": 1796090041.586851,
+    "ast_hash": "3acb787e29035cb65708f2cd510dd511",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuCli002ModificarPerfilClienteTest.java": {
-    "mtime": 1796088192.9315052,
-    "seen": 1796089089.6127853,
-    "ast_hash": "1988e9f7df1013b1a1437360f8c4b772",
+    "mtime": 1796089321.7301104,
+    "seen": 1796090041.5869832,
+    "ast_hash": "291494a2053929da485c82811c876a2c",
     "semantic_hash": ""
   },
   "app/src/test/java/edu/udistrital/ChibchaWeb/integration/ModificarPerfilClienteDesdeLaGuiTest.java": {
@@ -3525,6 +3525,108 @@
     "mtime": 1796089078.1234808,
     "seen": 1796089089.6129797,
     "ast_hash": "26d0ed29251232112f5a77af7733581d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/CrearPerfilEmpleadoControlador.java": {
+    "mtime": 1796089522.7454448,
+    "seen": 1796090041.5865264,
+    "ast_hash": "9fe28bc1229b01249fabde8581ad6607",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/EliminarPerfilEmpleadoControlador.java": {
+    "mtime": 1796089523.1128998,
+    "seen": 1796090041.5865312,
+    "ast_hash": "7d8a27d73f74aa9091b97e492127b057",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/controlador/ModificarPerfilEmpleadoControlador.java": {
+    "mtime": 1796089522.9376771,
+    "seen": 1796090041.5865371,
+    "ast_hash": "0a8782406a93937e24dc464da2f3d339",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/dto/ResultadoEliminacionEmpleado.java": {
+    "mtime": 1796089367.8265522,
+    "seen": 1796090041.5868108,
+    "ast_hash": "89c2e3702fd2cf72d08f4fcf3571c5b5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/usecases/AplicadorDatosPerfil.java": {
+    "mtime": 1796089303.2776704,
+    "seen": 1796090041.586834,
+    "ast_hash": "d89bc7a0c22f07fa79af31acf6d983af",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/usecases/CrearPerfilEmpleado.java": {
+    "mtime": 1796089367.4700258,
+    "seen": 1796090041.5868387,
+    "ast_hash": "c199f9e9a54c0386b8cf6676c46ed6ad",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/usecases/EliminarPerfilEmpleado.java": {
+    "mtime": 1796089367.9850745,
+    "seen": 1796090041.5868428,
+    "ast_hash": "605d77ef6124b83c354ad8b5d73d50f0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/edu/udistrital/ChibchaWeb/modelo/servicios/usecases/ModificarPerfilEmpleado.java": {
+    "mtime": 1796089989.8149216,
+    "seen": 1796090041.5868518,
+    "ast_hash": "191dc16f17fd81606316d780a1fb5ee8",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuEmp002CrearPerfilEmpleadoTest.java": {
+    "mtime": 1796089422.0527527,
+    "seen": 1796090041.586987,
+    "ast_hash": "1dd6217b4501d6ec6869e37dc4bed320",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuEmp003ModificarPerfilEmpleadoTest.java": {
+    "mtime": 1796089422.2492385,
+    "seen": 1796090041.5869877,
+    "ast_hash": "c049ec5bb743161d06d720244889eb1a",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/acceptance/CuEmp004EliminarPerfilEmpleadoTest.java": {
+    "mtime": 1796089422.4330373,
+    "seen": 1796090041.5869887,
+    "ast_hash": "7b4f3d09e15f51efaafa130cdc280feb",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/edu/udistrital/ChibchaWeb/integration/GestionEmpleadosDesdeLaGuiTest.java": {
+    "mtime": 1796089998.0874794,
+    "seen": 1796090041.587006,
+    "ast_hash": "35bb8e50fadbfb3ffb0f614529f039fd",
+    "semantic_hash": ""
+  },
+  "docs/planes/plan-cu-emp.md": {
+    "mtime": 1796089732.0889704,
+    "seen": 1796090041.5871608,
+    "ast_hash": "104e322e7e7d78cf55348596e07d320d",
+    "semantic_hash": ""
+  },
+  "docs/trazabilidad/CU-EMP-001.md": {
+    "mtime": 1796089732.082903,
+    "seen": 1796090041.5871751,
+    "ast_hash": "bbe13460c052ab8741d0546c2d29b559",
+    "semantic_hash": ""
+  },
+  "docs/trazabilidad/CU-EMP-002.md": {
+    "mtime": 1796089732.082903,
+    "seen": 1796090041.587176,
+    "ast_hash": "63322120ced84be9047fecc75a8d3b0d",
+    "semantic_hash": ""
+  },
+  "docs/trazabilidad/CU-EMP-003.md": {
+    "mtime": 1796090031.5882008,
+    "seen": 1796090041.5871773,
+    "ast_hash": "37a11125084e4fb1ee1670b4ec99b80e",
+    "semantic_hash": ""
+  },
+  "docs/trazabilidad/CU-EMP-004.md": {
+    "mtime": 1796089732.0839043,
+    "seen": 1796090041.5871782,
+    "ast_hash": "827a965b65fefb6bf88405085ed59510",
     "semantic_hash": ""
   }
 }

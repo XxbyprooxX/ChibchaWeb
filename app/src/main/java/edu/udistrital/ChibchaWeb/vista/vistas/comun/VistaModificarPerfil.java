@@ -6,6 +6,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.vista.componentes.Boton;
 import edu.udistrital.ChibchaWeb.vista.componentes.Componentes;
 import edu.udistrital.ChibchaWeb.vista.componentes.FormularioPerfil;
@@ -54,7 +55,7 @@ public abstract class VistaModificarPerfil<T extends Persona> extends VistaSelec
 
     protected abstract Rol rolValidacion(T persona);
 
-    protected abstract void actualizar(T persona, DatosPerfil datos) throws ExcepcionBaseDatos;
+    protected abstract void actualizar(T persona, DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio;
 
     protected abstract String nombreEntidad();
 
@@ -93,6 +94,10 @@ public abstract class VistaModificarPerfil<T extends Persona> extends VistaSelec
             volver();
         } catch (ExcepcionBaseDatos ex) {
             Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            if (!Mensajes.errorDatosReintentar(this, ex.getMessage())) {
+                volver();
+            }
         }
     }
 }

@@ -45,6 +45,15 @@ public final class UsuariosEnTransicion implements IRepositorioUsuarios {
         almacen.usuarios.forEach(u -> hashAlArrancar.put(u, u.getHashCredencial()));
     }
 
+    /**
+     * Foto del hash de una cuenta que el espejo acaba de copiar desde PostgreSQL (ACC-004, EMP-002): así, si después se
+     * cambia la clave en PostgreSQL (CLI-002, EMP-003) antes del primer inicio de sesión, la cuenta se sigue
+     * resolviendo por PostgreSQL.
+     */
+    public void tomarFoto(edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario cuentaGui) {
+        hashAlArrancar.putIfAbsent(cuentaGui, cuentaGui.getHashCredencial());
+    }
+
     @Override
     public boolean existeNombreUsuario(String nombreUsuario) {
         return postgres.existeNombreUsuario(nombreUsuario) || gui.existeNombreUsuario(nombreUsuario);

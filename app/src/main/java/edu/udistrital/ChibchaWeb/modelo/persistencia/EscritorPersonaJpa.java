@@ -16,7 +16,7 @@ import jakarta.persistence.EntityManager;
  * {@link RepositorioPersonasJpa#guardar}. Los catálogos se resuelven por código; la tarjeta se guarda sin CVV porque
  * el dominio no lo conserva.
  *
- * @trace CU-ACC-004 dominio:IRepositorioPersonas
+ * @trace CU-ACC-004 dominio:IRepositorioPersonas CU-CLI-002 CU-EMP-003
  */
 final class EscritorPersonaJpa {
     private final EntityManager em;
@@ -63,6 +63,14 @@ final class EscritorPersonaJpa {
             fila.cuenta.nombreUsuario = persona.cuenta().nombreUsuario();
             fila.cuenta.hashCredencial = persona.cuenta().hashCredencial();
             fila.cuenta.sal = persona.cuenta().sal();
+            persona.cuenta().rol().ifPresent(r -> fila.cuenta.rol = porCodigo(RolJpa.class, r.codigo()));
+        }
+        if (persona instanceof Empleado empleado && fila instanceof EmpleadoJpa empleadoJpa) {
+            // EMP-003 (V1 = a): código, área y nivel de soporte.
+            empleadoJpa.codigoEmpleado = empleado.codigoEmpleado();
+            empleadoJpa.area = porCodigo(AreaEmpleadoJpa.class, empleado.area().codigo());
+            empleadoJpa.nivelSoporte = empleado.nivelSoporte()
+                    .map(n -> porCodigo(NivelSoporteJpa.class, n.codigo())).orElse(null);
         }
         if (persona instanceof Pagador pagador) {
             actualizarTarjetas(fila, pagador);

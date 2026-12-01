@@ -155,6 +155,6 @@ class CuCli002ModificarPerfilClienteTest {
 
     @Test
     void cuCli002_fe3_laSesionDebeSerDeUnCliente() {
-        assertEquals(Codigo.CLIENTE_NO_ENCONTRADO, modificar.ejecutar("nadie", datosActuales()).codigo());
+        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.ejecutar("nadie", datosActuales()).codigo());
     }
 }

@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.vista.componentes.FormularioPerfil;
 import edu.udistrital.ChibchaWeb.vista.componentes.Mensajes;
@@ -54,7 +55,7 @@ public class ModificarEmpleadoPanel extends VistaModificarPerfil<Empleado> {
     }
 
     @Override
-    protected void actualizar(Empleado persona, DatosPerfil datos) throws ExcepcionBaseDatos {
+    protected void actualizar(Empleado persona, DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio {
         servicio.actualizarEmpleado(persona, datos);
     }
 

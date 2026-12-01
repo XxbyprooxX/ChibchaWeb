@@ -11,5 +11,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
  * @trace CU-EMP-003
  */
 public interface PuertoModificarPerfilEmpleado extends PuertoListaEmpleados {
-    void actualizarEmpleado(Empleado e, DatosPerfil d) throws ExcepcionBaseDatos;
+    /** @throws ExcepcionNegocio si la Capa de Servicios rechaza los datos (ACC-005 contra la base) */
+    void actualizarEmpleado(Empleado e, DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }

@@ -215,6 +215,16 @@ public final class RepositoriosEnMemoria {
             }
 
             @Override
+            public void eliminar(Persona persona) {
+                conectar();
+                if (fallaAlGuardar) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                personasGuardadas.removeIf(p -> p.esLaMismaQue(persona));
+                cuentas.remove(persona.cuenta().nombreUsuario().toLowerCase());
+            }
+
+            @Override
             public void guardar(Persona persona) {
                 conectar();
                 if (fallaAlGuardar) {

@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * Contraseña (un controlador por formulario de recuperación), ACC-001 Cargar Interfaz y CLI-003/CLI-004 (solicitudes
  * de eliminación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002 CU-EMP-002 CU-EMP-003 CU-EMP-004
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -27,6 +27,17 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion;
     private final Supplier<PuertoEliminarPerfilCliente> eliminarPerfil;
     private final PuertoModificarPerfilCliente modificarPerfil;
+    private final ControladoresEmpleados empleados;
+
+    /** Puertos de EMP-002, EMP-003 y EMP-004 con los casos de uso reales. */
+    public record ControladoresEmpleados(PuertoCrearPerfilEmpleado crear, PuertoModificarPerfilEmpleado modificar,
+                                         PuertoEliminarPerfilEmpleado eliminar) {
+        public ControladoresEmpleados {
+            Objects.requireNonNull(crear, "crear");
+            Objects.requireNonNull(modificar, "modificar");
+            Objects.requireNonNull(eliminar, "eliminar");
+        }
+    }
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
@@ -36,7 +47,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
                                   PuertoCargarInterfaz cargarInterfaz,
                                   Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion,
                                   Supplier<PuertoEliminarPerfilCliente> eliminarPerfil,
-                                  java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil) {
+                                  java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil,
+                                  ControladoresEmpleados empleados) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
@@ -47,6 +59,7 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         this.ordenarEliminacion = Objects.requireNonNull(ordenarEliminacion, "ordenarEliminacion");
         this.eliminarPerfil = Objects.requireNonNull(eliminarPerfil, "eliminarPerfil");
         this.modificarPerfil = Objects.requireNonNull(modificarPerfil, "modificarPerfil").apply(validarDatos);
+        this.empleados = Objects.requireNonNull(empleados, "empleados");
     }
 
     /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
@@ -90,6 +103,24 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return ordenarEliminacion.get();
     }
 
+    /** EMP-002 Crear Perfil Empleado con el caso de uso real (incluye ACC-005). */
+    @Override
+    public PuertoCrearPerfilEmpleado crearPerfilEmpleado() {
+        return empleados.crear();
+    }
+
+    /** EMP-003 Modificar Perfil Empleado con el caso de uso real (incluye ACC-005). */
+    @Override
+    public PuertoModificarPerfilEmpleado modificarPerfilEmpleado() {
+        return empleados.modificar();
+    }
+
+    /** EMP-004 Eliminar Perfil Empleado con el caso de uso real. */
+    @Override
+    public PuertoEliminarPerfilEmpleado eliminarPerfilEmpleado() {
+        return empleados.eliminar();
+    }
+
     /** CLI-002 Modificar Perfil Cliente con el caso de uso real (incluye ACC-005). */
     @Override
     public PuertoModificarPerfilCliente modificarPerfilCliente() {
@@ -98,9 +129,6 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
 
     // ---------------------------------------------------------------- todavía simulados
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
-    @Override public PuertoCrearPerfilEmpleado crearPerfilEmpleado() { return simulados.crearPerfilEmpleado(); }
-    @Override public PuertoModificarPerfilEmpleado modificarPerfilEmpleado() { return simulados.modificarPerfilEmpleado(); }
-    @Override public PuertoEliminarPerfilEmpleado eliminarPerfilEmpleado() { return simulados.eliminarPerfilEmpleado(); }
     @Override public PuertoListaDistribuidores listaDistribuidores() { return simulados.listaDistribuidores(); }
     @Override public PuertoCrearPerfilDistribuidor crearPerfilDistribuidor() { return simulados.crearPerfilDistribuidor(); }
     @Override public PuertoModificarPerfilDistribuidor modificarPerfilDistribuidor() { return simulados.modificarPerfilDistribuidor(); }

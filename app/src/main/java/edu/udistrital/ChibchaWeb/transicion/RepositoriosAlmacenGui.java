@@ -62,8 +62,16 @@ public final class RepositoriosAlmacenGui {
     private record ClaveConSal(String hash, String sal) {
     }
 
+    /** Se avisa cuando el espejo crea en la GUI la copia de una cuenta guardada en PostgreSQL (ACC-004, EMP-002). */
+    private java.util.function.Consumer<edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario> alCopiarCuenta =
+            u -> { };
+
     public RepositoriosAlmacenGui(AlmacenDatos almacen) {
         this.almacen = almacen;
+    }
+
+    public void alCopiarCuenta(java.util.function.Consumer<edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Usuario> aviso) {
+        this.alCopiarCuenta = java.util.Objects.requireNonNull(aviso, "aviso");
     }
 
     public CatalogosPerfil catalogos() {
@@ -119,15 +127,31 @@ public final class RepositoriosAlmacenGui {
                 return conectado(() -> almacen.distribuidores.stream().anyMatch(d -> d.getCodigoDistribuidor().equalsIgnoreCase(codigo)));
             }
 
+            /** Quita de la GUI la persona dueña de esa cuenta y su cuenta (EMP-004). */
+            @Override
+            public void eliminar(Persona persona) {
+                conectado(() -> {
+                    cuentaGui(persona.cuenta().nombreUsuario()).ifPresent(u -> {
+                        almacen.empleados.remove(u.getPersona());
+                        almacen.clientes.remove(u.getPersona());
+                        almacen.distribuidores.remove(u.getPersona());
+                        almacen.usuarios.remove(u);
+                    });
+                    return null;
+                });
+            }
+
             /**
              * Espejo de transición (plan de ACC-004): copia en la memoria de la GUI la persona que ya se guardó en
-             * PostgreSQL, para que las pantallas aún simuladas y la sesión de la GUI la vean.
+             * PostgreSQL, para que las pantallas aún simuladas y la sesión de la GUI la vean. Avisa de la cuenta copiada
+             * para que la transición le tome la foto de su hash ({@link #alCopiarCuenta}).
              */
             @Override
             public void guardar(Persona persona) {
                 conectado(() -> {
                     if (cuentaGui(persona.cuenta().nombreUsuario()).isEmpty()) {
                         new EspejoPersonaGui(almacen).copiar(persona);
+                        cuentaGui(persona.cuenta().nombreUsuario()).ifPresent(alCopiarCuenta);
                     }
                     return null;
                 });
