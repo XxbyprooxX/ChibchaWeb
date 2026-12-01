@@ -34,6 +34,10 @@ public class TarjetaCreditoJpa {
     @Column(name = "es_predeterminada", nullable = false)
     public boolean esPredeterminada;
 
+    /** Cupo simulado de la franquicia (PAG-002, G3); null en filas anteriores = el cupo inicial. */
+    @Column(name = "cupo_disponible", precision = 15, scale = 2)
+    public java.math.BigDecimal cupoDisponible;
+
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "franquicia_id", foreignKey = @ForeignKey(name = "FK_tarjeta_credito_franquicia"))
     public FranquiciaTarjetaJpa franquicia;

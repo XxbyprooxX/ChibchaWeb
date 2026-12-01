@@ -31,6 +31,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ControladoresDistribuidores distribuidores;
     private final Supplier<PuertoConsultas> consultas;
     private final Supplier<PuertoSolicitarRegistroDominio> solicitarRegistroDominio;
+    private final Supplier<PuertoCargarPago> cargarPago;
+    private final SoporteControlador soporte;
 
     /** Puertos de DIST-002, DIST-003 y DIST-004 con los casos de uso reales. */
     public record ControladoresDistribuidores(PuertoCrearPerfilDistribuidor crear,
@@ -64,7 +66,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
                                   java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil,
                                   ControladoresEmpleados empleados, ControladoresDistribuidores distribuidores,
                                   Supplier<PuertoConsultas> consultas,
-                                  Supplier<PuertoSolicitarRegistroDominio> solicitarRegistroDominio) {
+                                  Supplier<PuertoSolicitarRegistroDominio> solicitarRegistroDominio,
+                                  Supplier<PuertoCargarPago> cargarPago, SoporteControlador soporte) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
@@ -79,6 +82,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         this.distribuidores = Objects.requireNonNull(distribuidores, "distribuidores");
         this.consultas = Objects.requireNonNull(consultas, "consultas");
         this.solicitarRegistroDominio = Objects.requireNonNull(solicitarRegistroDominio, "solicitarRegistroDominio");
+        this.cargarPago = Objects.requireNonNull(cargarPago, "cargarPago");
+        this.soporte = Objects.requireNonNull(soporte, "soporte");
     }
 
     /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
@@ -174,15 +179,17 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
     @Override public PuertoListaDistribuidores listaDistribuidores() { return simulados.listaDistribuidores(); }
     @Override public PuertoHistorialCobros historialCobros() { return simulados.historialCobros(); }
-    @Override public PuertoCargarPago cargarPago() { return simulados.cargarPago(); }
+    /** PAG-002 con el caso de uso real: cargo en PostgreSQL y franquicia por Adapter (G1–G5). */
+    @Override public PuertoCargarPago cargarPago() { return cargarPago.get(); }
     @Override public PuertoSolicitudesDominio solicitudesDominio() { return simulados.solicitudesDominio(); }
     /** DOM-002 con el caso de uso real: solicitud y dominio en PostgreSQL, registrador por Adapter (S1, S4). */
     @Override public PuertoSolicitarRegistroDominio solicitarRegistroDominio() { return solicitarRegistroDominio.get(); }
     @Override public PuertoTransferirDominio transferirDominio() { return simulados.transferirDominio(); }
-    @Override public PuertoGenerarTicket generarTicket() { return simulados.generarTicket(); }
-    @Override public PuertoConsultarTickets consultarTickets() { return simulados.consultarTickets(); }
-    @Override public PuertoEscalarTicket escalarTicket() { return simulados.escalarTicket(); }
-    @Override public PuertoResolverTicket resolverTicket() { return simulados.resolverTicket(); }
+    /** TCK-002…005 con los casos de uso reales (State del Ticket) y tickets en PostgreSQL (K1–K7). */
+    @Override public PuertoGenerarTicket generarTicket() { return soporte; }
+    @Override public PuertoConsultarTickets consultarTickets() { return soporte; }
+    @Override public PuertoEscalarTicket escalarTicket() { return soporte; }
+    @Override public PuertoResolverTicket resolverTicket() { return soporte; }
     @Override public PuertoComisiones comisiones() { return simulados.comisiones(); }
     @Override public PuertoMigracion migracion() { return simulados.migracion(); }
     @Override public PuertoCatalogos catalogos() { return simulados.catalogos(); }

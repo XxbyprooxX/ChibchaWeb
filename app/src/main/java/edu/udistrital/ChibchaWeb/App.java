@@ -1,6 +1,17 @@
 package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.AtenderTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarTickets;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ResolverTicket;
+import edu.udistrital.ChibchaWeb.controlador.SoporteControlador;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioTicketsJpa;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
+import edu.udistrital.ChibchaWeb.controlador.CargarPagoControlador;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioCargosJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
 import edu.udistrital.ChibchaWeb.controlador.SolicitarRegistroDominioControlador;
@@ -165,7 +176,8 @@ public final class App {
         gui.alCopiarCuenta(usuarios::tomarFoto);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
-        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(new PasarelaPagoSimulada(), reloj);
+        PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada();
+        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj);
 
         // ACC-005 desde CLI-002, EMP-002/003 y DIST-002/003, que siguen simulados: valida contra la memoria de la GUI.
         ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta);
@@ -219,6 +231,18 @@ public final class App {
         SolicitarRegistroDominio solicitarDominio = new SolicitarRegistroDominio(usuariosJpa, personasJpa,
                 new RepositorioSolicitudesDominioJpa(fabrica), new RegistradorDominiosSimulado(Math::random),
                 new GeneradorXmlSolicitud(), reloj);
+        // PAG-002 (G1–G5): cargo en PostgreSQL con la franquicia simulada (Adapter); espejo en la GUI.
+        CargarPago cargarPago = new CargarPago(usuariosJpa, personasJpa, new RepositorioCargosJpa(fabrica),
+                verificarTarjeta, franquicia, reloj);
+        // TCK-002…005 (K1–K7): State del Ticket; tickets en PostgreSQL y lista de la GUI reconstruida desde ahí.
+        RepositorioTicketsJpa ticketsJpa = new RepositorioTicketsJpa(fabrica);
+        SoporteControlador soporte = new SoporteControlador(new SoporteControlador.CasosSoporte(
+                new GenerarTicket(usuariosJpa, personasJpa, catalogosJpa.niveles(), ticketsJpa, reloj),
+                new ConsultarTickets(usuariosJpa, personasJpa, ticketsJpa),
+                new EscalarTicket(ticketsJpa, catalogosJpa.niveles()),
+                new AtenderTicket(usuariosJpa, personasJpa, ticketsJpa),
+                new ResolverTicket(ticketsJpa, reloj)), almacen);
+        soporte.sincronizarGui();
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -249,6 +273,9 @@ public final class App {
                         new ModificarPerfilDistribuidorControlador(modificarDistribuidor, new ServicioPerfiles()),
                         new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)),
                 () -> new ConsultasControlador(consultas, almacen),
-                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen));
+                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen),
+                () -> new CargarPagoControlador(new ListarPagadores(personasJpa), cargarPago, almacen,
+                        new edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos()),
+                soporte);
     }
 }

@@ -60,6 +60,8 @@ public final class DatosInicialesDesdeGui {
                 almacen.usuarios.forEach(u -> cargarCuenta(em, u, roles));
                 em.flush();
                 cargarSolicitudesEliminacion(em);
+                completarCupos(em);
+                cargarTickets(em);
                 em.getTransaction().commit();
             } catch (RuntimeException e) {
                 if (em.getTransaction().isActive()) {
@@ -223,6 +225,50 @@ public final class DatosInicialesDesdeGui {
         em.persist(persona.get());
     }
 
+    /** TCK (K6): los tickets de la GUI presentada se siembran una vez; después PostgreSQL es la fuente. */
+    private void cargarTickets(EntityManager em) {
+        boolean yaHay = !em.createQuery("select t.id from TicketJpa t", Long.class).setMaxResults(1)
+                .getResultList().isEmpty();
+        if (yaHay) {
+            return;
+        }
+        for (var t : almacen.tickets.reversed()) {
+            List<ClienteJpa> reportante = em.createQuery("select c from ClienteJpa c where c.cuenta.nombreUsuario = :n",
+                    ClienteJpa.class).setParameter("n", t.getReportante().getNombreUsuario()).getResultList();
+            if (reportante.isEmpty()) {
+                continue;
+            }
+            TicketJpa fila = new TicketJpa();
+            fila.titulo = t.getTitulo();
+            fila.detalleAcciones = t.getDetalleAcciones();
+            fila.comportamientoAnomalo = t.getComportamientoAnomalo();
+            fila.fechaIncidente = t.getFechaIncidente();
+            fila.fechaCreacion = t.getFechaCreacion();
+            fila.reportante = reportante.getFirst();
+            fila.sitioWeb = t.getSitioWeb() == null ? null : reportante.getFirst().sitiosWeb.stream()
+                    .filter(s -> s.nombre.equals(t.getSitioWeb().getUrlDominio())).findFirst().orElse(null);
+            fila.nivelActual = em.createQuery("select n from NivelSoporteJpa n where n.numero = :n", NivelSoporteJpa.class)
+                    .setParameter("n", t.getNivelActual().getNumero()).getSingleResult();
+            fila.estado = t.getEstado().name();
+            fila.solucion = t.getSolucion();
+            fila.fechaResolucion = t.getFechaResolucion();
+            fila.atendidoPor = t.getAtendidoPor() == null ? null : em.createQuery(
+                            "select e from EmpleadoJpa e where e.cuenta.nombreUsuario = :n", EmpleadoJpa.class)
+                    .setParameter("n", t.getAtendidoPor().getNombreUsuario()).getResultStream().findFirst().orElse(null);
+            em.persist(fila);
+        }
+    }
+
+    /** PAG-002 (G3): las tarjetas guardadas antes de existir el cupo toman el de la GUI presentada. */
+    private void completarCupos(EntityManager em) {
+        java.util.stream.Stream.concat(almacen.clientes.stream(), almacen.distribuidores.stream())
+                .flatMap(p -> p.getTarjetas().stream())
+                .forEach(t -> em.createQuery("select t from TarjetaCreditoJpa t where t.numero = :n"
+                                + " and t.cupoDisponible is null", TarjetaCreditoJpa.class)
+                        .setParameter("n", t.getNumero()).getResultList()
+                        .forEach(fila -> fila.cupoDisponible = t.getCupoDisponible()));
+    }
+
     /**
      * Solicitudes de eliminación de la demostración (CLI-003, CLI-004): solo para los clientes que todavía no tienen
      * ninguna en la base, así no se duplican al volver a arrancar.
@@ -327,6 +373,7 @@ public final class DatosInicialesDesdeGui {
         tarjeta.mesVencimiento = t.getMesVencimiento();
         tarjeta.anioVencimiento = t.getAnioVencimiento();
         tarjeta.esPredeterminada = t.isPredeterminada();
+        tarjeta.cupoDisponible = t.getCupoDisponible();
         tarjeta.franquicia = porCodigo(em, FranquiciaTarjetaJpa.class, t.getFranquicia().getCodigo(), null);
         return tarjeta;
     }

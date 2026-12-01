@@ -11,4 +11,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 public interface IPasarelaPago {
     /** Valida la tarjeta ante la franquicia. */
     boolean validarTarjeta(TarjetaCredito tarjeta);
+
+    /** Envía el cargo a la franquicia de la tarjeta (PAG-002, simulado). */
+    ResultadoTransaccion autorizarCargo(TarjetaCredito tarjeta, java.math.BigDecimal monto, String referencia);
 }

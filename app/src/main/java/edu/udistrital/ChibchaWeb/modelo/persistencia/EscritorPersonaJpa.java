@@ -153,6 +153,7 @@ final class EscritorPersonaJpa {
         fila.mesVencimiento = tarjeta.mesVencimiento();
         fila.anioVencimiento = tarjeta.anioVencimiento();
         fila.esPredeterminada = tarjeta.esPredeterminada();
+        fila.cupoDisponible = tarjeta.cupoDisponible();
         fila.franquicia = porCodigo(FranquiciaTarjetaJpa.class, tarjeta.franquicia().codigo());
         return fila;
     }
