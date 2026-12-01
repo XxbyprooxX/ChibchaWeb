@@ -24,5 +24,11 @@ actualizar el DS en la v16.
 | CU-DIST-002 Crear Perfil Distribuidor (sin DS) | [CU-DIST-002.md](CU-DIST-002.md) | Z1–Z2 |
 | CU-DIST-003 Modificar Perfil Distribuidor (sin DS) | [CU-DIST-003.md](CU-DIST-003.md) | AA1–AA2 (T1 = a) |
 | CU-DIST-004 Eliminar Perfil Distribuidor (sin DS) | [CU-DIST-004.md](CU-DIST-004.md) | AB1 (T4 = a) |
+| CU-CONS-001 Gestionar Consultas (sin DS) | [CU-CONS-001.md](CU-CONS-001.md) | — |
+| CU-CONS-002 Consultar Cliente (sin DS) | [CU-CONS-002.md](CU-CONS-002.md) | AC1–AC3 (R1–R4) |
+| CU-CONS-003 Consultar Distribuidor (sin DS) | [CU-CONS-003.md](CU-CONS-003.md) | AC1 |
+| CU-CONS-004 Consultar Empleado (sin DS) | [CU-CONS-004.md](CU-CONS-004.md) | AC1 |
+| CU-DOM-001 Gestionar Dominios (sin DS) | [CU-DOM-001.md](CU-DOM-001.md) | AD1 |
+| CU-DOM-002 Solicitar Registro de Dominio (sin DS) | [CU-DOM-002.md](CU-DOM-002.md) | AD2–AD5 (S1–S5) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).

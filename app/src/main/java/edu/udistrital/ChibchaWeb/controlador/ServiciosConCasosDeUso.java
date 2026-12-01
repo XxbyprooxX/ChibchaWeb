@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * Contraseña (un controlador por formulario de recuperación), ACC-001 Cargar Interfaz y CLI-003/CLI-004 (solicitudes
  * de eliminación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002 CU-EMP-002 CU-EMP-003 CU-EMP-004 CU-DIST-002 CU-DIST-003 CU-DIST-004
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002 CU-EMP-002 CU-EMP-003 CU-EMP-004 CU-DIST-002 CU-DIST-003 CU-DIST-004 CU-CONS-002 CU-CONS-003 CU-CONS-004
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -29,6 +29,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final PuertoModificarPerfilCliente modificarPerfil;
     private final ControladoresEmpleados empleados;
     private final ControladoresDistribuidores distribuidores;
+    private final Supplier<PuertoConsultas> consultas;
+    private final Supplier<PuertoSolicitarRegistroDominio> solicitarRegistroDominio;
 
     /** Puertos de DIST-002, DIST-003 y DIST-004 con los casos de uso reales. */
     public record ControladoresDistribuidores(PuertoCrearPerfilDistribuidor crear,
@@ -60,7 +62,9 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
                                   Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion,
                                   Supplier<PuertoEliminarPerfilCliente> eliminarPerfil,
                                   java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil,
-                                  ControladoresEmpleados empleados, ControladoresDistribuidores distribuidores) {
+                                  ControladoresEmpleados empleados, ControladoresDistribuidores distribuidores,
+                                  Supplier<PuertoConsultas> consultas,
+                                  Supplier<PuertoSolicitarRegistroDominio> solicitarRegistroDominio) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
@@ -73,6 +77,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         this.modificarPerfil = Objects.requireNonNull(modificarPerfil, "modificarPerfil").apply(validarDatos);
         this.empleados = Objects.requireNonNull(empleados, "empleados");
         this.distribuidores = Objects.requireNonNull(distribuidores, "distribuidores");
+        this.consultas = Objects.requireNonNull(consultas, "consultas");
+        this.solicitarRegistroDominio = Objects.requireNonNull(solicitarRegistroDominio, "solicitarRegistroDominio");
     }
 
     /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
@@ -134,6 +140,12 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return empleados.eliminar();
     }
 
+    /** CONS-002/003/004 con el Proxy de protección y el servicio real de consultas (PostgreSQL). */
+    @Override
+    public PuertoConsultas consultas() {
+        return consultas.get();
+    }
+
     /** DIST-002 Crear Perfil Distribuidor con el caso de uso real (incluye ACC-005). */
     @Override
     public PuertoCrearPerfilDistribuidor crearPerfilDistribuidor() {
@@ -161,11 +173,11 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     // ---------------------------------------------------------------- todavía simulados
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
     @Override public PuertoListaDistribuidores listaDistribuidores() { return simulados.listaDistribuidores(); }
-    @Override public PuertoConsultas consultas() { return simulados.consultas(); }
     @Override public PuertoHistorialCobros historialCobros() { return simulados.historialCobros(); }
     @Override public PuertoCargarPago cargarPago() { return simulados.cargarPago(); }
     @Override public PuertoSolicitudesDominio solicitudesDominio() { return simulados.solicitudesDominio(); }
-    @Override public PuertoSolicitarRegistroDominio solicitarRegistroDominio() { return simulados.solicitarRegistroDominio(); }
+    /** DOM-002 con el caso de uso real: solicitud y dominio en PostgreSQL, registrador por Adapter (S1, S4). */
+    @Override public PuertoSolicitarRegistroDominio solicitarRegistroDominio() { return solicitarRegistroDominio.get(); }
     @Override public PuertoTransferirDominio transferirDominio() { return simulados.transferirDominio(); }
     @Override public PuertoGenerarTicket generarTicket() { return simulados.generarTicket(); }
     @Override public PuertoConsultarTickets consultarTickets() { return simulados.consultarTickets(); }

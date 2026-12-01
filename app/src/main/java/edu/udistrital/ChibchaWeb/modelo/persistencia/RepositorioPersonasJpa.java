@@ -4,6 +4,9 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.PersonaJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.EmpleadoJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.DistribuidorJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.ClienteJpa;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.Optional;
@@ -42,6 +45,19 @@ public class RepositorioPersonasJpa implements IRepositorioPersonas {
                 em.persist(escritor.nueva(persona));
             }
         });
+    }
+
+    /** CONS-002…004: todas las personas del subtipo, con sus partes, convertidas al dominio. */
+    @Override
+    public <T extends Persona> java.util.List<T> listarPorTipo(Class<T> tipo) {
+        Class<? extends PersonaJpa> fila = switch (tipo.getSimpleName()) {
+            case "Cliente" -> ClienteJpa.class;
+            case "Distribuidor" -> DistribuidorJpa.class;
+            case "Empleado" -> EmpleadoJpa.class;
+            default -> PersonaJpa.class;
+        };
+        return acceso.leer(em -> em.createQuery("select p from " + fila.getSimpleName() + " p order by p.id", fila)
+                .getResultStream().map(MapeadorJpa::persona).filter(tipo::isInstance).map(tipo::cast).toList());
     }
 
     @Override

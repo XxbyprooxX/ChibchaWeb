@@ -36,4 +36,7 @@ public interface IRepositorioPersonas {
 
     /** Borra la persona y su cuenta (EMP-004, {@code eliminarCuenta} del modelo; decisión V3 = a). */
     void eliminar(Persona persona);
+
+    /** Personas de ese subtipo (Cliente, Distribuidor o Empleado), para las consultas de CONS-002…004. */
+    <T extends Persona> java.util.List<T> listarPorTipo(Class<T> tipo);
 }

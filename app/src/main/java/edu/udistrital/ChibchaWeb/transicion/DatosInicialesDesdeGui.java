@@ -53,6 +53,7 @@ public final class DatosInicialesDesdeGui {
             try {
                 Map<Rol, RolJpa> roles = cargarRoles(em);
                 cargarPermisos(em, roles);
+                cargarPermisosDeConsulta(em, roles);
                 cargarParametros(em);
                 cargarCatalogos(em, roles);
                 em.flush();
@@ -105,6 +106,42 @@ public final class DatosInicialesDesdeGui {
                 }
             });
         }
+    }
+
+    /**
+     * Permisos CONS-002/003/004 con su alcance por rol (decisión R1 del plan de CONS, tomada de la GUI presentada):
+     * el cliente, el distribuidor, el empleado y el de soporte solo ven sus propios datos; los demás, todos.
+     */
+    private static final Map<String, Map<Rol, AlcancePermiso>> CONSULTAS = Map.of(
+            "CONS-002", Map.of(Rol.CLIENTE, AlcancePermiso.PROPIO, Rol.ADMINISTRADOR, AlcancePermiso.TODOS,
+                    Rol.EMPLEADO, AlcancePermiso.TODOS, Rol.RRHH, AlcancePermiso.TODOS, Rol.SOPORTE, AlcancePermiso.TODOS,
+                    Rol.DISTRIBUIDOR, AlcancePermiso.TODOS),
+            "CONS-003", Map.of(Rol.DISTRIBUIDOR, AlcancePermiso.PROPIO, Rol.ADMINISTRADOR, AlcancePermiso.TODOS,
+                    Rol.EMPLEADO, AlcancePermiso.TODOS, Rol.RRHH, AlcancePermiso.TODOS, Rol.SOPORTE, AlcancePermiso.TODOS),
+            "CONS-004", Map.of(Rol.EMPLEADO, AlcancePermiso.PROPIO, Rol.SOPORTE, AlcancePermiso.PROPIO,
+                    Rol.ADMINISTRADOR, AlcancePermiso.TODOS, Rol.RRHH, AlcancePermiso.TODOS));
+
+    private void cargarPermisosDeConsulta(EntityManager em, Map<Rol, RolJpa> roles) {
+        ModuloSistemaJpa consultas = porCodigo(em, ModuloSistemaJpa.class, Modulo.CONSULTAS.name(), null);
+        CONSULTAS.forEach((operacion, alcances) -> {
+            PermisoJpa permiso = porCodigo(em, PermisoJpa.class, operacion, () -> {
+                PermisoJpa nuevo = catalogo(new PermisoJpa(), operacion, "Consulta " + operacion);
+                nuevo.tipoPermiso = SIMPLE;
+                nuevo.codigoOperacion = operacion;
+                nuevo.modulo = consultas;
+                return nuevo;
+            });
+            alcances.forEach((rolGui, alcance) -> {
+                RolJpa rol = roles.get(rolGui);
+                if (rol.asignaciones.stream().noneMatch(a -> a.permiso == permiso)) {
+                    AsignacionPermisoJpa asignacion = new AsignacionPermisoJpa();
+                    asignacion.rol = rol;
+                    asignacion.permiso = permiso;
+                    asignacion.alcance = alcance.name();
+                    rol.asignaciones.add(asignacion);
+                }
+            });
+        });
     }
 
     private void cargarParametros(EntityManager em) {

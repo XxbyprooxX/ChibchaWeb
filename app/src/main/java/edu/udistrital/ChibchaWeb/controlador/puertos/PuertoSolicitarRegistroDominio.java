@@ -13,5 +13,6 @@ import java.util.List;
  */
 public interface PuertoSolicitarRegistroDominio {
     String validarSolicitud(String identificacion, List<String> urls);
-    SolicitudDominio solicitarRegistro(Cliente cliente, String identificacion, List<String> urls) throws ExcepcionBaseDatos, ExcepcionRed;
+    SolicitudDominio solicitarRegistro(Cliente cliente, String identificacion, List<String> urls)
+            throws ExcepcionBaseDatos, ExcepcionRed, ExcepcionNegocio;
 }

@@ -17,6 +17,7 @@ public class Cliente extends Pagador {
     public static final String MENSAJE_TARJETA = "Ingrese los datos de la tarjeta de crédito.";
 
     private final List<SitioWeb> sitiosWeb = new ArrayList<>();
+    private final List<Dominio> dominios = new ArrayList<>();
 
     public Cliente(Long id, TipoIdentificacion tipoIdentificacion, String identificacion, String nombreCompleto,
                    String correo, String telefono, Direccion direccion, Usuario cuenta) {
@@ -43,6 +44,15 @@ public class Cliente extends Pagador {
     }
 
     // ---------------------------------------------------------------- lectura para el Repository (ACC-004)
+    /** DOM-002: el dominio que el registrador asignó pasa a ser parte del cliente (composición). */
+    public void agregarDominio(Dominio dominio) {
+        dominios.add(java.util.Objects.requireNonNull(dominio, "dominio"));
+    }
+
+    public List<Dominio> dominios() {
+        return List.copyOf(dominios);
+    }
+
     public List<SitioWeb> sitiosWeb() {
         return List.copyOf(sitiosWeb);
     }

@@ -1,8 +1,17 @@
 package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
+import edu.udistrital.ChibchaWeb.controlador.SolicitarRegistroDominioControlador;
+import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorXmlSolicitud;
+import edu.udistrital.ChibchaWeb.modelo.integracion.RegistradorDominiosSimulado;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesDominioJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IServicioConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ProxyAutorizacionConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultas;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilDistribuidor;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilDistribuidor;
@@ -39,6 +48,7 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
+import edu.udistrital.ChibchaWeb.controlador.ConsultasControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilDistribuidorControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilEmpleadoControlador;
 import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilDistribuidorControlador;
@@ -199,9 +209,16 @@ public final class App {
         ModificarPerfilDistribuidor modificarDistribuidor = new ModificarPerfilDistribuidor(usuariosJpa, personasJpa,
                 catalogos, validarRegistro, new GeneradorSalAleatoria());
         EliminarPerfilDistribuidor eliminarDistribuidor = new EliminarPerfilDistribuidor(usuariosJpa, personasJpa);
+        // CONS-002/003/004 (R1–R4): Proxy de protección delante del servicio real; consultas en PostgreSQL.
+        IServicioConsultas consultas = new ProxyAutorizacionConsultas(new ServicioConsultas(personasJpa), usuariosJpa,
+                personasJpa);
         // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
         ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
                 validarRegistro, new GeneradorSalAleatoria());
+        // DOM-002 (S1–S5): registrador externo por Adapter; solicitud y dominio en PostgreSQL, espejo en la GUI.
+        SolicitarRegistroDominio solicitarDominio = new SolicitarRegistroDominio(usuariosJpa, personasJpa,
+                new RepositorioSolicitudesDominioJpa(fabrica), new RegistradorDominiosSimulado(Math::random),
+                new GeneradorXmlSolicitud(), reloj);
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -230,6 +247,8 @@ public final class App {
                         new CrearPerfilDistribuidorControlador(crearDistribuidor, nombre -> almacen.buscarUsuario(nombre)
                                 .map(u -> u.getPersona() instanceof Distribuidor d ? d : null)),
                         new ModificarPerfilDistribuidorControlador(modificarDistribuidor, new ServicioPerfiles()),
-                        new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)));
+                        new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)),
+                () -> new ConsultasControlador(consultas, almacen),
+                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen));
     }
 }

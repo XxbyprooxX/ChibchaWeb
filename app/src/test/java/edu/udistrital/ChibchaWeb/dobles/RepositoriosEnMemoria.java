@@ -145,6 +145,12 @@ public final class RepositoriosEnMemoria {
         return cuentas.get(nombre.toLowerCase());
     }
 
+    /** Permiso de consulta (CONS-002/003/004) con su alcance para un rol (matriz R1 del plan de CONS). */
+    public void otorgar(String codigoRol, String codigoOperacion, AlcancePermiso alcance) {
+        rol(codigoRol).agregarPermiso(new PermisoSimple(null, codigoOperacion, codigoOperacion, modulos.get(2),
+                codigoOperacion), alcance);
+    }
+
     private edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol rol(String codigo) {
         return roles.computeIfAbsent(codigo, c -> {
             var rol = new edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol((long) roles.size() + 1, c, c);
@@ -212,6 +218,12 @@ public final class RepositoriosEnMemoria {
             public boolean existeCodigoDistribuidor(String codigo) {
                 conectar();
                 return personasGuardadas.stream().anyMatch(p -> p instanceof Distribuidor d && d.tieneCodigoDistribuidor(codigo));
+            }
+
+            @Override
+            public <T extends Persona> List<T> listarPorTipo(Class<T> tipo) {
+                conectar();
+                return personasGuardadas.stream().filter(tipo::isInstance).map(tipo::cast).toList();
             }
 
             @Override
@@ -318,6 +330,23 @@ public final class RepositoriosEnMemoria {
 
     public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion> solicitudesGuardadas() {
         return List.copyOf(solicitudes);
+    }
+
+    private final List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio> solicitudesDominio = new ArrayList<>();
+
+    /** Solicitudes de dominio (DOM-002). */
+    public edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioSolicitudesDominio solicitudesDominio() {
+        return s -> {
+            conectar();
+            if (fallaAlGuardar) {
+                throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+            }
+            solicitudesDominio.add(s);
+        };
+    }
+
+    public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio> solicitudesDominioGuardadas() {
+        return List.copyOf(solicitudesDominio);
     }
 
     private void conectar() {

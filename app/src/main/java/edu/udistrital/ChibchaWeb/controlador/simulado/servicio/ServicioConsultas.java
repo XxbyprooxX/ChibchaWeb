@@ -72,6 +72,14 @@ public class ServicioConsultas implements PuertoConsultas {
                 .collect(Collectors.toList());
     }
 
+    /** La GUI presentada abría el detalle de lo que ya listaba: solo se exige el alcance propio. */
+    public void verDetalle(Persona persona) throws ExcepcionBaseDatos, ExcepcionNegocio {
+        almacen.verificarConexion();
+        if (soloPropio(persona.getClass()) && persona != Sesion.persona()) {
+            throw new ExcepcionNegocio("Solo puede consultar sus propios datos.");
+        }
+    }
+
     public List<Cliente> consultarClientes(Criterio c, String valor) throws ExcepcionBaseDatos {
         almacen.verificarConexion();
         return filtrar(almacen.clientes.stream(), Cliente.class, c, valor);
