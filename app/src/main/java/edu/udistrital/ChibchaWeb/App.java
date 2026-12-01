@@ -70,6 +70,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 
 import javax.swing.JOptionPane;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
 
 /**
@@ -88,10 +90,18 @@ public final class App {
     private static final String MENSAJE_SIN_BASE = "No fue posible establecer conexión con la base de datos.\n"
             + "Inicie el contenedor con: docker start chibchaweb-db";
 
+    /**
+     * Registro de Hibernate (java.util.logging). Al arrancar escribe avisos informativos en la salida de errores
+     * (versión, «built-in connection pool», «No JTA platform»), que NetBeans muestra en rojo como si fueran fallos.
+     * Solo se dejan los errores graves. Se guarda la referencia para que JUL no descarte la configuración.
+     */
+    private static final Logger REGISTRO_HIBERNATE = Logger.getLogger("org.hibernate");
+
     private App() {
     }
 
     public static void main(String[] args) {
+        REGISTRO_HIBERNATE.setLevel(Level.SEVERE);
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
         ServiciosPresentacion servicios;

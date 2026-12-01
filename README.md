@@ -35,6 +35,19 @@ Si ya tienes otro PostgreSQL en el puerto 5432, detenlo o cambia el puerto en `d
 
 Al arrancar, la aplicación crea sus tablas y carga los datos iniciales en el esquema `chibchaweb`.
 
+### Desde NetBeans
+
+1. Arranca la base (`docker start chibchaweb-db`, o `docker compose up -d` la primera vez).
+2. *File → Open Project* y elige la carpeta `ChibchaWeb` (la raíz, la que tiene `settings.gradle`). NetBeans la abre
+   como proyecto Gradle y descarga las dependencias, Hibernate incluido, la primera vez.
+3. Clic derecho sobre el proyecto → *Run* (ejecuta la tarea `run` de `app`).
+
+Requisitos: NetBeans 25 o superior y JDK 25 instalado (Gradle lo usa como toolchain). Si NetBeans muestra un error
+de Gradle al abrir, en *Tools → Options → Java → Gradle* elige un JDK 21 o superior para ejecutar Gradle.
+
+La consola ya no muestra los avisos de arranque de Hibernate (versión, «built-in connection pool», «No JTA
+platform»): eran informativos, no errores. Si la base no está levantada, la app muestra un mensaje y se cierra.
+
 ## Ver los datos
 
 PostgreSQL no es una página web: `http://localhost:5432` en el navegador no muestra nada. Para ver las tablas usa
