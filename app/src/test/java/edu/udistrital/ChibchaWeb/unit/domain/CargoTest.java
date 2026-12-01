@@ -67,8 +67,8 @@ class CargoTest {
     void cupoDisponible_unaTarjetaNuevaTieneElCupoSimuladoYSeDescuenta() {
         TarjetaCredito t = cliente.obtenerTarjetaPredeterminada().orElseThrow();
         assertEquals(TarjetaCredito.CUPO_SIMULADO, t.cupoDisponible());
-        assertTrue(t.tieneCupo(TarjetaCredito.CUPO_SIMULADO));
-        assertFalse(t.tieneCupo(TarjetaCredito.CUPO_SIMULADO.add(BigDecimal.ONE)));
+        assertTrue(t.verificarSaldo(TarjetaCredito.CUPO_SIMULADO));
+        assertFalse(t.verificarSaldo(TarjetaCredito.CUPO_SIMULADO.add(BigDecimal.ONE)));
 
         t.descontarCupo(new BigDecimal("1000000"));
 

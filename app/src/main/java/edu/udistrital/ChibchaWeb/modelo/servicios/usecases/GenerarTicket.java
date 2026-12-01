@@ -4,6 +4,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.NivelSoporte;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SitioWeb;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioNivelesSoporte;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
@@ -49,9 +50,9 @@ public class GenerarTicket {
 
     public ResultadoTicket ejecutar(String nombreUsuario, DatosTicket datos) {
         try {
-            return generar(Objects.requireNonNullElse(nombreUsuario, ""), datos);
-        } catch (ErrorAccesoDatos e) {
-            // @trace CU-TCK-002/FE-2: «Error al conectar a la base de datos».
+            return generar(Objects.requireNonNullElse(nombreUsuario, ""), Objects.requireNonNull(datos, "datos"));
+        } catch (ErrorAccesoDatos | CatalogoIncompleto e) {
+            // @trace CU-TCK-002/FE-2: «Error al conectar a la base de datos» (también si falta el nivel 1 en el catálogo).
             return ResultadoTicket.de(Codigo.ERROR_CONEXION_BD, e.getMessage());
         }
     }
@@ -65,7 +66,7 @@ public class GenerarTicket {
         Optional<SitioWeb> sitio = reportante.get().sitiosWeb().stream()
                 .filter(s -> s.nombre().equals(datos.nombreSitio())).findFirst();
         NivelSoporte nivel1 = niveles.buscarPorNumero(NIVEL_INICIAL)
-                .orElseThrow(() -> new IllegalStateException("Falta el nivel de soporte 1 en el catálogo."));
+                .orElseThrow(() -> new CatalogoIncompleto("Falta el nivel de soporte 1 en el catálogo."));
         Ticket ticket = new Ticket(null, datos.titulo(), datos.detalleAcciones(), datos.comportamientoAnomalo(),
                 datos.fechaIncidente(), reloj.ahora(), reportante.get(), sitio.orElse(null), nivel1);
         Optional<String> error = errorDeDatos(ticket);

@@ -1,0 +1,148 @@
+<!-- Generado por scripts/ea_export.py desde Nuevo_Modelado_and-CL_01_12_2026_v16.qea. NO EDITAR A MANO: se regenera desde el modelo. -->
+
+
+# DA-EMP-002 Crear Perfil Empleado
+
+- **ID estable:** `DA-EMP-002` · **ea_guid:** `{11AF5D93-FC2D-43c5-94D1-17DC8B7E6D6F}`
+- **Paquete:** Model / Diagrama de actividades / Empleados / EMP-002 Crear Perfil Empleado
+- **Caso de uso:** CU-EMP-002 Crear Perfil Empleado
+
+## Carriles
+
+- **Actor:** nodos 1, 2, 4, 5, 6, 12, 16, 22
+- **Sistema:** nodos 3, 7, 8, 9, 10, 11, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28
+
+## Nodos
+
+| # | Tipo | Nombre | Carril |
+|---|---|---|---|
+| 1 | StateNode | Inicio (Inicio) | Actor |
+| 2 | Action | Seleccionar "Crear Perfil Empleado" | Actor |
+| 3 | Action | Mostrar formulario de registro de empleado con opciones: Enviar y Cancelar | Sistema |
+| 4 | MergeNode | Merge | Actor |
+| 5 | Action | Rellenar informacion formulario | Actor |
+| 6 | Action | Seleccionar "Enviar" | Actor |
+| 7 | Action | Capturar informacion | Sistema |
+| 8 | Action | ACC-005 Validar Datos | Sistema |
+| 9 | Action | Mostrar mensaje de error en los datos con opciones: Reintentar y Salir | Sistema |
+| 10 | Action | Guardar credenciales en el almacén Usuario | Sistema |
+| 11 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 12 | Action | Seleccionar opcion | Actor |
+| 13 | Action | Cerrar formulario y mostrar menú de empleados | Sistema |
+| 14 | Action | Guardar datos del empleado en el almacén Empleado | Sistema |
+| 15 | Action | Mostrar mensaje de registro exitoso con opción Aceptar | Sistema |
+| 16 | Action | Seleccionar "Aceptar" | Actor |
+| 17 | Action | Cerrar mensaje y mostrar menú de empleados | Sistema |
+| 18 | ActionPin | datosValidos | Sistema |
+| 19 | ActionPin | Usuario | Sistema |
+| 20 | ActionPin | Empleado | Sistema |
+| 21 | Decision | ¿Resultado? | Sistema |
+| 22 | Decision | ¿Opcion seleccionada? | Actor |
+| 23 | Event | Error al conectar a la base de datos | Sistema |
+| 24 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
+| 25 | MergeNode | Merge | Sistema |
+| 26 | Object «datastore» | Usuario | Sistema |
+| 27 | Object «datastore» | Empleado | Sistema |
+| 28 | StateNode | Final de actividad (FInal) | Sistema |
+
+## Decisiones
+
+- **21. ¿Resultado?**
+  - [False] → 9. Mostrar mensaje de error en los datos con opciones: Reintentar y Salir
+  - [True] → 10. Guardar credenciales en el almacén Usuario
+- **22. ¿Opcion seleccionada?**
+  - [Reintentar] → 4. Merge
+  - [Salir] → 13. Cerrar formulario y mostrar menú de empleados
+
+## Fork / Join
+
+_No hay nodos fork/join._
+
+## Flujos
+
+| Desde | Hacia | Tipo | Guarda / etiqueta |
+|---|---|---|---|
+| 1 | 2 | ControlFlow |  |
+| 2 | 3 | ControlFlow |  |
+| 3 | 4 | ControlFlow |  |
+| 4 | 5 | ControlFlow |  |
+| 5 | 6 | ControlFlow |  |
+| 6 | 7 | ControlFlow |  |
+| 7 | 8 | ControlFlow |  |
+| 9 | 12 | ControlFlow |  |
+| 10 | 14 | ControlFlow |  |
+| 11 | 25 | ControlFlow |  |
+| 12 | 22 | ControlFlow |  |
+| 13 | 28 | ControlFlow |  |
+| 14 | 15 | ControlFlow |  |
+| 15 | 25 | ControlFlow |  |
+| 16 | 17 | ControlFlow |  |
+| 17 | 28 | ControlFlow |  |
+| 18 | 21 | ObjectFlow |  |
+| 19 | 26 | ObjectFlow |  |
+| 20 | 27 | ObjectFlow |  |
+| 21 | 9 | ControlFlow | False |
+| 21 | 10 | ControlFlow | True |
+| 22 | 4 | ControlFlow | Reintentar |
+| 22 | 13 | ControlFlow | Salir |
+| 23 | 11 | InterruptFlow |  |
+| 25 | 16 | ControlFlow |  |
+
+## Diagrama
+
+```mermaid
+flowchart TD
+    n774(["1. Inicio (Inicio)"])
+    n776["2. Seleccionar #quot;Crear Perfil Empleado#quot;"]
+    n784["3. Mostrar formulario de registro de empleado con opciones: Enviar y Cancelar"]
+    n2462(["4. Merge"])
+    n793["5. Rellenar informacion formulario"]
+    n1132["6. Seleccionar #quot;Enviar#quot;"]
+    n796["7. Capturar informacion"]
+    n1129["8. ACC-005 Validar Datos"]
+    n1133["9. Mostrar mensaje de error en los datos con opciones: Reintentar y Salir"]
+    n1135["10. Guardar credenciales en el almacén Usuario"]
+    n1141["11. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n1144["12. Seleccionar opcion"]
+    n1181["13. Cerrar formulario y mostrar menú de empleados"]
+    n2420["14. Guardar datos del empleado en el almacén Empleado"]
+    n2421["15. Mostrar mensaje de registro exitoso con opción Aceptar"]
+    n2423["16. Seleccionar #quot;Aceptar#quot;"]
+    n2424["17. Cerrar mensaje y mostrar menú de empleados"]
+    n1130["18. datosValidos"]
+    n1136["19. Usuario"]
+    n1137["20. Empleado"]
+    n1131{{"21. ¿Resultado?"}}
+    n1143{{"22. ¿Opcion seleccionada?"}}
+    n1140["23. Error al conectar a la base de datos"]
+    n1134["24. Region Interrumpible"]
+    n2422(["25. Merge"])
+    n1139["26. Usuario"]
+    n1142["27. Empleado"]
+    n775(["28. Final de actividad (FInal)"])
+    n774 --> n776
+    n784 --> n2462
+    n776 --> n784
+    n796 --> n1129
+    n1130 -.-> n1131
+    n793 --> n1132
+    n1132 --> n796
+    n1131 -->|"False"| n1133
+    n1140 -.-> n1141
+    n1136 -.-> n1139
+    n1137 -.-> n1142
+    n1131 -->|"True"| n1135
+    n1133 --> n1144
+    n1144 --> n1143
+    n1143 -->|"Reintentar"| n2462
+    n1143 -->|"Salir"| n1181
+    n1181 --> n775
+    n1135 --> n2420
+    n2420 --> n2421
+    n2421 --> n2422
+    n1141 --> n2422
+    n2422 --> n2423
+    n2423 --> n2424
+    n2424 --> n775
+    n2462 --> n793
+```

@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoTicket.Codigo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,5 +68,16 @@ class CuTck002GenerarTicketTest {
         s.repositorios.simularFallaDeConexion();
 
         assertEquals(Codigo.ERROR_CONEXION_BD, s.generar().ejecutar("anap", SoporteDePrueba.datos()).codigo());
+    }
+
+    @Test
+    void cuTck002_fe2_sinElNivel1EnElCatalogoSaleComoErrorDeDatosSinExcepcion() {
+        GenerarTicket sinNivel1 = new GenerarTicket(s.repositorios.usuarios(), s.repositorios.personas(),
+                numero -> java.util.Optional.empty(), s.repositorios.tickets(), s.reloj);
+
+        ResultadoTicket r = sinNivel1.ejecutar("anap", SoporteDePrueba.datos());
+
+        assertEquals(Codigo.ERROR_CONEXION_BD, r.codigo());
+        assertEquals("Falta el nivel de soporte 1 en el catálogo.", r.mensaje());
     }
 }

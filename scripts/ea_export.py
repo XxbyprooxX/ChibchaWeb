@@ -652,6 +652,53 @@ class Exportador:
         escribir(self.salida / "dominio.md", "\n".join(l), self.escritos)
         self.conteo_relaciones = len(relaciones)
 
+    def exportar_estructural(self):
+        """estructural.tsv: el modelo de dominio y los Repository en un formato que leen las pruebas
+        (ModeloEstructuralTest). Columnas por fila: CLASE, PADRE, ATRIBUTO, OPERACION, ASOCIACION y LITERAL."""
+        repos = {k for k, v in self.m.paquetes.items() if limpiar(v["Name"]) == "Repositories"}
+        ids = set(self.clases) | {o["Object_ID"] for o in self.m.objetos.values()
+                                  if o["Package_ID"] in repos and o["Object_Type"] in TIPOS_CLASIFICADOR}
+        nombre = {oid: limpiar(self.m.objetos[oid]["Name"]) for oid in ids}
+        sin = {r[0] for r in self.m.q("select Object_ID from t_objectproperties where Property='implementado' and Value like 'no%'")}
+        attr_no = {r[0] for r in self.m.q("select ElementID from t_attributetag where Property='implementado' and VALUE like 'no%'")}
+        op_no = {r[0] for r in self.m.q("select ElementID from t_operationtag where Property='implementado' and VALUE like 'no%'")}
+        imp = lambda no: "no" if no else "si"
+        filas = ["# Generado por scripts/ea_export.py desde " + self.fuente + ". NO EDITAR A MANO.",
+                 "# tipo\tclase\t... (ver ModeloEstructuralTest)"]
+        miembros_no = set()
+        for oid in sorted(ids, key=lambda i: nombre[i]):
+            o = self.m.objetos[oid]
+            filas.append("\t".join(["CLASE", nombre[oid], o["Object_Type"], "1" if o["Abstract"] == "1" else "0", imp(oid in sin)]))
+            for a in self.m.atributos[oid]:
+                tipo = "LITERAL" if o["Object_Type"] == "Enumeration" else "ATRIBUTO"
+                no = oid in sin or a["ID"] in attr_no
+                if no:
+                    miembros_no.add((nombre[oid], limpiar(a["Name"])))
+                filas.append("\t".join([tipo, nombre[oid], limpiar(a["Name"]), limpiar(a["Type"]),
+                                        self.multiplicidad(a) or "1", imp(no)]))
+            for op in self.m.operaciones[oid]:
+                params = [limpiar(p["Name"]) for p in self.m.parametros[op["OperationID"]]]
+                filas.append("\t".join(["OPERACION", nombre[oid], limpiar(op["Name"]), str(len(params)), ",".join(params),
+                                        imp(oid in sin or op["OperationID"] in op_no)]))
+        for c in sorted(self.m.conectores.values(), key=lambda c: c["Connector_ID"]):
+            s, d = c["Start_Object_ID"], c["End_Object_ID"]
+            if s not in ids or d not in ids:
+                continue
+            if c["Connector_Type"] in ("Generalization", "Realisation"):
+                filas.append("\t".join(["PADRE", nombre[s], nombre[d], imp(s in sin)]))
+            elif c["Connector_Type"] in ("Association", "Aggregation"):
+                extremos = []
+                if c["Direction"] in ("Destination -> Source", "Bi-Directional"):
+                    extremos.append((d, c["SourceRole"], s, c["SourceCard"]))
+                if c["Direction"] != "Destination -> Source":
+                    extremos.append((s, c["DestRole"], d, c["DestCard"]))
+                for dueno, rol, destino, mult in extremos:
+                    rol = limpiar(rol)
+                    if rol:
+                        no = dueno in sin or destino in sin or (nombre[dueno], rol) in miembros_no
+                        filas.append("\t".join(["ASOCIACION", nombre[dueno], rol, nombre[destino], limpiar(mult) or "1", imp(no)]))
+        escribir(self.salida / "estructural.tsv", "\n".join(filas) + "\n", self.escritos)
+
     @staticmethod
     def tipo_relacion(c) -> str:
         t = c["Connector_Type"]
@@ -734,6 +781,7 @@ class Exportador:
         self.exportar_secuencias()
         self.exportar_casos_de_uso()
         self.exportar_dominio()
+        self.exportar_estructural()
         self.exportar_indice()
         self.ids.guardar(self.escritos)
         self.exportar_discrepancias()

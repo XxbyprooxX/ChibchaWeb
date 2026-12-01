@@ -10,7 +10,6 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
-import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +17,6 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -212,12 +210,15 @@ class CuAcc005ValidarDatosTest {
     }
 
     @Test
-    void sinCategoriasDeDistribuidorEsUnErrorDeConfiguracion() {
+    void cuAcc005_fe4_sinCategoriasDeDistribuidorSaleComoErrorDeDatosSinExcepcion() {
         ValidarDatos sinCategorias = new ValidarDatos(repositorios.catalogosSinCategorias(), repositorios.personas(),
                 repositorios.usuarios(), new VerificarTarjeta(pasarela, new RelojFijo(LocalDate.of(2026, 11, 30))));
 
-        assertThrows(CatalogoIncompleto.class,
-                () -> sinCategorias.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido())));
+        ResultadoValidacion r = sinCategorias.ejecutar(
+                SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido()));
+
+        assertEquals(CodigoResultadoValidacion.ERROR_CONEXION_BD, r.codigo());
+        assertEquals("No hay categorías de distribuidor activas.", r.mensaje());
     }
 
     // ---------------------------------------------------------------- FE-4

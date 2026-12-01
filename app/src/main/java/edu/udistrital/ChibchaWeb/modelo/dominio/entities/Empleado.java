@@ -61,6 +61,15 @@ public class Empleado extends Persona {
         return area.tieneCodigo(codigoArea);
     }
 
+    /**
+     * Indica si el empleado atiende el nivel recibido: falso si no es de Soporte Técnico o aún no tiene nivel
+     * (operación del modelo; la usa el State del Ticket al tomarlo, TCK-005 K2).
+     */
+    public boolean atiendeNivel(NivelSoporte nivel) {
+        return nivel != null && area.esSoporteTecnico()
+                && nivelSoporte().map(n -> n.numero() == nivel.numero()).orElse(false);
+    }
+
     public boolean tieneCodigoEmpleado(String codigo) {
         return codigoEmpleado.equalsIgnoreCase(texto(codigo));
     }

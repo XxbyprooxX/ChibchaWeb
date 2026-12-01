@@ -26,6 +26,7 @@
 | Tests de un caso de uso | `.\gradlew.bat test --tests "*CuAcc002*"` |
 | Lint / formato | _no configurado todavía_ (proponer Spotless o Checkstyle y pedir aprobación) |
 | Regenerar modelo desde EA | `python scripts/ea_export.py docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea` |
+| Generar el `.qea` v16 desde el código | ver `docs/modelo-v16/README.md` (`scripts/VolcarCodigo.java` + `scripts/generar_qea_v16.py`; nunca sobre la v15) |
 | Base de datos (Docker) | `docker start chibchaweb-db` |
 | Actualizar grafo | `graphify update .` |
 

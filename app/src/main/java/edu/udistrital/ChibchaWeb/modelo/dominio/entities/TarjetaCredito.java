@@ -55,14 +55,14 @@ public class TarjetaCredito extends EntidadBase {
         return cupoDisponible;
     }
 
-    /** ¿Alcanza el cupo para ese monto? (franquicia simulada, G3) */
-    public boolean tieneCupo(BigDecimal monto) {
+    /** Verifica que el cupo disponible cubra el monto (operación {@code verificarSaldo} del modelo; franquicia simulada, G3). */
+    public boolean verificarSaldo(BigDecimal monto) {
         return cupoDisponible.compareTo(monto) >= 0;
     }
 
     /** Un cargo aprobado consume cupo (G3). */
     public void descontarCupo(BigDecimal monto) {
-        if (!tieneCupo(monto)) {
+        if (!verificarSaldo(monto)) {
             throw new IllegalStateException("El cargo supera el cupo disponible de la tarjeta.");
         }
         cupoDisponible = cupoDisponible.subtract(monto);
