@@ -10,6 +10,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuario
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioConsultaTickets;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ListadoTickets;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -30,8 +31,16 @@ public class ConsultarTickets {
         this.tickets = Objects.requireNonNull(tickets, "tickets");
     }
 
+    /** «TCK-00012» o «12»: lo que muestra la pantalla. */
+    private static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("(?i)(TCK-)?(\\d{1,18})");
+
     /** @param nombreUsuario cuenta en sesión; vacío = sin restricción de reportante (uso interno de la transición) */
     public ListadoTickets ejecutar(String nombreUsuario, CriterioConsultaTickets filtros) {
+        String id = Objects.requireNonNullElse(filtros.id(), "").trim();
+        if (!id.isEmpty() && !ID.matcher(id).matches()) {
+            // @trace CU-TCK-003/FA-1: un ID que no puede existir no tiene resultados.
+            return ListadoTickets.de(List.of());
+        }
         try {
             CriterioTickets criterio = criterio(filtros);
             Optional<Persona> enSesion = usuarios.buscarPorNombreUsuario(Objects.requireNonNullElse(nombreUsuario, ""))
@@ -47,8 +56,8 @@ public class ConsultarTickets {
     }
 
     private static CriterioTickets criterio(CriterioConsultaTickets f) {
-        String digitos = Objects.requireNonNullElse(f.id(), "").replaceAll("\\D", "");
-        Long id = digitos.isEmpty() ? null : Long.valueOf(digitos);
+        java.util.regex.Matcher m = ID.matcher(Objects.requireNonNullElse(f.id(), "").trim());
+        Long id = m.matches() ? Long.valueOf(m.group(2)) : null;
         return new CriterioTickets(id, f.codigoEstado(), f.numeroNivel(), f.desde(), f.hasta(), null);
     }
 }

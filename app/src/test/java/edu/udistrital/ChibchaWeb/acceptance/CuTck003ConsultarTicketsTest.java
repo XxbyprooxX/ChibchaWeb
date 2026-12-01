@@ -65,6 +65,16 @@ class CuTck003ConsultarTicketsTest {
     }
 
     @Test
+    void cuTck003_fa1_unIdNoValidoNoDevuelveResultados() {
+        assertTrue(consultar.ejecutar("soporte", new CriterioConsultaTickets("abc", null, null, null, null)).tickets()
+                .isEmpty());
+        assertTrue(consultar.ejecutar("soporte", new CriterioConsultaTickets("TCK-", null, null, null, null))
+                .tickets().isEmpty());
+        assertTrue(consultar.ejecutar("soporte",
+                new CriterioConsultaTickets("12345678901234567890123", null, null, null, null)).tickets().isEmpty());
+    }
+
+    @Test
     void cuTck003_fa2_unClienteSoloVeSusTickets() {
         assertEquals(1, consultar.ejecutar("anap", CriterioConsultaTickets.todos()).tickets().size());
         assertTrue(consultar.ejecutar("otro", CriterioConsultaTickets.todos()).tickets().isEmpty());

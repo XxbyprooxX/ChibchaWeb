@@ -152,7 +152,7 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
             case "NO_RESUELTO" -> EstadoTicket.NO_RESUELTO;
             default -> EstadoTicket.PENDIENTE;
         });
-        t.setSolucion(r.solucion().isEmpty() ? null : r.solucion());
+        t.setSolucion(r.solucion()); // "" sin solución: DetalleTicket la consulta con isBlank()
         t.setFechaResolucion(r.fechaResolucion());
         t.setAtendidoPor(almacen.empleados.stream()
                 .filter(e -> e.getNombreUsuario().equalsIgnoreCase(r.usuarioAtendidoPor())).findFirst().orElse(null));

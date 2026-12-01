@@ -83,6 +83,8 @@ class SoporteDesdeLaGuiTest {
                 && t.getNivelActual().getNumero() == 2), todos.toString());
         assertTrue(todos.stream().anyMatch(t -> t.getEstado() == EstadoTicket.RESUELTO));
         assertEquals(todos.size(), AlmacenDatos.get().tickets.size());
+        // DetalleTicket usa getSolucion().isBlank(): un ticket sin solución trae "", no null.
+        assertTrue(todos.stream().allMatch(t -> t.getSolucion() != null));
     }
 
     @Test

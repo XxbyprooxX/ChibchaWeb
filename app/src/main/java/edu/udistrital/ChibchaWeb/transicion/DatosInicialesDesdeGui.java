@@ -225,10 +225,6 @@ public final class DatosInicialesDesdeGui {
         em.persist(persona.get());
     }
 
-    /**
-     * Solicitudes de eliminación de la demostración (CLI-003, CLI-004): solo para los clientes que todavía no tienen
-     * ninguna en la base, así no se duplican al volver a arrancar.
-     */
     /** TCK (K6): los tickets de la GUI presentada se siembran una vez; después PostgreSQL es la fuente. */
     private void cargarTickets(EntityManager em) {
         boolean yaHay = !em.createQuery("select t.id from TicketJpa t", Long.class).setMaxResults(1)
@@ -273,6 +269,10 @@ public final class DatosInicialesDesdeGui {
                         .forEach(fila -> fila.cupoDisponible = t.getCupoDisponible()));
     }
 
+    /**
+     * Solicitudes de eliminación de la demostración (CLI-003, CLI-004): solo para los clientes que todavía no tienen
+     * ninguna en la base, así no se duplican al volver a arrancar.
+     */
     private void cargarSolicitudesEliminacion(EntityManager em) {
         for (var s : almacen.solicitudesEliminacion) {
             String usuario = s.getSolicitante().getNombreUsuario();
