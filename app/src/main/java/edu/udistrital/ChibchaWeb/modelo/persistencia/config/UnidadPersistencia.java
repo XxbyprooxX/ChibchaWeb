@@ -21,6 +21,17 @@ public final class UnidadPersistencia {
     private static final String URL_DESARROLLO = "jdbc:postgresql://localhost:5432/chibchaweb";
     private static final String USUARIO_DESARROLLO = "chibcha";
 
+    /**
+     * Avisos de arranque de Hibernate (versión, «built-in connection pool», «No JTA platform»): son informativos, pero
+     * NetBeans los muestra en rojo. Se silencian aquí, antes de crear cualquier EntityManagerFactory, para que no
+     * dependa de por dónde se arranque la app. La referencia estática evita que JUL descarte el nivel.
+     */
+    private static final java.util.logging.Logger REGISTRO_HIBERNATE = java.util.logging.Logger.getLogger("org.hibernate");
+
+    static {
+        REGISTRO_HIBERNATE.setLevel(java.util.logging.Level.SEVERE);
+    }
+
     private UnidadPersistencia() {
     }
 
