@@ -4,6 +4,7 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
@@ -33,6 +34,8 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
 import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilClienteControlador;
+import edu.udistrital.ChibchaWeb.controlador.EspejoSolicitudesGui;
+import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilClienteControlador;
 import edu.udistrital.ChibchaWeb.controlador.OrdenarEliminacionControlador;
 import edu.udistrital.ChibchaWeb.controlador.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.controlador.RecuperarContrasenaControlador;
@@ -48,6 +51,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.NotificadorCorreo;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.SesionSimulada;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.vista.tema.Tema;
 import edu.udistrital.ChibchaWeb.transicion.DatosInicialesDesdeGui;
 import edu.udistrital.ChibchaWeb.transicion.PersonasConEspejoGui;
@@ -155,7 +159,11 @@ public final class App {
         ListarSolicitudesEliminacion listarSolicitudes = new ListarSolicitudesEliminacion(solicitudesJpa);
         OrdenarEliminacionPerfil ordenarEliminacion = new OrdenarEliminacionPerfil(usuariosJpa, personasJpa,
                 solicitudesJpa, reloj, correo);
-        EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, usuariosJpa, reloj);
+        EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, reloj);
+        EspejoSolicitudesGui espejoSolicitudes = new EspejoSolicitudesGui(almacen);
+        // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
+        ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
+                validarRegistro, new GeneradorSalAleatoria());
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -170,8 +178,10 @@ public final class App {
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
                                 .orElse(null)),
                 () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja),
-                new CargarInterfazControlador(new CargarInterfaz(parametros)),
-                () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, almacen),
-                () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, almacen));
+                new CargarInterfazControlador(new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))),
+                () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, espejoSolicitudes),
+                () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, espejoSolicitudes),
+                validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla,
+                        new ServicioPerfiles()));
     }
 }

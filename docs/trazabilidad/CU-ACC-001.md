@@ -10,9 +10,9 @@
 |---|---|---|---|---|
 | 2 Abre la aplicación | — | `App.main` | (arranque) | ✓ |
 | 3 Carga interfaz de arranque | — | `App.componerServicios` → `new VentanaPrincipal(servicios)` (paneles de acceso) | `AppConPostgreSQLTest.*` | ✓ |
-| 4 Cargar Datos Iniciales De Empresa | `ParametroSistema` (catálogo de datos iniciales de la empresa), `ParametroSistema.comoEntero()`, `IRepositorioParametros.buscarPorCodigo` | `VentanaPrincipal.cargarInterfaz` → `PuertoCargarInterfaz.cargarInterfaz` → `CargarInterfazControlador.cargarInterfaz` → `CargarInterfaz.ejecutar` → `cargarDatosInicialesDeEmpresa` → `LectorParametros.entero/texto` → `RepositorioParametrosJpa.buscarPorCodigo` | `cuAcc001_fp_conLosDatosDeLaEmpresaSeMuestranLasOpcionesDeAcceso`, `CargarInterfazDesdeLaGuiTest.cuAcc001_fp_*` | ✓ |
-| 5 Mostrar opciones de acceso: Iniciar Sesión, Crear Perfil y Recuperar Contraseña | puntos de extensión de ACC-002, ACC-004 y ACC-003 | `ResultadoCargaInterfaz.cargada(OPCIONES)` (`OpcionAcceso`); `App.main` → `ventana.setVisible(true)` con `InicioAccesoPanel` | `cuAcc001_fp_*` | ✓ |
-| (sin nodo) Faltan datos iniciales o no son válidos | `CatalogoIncompleto` | `CargarInterfaz.ejecutar` (catch) → `DATOS_INICIALES_INCOMPLETOS` → `ExcepcionNegocio` → `Mensajes.error` y cierre | `cuAcc001_fe1_*`, `CargarInterfazDesdeLaGuiTest.cuAcc001_fe1_*` | Δ J1 (S2 = a) |
+| 4 Cargar Datos Iniciales De Empresa | `ParametroSistema` (catálogo de datos iniciales de la empresa), `ParametroSistema.comoEntero()`, `IRepositorioParametros.buscarPorCodigo`, `Rol` | `VentanaPrincipal.cargarInterfaz` → `PuertoCargarInterfaz.cargarInterfaz` → `CargarInterfazControlador.cargarInterfaz` → `CargarInterfaz.ejecutar` → `cargarDatosInicialesDeEmpresa` → `LectorParametros.entero/texto` (umbrales > 0) → `RepositorioParametrosJpa.buscarPorCodigo`; `IRepositorioRoles.buscarPorCodigo(ROL_CLIENTE)` | `cuAcc001_fp_conLosDatosDeLaEmpresaSeMuestranLasOpcionesDeAcceso`, `CargarInterfazDesdeLaGuiTest.cuAcc001_fp_*` | ✓ |
+| 5 Mostrar opciones de acceso: Iniciar Sesión, Crear Perfil y Recuperar Contraseña | puntos de extensión de ACC-002, ACC-004 y ACC-003 | `ResultadoCargaInterfaz.cargada()` → `VentanaPrincipal.cargarInterfaz` devuelve `true` → `App.main` → `ventana.setVisible(true)` con `InicioAccesoPanel` (las tres opciones) | `cuAcc001_fp_*` | ✓ |
+| (sin nodo) Faltan datos iniciales o no son válidos | `CatalogoIncompleto` | `CargarInterfaz.ejecutar` (catch) → `DATOS_INICIALES_INCOMPLETOS` → `ExcepcionNegocio` → `Mensajes.error` y cierre | `cuAcc001_fe1_*` (falta, no numérico, umbral en cero, rol inexistente), `CargarInterfazDesdeLaGuiTest.cuAcc001_fe1_*` | Δ J1 (S2 = a) |
 | (sin nodo) Error al conectar a la base de datos | `ErrorAccesoDatos` | `CargarInterfaz.ejecutar` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` → `Mensajes.errorBaseDatos` y cierre | `cuAcc001_fe2_*`, `CargarInterfazDesdeLaGuiTest.cuAcc001_fe2_*` | Δ J1 (S2 = a) |
 
 ## Diferencias DA / modelo ↔ código
@@ -21,3 +21,7 @@
 |---|---|---|
 | J1 | DA-ACC-001 no tiene eventos de error. El código interrumpe la carga si no hay conexión o faltan datos iniciales, muestra el mensaje y cierra la app. | Decisión S2 = a. v16: región interrumpible con «Error al conectar a la base de datos» y decisión «¿Datos iniciales completos?» en el DA. |
 | J2 | El DA no dice qué son los «datos iniciales de la empresa». Se toman los parámetros de `ParametroSistema` que usan los CU de acceso (`MAX_INTENTOS_SESION`, `MAX_ENVIOS_CODIGO`, `MAX_INTENTOS_CODIGO`, `VIGENCIA_TOKEN_MINUTOS`, `ROL_CLIENTE`). La siembra de la base (`DatosInicialesDesdeGui`) es de la transición. | Decisión S1 = a. Confirmar con el equipo la lista de parámetros. |
+
+## Sin prueba automática
+
+- `VentanaPrincipal.cargarInterfaz` muestra el diálogo (`Mensajes`) y devuelve `false`; `App.main` cierra la app. Los diálogos son modales y no se prueban en el build; la rama de servicio y controlador sí está probada.

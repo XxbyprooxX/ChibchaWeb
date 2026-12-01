@@ -1,12 +1,6 @@
 package edu.udistrital.ChibchaWeb.controlador;
 
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Persona;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
-import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
-import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -20,7 +14,7 @@ import java.util.function.Supplier;
  * Contraseña (un controlador por formulario de recuperación), ACC-001 Cargar Interfaz y CLI-003/CLI-004 (solicitudes
  * de eliminación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004 CU-CLI-002
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -32,6 +26,7 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final PuertoCargarInterfaz cargarInterfaz;
     private final Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion;
     private final Supplier<PuertoEliminarPerfilCliente> eliminarPerfil;
+    private final PuertoModificarPerfilCliente modificarPerfil;
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
@@ -40,7 +35,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
                                   Supplier<PuertoRecuperarContrasena> recuperarContrasena,
                                   PuertoCargarInterfaz cargarInterfaz,
                                   Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion,
-                                  Supplier<PuertoEliminarPerfilCliente> eliminarPerfil) {
+                                  Supplier<PuertoEliminarPerfilCliente> eliminarPerfil,
+                                  java.util.function.Function<PuertoValidarDatos, PuertoModificarPerfilCliente> modificarPerfil) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
@@ -50,6 +46,7 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         this.cargarInterfaz = Objects.requireNonNull(cargarInterfaz, "cargarInterfaz");
         this.ordenarEliminacion = Objects.requireNonNull(ordenarEliminacion, "ordenarEliminacion");
         this.eliminarPerfil = Objects.requireNonNull(eliminarPerfil, "eliminarPerfil");
+        this.modificarPerfil = Objects.requireNonNull(modificarPerfil, "modificarPerfil").apply(validarDatos);
     }
 
     /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
@@ -93,21 +90,10 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return ordenarEliminacion.get();
     }
 
-    /** CLI-002 incluye ACC-005: igual que {@link #crearPerfil()}. */
+    /** CLI-002 Modificar Perfil Cliente con el caso de uso real (incluye ACC-005). */
     @Override
     public PuertoModificarPerfilCliente modificarPerfilCliente() {
-        PuertoModificarPerfilCliente simulado = simulados.modificarPerfilCliente();
-        return new PuertoModificarPerfilCliente() {
-            @Override
-            public ResultadoValidacion validar(DatosPerfil datos, Rol rol, Persona excluir) {
-                return validarDatos.validar(datos, rol, excluir);
-            }
-
-            @Override
-            public void actualizarCliente(Cliente c, DatosPerfil d) throws ExcepcionBaseDatos {
-                simulado.actualizarCliente(c, d);
-            }
-        };
+        return modificarPerfil;
     }
 
     // ---------------------------------------------------------------- todavía simulados

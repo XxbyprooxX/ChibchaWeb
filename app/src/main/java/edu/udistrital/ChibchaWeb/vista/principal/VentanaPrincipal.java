@@ -57,6 +57,9 @@ public class VentanaPrincipal extends JFrame {
         } catch (ExcepcionNegocio e) {
             // @trace CU-ACC-001/FE-1
             Mensajes.error(this, "Datos iniciales incompletos", e.getMessage());
+        } catch (RuntimeException e) {
+            // Un defecto inesperado al cargar tampoco puede dejar la app abierta sin ventana.
+            Mensajes.error(this, "Error al cargar la interfaz", String.valueOf(e.getMessage()));
         }
         return false;
     }

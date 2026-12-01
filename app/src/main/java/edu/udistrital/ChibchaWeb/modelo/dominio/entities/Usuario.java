@@ -30,7 +30,7 @@ public class Usuario extends EntidadBase {
     private static final Pattern NOMBRE_USUARIO = Pattern.compile("^[a-zA-Z][a-zA-Z0-9._]{3,19}$");
     private static final int LONGITUD_MINIMA_CLAVE = 8;
 
-    private final String nombreUsuario;
+    private String nombreUsuario;
     private String hashCredencial;
     private String sal;
     private Rol rol;
@@ -122,6 +122,11 @@ public class Usuario extends EntidadBase {
     /** Rol de la cuenta nueva (asociación Usuario → Rol [1]; {@code registrarCuenta} de ACC-004). */
     public void asignarRol(Rol nuevoRol) {
         this.rol = Objects.requireNonNull(nuevoRol, "rol");
+    }
+
+    /** CLI-002 (U1 = a): el cliente cambia su nombre de usuario; ACC-005 ya comprobó que es válido y no está usado. */
+    public void cambiarNombreUsuario(String nuevoNombre) {
+        this.nombreUsuario = Objects.requireNonNull(nuevoNombre, "nombreUsuario").trim();
     }
 
     /**

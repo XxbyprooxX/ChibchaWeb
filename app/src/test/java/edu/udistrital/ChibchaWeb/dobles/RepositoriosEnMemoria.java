@@ -220,7 +220,10 @@ public final class RepositoriosEnMemoria {
                 if (fallaAlGuardar) {
                     throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
                 }
+                // Una persona ya guardada (mismo id) se reemplaza: es una modificación (CLI-002).
+                personasGuardadas.removeIf(p -> p.esLaMismaQue(persona));
                 personasGuardadas.add(persona);
+                cuentas.values().removeIf(c -> c == persona.cuenta());
                 cuentas.put(persona.cuenta().nombreUsuario().toLowerCase(), persona.cuenta());
             }
         };

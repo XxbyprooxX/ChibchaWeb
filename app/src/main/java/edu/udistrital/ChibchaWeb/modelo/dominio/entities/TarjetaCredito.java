@@ -104,6 +104,10 @@ public class TarjetaCredito extends EntidadBase {
         return numero.equals(otra.numero);
     }
 
+    void desmarcarPredeterminada() {
+        esPredeterminada = false;
+    }
+
     void marcarPredeterminada() {
         esPredeterminada = true;
     }

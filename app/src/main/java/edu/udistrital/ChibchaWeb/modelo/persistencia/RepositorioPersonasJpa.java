@@ -23,7 +23,15 @@ public class RepositorioPersonasJpa implements IRepositorioPersonas {
     /** Persona, cuenta, tarjetas y sitios en una sola transacción (la cuenta va en cascada). */
     @Override
     public void guardar(Persona persona) {
-        acceso.escribir(em -> em.persist(new EscritorPersonaJpa(em).nueva(persona)));
+        acceso.escribir(em -> {
+            EscritorPersonaJpa escritor = new EscritorPersonaJpa(em);
+            if (persona.id().isPresent()) {
+                // CLI-002: la persona ya existe; se actualizan sus datos, su cuenta y sus partes.
+                escritor.actualizar(em.find(PersonaJpa.class, persona.id().get()), persona);
+            } else {
+                em.persist(escritor.nueva(persona));
+            }
+        });
     }
 
     @Override

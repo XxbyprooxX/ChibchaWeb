@@ -43,6 +43,10 @@ public class RepositorioSolicitudesEliminacionJpa implements IRepositorioSolicit
                     .orElseGet(() -> nueva(em.getReference(ClienteJpa.class, idDe(solicitud.solicitante())), solicitud));
             fila.estado = solicitud.estado().name();
             fila.fechaAtencion = solicitud.fechaAtencion().orElse(null);
+            if (fila.solicitante != null && fila.solicitante.cuenta != null) {
+                // CLI-003 (U3 = a): la cuenta queda INACTIVA junto con la solicitud atendida.
+                fila.solicitante.cuenta.estadoCuenta = solicitud.solicitante().cuenta().estadoCuenta().name();
+            }
             if (fila.id == null) {
                 em.persist(fila);
             }

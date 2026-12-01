@@ -2,8 +2,9 @@ package edu.udistrital.ChibchaWeb.controlador;
 
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoEliminarPerfilCliente;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.SolicitudEliminacion;
-import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
@@ -25,10 +26,10 @@ public class EliminarPerfilClienteControlador implements PuertoEliminarPerfilCli
     private final EspejoSolicitudesGui espejo;
 
     public EliminarPerfilClienteControlador(ListarSolicitudesEliminacion listar, EliminarPerfilCliente eliminar,
-                                            AlmacenDatos almacen) {
+                                            EspejoSolicitudesGui espejo) {
         this.listar = Objects.requireNonNull(listar, "listar");
         this.eliminar = Objects.requireNonNull(eliminar, "eliminar");
-        this.espejo = new EspejoSolicitudesGui(Objects.requireNonNull(almacen, "almacen"));
+        this.espejo = Objects.requireNonNull(espejo, "espejo");
     }
 
     @Override
@@ -43,10 +44,14 @@ public class EliminarPerfilClienteControlador implements PuertoEliminarPerfilCli
     }
 
     @Override
-    public void atenderEliminacion(SolicitudEliminacion s) throws ExcepcionBaseDatos {
+    public void atenderEliminacion(SolicitudEliminacion s) throws ExcepcionBaseDatos, ExcepcionNegocio {
         ResultadoSolicitudEliminacion r = eliminar.ejecutar(idEnLaBase(s));
-        if (!r.exitoso()) {
+        if (r.codigo() == CodigoSolicitudEliminacion.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
+        }
+        if (!r.exitoso()) {
+            // @trace CU-CLI-003/FE-1: otra sesión ya la atendió.
+            throw new ExcepcionNegocio(r.mensaje());
         }
         espejo.eliminarCliente(s, LocalDateTime.now());
     }

@@ -24,13 +24,16 @@ public class OrdenarEliminacionControlador implements PuertoOrdenarEliminacionPe
     private final EspejoSolicitudesGui espejo;
 
     public OrdenarEliminacionControlador(OrdenarEliminacionPerfil ordenar, ListarSolicitudesEliminacion listar,
-                                         edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos almacen) {
+                                         EspejoSolicitudesGui espejo) {
         this.ordenar = Objects.requireNonNull(ordenar, "ordenar");
         this.listar = Objects.requireNonNull(listar, "listar");
-        this.espejo = new EspejoSolicitudesGui(Objects.requireNonNull(almacen, "almacen"));
+        this.espejo = Objects.requireNonNull(espejo, "espejo");
     }
 
-    /** «Mostrar confirmación de solicitud»: si ya hay una pendiente, la pantalla lo indica (U4 = a). */
+    /**
+     * «Mostrar confirmación de solicitud»: si ya hay una pendiente, la pantalla lo indica (U4 = a). El puerto no
+     * declara errores; si la base no responde se devuelve {@code null} y el error se informa al confirmar (FE-2).
+     */
     @Override
     public SolicitudEliminacion solicitudPendiente(Cliente c) {
         ResultadoSolicitudEliminacion r = listar.ejecutar();

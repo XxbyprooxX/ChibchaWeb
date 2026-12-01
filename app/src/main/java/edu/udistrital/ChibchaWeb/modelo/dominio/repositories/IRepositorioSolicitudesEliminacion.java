@@ -17,6 +17,9 @@ public interface IRepositorioSolicitudesEliminacion {
     /** Solicitudes en estado PENDIENTE, de la más reciente a la más antigua (lista de CLI-003). */
     List<SolicitudEliminacion> buscarPendientes();
 
-    /** Guarda una solicitud nueva o modificada. */
+    /**
+     * Guarda una solicitud nueva o modificada. Al atenderla guarda también el estado de la cuenta del solicitante
+     * (eliminación lógica de CLI-003), en la misma transacción.
+     */
     void guardar(SolicitudEliminacion solicitud);
 }

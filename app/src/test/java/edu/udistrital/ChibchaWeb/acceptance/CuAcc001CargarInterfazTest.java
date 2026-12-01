@@ -3,12 +3,10 @@ package edu.udistrital.ChibchaWeb.acceptance;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoCargaInterfaz;
-import edu.udistrital.ChibchaWeb.modelo.servicios.dto.OpcionAcceso;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargaInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,12 +25,10 @@ class CuAcc001CargarInterfazTest {
     // ---------------------------------------------------------------- FP
     @Test
     void cuAcc001_fp_conLosDatosDeLaEmpresaSeMuestranLasOpcionesDeAcceso() {
-        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros()).ejecutar();
+        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros(), repositorios.roles()).ejecutar();
 
         assertEquals(CodigoCargaInterfaz.INTERFAZ_CARGADA, r.codigo());
         assertTrue(r.exitoso());
-        assertEquals(List.of(OpcionAcceso.INICIAR_SESION, OpcionAcceso.CREAR_PERFIL, OpcionAcceso.RECUPERAR_CONTRASENA),
-                r.opciones());
     }
 
     // ---------------------------------------------------------------- FE-1 (S2 = a)
@@ -40,19 +36,18 @@ class CuAcc001CargarInterfazTest {
     void cuAcc001_fe1_faltanDatosInicialesDeLaEmpresa() {
         repositorios.quitarParametros();
 
-        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros()).ejecutar();
+        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros(), repositorios.roles()).ejecutar();
 
         assertEquals(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, r.codigo());
         assertFalse(r.exitoso());
-        assertTrue(r.opciones().isEmpty(), "sin datos de la empresa no se muestran opciones de acceso");
         assertTrue(r.mensaje().contains(ParametroSistema.MAX_INTENTOS_SESION), r.mensaje());
     }
 
     @Test
     void cuAcc001_fe1_unParametroNoNumericoTambienEsDatoIncompleto() {
         ResultadoCargaInterfaz r = new CargarInterfaz(codigo -> Optional.of(
-                new ParametroSistema(1L, codigo, codigo, codigo.equals(ParametroSistema.ROL_CLIENTE) ? "CLIENTE" : "diez")))
-                .ejecutar();
+                new ParametroSistema(1L, codigo, codigo, codigo.equals(ParametroSistema.ROL_CLIENTE) ? "CLIENTE" : "diez")),
+                repositorios.roles()).ejecutar();
 
         assertEquals(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, r.codigo());
         assertTrue(r.mensaje().contains("no es numérico"), r.mensaje());
@@ -61,10 +56,28 @@ class CuAcc001CargarInterfazTest {
     @Test
     void cuAcc001_fe1_faltaElRolDeLosClientesNuevos() {
         ResultadoCargaInterfaz r = new CargarInterfaz(codigo -> codigo.equals(ParametroSistema.ROL_CLIENTE)
-                ? Optional.empty() : repositorios.parametros().buscarPorCodigo(codigo)).ejecutar();
+                ? Optional.empty() : repositorios.parametros().buscarPorCodigo(codigo), repositorios.roles()).ejecutar();
 
         assertEquals(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, r.codigo());
         assertTrue(r.mensaje().contains(ParametroSistema.ROL_CLIENTE), r.mensaje());
+    }
+
+    @Test
+    void cuAcc001_fe1_unUmbralEnCeroNoEsValido() {
+        ResultadoCargaInterfaz r = new CargarInterfaz(codigo -> codigo.equals(ParametroSistema.VIGENCIA_TOKEN_MINUTOS)
+                ? Optional.of(new ParametroSistema(1L, codigo, codigo, "0")) : repositorios.parametros().buscarPorCodigo(codigo),
+                repositorios.roles()).ejecutar();
+
+        assertEquals(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, r.codigo());
+        assertTrue(r.mensaje().contains(ParametroSistema.VIGENCIA_TOKEN_MINUTOS), r.mensaje());
+    }
+
+    @Test
+    void cuAcc001_fe1_elRolDeLosClientesNuevosDebeExistir() {
+        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros(), codigo -> Optional.empty()).ejecutar();
+
+        assertEquals(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, r.codigo());
+        assertTrue(r.mensaje().contains("no existe"), r.mensaje());
     }
 
     // ---------------------------------------------------------------- FE-2 (S2 = a)
@@ -72,10 +85,9 @@ class CuAcc001CargarInterfazTest {
     void cuAcc001_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros()).ejecutar();
+        ResultadoCargaInterfaz r = new CargarInterfaz(repositorios.parametros(), repositorios.roles()).ejecutar();
 
         assertEquals(CodigoCargaInterfaz.ERROR_CONEXION_BD, r.codigo());
         assertEquals("No fue posible establecer conexión con la base de datos.", r.mensaje());
-        assertTrue(r.opciones().isEmpty());
     }
 }

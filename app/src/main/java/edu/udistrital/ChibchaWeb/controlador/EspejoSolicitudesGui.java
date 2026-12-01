@@ -16,10 +16,10 @@ import java.util.Optional;
  *
  * @trace CU-CLI-003 CU-CLI-004
  */
-final class EspejoSolicitudesGui {
+public final class EspejoSolicitudesGui {
     private final AlmacenDatos almacen;
 
-    EspejoSolicitudesGui(AlmacenDatos almacen) {
+    public EspejoSolicitudesGui(AlmacenDatos almacen) {
         this.almacen = almacen;
     }
 

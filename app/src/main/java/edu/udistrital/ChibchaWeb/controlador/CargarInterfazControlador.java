@@ -16,8 +16,6 @@ import java.util.Objects;
  * @trace CU-ACC-001 DA-ACC-001
  */
 public class CargarInterfazControlador implements PuertoCargarInterfaz {
-    static final String TITULO_INCOMPLETOS = "Los datos iniciales de la empresa están incompletos.\n";
-
     private final CargarInterfaz cargarInterfaz;
 
     public CargarInterfazControlador(CargarInterfaz cargarInterfaz) {
@@ -31,7 +29,7 @@ public class CargarInterfazControlador implements PuertoCargarInterfaz {
             throw new ExcepcionBaseDatos(r.mensaje());
         }
         if (r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS) {
-            throw new ExcepcionNegocio(TITULO_INCOMPLETOS + r.mensaje());
+            throw new ExcepcionNegocio(r.mensaje());
         }
     }
 }

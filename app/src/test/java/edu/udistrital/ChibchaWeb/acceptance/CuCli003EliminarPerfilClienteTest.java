@@ -42,7 +42,7 @@ class CuCli003EliminarPerfilClienteTest {
         new OrdenarEliminacionPerfil(repositorios.usuarios(), repositorios.personas(), repositorios.solicitudes(),
                 reloj, new NotificadorFalso()).ejecutar("ana", "Ya no necesito el hosting.");
         listar = new ListarSolicitudesEliminacion(repositorios.solicitudes());
-        eliminar = new EliminarPerfilCliente(repositorios.solicitudes(), repositorios.usuarios(), reloj);
+        eliminar = new EliminarPerfilCliente(repositorios.solicitudes(), reloj);
     }
 
     @Test
@@ -68,8 +68,8 @@ class CuCli003EliminarPerfilClienteTest {
         var solicitud = repositorios.solicitudesGuardadas().getFirst();
         assertEquals(EstadoSolicitudEliminacion.ATENDIDA, solicitud.estado());
         assertEquals(AHORA, solicitud.fechaAtencion().orElseThrow());
-        assertEquals(EstadoCuenta.INACTIVA, repositorios.cuenta("ana").estadoCuenta());
-        assertFalse(repositorios.cuenta("ana").estaHabilitado(), "la cuenta eliminada no puede iniciar sesión");
+        assertEquals(EstadoCuenta.INACTIVA, solicitud.solicitante().cuenta().estadoCuenta());
+        assertFalse(solicitud.solicitante().cuenta().estaHabilitado(), "la cuenta eliminada no puede iniciar sesión");
         assertTrue(listar.ejecutar().solicitudes().isEmpty(), "una solicitud atendida sale de la lista");
     }
 

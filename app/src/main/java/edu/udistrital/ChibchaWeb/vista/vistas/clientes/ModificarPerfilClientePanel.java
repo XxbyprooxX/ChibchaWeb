@@ -7,6 +7,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPerfiles;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import edu.udistrital.ChibchaWeb.vista.componentes.Boton;
@@ -65,6 +66,8 @@ public class ModificarPerfilClientePanel extends Vista {
             volver();
         } catch (ExcepcionBaseDatos ex) {
             Mensajes.errorBaseDatos(this, ex.getMessage());
+        } catch (ExcepcionNegocio ex) {
+            Mensajes.error(this, "Error en los datos", ex.getMessage());
         }
     }
 }

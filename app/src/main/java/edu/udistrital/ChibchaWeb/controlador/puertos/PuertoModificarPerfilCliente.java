@@ -11,5 +11,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
  * @trace CU-CLI-002
  */
 public interface PuertoModificarPerfilCliente extends PuertoValidarDatos {
-    void actualizarCliente(Cliente c, DatosPerfil d) throws ExcepcionBaseDatos;
+    /** @throws ExcepcionNegocio si la Capa de Servicios rechaza los datos al guardarlos (ACC-005 contra la base) */
+    void actualizarCliente(Cliente c, DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }

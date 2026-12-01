@@ -4,6 +4,7 @@ import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioRolesJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -52,7 +53,8 @@ class CargarInterfazDesdeLaGuiTest {
         }
         try {
             CargarInterfazControlador controlador =
-                    new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(fabrica)));
+                    new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(fabrica),
+                            new RepositorioRolesJpa(fabrica)));
 
             ExcepcionNegocio e = assertThrows(ExcepcionNegocio.class, controlador::cargarInterfaz);
             assertTrue(e.getMessage().contains("MAX_INTENTOS_SESION"), e.getMessage());
@@ -68,10 +70,11 @@ class CargarInterfazDesdeLaGuiTest {
 
     @Test
     void cuAcc001_fe2_sinBaseDeDatosSeInformaElError() {
-        EntityManagerFactory cerrada = BaseDePruebas.fabrica("pruebas_gui_acc001");
+        EntityManagerFactory cerrada = BaseDePruebas.fabrica("pruebas_gui_acc001_cerrada");
         cerrada.close();
         CargarInterfazControlador controlador =
-                new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(cerrada)));
+                new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(cerrada),
+                        new RepositorioRolesJpa(cerrada)));
 
         assertThrows(ExcepcionBaseDatos.class, controlador::cargarInterfaz);
     }

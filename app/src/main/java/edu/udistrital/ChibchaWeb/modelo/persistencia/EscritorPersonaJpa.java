@@ -45,6 +45,60 @@ final class EscritorPersonaJpa {
         return fila;
     }
 
+    /**
+     * Persona ya guardada (CLI-002): datos personales, nombre de usuario y credencial de la cuenta, tarjetas (se
+     * reemplazan: composición) y paquete y plan de pago de cada sitio.
+     */
+    void actualizar(PersonaJpa fila, Persona persona) {
+        if (fila == null) {
+            throw new IllegalArgumentException("La persona " + persona.id().orElse(null) + " no está guardada.");
+        }
+        fila.tipoIdentificacion = porCodigo(TipoIdentificacionJpa.class, persona.tipoIdentificacion().codigo());
+        fila.identificacion = persona.identificacion();
+        fila.nombreCompleto = persona.nombreCompleto();
+        fila.correo = persona.correo();
+        fila.telefono = persona.telefono();
+        fila.direccion = persona.direccion().map(EscritorPersonaJpa::direccion).orElse(null);
+        if (fila.cuenta != null) {
+            fila.cuenta.nombreUsuario = persona.cuenta().nombreUsuario();
+            fila.cuenta.hashCredencial = persona.cuenta().hashCredencial();
+            fila.cuenta.sal = persona.cuenta().sal();
+        }
+        if (persona instanceof Pagador pagador) {
+            actualizarTarjetas(fila, pagador);
+        }
+        if (persona instanceof Cliente cliente && fila instanceof ClienteJpa clienteJpa) {
+            cliente.sitiosWeb().forEach(s -> clienteJpa.sitiosWeb.stream()
+                    .filter(j -> s.id().filter(j.id::equals).isPresent()).findFirst().ifPresent(j -> {
+                        j.plan = porCodigo(PlanHostingJpa.class, s.plan().codigo());
+                        j.periodoPago = porCodigo(PeriodoPagoJpa.class, s.periodoPago().codigo());
+                    }));
+        }
+    }
+
+    /**
+     * Tarjetas por número: las que siguen se actualizan en su fila (conservan su id), las nuevas se agregan y las que
+     * el dominio quitó se borran (orphanRemoval).
+     */
+    private void actualizarTarjetas(PersonaJpa fila, Pagador pagador) {
+        java.util.Set<String> numeros = new java.util.HashSet<>();
+        for (TarjetaCredito t : pagador.tarjetas()) {
+            numeros.add(t.numero());
+            TarjetaCreditoJpa existente = fila.tarjetas.stream().filter(j -> j.numero.equals(t.numero())).findFirst()
+                    .orElse(null);
+            if (existente == null) {
+                fila.tarjetas.add(tarjeta(fila, t));
+            } else {
+                existente.nombreTitular = t.nombreTitular();
+                existente.mesVencimiento = t.mesVencimiento();
+                existente.anioVencimiento = t.anioVencimiento();
+                existente.esPredeterminada = t.esPredeterminada();
+                existente.franquicia = porCodigo(FranquiciaTarjetaJpa.class, t.franquicia().codigo());
+            }
+        }
+        fila.tarjetas.removeIf(j -> !numeros.contains(j.numero));
+    }
+
     private ClienteJpa cliente(Cliente cliente) {
         ClienteJpa fila = new ClienteJpa();
         cliente.sitiosWeb().forEach(s -> fila.sitiosWeb.add(sitio(fila, s)));
