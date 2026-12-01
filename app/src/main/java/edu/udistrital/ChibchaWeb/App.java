@@ -1,6 +1,13 @@
 package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.AtenderTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarTickets;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ResolverTicket;
+import edu.udistrital.ChibchaWeb.controlador.SoporteControlador;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioTicketsJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
 import edu.udistrital.ChibchaWeb.controlador.CargarPagoControlador;
@@ -227,6 +234,15 @@ public final class App {
         // PAG-002 (G1–G5): cargo en PostgreSQL con la franquicia simulada (Adapter); espejo en la GUI.
         CargarPago cargarPago = new CargarPago(usuariosJpa, personasJpa, new RepositorioCargosJpa(fabrica),
                 verificarTarjeta, franquicia, reloj);
+        // TCK-002…005 (K1–K7): State del Ticket; tickets en PostgreSQL y lista de la GUI reconstruida desde ahí.
+        RepositorioTicketsJpa ticketsJpa = new RepositorioTicketsJpa(fabrica);
+        SoporteControlador soporte = new SoporteControlador(new SoporteControlador.CasosSoporte(
+                new GenerarTicket(usuariosJpa, personasJpa, catalogosJpa.niveles(), ticketsJpa, reloj),
+                new ConsultarTickets(usuariosJpa, personasJpa, ticketsJpa),
+                new EscalarTicket(ticketsJpa, catalogosJpa.niveles()),
+                new AtenderTicket(usuariosJpa, personasJpa, ticketsJpa),
+                new ResolverTicket(ticketsJpa, reloj)), almacen);
+        soporte.sincronizarGui();
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -259,6 +275,7 @@ public final class App {
                 () -> new ConsultasControlador(consultas, almacen),
                 () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen),
                 () -> new CargarPagoControlador(new ListarPagadores(personasJpa), cargarPago, almacen,
-                        new edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos()));
+                        new edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos()),
+                soporte);
     }
 }

@@ -63,7 +63,11 @@ class DatosInicialesDesdeGuiTest {
     @Test
     void lasCuentasDeDemostracionEntranConSusModulosComoEnLaGui() {
         List<String> diferencias = new ArrayList<>();
-        for (var cuentaGui : AlmacenDatos.get().usuarios) {
+        // Solo las cuentas de demostración: otras clases de prueba agregan cuentas con otra clave al mismo almacén.
+        String hashDemo = edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Seguridad.hash(AlmacenDatos.CLAVE_DEMO);
+        var demo = AlmacenDatos.get().usuarios.stream().filter(u -> hashDemo.equals(u.getHashCredencial())).toList();
+        assertTrue(demo.size() >= 10, "Faltan cuentas de demostración: " + demo.size());
+        for (var cuentaGui : demo) {
             ResultadoInicioSesion r = iniciarSesion().ejecutar(cuentaGui.getNombreUsuario(), AlmacenDatos.CLAVE_DEMO);
             List<String> esperados = Arrays.stream(Modulo.values())
                     .filter(m -> m != Modulo.INICIO && m.permite(cuentaGui.getRol())).map(Enum::name).toList();

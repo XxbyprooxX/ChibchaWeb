@@ -53,6 +53,7 @@ public final class UnidadPersistencia {
                 .managedClass(TokenSeguridadJpa.class).managedClass(SolicitudEliminacionJpa.class)
                 .managedClass(DominioJpa.class).managedClass(SolicitudDominioJpa.class)
                 .managedClass(OpcionDominioJpa.class).managedClass(CargoJpa.class)
+                .managedClass(TicketJpa.class)
                 .property(PersistenceConfiguration.JDBC_URL, entorno(URL, URL_DESARROLLO))
                 .property(PersistenceConfiguration.JDBC_USER, entorno(USUARIO, USUARIO_DESARROLLO))
                 .property(PersistenceConfiguration.JDBC_PASSWORD, entorno(CLAVE, USUARIO_DESARROLLO))

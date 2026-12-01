@@ -366,6 +366,57 @@ public final class RepositoriosEnMemoria {
         return List.copyOf(cargos);
     }
 
+    private final List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket> tickets = new ArrayList<>();
+
+    /** Tickets (TCK-002…005): al guardar uno nuevo se le asigna id; los demás se reemplazan. */
+    public edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioTickets tickets() {
+        return new edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioTickets() {
+            @Override
+            public Long guardar(edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket t) {
+                conectar();
+                if (fallaAlGuardar) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                if (t.id().isPresent()) {
+                    tickets.removeIf(x -> x.esLaMismaQue(t));
+                    tickets.add(t);
+                    return t.id().get();
+                }
+                long id = tickets.size() + 1L;
+                tickets.add(edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket.reconstituir(id, t.titulo(),
+                        t.detalleAcciones(), t.comportamientoAnomalo(), t.fechaIncidente(), t.fechaCreacion(),
+                        t.reportante(), t.sitioWeb().orElse(null), t.nivelActual(), t.estado().codigo(),
+                        t.atendidoPor().orElse(null), t.solucion().orElse(null), t.fechaResolucion().orElse(null)));
+                return id;
+            }
+
+            @Override
+            public Optional<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket> buscarPorId(Long id) {
+                conectar();
+                return tickets.stream().filter(t -> t.id().filter(id::equals).isPresent()).findFirst();
+            }
+
+            @Override
+            public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket> buscarPorCriterio(
+                    edu.udistrital.ChibchaWeb.modelo.dominio.repositories.CriterioTickets c) {
+                conectar();
+                return tickets.stream()
+                        .filter(t -> c.id() == null || t.id().filter(c.id()::equals).isPresent())
+                        .filter(t -> c.codigoEstado() == null || t.estado().codigo().equals(c.codigoEstado()))
+                        .filter(t -> c.numeroNivel() == null || t.nivelActual().numero() == c.numeroNivel())
+                        .filter(t -> c.desde() == null || !t.fechaCreacion().toLocalDate().isBefore(c.desde()))
+                        .filter(t -> c.hasta() == null || !t.fechaCreacion().toLocalDate().isAfter(c.hasta()))
+                        .filter(t -> c.idReportante() == null
+                                || t.reportante().id().filter(c.idReportante()::equals).isPresent())
+                        .toList().reversed();
+            }
+        };
+    }
+
+    public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket> ticketsGuardados() {
+        return List.copyOf(tickets);
+    }
+
     private void conectar() {
         if (sinConexion) {
             throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");

@@ -32,5 +32,10 @@ actualizar el DS en la v16.
 | CU-DOM-002 Solicitar Registro de Dominio (sin DS) | [CU-DOM-002.md](CU-DOM-002.md) | AD2–AD5 (S1–S5) |
 | CU-PAG-001 Gestionar Pagos y Facturación (sin DS) | [CU-PAG-001.md](CU-PAG-001.md) | AP1 |
 | CU-PAG-002 Cargar Pago a Tarjeta de Crédito (sin DS) | [CU-PAG-002.md](CU-PAG-002.md) | AP2–AP5 (G1–G5) |
+| CU-TCK-001 Gestionar Soporte Técnico (sin DS) | [CU-TCK-001.md](CU-TCK-001.md) | — |
+| CU-TCK-002 Generar Ticket (sin DS) | [CU-TCK-002.md](CU-TCK-002.md) | AT1–AT2 (K4, K5) |
+| CU-TCK-003 Consultar Tickets (sin DS) | [CU-TCK-003.md](CU-TCK-003.md) | AT3 (K4) |
+| CU-TCK-004 Escalar Ticket (sin DS) | [CU-TCK-004.md](CU-TCK-004.md) | AT4 (K3) |
+| CU-TCK-005 Resolver Ticket (sin DS) | [CU-TCK-005.md](CU-TCK-005.md) | AT5–AT6 (K1, K2, K7) |
 
 La matriz general de estado sigue en [`../trazabilidad.md`](../trazabilidad.md).
