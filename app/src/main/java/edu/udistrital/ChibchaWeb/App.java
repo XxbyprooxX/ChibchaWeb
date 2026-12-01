@@ -2,6 +2,9 @@ package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
@@ -24,10 +27,13 @@ import edu.udistrital.ChibchaWeb.modelo.integracion.RelojDelSistema;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioRolesJpa;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesEliminacionJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
+import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilClienteControlador;
+import edu.udistrital.ChibchaWeb.controlador.OrdenarEliminacionControlador;
 import edu.udistrital.ChibchaWeb.controlador.IniciarSesionControlador;
 import edu.udistrital.ChibchaWeb.controlador.RecuperarContrasenaControlador;
 import edu.udistrital.ChibchaWeb.controlador.ServiciosConCasosDeUso;
@@ -144,6 +150,12 @@ public final class App {
         // ACC-003 (R2 = a): el enlace de recuperación se guarda en PostgreSQL con la cuenta.
         SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj,
                 new GeneradorEnlaceAleatorio(), correo);
+        // CLI-003 / CLI-004 (U2 = a): solicitudes y clientes en PostgreSQL, con espejo en la GUI desde el controlador.
+        var solicitudesJpa = new RepositorioSolicitudesEliminacionJpa(fabrica);
+        ListarSolicitudesEliminacion listarSolicitudes = new ListarSolicitudesEliminacion(solicitudesJpa);
+        OrdenarEliminacionPerfil ordenarEliminacion = new OrdenarEliminacionPerfil(usuariosJpa, personasJpa,
+                solicitudesJpa, reloj, correo);
+        EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, usuariosJpa, reloj);
         RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
@@ -158,6 +170,8 @@ public final class App {
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
                                 .orElse(null)),
                 () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja),
-                new CargarInterfazControlador(new CargarInterfaz(parametros)));
+                new CargarInterfazControlador(new CargarInterfaz(parametros)),
+                () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, almacen),
+                () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, almacen));
     }
 }

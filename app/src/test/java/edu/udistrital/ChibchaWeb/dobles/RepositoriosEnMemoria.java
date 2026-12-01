@@ -271,6 +271,42 @@ public final class RepositoriosEnMemoria {
         };
     }
 
+    private final List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion> solicitudes = new ArrayList<>();
+
+    /** Solicitudes de eliminación (CLI-003, CLI-004); al guardar una nueva se le asigna id. */
+    public edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioSolicitudesEliminacion solicitudes() {
+        return new edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioSolicitudesEliminacion() {
+            @Override
+            public Optional<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion> buscarPorId(Long id) {
+                conectar();
+                return solicitudes.stream().filter(s -> s.id().filter(id::equals).isPresent()).findFirst();
+            }
+
+            @Override
+            public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion> buscarPendientes() {
+                conectar();
+                return solicitudes.stream().filter(s -> s.estaPendiente()).toList().reversed();
+            }
+
+            @Override
+            public void guardar(edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion s) {
+                conectar();
+                if (fallaAlGuardar) {
+                    throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");
+                }
+                if (s.id().isEmpty()) {
+                    solicitudes.add(new edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion(
+                            (long) solicitudes.size() + 1, s.solicitante(), s.fechaSolicitud(), s.motivo(), s.estado(),
+                            s.fechaAtencion().orElse(null)));
+                }
+            }
+        };
+    }
+
+    public List<edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudEliminacion> solicitudesGuardadas() {
+        return List.copyOf(solicitudes);
+    }
+
     private void conectar() {
         if (sinConexion) {
             throw new ErrorAccesoDatos("No fue posible establecer conexión con la base de datos.");

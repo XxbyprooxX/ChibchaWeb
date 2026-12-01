@@ -17,9 +17,10 @@ import java.util.function.Supplier;
  * en los servicios simulados. Hoy: ACC-005 Validar Datos, también cuando lo incluyen ACC-004 y CLI-002 (EMP-002/003 y
  * DIST-002/003 lo piden directamente con {@link #validarDatos()}), ACC-002 Iniciar Sesión y ACC-006 Realizar
  * Autenticación en Dos Pasos (un controlador por diálogo de verificación), ACC-004 Crear Perfil y ACC-003 Recuperar
- * Contraseña (un controlador por formulario de recuperación) y ACC-001 Cargar Interfaz.
+ * Contraseña (un controlador por formulario de recuperación), ACC-001 Cargar Interfaz y CLI-003/CLI-004 (solicitudes
+ * de eliminación).
  *
- * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001
+ * @trace CU-ACC-005 CU-ACC-002 CU-ACC-006 CU-ACC-004 CU-ACC-003 CU-ACC-001 CU-CLI-003 CU-CLI-004
  */
 public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final ServiciosPresentacion simulados;
@@ -29,13 +30,17 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
     private final Supplier<PuertoCrearPerfil> crearPerfil;
     private final Supplier<PuertoRecuperarContrasena> recuperarContrasena;
     private final PuertoCargarInterfaz cargarInterfaz;
+    private final Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion;
+    private final Supplier<PuertoEliminarPerfilCliente> eliminarPerfil;
 
     public ServiciosConCasosDeUso(ServiciosPresentacion simulados, PuertoValidarDatos validarDatos,
                                   PuertoIniciarSesion iniciarSesion,
                                   Function<String, PuertoVerificacionCorreo> verificacionCorreo,
                                   Supplier<PuertoCrearPerfil> crearPerfil,
                                   Supplier<PuertoRecuperarContrasena> recuperarContrasena,
-                                  PuertoCargarInterfaz cargarInterfaz) {
+                                  PuertoCargarInterfaz cargarInterfaz,
+                                  Supplier<PuertoOrdenarEliminacionPerfilCliente> ordenarEliminacion,
+                                  Supplier<PuertoEliminarPerfilCliente> eliminarPerfil) {
         this.simulados = Objects.requireNonNull(simulados, "simulados");
         this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.iniciarSesion = Objects.requireNonNull(iniciarSesion, "iniciarSesion");
@@ -43,6 +48,8 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         this.crearPerfil = Objects.requireNonNull(crearPerfil, "crearPerfil");
         this.recuperarContrasena = Objects.requireNonNull(recuperarContrasena, "recuperarContrasena");
         this.cargarInterfaz = Objects.requireNonNull(cargarInterfaz, "cargarInterfaz");
+        this.ordenarEliminacion = Objects.requireNonNull(ordenarEliminacion, "ordenarEliminacion");
+        this.eliminarPerfil = Objects.requireNonNull(eliminarPerfil, "eliminarPerfil");
     }
 
     /** ACC-001 Cargar Interfaz con el caso de uso real (datos iniciales de la empresa en PostgreSQL). */
@@ -74,6 +81,18 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
         return recuperarContrasena.get();
     }
 
+    /** CLI-003 Eliminar Perfil Cliente (Administrador) con los casos de uso reales. */
+    @Override
+    public PuertoEliminarPerfilCliente eliminarPerfilCliente() {
+        return eliminarPerfil.get();
+    }
+
+    /** CLI-004 Ordenar Eliminación de Perfil con el caso de uso real. */
+    @Override
+    public PuertoOrdenarEliminacionPerfilCliente ordenarEliminacionPerfilCliente() {
+        return ordenarEliminacion.get();
+    }
+
     /** CLI-002 incluye ACC-005: igual que {@link #crearPerfil()}. */
     @Override
     public PuertoModificarPerfilCliente modificarPerfilCliente() {
@@ -93,8 +112,6 @@ public class ServiciosConCasosDeUso implements ServiciosPresentacion {
 
     // ---------------------------------------------------------------- todavía simulados
     @Override public PuertoVerificacionCorreo verificacionCorreo(String correo) { return verificacionCorreo.apply(correo); }
-    @Override public PuertoEliminarPerfilCliente eliminarPerfilCliente() { return simulados.eliminarPerfilCliente(); }
-    @Override public PuertoOrdenarEliminacionPerfilCliente ordenarEliminacionPerfilCliente() { return simulados.ordenarEliminacionPerfilCliente(); }
     @Override public PuertoCrearPerfilEmpleado crearPerfilEmpleado() { return simulados.crearPerfilEmpleado(); }
     @Override public PuertoModificarPerfilEmpleado modificarPerfilEmpleado() { return simulados.modificarPerfilEmpleado(); }
     @Override public PuertoEliminarPerfilEmpleado eliminarPerfilEmpleado() { return simulados.eliminarPerfilEmpleado(); }

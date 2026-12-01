@@ -124,6 +124,14 @@ public class Usuario extends EntidadBase {
         this.rol = Objects.requireNonNull(nuevoRol, "rol");
     }
 
+    /**
+     * Eliminación lógica del perfil (CLI-003, decisión U3 = a): la cuenta queda INACTIVA, no puede iniciar sesión ni
+     * recuperar la contraseña.
+     */
+    public void desactivar() {
+        estadoCuenta = EstadoCuenta.INACTIVA;
+    }
+
     /** Correo verificado (ACC-006): la cuenta queda ACTIVA. */
     public void activar() {
         estadoCuenta = EstadoCuenta.ACTIVA;

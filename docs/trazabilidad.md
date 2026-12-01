@@ -22,8 +22,8 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 | CU-ACC-006 | Realizar Autenticacion en Dos Pasos | Cliente, Usuario (vía CU-ACC-004) | ParametroSistema, TokenSeguridad, TipoToken, Usuario | EnviarCodigoVerificacion, VerificarCodigo | VerificacionCorreoControlador, BandejaCorreoSimulada (INotificador), GeneradorCodigoAleatorio | DS-ACC-006 | DA-ACC-006 | 1/1/6 | hecho (código = DS v16 en `docs/modelo-v16/`; falta dibujarlo en EA) |
 | CU-CLI-001 | Gestionar Perfil Cliente | Cliente, Usuario | Cliente, GrupoPermisos | - | - | - | DA-CLI-001 | 0/0/0 | pendiente |
 | CU-CLI-002 | Modificar Perfil Cliente | Cliente, Usuario | - | - | - | - | DA-CLI-002 | 0/0/0 | pendiente |
-| CU-CLI-003 | Eliminar Perfil Cliente | Cliente, Usuario | SolicitudEliminacion | - | - | - | DA-CLI-003 | 0/0/0 | pendiente |
-| CU-CLI-004 | Ordenar Eliminacion Perfil Cliente | Cliente, Usuario | SolicitudEliminacion | - | - | - | DA-CLI-004 | 0/0/0 | pendiente |
+| CU-CLI-003 | Eliminar Perfil Cliente | Cliente, Usuario | SolicitudEliminacion, Usuario | ListarSolicitudesEliminacion, EliminarPerfilCliente | EliminarPerfilClienteControlador, RepositorioSolicitudesEliminacionJpa, EspejoSolicitudesGui (transición) | - (sin DS) | DA-CLI-003 | 2/0/2 | hecho (matriz en `docs/trazabilidad/CU-CLI-003.md`; L1–L3 → v16) |
+| CU-CLI-004 | Ordenar Eliminacion Perfil Cliente | Cliente, Usuario | SolicitudEliminacion, Cliente | OrdenarEliminacionPerfil | OrdenarEliminacionControlador, RepositorioSolicitudesEliminacionJpa, BandejaCorreoSimulada, EspejoSolicitudesGui (transición) | - (sin DS) | DA-CLI-004 | 1/1/3 | hecho (matriz en `docs/trazabilidad/CU-CLI-004.md`; K1–K3 → v16) |
 | CU-CONS-001 | Gestionar Consultas | Administrador, Distribuidor, Empleado, Usuario | AsignacionPermiso, GrupoPermisos | - | - | - | DA-CONS-001 | 0/0/0 | pendiente |
 | CU-CONS-002 | Consultar Cliente | Administrador, Distribuidor, Empleado, Usuario | AsignacionPermiso, PermisoSimple | - | - | - | DA-CONS-002 | 0/0/0 | pendiente |
 | CU-CONS-003 | Consultar Distribuidor | Administrador, Distribuidor, Empleado, Usuario | - | - | - | - | DA-CONS-003 | 0/0/0 | pendiente |

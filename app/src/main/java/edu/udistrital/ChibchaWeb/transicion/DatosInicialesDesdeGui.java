@@ -17,6 +17,7 @@ import jakarta.persistence.EntityManagerFactory;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.List;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
  * una sal aleatoria (RNF-07) y la clave de demostración. Es idempotente: solo inserta lo que falta, por código o por
  * nombre de usuario, y nunca regenera una credencial existente.
  *
- * @trace CU-ACC-004 CU-ACC-002 dominio:Rol dominio:ParametroSistema
+ * @trace CU-ACC-004 CU-ACC-002 CU-CLI-003 dominio:Rol dominio:ParametroSistema dominio:SolicitudEliminacion
  */
 public final class DatosInicialesDesdeGui {
     private static final int BYTES_SAL = 16;
@@ -56,6 +57,8 @@ public final class DatosInicialesDesdeGui {
                 cargarCatalogos(em, roles);
                 em.flush();
                 almacen.usuarios.forEach(u -> cargarCuenta(em, u, roles));
+                em.flush();
+                cargarSolicitudesEliminacion(em);
                 em.getTransaction().commit();
             } catch (RuntimeException e) {
                 if (em.getTransaction().isActive()) {
@@ -181,6 +184,31 @@ public final class DatosInicialesDesdeGui {
         }
         persona.get().cuenta = cuenta;
         em.persist(persona.get());
+    }
+
+    /**
+     * Solicitudes de eliminación de la demostración (CLI-003, CLI-004): solo para los clientes que todavía no tienen
+     * ninguna en la base, así no se duplican al volver a arrancar.
+     */
+    private void cargarSolicitudesEliminacion(EntityManager em) {
+        for (var s : almacen.solicitudesEliminacion) {
+            String usuario = s.getSolicitante().getNombreUsuario();
+            List<ClienteJpa> cliente = em.createQuery("select c from ClienteJpa c where c.cuenta.nombreUsuario = :n",
+                    ClienteJpa.class).setParameter("n", usuario).getResultList();
+            boolean yaTiene = cliente.isEmpty() || !em.createQuery(
+                    "select s from SolicitudEliminacionJpa s where s.solicitante = :c", SolicitudEliminacionJpa.class)
+                    .setParameter("c", cliente.getFirst()).getResultList().isEmpty();
+            if (yaTiene) {
+                continue;
+            }
+            SolicitudEliminacionJpa fila = new SolicitudEliminacionJpa();
+            fila.solicitante = cliente.getFirst();
+            fila.fechaSolicitud = s.getFechaSolicitud();
+            fila.motivo = s.getMotivo();
+            fila.estado = s.getEstado().name();
+            fila.fechaAtencion = s.getFechaAtencion();
+            em.persist(fila);
+        }
     }
 
     private byte[] bytesAleatorios() {
