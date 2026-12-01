@@ -76,6 +76,7 @@ import edu.udistrital.ChibchaWeb.controlador.ServiciosConCasosDeUso;
 import edu.udistrital.ChibchaWeb.controlador.ValidarDatosControlador;
 import edu.udistrital.ChibchaWeb.controlador.VerificacionCorreoControlador;
 import edu.udistrital.ChibchaWeb.controlador.VerificacionesRecientes;
+import edu.udistrital.ChibchaWeb.vista.principal.ManejadorErroresInesperados;
 import edu.udistrital.ChibchaWeb.vista.principal.VentanaPrincipal;
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoBandejaCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
@@ -117,6 +118,8 @@ public final class App {
     private static final String GENERACION_ESQUEMA = "update";
     private static final String MENSAJE_SIN_BASE = "No fue posible establecer conexión con la base de datos.\n"
             + "Inicie el contenedor con: docker start chibchaweb-db";
+    private static final String MENSAJE_ARRANQUE = "No fue posible iniciar ChibchaWeb.\nDetalle: ";
+    private static final Logger REGISTRO_APP = Logger.getLogger(App.class.getName());
 
     /**
      * Registro de Hibernate (java.util.logging). Al arrancar escribe avisos informativos en la salida de errores
@@ -132,12 +135,20 @@ public final class App {
         REGISTRO_HIBERNATE.setLevel(Level.SEVERE);
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
+        ManejadorErroresInesperados.instalar();
         ServiciosPresentacion servicios;
         try {
             servicios = componerServicios();
         } catch (PersistenceException | ErrorAccesoDatos e) {
             // Evento «Error al conectar a la base de datos»: sin PostgreSQL la app no puede arrancar.
             JOptionPane.showMessageDialog(null, MENSAJE_SIN_BASE, "Error de base de datos", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+            return;
+        } catch (RuntimeException e) {
+            // Datos iniciales que no se pueden cargar (defecto): se informa y se cierra en lugar de quedar sin ventana.
+            REGISTRO_APP.log(Level.SEVERE, "No se pudo iniciar ChibchaWeb", e);
+            JOptionPane.showMessageDialog(null, MENSAJE_ARRANQUE + ManejadorErroresInesperados.detalle(e),
+                    "Error al iniciar", JOptionPane.ERROR_MESSAGE);
             System.exit(1);
             return;
         }

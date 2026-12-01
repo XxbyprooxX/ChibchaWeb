@@ -37,7 +37,7 @@ public class PasarelaPagoSimulada implements IPasarelaPago {
     @Override
     public ResultadoTransaccion autorizarCargo(TarjetaCredito tarjeta, BigDecimal monto, String referencia) {
         double sorteo = azar.getAsDouble();
-        if (!tarjeta.tieneCupo(monto) || sorteo <= PROBABILIDAD_RECHAZO) {
+        if (!tarjeta.verificarSaldo(monto) || sorteo <= PROBABILIDAD_RECHAZO) {
             return ResultadoTransaccion.rechazado();
         }
         return ResultadoTransaccion.aprobado("AUT-%06d".formatted((int) (sorteo * RANGO_CODIGO) % RANGO_CODIGO));

@@ -27,9 +27,7 @@ public class EstadoPendiente extends EstadoTicket {
     /** Pendiente → En atención, si el empleado atiende el nivel actual. */
     @Override
     public void tomar(Empleado empleado) {
-        boolean atiendeElNivel = empleado.nivelSoporte().map(n -> n.numero() == contexto().nivelActual().numero())
-                .orElse(false);
-        if (!atiendeElNivel) {
+        if (!empleado.atiendeNivel(contexto().nivelActual())) {
             throw new TransicionNoPermitida(MENSAJE_OTRO_NIVEL);
         }
         contexto().asignar(empleado);

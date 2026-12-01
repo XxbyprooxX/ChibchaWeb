@@ -99,7 +99,7 @@ public final class Tema {
                     }
                 }
             } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-                System.err.println("No se pudo instalar Nimbus: " + ex.getMessage());
+                java.util.logging.Logger.getLogger(Tema.class.getName()).warning("No se pudo instalar Nimbus: " + ex.getMessage());
             }
         }
         aplicarValores();

@@ -9,6 +9,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
+import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.CatalogoIncompleto;
 import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
@@ -51,8 +52,9 @@ public class ValidarDatos {
     public ResultadoValidacion ejecutar(SolicitudValidacion solicitud) {
         try {
             return validar(solicitud);
-        } catch (ErrorAccesoDatos e) {
-            // @trace CU-ACC-005/FE-4: "Error al conectar a la base de datos" interrumpe la región.
+        } catch (ErrorAccesoDatos | CatalogoIncompleto e) {
+            // @trace CU-ACC-005/FE-4: "Error al conectar a la base de datos" interrumpe la región. Un catálogo sin datos
+            // (p. ej. sin categorías de distribuidor) sale por la misma salida, como en ACC-002 (discrepancias.md).
             return new ResultadoValidacion(CodigoResultadoValidacion.ERROR_CONEXION_BD, e.getMessage());
         }
     }

@@ -45,13 +45,22 @@ final class AccesoJpa {
                 escritura.accept(em);
                 transaccion.commit();
             } catch (RuntimeException e) {
-                if (transaccion.isActive()) {
-                    transaccion.rollback();
-                }
+                deshacer(transaccion, e);
                 throw e;
             }
         } catch (PersistenceException e) {
             throw new ErrorAccesoDatos(MENSAJE_ERROR, e);
+        }
+    }
+
+    /** Deshace la transacción sin ocultar la falla original si el rollback también falla (conexión perdida). */
+    private static void deshacer(jakarta.persistence.EntityTransaction transaccion, RuntimeException original) {
+        try {
+            if (transaccion.isActive()) {
+                transaccion.rollback();
+            }
+        } catch (RuntimeException e) {
+            original.addSuppressed(e);
         }
     }
 

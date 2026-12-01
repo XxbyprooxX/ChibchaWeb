@@ -159,4 +159,22 @@ class TicketEstadosTest {
         assertEquals(EstadoTicket.NO_RESUELTO, t.estado().codigo());
         assertSame(t, t.estado().contexto());
     }
+
+    // ---------------------------------------------------------------- Empleado.atiendeNivel (modelo v15)
+    @Test
+    void atiendeNivel_soloElTecnicoDeSoporteDeEseNivel() {
+        assertTrue(tecnico1.atiendeNivel(nivel1));
+        assertFalse(tecnico1.atiendeNivel(nivel2));
+        assertFalse(tecnico1.atiendeNivel(null));
+    }
+
+    @Test
+    void atiendeNivel_esFalsoSiNoEsDeSoporteOSinNivel() {
+        Empleado facturacion = new Empleado(40L, repositorios.tipos.get(0), "1015432100", "Laura Ríos",
+                "l@chibchaweb.co", "3001112244", null,
+                new edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario(40L, "laura"), "EMP-040",
+                repositorios.areas.stream().filter(a -> !a.esSoporteTecnico()).findFirst().orElseThrow(), null);
+
+        assertFalse(facturacion.atiendeNivel(nivel1));
+    }
 }
