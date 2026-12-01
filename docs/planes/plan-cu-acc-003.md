@@ -1,6 +1,6 @@
 # Plan CU-ACC-003 Recuperar Contraseña
 
-- **Estado:** propuesto el 2026-11-30, pendiente de aprobación.
+- **Estado:** aprobado el 2026-11-30 con R1 = a y R2 = a; implementado (matriz en `docs/trazabilidad/CU-ACC-003.md`).
 - **Orden:** siguiente CU de `docs/plan-migracion-gui.md`, después de ACC-002, ACC-006 y ACC-004.
 - **Trazabilidad:** ACC-003 **no tiene DS** (decisión del profesor). Su cadena es **CU → DA → modelo de dominio → código → test** (ADR-006). La matriz irá paso del DA → elemento del dominio → clase.método → test.
 - **Paquetes:** ADR-007 (`vista` → `controlador` → `modelo.servicios` → `modelo.dominio` ← `modelo.persistencia`).

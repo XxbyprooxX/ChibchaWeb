@@ -2,6 +2,7 @@ package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.App;
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoCrearPerfil;
+import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoRecuperarContrasena;
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoVerificacionCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.CodigoResultadoValidacion;
@@ -30,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Transición de Q1 = a (plan de ACC-004): los CU migrados usan PostgreSQL, pero las pantallas aún simuladas crean,
  * cambian y eliminan cuentas en la memoria de la GUI. El inicio de sesión y el registro respetan esos cambios.
  *
- * @trace CU-ACC-002 CU-ACC-004
+ * @trace CU-ACC-002 CU-ACC-003 CU-ACC-004
  */
 class TransicionGuiPostgreSQLTest {
     private static final Pattern SEIS_DIGITOS = Pattern.compile("\\b(\\d{6})\\b");
@@ -134,6 +135,53 @@ class TransicionGuiPostgreSQLTest {
 
         assertThrows(ExcepcionNegocio.class, () -> servicios.iniciarSesion().iniciarSesion("prios2", CLAVE.toCharArray()));
         assertEquals("prios2", servicios.iniciarSesion().iniciarSesion("prios2", "Nueva#2026b".toCharArray()).getNombreUsuario());
+    }
+
+    @Test
+    void cuAcc003_unaCuentaCreadaEnUnaPantallaSimuladaRecuperaSuClave() throws Exception {
+        almacen.registrarUsuario("esimulado3", CLAVE, Rol.EMPLEADO, empleadoSimulado("esimulado3@chibchaweb.co", "79000003"));
+        PuertoRecuperarContrasena recuperar = servicios.recuperarContrasena();
+
+        String token = recuperar.solicitarRecuperacion("esimulado3");
+        recuperar.cambiarContrasena(token, "Nueva#2026b".toCharArray(), "Nueva#2026b".toCharArray());
+
+        assertEquals("esimulado3", servicios.iniciarSesion().iniciarSesion("esimulado3", "Nueva#2026b".toCharArray()).getNombreUsuario());
+    }
+
+    @Test
+    void cuAcc003_siUnaPantallaSimuladaVuelveACambiarLaClaveEsaEsLaQueVale() throws Exception {
+        almacen.registrarUsuario("esimulado4", CLAVE, Rol.EMPLEADO, empleadoSimulado("esimulado4@chibchaweb.co", "79000004"));
+        PuertoRecuperarContrasena recuperar = servicios.recuperarContrasena();
+        String token = recuperar.solicitarRecuperacion("esimulado4");
+        recuperar.cambiarContrasena(token, "Nueva#2026b".toCharArray(), "Nueva#2026b".toCharArray());
+
+        // Luego EMP-003 simulado cambia la clave con su hash sin sal.
+        almacen.buscarUsuario("esimulado4").orElseThrow().setHashCredencial(Seguridad.hash("Otra#2026c"));
+
+        assertEquals("esimulado4", servicios.iniciarSesion().iniciarSesion("esimulado4", "Otra#2026c".toCharArray()).getNombreUsuario());
+    }
+
+    @Test
+    void cuAcc003_elEnlaceVaAlCorreoQueCambioUnaPantallaSimulada() throws Exception {
+        registrar(cliente("prios5", "paula.rios5@correo.co", "1077100005"));
+        // Como CLI-002 simulado: el correo nuevo solo queda en la GUI.
+        almacen.buscarUsuario("prios5").orElseThrow().getPersona().setCorreo("paula.nueva5@correo.co");
+
+        PuertoRecuperarContrasena recuperar = servicios.recuperarContrasena();
+        String token = recuperar.solicitarRecuperacion("paula.nueva5@correo.co");
+
+        assertEquals("paula.nueva5@correo.co", recuperar.correoDeToken(token));
+    }
+
+    @Test
+    void cuAcc002_elBloqueoDeUnaCuentaDePostgreSQLSeVeEnLasPantallasSimuladas() throws Exception {
+        registrar(cliente("prios6", "paula.rios6@correo.co", "1077100006"));
+        for (int i = 0; i < 5; i++) {
+            assertThrows(ExcepcionNegocio.class, () -> servicios.iniciarSesion().iniciarSesion("prios6", "mala".toCharArray()));
+        }
+
+        assertEquals(edu.udistrital.ChibchaWeb.controlador.simulado.modelo.EstadoCuenta.BLOQUEADA,
+                almacen.buscarUsuario("prios6").orElseThrow().getEstadoCuenta());
     }
 
     @Test

@@ -22,9 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *   simulada la creó o le cambió la clave, y se usa la cuenta de la GUI;</li>
  *   <li>en otro caso se usa la cuenta de PostgreSQL.</li>
  * </ul>
- * Se retira cuando migren los CU que escriben cuentas (CLI, EMP, DIST, ACC-003).
+ * Se retira cuando migren los CU que escriben cuentas (CLI, EMP, DIST). ACC-003 ya escribe la clave y sus enlaces
+ * en PostgreSQL.
  *
- * @trace CU-ACC-002 CU-ACC-004
+ * @trace CU-ACC-002 CU-ACC-003 CU-ACC-004
  */
 public final class UsuariosEnTransicion implements IRepositorioUsuarios {
     private final IRepositorioUsuarios postgres;
@@ -64,13 +65,29 @@ public final class UsuariosEnTransicion implements IRepositorioUsuarios {
         return gui.buscarPorNombreUsuario(nombreUsuario);
     }
 
-    /** Intentos, estado y último acceso: en PostgreSQL si la cuenta vino de ahí, y siempre en la copia de la GUI. */
+    /** Por correo en los dos almacenes; la cuenta se resuelve con las mismas reglas que por nombre de usuario. */
+    @Override
+    public Optional<Usuario> buscarPorCorreo(String correo) {
+        return postgres.buscarPorCorreo(correo).or(() -> gui.buscarPorCorreo(correo))
+                .flatMap(c -> buscarPorNombreUsuario(c.nombreUsuario()));
+    }
+
+    /**
+     * Cuenta de PostgreSQL: se guarda ahí (intentos, estado, acceso, credencial y tokens) y en la copia de la GUI solo
+     * intentos, estado y acceso, para que las pantallas aún simuladas (consultas, detalle de persona) los vean al día
+     * sin recibir un hash con sal que no saben comprobar. Cuenta de la GUI: se guarda entera en la GUI.
+     */
     @Override
     public void guardar(Usuario usuario) {
-        if (desdePostgres.contains(clave(usuario.nombreUsuario()))) {
-            postgres.guardar(usuario);
+        if (!desdePostgres.contains(clave(usuario.nombreUsuario()))) {
+            gui.guardar(usuario);
+            return;
         }
-        gui.guardar(usuario);
+        postgres.guardar(usuario);
+        gui.buscarPorNombreUsuario(usuario.nombreUsuario()).ifPresent(copia -> gui.guardar(new Usuario(
+                copia.id().orElse(null), copia.nombreUsuario(), copia.hashCredencial(), copia.sal(),
+                copia.rol().orElseThrow(), usuario.estadoCuenta(), usuario.intentosFallidos(),
+                usuario.fechaUltimoAcceso().orElse(null))));
     }
 
     private static String clave(String nombreUsuario) {

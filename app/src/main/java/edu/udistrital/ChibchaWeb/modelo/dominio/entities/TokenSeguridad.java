@@ -10,7 +10,7 @@ import java.util.Objects;
  * ACC-006. Solo guarda el hash del código; cuenta los envíos (máximo parametrizado) y, por la decisión P2 del plan de
  * ACC-006, los intentos fallidos de verificación (DS-ACC-006; atributo nuevo para la v16 del modelo).
  *
- * @trace dominio:TokenSeguridad CU-ACC-006
+ * @trace dominio:TokenSeguridad CU-ACC-006 CU-ACC-003
  */
 public class TokenSeguridad extends EntidadBase {
     private final TipoToken tipo;
@@ -25,6 +25,19 @@ public class TokenSeguridad extends EntidadBase {
         super(id);
         this.tipo = Objects.requireNonNull(tipo, "tipo");
         asignarCodigo(codigoHash, fechaEmision, vigenciaMinutos);
+    }
+
+    /** Reconstitución desde la base de datos (ACC-003: el enlace de recuperación se guarda, decisión R2 = a). */
+    public TokenSeguridad(Long id, TipoToken tipo, String codigoHash, LocalDateTime fechaEmision,
+                          LocalDateTime fechaExpiracion, boolean usado, int enviosRealizados, int intentosFallidos) {
+        super(id);
+        this.tipo = Objects.requireNonNull(tipo, "tipo");
+        this.codigoHash = Objects.requireNonNull(codigoHash, "codigoHash");
+        this.fechaEmision = Objects.requireNonNull(fechaEmision, "fechaEmision");
+        this.fechaExpiracion = Objects.requireNonNull(fechaExpiracion, "fechaExpiracion");
+        this.usado = usado;
+        this.enviosRealizados = enviosRealizados;
+        this.intentosFallidos = intentosFallidos;
     }
 
     /** Hash del código enviado: el código en claro no se guarda (RNF-07, como la credencial). */
@@ -93,6 +106,14 @@ public class TokenSeguridad extends EntidadBase {
 
     public LocalDateTime fechaEmision() {
         return fechaEmision;
+    }
+
+    public LocalDateTime fechaExpiracion() {
+        return fechaExpiracion;
+    }
+
+    public boolean usado() {
+        return usado;
     }
 
     public int enviosRealizados() {

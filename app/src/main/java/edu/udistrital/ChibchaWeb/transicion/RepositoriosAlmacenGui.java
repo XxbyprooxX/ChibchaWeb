@@ -15,6 +15,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.PlanHosting;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Rol;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TipoIdentificacion;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TokenSeguridad;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.AlcancePermiso;
@@ -49,6 +50,17 @@ import java.util.Optional;
  */
 public final class RepositoriosAlmacenGui {
     private final AlmacenDatos almacen;
+    /**
+     * Clave que ACC-003 dejó en una cuenta de la GUI, con su sal (la GUI no tiene campo sal; sus hashes son sin sal).
+     * La sal solo vale mientras la GUI conserve ese mismo hash: si una pantalla simulada vuelve a cambiar la clave, se
+     * usa sal vacía otra vez.
+     */
+    private final Map<String, ClaveConSal> clavesNuevas = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Tokens de las cuentas que solo están en la GUI (la GUI no los guarda): enlaces de ACC-003. */
+    private final Map<String, List<TokenSeguridad>> tokensGui = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private record ClaveConSal(String hash, String sal) {
+    }
 
     public RepositoriosAlmacenGui(AlmacenDatos almacen) {
         this.almacen = almacen;
@@ -133,16 +145,43 @@ public final class RepositoriosAlmacenGui {
             /** La GUI guarda SHA-256 de la clave sin sal: con sal vacía el hash del dominio coincide (plan ACC-002). */
             @Override
             public Optional<Usuario> buscarPorNombreUsuario(String nombre) {
-                return conectado(() -> cuentaGui(nombre).map(u -> new Usuario(u.getId(), u.getNombreUsuario(),
-                        u.getHashCredencial(), "", rol(u.getRol()), EstadoCuenta.valueOf(u.getEstadoCuenta().name()),
-                        u.getIntentosFallidos(), u.getFechaUltimoAcceso())));
+                return conectado(() -> cuentaGui(nombre).map(u -> {
+                    String clave = u.getNombreUsuario().toLowerCase();
+                    Usuario cuenta = new Usuario(u.getId(), u.getNombreUsuario(), u.getHashCredencial(),
+                            salDe(clave, u.getHashCredencial()), rol(u.getRol()),
+                            EstadoCuenta.valueOf(u.getEstadoCuenta().name()), u.getIntentosFallidos(),
+                            u.getFechaUltimoAcceso());
+                    tokensGui.getOrDefault(clave, List.of()).forEach(cuenta::restaurarToken);
+                    return cuenta;
+                }));
             }
 
-            /** Escribe en la cuenta de la GUI los intentos, el estado y el último acceso. */
+            private String salDe(String clave, String hashGui) {
+                ClaveConSal nueva = clavesNuevas.get(clave);
+                return nueva != null && nueva.hash().equals(hashGui) ? nueva.sal() : "";
+            }
+
+            /** Cuenta de la persona de la GUI con ese correo (ACC-003). */
+            @Override
+            public Optional<Usuario> buscarPorCorreo(String correo) {
+                return conectado(() -> almacen.todasLasPersonas().stream()
+                        .filter(p -> p.getCorreo() != null && p.getCorreo().equalsIgnoreCase(correo))
+                        .map(p -> p.getNombreUsuario()).findFirst())
+                        .flatMap(this::buscarPorNombreUsuario);
+            }
+
+            /** Escribe en la cuenta de la GUI los intentos, el estado, el último acceso, la clave y sus tokens. */
             @Override
             public void guardar(Usuario usuario) {
                 conectado(() -> {
                     cuentaGui(usuario.nombreUsuario()).ifPresent(u -> {
+                        String clave = usuario.nombreUsuario().toLowerCase();
+                        if (!usuario.hashCredencial().equals(u.getHashCredencial())) {
+                            // ACC-003 cambió la clave: hash y sal nuevos.
+                            u.setHashCredencial(usuario.hashCredencial());
+                            clavesNuevas.put(clave, new ClaveConSal(usuario.hashCredencial(), usuario.sal()));
+                        }
+                        tokensGui.put(clave, usuario.tokens());
                         u.setIntentosFallidos(usuario.intentosFallidos());
                         u.setEstadoCuenta(edu.udistrital.ChibchaWeb.controlador.simulado.modelo.EstadoCuenta
                                 .valueOf(usuario.estadoCuenta().name()));

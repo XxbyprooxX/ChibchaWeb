@@ -4,6 +4,8 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RestablecerCredencial;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRecuperacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarRegistroCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarCodigo;
@@ -14,6 +16,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuario
 import edu.udistrital.ChibchaWeb.modelo.persistencia.config.UnidadPersistencia;
 import edu.udistrital.ChibchaWeb.modelo.integracion.BandejaCorreoSimulada;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorCodigoAleatorio;
+import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorEnlaceAleatorio;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorSalAleatoria;
 import edu.udistrital.ChibchaWeb.modelo.integracion.PasarelaPagoSimulada;
 import edu.udistrital.ChibchaWeb.modelo.integracion.RelojDelSistema;
@@ -24,6 +27,7 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
 import edu.udistrital.ChibchaWeb.controlador.IniciarSesionControlador;
+import edu.udistrital.ChibchaWeb.controlador.RecuperarContrasenaControlador;
 import edu.udistrital.ChibchaWeb.controlador.ServiciosConCasosDeUso;
 import edu.udistrital.ChibchaWeb.controlador.ValidarDatosControlador;
 import edu.udistrital.ChibchaWeb.controlador.VerificacionCorreoControlador;
@@ -53,7 +57,7 @@ import javax.swing.SwingUtilities;
  * Composition root de ChibchaWeb: crea las implementaciones concretas y las inyecta por constructor (CLAUDE.md 5.5).
  * Arma la cadena GUI → Capa de Servicios → Modelo de dominio → Base de datos (ADR-005).
  *
- * <p>Desde ACC-004 (decisión Q1 = a) los CU migrados (ACC-002, ACC-004, ACC-005 al registrar, ACC-006) usan
+ * <p>Desde ACC-004 (decisión Q1 = a) los CU migrados (ACC-002, ACC-003, ACC-004, ACC-005 al registrar, ACC-006) usan
  * PostgreSQL. Al arrancar se cargan los datos iniciales si faltan. Los CU aún simulados siguen con la memoria de la
  * GUI ({@link RepositoriosAlmacenGui}); los perfiles nuevos se copian ahí para que esas pantallas los vean (ADR-003).
  */
@@ -130,6 +134,10 @@ public final class App {
                 personas, new RepositorioRolesJpa(fabrica), parametros,
                 new GeneradorSalAleatoria());
         ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro);
+        // ACC-003 (R2 = a): el enlace de recuperación se guarda en PostgreSQL con la cuenta.
+        SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj,
+                new GeneradorEnlaceAleatorio(), correo);
+        RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
                 new IniciarSesionControlador(iniciarSesion, new SesionSimulada()),
@@ -141,6 +149,7 @@ public final class App {
                 },
                 () -> new CrearPerfilControlador(validarRegistroCliente, crearPerfil, verificaciones,
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
-                                .orElse(null)));
+                                .orElse(null)),
+                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja));
     }
 }

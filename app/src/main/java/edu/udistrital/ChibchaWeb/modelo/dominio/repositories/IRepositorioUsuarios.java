@@ -19,4 +19,7 @@ public interface IRepositorioUsuarios {
 
     /** Guarda los cambios de la cuenta: intentos, estado y último acceso (ACC-002). */
     void guardar(Usuario usuario);
+
+    /** Cuenta cuya Persona tiene ese correo (recuperación por correo, ACC-003). */
+    Optional<Usuario> buscarPorCorreo(String correo);
 }
