@@ -226,7 +226,8 @@ public final class RepositoriosAlmacenGui {
             ParametroSistema.MAX_ENVIOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_ENVIOS),
             ParametroSistema.MAX_INTENTOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_INTENTOS),
             ParametroSistema.VIGENCIA_TOKEN_MINUTOS, String.valueOf(VIGENCIA_CODIGO_GUI_MINUTOS),
-            ParametroSistema.ROL_CLIENTE, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.CLIENTE.name());
+            ParametroSistema.ROL_CLIENTE, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.CLIENTE.name(),
+            ParametroSistema.ROL_DISTRIBUIDOR, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.DISTRIBUIDOR.name());
 
     /** Parámetros de la empresa; el máximo de intentos es el mismo de la GUI heredada. */
     public IRepositorioParametros parametros() {

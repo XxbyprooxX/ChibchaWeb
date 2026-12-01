@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.vista.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor;
@@ -28,7 +29,7 @@ public class CrearDistribuidorPanel extends VistaCrearPerfil {
     }
 
     @Override
-    protected String crear(DatosPerfil datos) throws ExcepcionBaseDatos {
+    protected String crear(DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio {
         Distribuidor d = servicio.crearDistribuidor(datos);
         return "Se registró el distribuidor " + d.getNombreCompleto() + " (" + d.getCodigoDistribuidor()
                 + ") en la categoría " + d.getCategoria().getNombre() + ".";

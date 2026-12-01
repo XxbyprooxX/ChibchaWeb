@@ -1,5 +1,6 @@
 package edu.udistrital.ChibchaWeb.vista.vistas.distribuidores;
 
+import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.puertos.*;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.DatosPerfil;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor;
@@ -56,7 +57,7 @@ public class ModificarDistribuidorPanel extends VistaModificarPerfil<Distribuido
     }
 
     @Override
-    protected void actualizar(Distribuidor persona, DatosPerfil datos) throws ExcepcionBaseDatos {
+    protected void actualizar(Distribuidor persona, DatosPerfil datos) throws ExcepcionBaseDatos, ExcepcionNegocio {
         servicio.actualizarDistribuidor(persona, datos);
     }
 

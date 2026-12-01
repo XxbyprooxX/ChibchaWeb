@@ -2,7 +2,10 @@ package edu.udistrital.ChibchaWeb;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilDistribuidor;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilDistribuidor;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilEmpleado;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilEmpleado;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
@@ -36,7 +39,10 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.controlador.CargarInterfazControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilControlador;
+import edu.udistrital.ChibchaWeb.controlador.CrearPerfilDistribuidorControlador;
 import edu.udistrital.ChibchaWeb.controlador.CrearPerfilEmpleadoControlador;
+import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilDistribuidorControlador;
+import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilDistribuidorControlador;
 import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilEmpleadoControlador;
 import edu.udistrital.ChibchaWeb.controlador.ModificarPerfilEmpleadoControlador;
 import edu.udistrital.ChibchaWeb.controlador.EliminarPerfilClienteControlador;
@@ -54,6 +60,7 @@ import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoBandejaCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.ServiciosPresentacion;
 import edu.udistrital.ChibchaWeb.controlador.simulado.ServiciosSimulados;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Cliente;
+import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Distribuidor;
 import edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Empleado;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.AlmacenDatos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.NotificadorCorreo;
@@ -186,6 +193,12 @@ public final class App {
         ModificarPerfilEmpleado modificarEmpleado = new ModificarPerfilEmpleado(usuariosJpa, personasJpa, catalogos,
                 validarRegistro, new GeneradorSalAleatoria());
         EliminarPerfilEmpleado eliminarEmpleado = new EliminarPerfilEmpleado(usuariosJpa, personasJpa);
+        // DIST-002/003/004 (T1–T4): como EMP; el rol de la cuenta nueva sale del parámetro ROL_DISTRIBUIDOR.
+        CrearPerfilDistribuidor crearDistribuidor = new CrearPerfilDistribuidor(validarRegistro, catalogos, personas,
+                new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria());
+        ModificarPerfilDistribuidor modificarDistribuidor = new ModificarPerfilDistribuidor(usuariosJpa, personasJpa,
+                catalogos, validarRegistro, new GeneradorSalAleatoria());
+        EliminarPerfilDistribuidor eliminarDistribuidor = new EliminarPerfilDistribuidor(usuariosJpa, personasJpa);
         // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
         ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
                 validarRegistro, new GeneradorSalAleatoria());
@@ -212,6 +225,11 @@ public final class App {
                         new CrearPerfilEmpleadoControlador(crearEmpleado, nombre -> almacen.buscarUsuario(nombre)
                                 .map(u -> u.getPersona() instanceof Empleado e ? e : null)),
                         new ModificarPerfilEmpleadoControlador(modificarEmpleado, new ServicioPerfiles()),
-                        new EliminarPerfilEmpleadoControlador(eliminarEmpleado, new ServicioPerfiles(), almacen)));
+                        new EliminarPerfilEmpleadoControlador(eliminarEmpleado, new ServicioPerfiles(), almacen)),
+                new ServiciosConCasosDeUso.ControladoresDistribuidores(
+                        new CrearPerfilDistribuidorControlador(crearDistribuidor, nombre -> almacen.buscarUsuario(nombre)
+                                .map(u -> u.getPersona() instanceof Distribuidor d ? d : null)),
+                        new ModificarPerfilDistribuidorControlador(modificarDistribuidor, new ServicioPerfiles()),
+                        new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)));
     }
 }

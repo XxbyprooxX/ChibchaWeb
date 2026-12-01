@@ -72,6 +72,10 @@ final class EscritorPersonaJpa {
             empleadoJpa.nivelSoporte = empleado.nivelSoporte()
                     .map(n -> porCodigo(NivelSoporteJpa.class, n.codigo())).orElse(null);
         }
+        if (persona instanceof Distribuidor distribuidor && fila instanceof DistribuidorJpa distribuidorJpa) {
+            // DIST-003 (T1 = a): el código; la categoría no se toca (DIST-007, fuera de alcance).
+            distribuidorJpa.codigoDistribuidor = distribuidor.codigoDistribuidor();
+        }
         if (persona instanceof Pagador pagador) {
             actualizarTarjetas(fila, pagador);
         }

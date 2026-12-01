@@ -1,4 +1,4 @@
-# Matriz de trazabilidad
+﻿# Matriz de trazabilidad
 
 Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** que cambia la implementación.
 
@@ -28,10 +28,10 @@ Formato de la sección 6.4 de `CLAUDE.md`. Se actualiza **en el mismo commit** q
 | CU-CONS-002 | Consultar Cliente | Administrador, Distribuidor, Empleado, Usuario | AsignacionPermiso, PermisoSimple | - | - | - | DA-CONS-002 | 0/0/0 | pendiente |
 | CU-CONS-003 | Consultar Distribuidor | Administrador, Distribuidor, Empleado, Usuario | - | - | - | - | DA-CONS-003 | 0/0/0 | pendiente |
 | CU-CONS-004 | Consultar Empleado | Administrador, Distribuidor, Empleado, Usuario | - | - | - | - | DA-CONS-004 | 0/0/0 | pendiente |
-| CU-DIST-001 | Gestionar Distribuidores y Comisiones | Administrador, Personal RR.HH. | Distribuidor, GrupoPermisos | - | - | - | DA-DIST-001 | 0/0/0 | pendiente |
-| CU-DIST-002 | Crear Perfil Distribuidor | Administrador, Personal RR.HH. | Persona, TipoIdentificacion, Usuario | - | - | - | DA-DIST-002 | 0/0/0 | pendiente |
-| CU-DIST-003 | Modificar Perfil Distribuidor | Administrador, Personal RR.HH. | - | - | - | - | DA-DIST-003 | 0/0/0 | pendiente |
-| CU-DIST-004 | Eliminar Perfil Distribuidor | Administrador, Personal RR.HH. | - | - | - | - | DA-DIST-004 | 0/0/0 | pendiente |
+| CU-DIST-001 | Gestionar Distribuidores y Comisiones | Administrador, Personal RR.HH. | Distribuidor, GrupoPermisos, ModuloSistema | - (menú del módulo) | GestionDistribuidoresPanel | - (sin DS) | DA-DIST-001 | 1/0/0 (vía DIST-002/003/004) | hecho (matriz en `docs/trazabilidad/CU-DIST-001.md`; T5: Generar Cheque simulado, DIST-005 fuera de alcance) |
+| CU-DIST-002 | Crear Perfil Distribuidor | Administrador, Personal RR.HH. | Distribuidor, CategoriaDistribuidor, Persona, TipoIdentificacion, Usuario, Rol, ParametroSistema | CrearPerfilDistribuidor (incluye ValidarDatos) | CrearPerfilDistribuidorControlador, RepositorioPersonasJpa, RepositorioRolesJpa, PersonasConEspejoGui | - (sin DS) | DA-DIST-002 | 2/0/5 | hecho (matriz en `docs/trazabilidad/CU-DIST-002.md`; Z1–Z2) |
+| CU-DIST-003 | Modificar Perfil Distribuidor | Administrador, Personal RR.HH. | Distribuidor, Usuario | ModificarPerfilDistribuidor (incluye ValidarDatos) | ModificarPerfilDistribuidorControlador, RepositorioPersonasJpa | - (sin DS) | DA-DIST-003 | 2/1/3 | hecho (matriz en `docs/trazabilidad/CU-DIST-003.md`; AA1–AA2) |
+| CU-DIST-004 | Eliminar Perfil Distribuidor | Administrador, Personal RR.HH. | Distribuidor, Usuario | EliminarPerfilDistribuidor | EliminarPerfilDistribuidorControlador, RepositorioPersonasJpa | - (sin DS) | DA-DIST-004 | 2/0/2 | hecho (matriz en `docs/trazabilidad/CU-DIST-004.md`; AB1) |
 | CU-DIST-005 | Generar Cheque a Distribuidor | Administrador, Personal RR.HH. | ChequeComision | - | - | - | DA-DIST-005 | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-DIST-006 | Calcular Comision de Distribuidor | Administrador, Personal RR.HH. | CategoriaDistribuidor, IteradorVentasPorEstado, Venta | - | - | - | DA-DIST-006 | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |
 | CU-DIST-007 | Clasificar Distribuidor | Administrador, Personal RR.HH. | CategoriaDistribuidor, Distribuidor, IteradorVentasPorEstado, Venta | - | - | - | DA-DIST-007 | 0/0/0 | fuera de alcance (contrato, cláusula segunda) |

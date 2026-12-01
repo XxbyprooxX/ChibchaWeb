@@ -11,5 +11,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
  * @trace CU-DIST-002
  */
 public interface PuertoCrearPerfilDistribuidor {
-    Distribuidor crearDistribuidor(DatosPerfil d) throws ExcepcionBaseDatos;
+    /** @throws ExcepcionNegocio si la Capa de Servicios rechaza los datos (ACC-005 contra la base) */
+    Distribuidor crearDistribuidor(DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio;
 }
