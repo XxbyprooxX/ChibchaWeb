@@ -30,9 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * El modelo estructural de la v16 (exportado de {@code docs/modelo/fuente/*_v16.qea} a
  * {@code docs/modelo-v16/modelo/estructural.tsv} con {@code scripts/ea_export.py}) y el código del dominio son iguales:
- * clases, generalizaciones, atributos con su tipo, asociaciones con su multiplicidad, operaciones con sus parámetros y
- * literales, en los dos sentidos. Lo marcado {@code implementado = no} en el modelo (CU fuera del contrato, cláusula
- * segunda) no se exige.
+ * todo lo del código (clases, generalizaciones, atributos con su tipo, asociaciones con su multiplicidad, operaciones
+ * con sus parámetros y literales) está en el modelo y coincide. En el otro sentido, un elemento del modelo sin código
+ * (CU fuera del contrato o no desarrollado) solo se acepta si la v16 lo conserva tal como estaba en la v15, es decir,
+ * si está en la sección «Se conserva de la v15 sin código» de {@code docs/modelo-v16/CAMBIOS-v16.md}.
  *
  * <p>Si esta prueba falla, el código se apartó del modelo: o se corrige el código o se regenera la v16 con
  * {@code scripts/generar_qea_v16.py} y se registra la diferencia en {@code docs/modelo/discrepancias.md}.
@@ -53,6 +54,7 @@ class ModeloEstructuralTest {
             List.of("Date", "DateTime"));
 
     private static final List<String[]> filas = new ArrayList<>();
+    private static final Set<String> conservados = new TreeSet<>();
     private static final Map<String, Class<?>> codigo = new LinkedHashMap<>();
 
     @BeforeAll
@@ -62,6 +64,16 @@ class ModeloEstructuralTest {
                 filas.add(linea.split("\t", -1));
             }
         }
+        boolean seccion = false;
+        for (String linea : Files.readAllLines(estructural().resolveSibling("../CAMBIOS-v16.md").normalize(),
+                StandardCharsets.UTF_8)) {
+            if (linea.startsWith("## ")) {
+                seccion = linea.equals("## Se conserva de la v15 sin código");
+            } else if (seccion && linea.startsWith("- ")) {
+                conservados.add(linea.substring(2).replaceAll(" \\(.*\\)\\.$", ".").replaceAll("\\.$", ""));
+            }
+        }
+        assertTrue(!conservados.isEmpty(), "Falta la sección «Se conserva de la v15 sin código» en CAMBIOS-v16.md");
         Path clases = Path.of(ModeloEstructuralTest.class.getProtectionDomain().getCodeSource().getLocation().toURI())
                 .resolveSibling("main");
         for (String paquete : PAQUETES) {
@@ -110,6 +122,19 @@ class ModeloEstructuralTest {
         return nombres;
     }
 
+    /** Miembro del modelo sin código que la v16 conserva de la v15 (o cuya clase entera se conserva). */
+    private static boolean conservado(String clase, String miembro) {
+        return conservados.contains("`" + clase + "`: " + miembro) || conservados.contains("Clase `" + clase + "`");
+    }
+
+    @Test
+    void loConservadoDeLaV15SigueSinCodigo() {
+        List<String> conCodigo = conservados.stream().filter(t -> t.startsWith("Clase `"))
+                .map(t -> t.substring(7, t.length() - 1)).filter(codigo::containsKey).toList();
+        assertTrue(conCodigo.isEmpty(), "Clases listadas como conservadas sin código que sí están en el código: "
+                + conCodigo);
+    }
+
     // ------------------------------------------------------------------------------------------------- clases
     @Test
     void cadaClaseDelModeloEstaEnElCodigoConSuTipo() {
@@ -117,7 +142,9 @@ class ModeloEstructuralTest {
         filasImplementadas("CLASE").forEach(f -> {
             Class<?> c = codigo.get(f[1]);
             if (c == null) {
-                errores.add(f[1] + ": está en el modelo y no en el código");
+                if (!conservados.contains("Clase `" + f[1] + "`")) {
+                    errores.add(f[1] + ": está en el modelo y no en el código (ni conservada de la v15)");
+                }
                 return;
             }
             boolean tipoCorrecto = switch (f[2]) {
@@ -151,7 +178,8 @@ class ModeloEstructuralTest {
         filasImplementadas("PADRE").forEach(f -> {
             modelo.add(f[1] + "->" + f[2]);
             Class<?> c = codigo.get(f[1]);
-            if (c != null && padres(c).stream().noneMatch(f[2]::equals)) {
+            if (c != null && padres(c).stream().noneMatch(f[2]::equals)
+                    && !conservados.contains("Generalización `" + f[1] + "` → `" + f[2] + "`")) {
                 errores.add(f[1] + " no hereda de " + f[2] + " (código: " + padres(c) + ")");
             }
         });
@@ -178,7 +206,9 @@ class ModeloEstructuralTest {
             Class<?> c = codigo.get(f[1]);
             Optional<Field> campo = c == null ? Optional.empty() : campo(c, f[2]);
             if (campo.isEmpty()) {
-                errores.add(f[1] + "." + f[2] + ": atributo del modelo que no está en el código");
+                if (!conservado(f[1], "atributo `" + f[2] + "`")) {
+                    errores.add(f[1] + "." + f[2] + ": atributo del modelo que no está en el código");
+                }
                 return;
             }
             String tipo = tipoModelo(campo.get().getGenericType());
@@ -200,7 +230,12 @@ class ModeloEstructuralTest {
             Class<?> c = codigo.get(f[1]);
             Optional<Field> campo = c == null ? Optional.empty() : campo(c, f[2]);
             if (campo.isEmpty()) {
-                errores.add(f[1] + "." + f[2] + " → " + f[3] + ": asociación del modelo que no está en el código");
+                boolean conservada = conservados.contains("Asociación `" + f[1] + "." + f[2] + "` → `" + f[3] + "` ["
+                        + f[4] + "]") || conservado(f[1], "atributo `" + f[2] + "`")
+                        || conservados.contains("Clase `" + f[3] + "`");
+                if (!conservada) {
+                    errores.add(f[1] + "." + f[2] + " → " + f[3] + ": asociación del modelo que no está en el código");
+                }
                 return;
             }
             String destino = tipoModelo(campo.get().getGenericType());
@@ -270,7 +305,7 @@ class ModeloEstructuralTest {
             List<String> params = f[4].isEmpty() ? List.of() : List.of(f[4].split(","));
             boolean existe = c != null && Arrays.stream(c.getDeclaredMethods())
                     .anyMatch(m -> m.getName().equals(f[2]) && nombresParametros(m).equals(params));
-            if (!existe) {
+            if (!existe && !conservado(f[1], "operación `" + f[2] + "(" + String.join(", ", params) + ")`")) {
                 errores.add(f[1] + "." + f[2] + "(" + f[4] + "): operación del modelo que no está en el código");
             }
         });
@@ -322,7 +357,9 @@ class ModeloEstructuralTest {
         filasImplementadas("LITERAL").forEach(f -> {
             modelo.add(f[1] + "." + f[2]);
             Class<?> c = codigo.get(f[1]);
-            if (c == null || !c.isEnum() || Arrays.stream(c.getEnumConstants()).noneMatch(e -> ((Enum<?>) e).name().equals(f[2]))) {
+            if ((c == null || !c.isEnum() || Arrays.stream(c.getEnumConstants())
+                    .noneMatch(e -> ((Enum<?>) e).name().equals(f[2])))
+                    && !conservado(f[1], "literal `" + f[2] + "`") && !conservados.contains("Clase `" + f[1] + "`")) {
                 errores.add(f[1] + "." + f[2] + ": literal del modelo que no está en el código");
             }
         });

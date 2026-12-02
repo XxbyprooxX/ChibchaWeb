@@ -24,10 +24,13 @@ nombre exacto de la operación y los fragmentos indicados; luego exportar y conf
 `docs/modelo/fuente/Nuevo_Modelado_and-CL_01_12_2026_v16.qea` es una copia de la v15 sincronizada con el programa
 actual. La v15 no se modifica (el script se niega a escribir sobre ella).
 
-- **Qué cambia:** modelo estructural (clases, atributos con tipo y multiplicidad, operaciones con parámetros,
-  literales, herencia y asociaciones) igual al paquete `modelo.dominio`; los elementos de los CU fuera de alcance se
-  conservan con la etiqueta `implementado=no`; los DA tienen las ramas que el código implementa y no estaban
+- **Qué cambia:** solo lo que está desarrollado en el código: clases, atributos (tipo y multiplicidad), operaciones
+  con parámetros, literales, herencia y asociaciones del paquete `modelo.dominio` se agregan o se ajustan para que
+  coincidan con el código, y los DA de los CU implementados tienen las ramas que el código implementa y no estaban
   dibujadas. Lista completa: [CAMBIOS-v16.md](CAMBIOS-v16.md).
+- **Qué se conserva sin tocar:** nada de la v15 se borra. Lo que no está en el contrato (DIST-005…007, DOM-003,
+  MIG-001…003) o no se desarrolló en el código queda exactamente como en la v15; se lista en la sección «Se conserva
+  de la v15 sin código» de CAMBIOS-v16.md.
 - **Qué no cambia:** los diagramas de secuencia; sus especificaciones siguen en esta carpeta.
 - **Exportación:** `modelo/` es la exportación de la v16 con `scripts/ea_export.py` (mismos IDs que `docs/modelo/`).
   `ModeloEstructuralTest` y `ConformidadDiagramasActividadesTest` la comparan con el código.
