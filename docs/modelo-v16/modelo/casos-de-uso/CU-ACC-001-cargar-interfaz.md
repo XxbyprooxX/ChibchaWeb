@@ -7,7 +7,7 @@
 - **Paquete:** Model / Casos de Uso / Acceso y Seguridad
 - **Actores:** Cliente, Usuario
 - **Diagrama de actividades:** DA-ACC-001
-- **Diagrama de secuencia:** _(no hay)_
+- **Diagrama de secuencia:** DS-ACC-001, DS-ACC-001.1, DS-ACC-001.2, DS-ACC-001.3, DS-ACC-001.4, DS-ACC-001.5
 
 ## Descripción
 

@@ -27,6 +27,7 @@
 | Lint / formato | _no configurado todavía_ (proponer Spotless o Checkstyle y pedir aprobación) |
 | Regenerar modelo desde EA | `python scripts/ea_export.py docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea` |
 | Generar el `.qea` v16 desde el código | ver `docs/modelo-v16/README.md` (`scripts/VolcarCodigo.java` + `scripts/generar_qea_v16.py`; nunca sobre la v15) |
+| Dibujar los DS en el `.qea` v16 | ver `docs/modelo-v16/README.md` (`scripts/generar_ds_v16.py`; DS-ACC-001 es la base «Iniciar aplicación») |
 | Base de datos (Docker) | `docker start chibchaweb-db` |
 | Actualizar grafo | `graphify update .` |
 
@@ -123,7 +124,7 @@ Estructura MVC (ADR-007): **vista** (Swing) → **controlador** → **modelo** (
 ### 4.1.2 Trazabilidad DS = código (ADR-006, regla del equipo)
 
 - **Regla permanente:** trazabilidad en todo momento, con matriz por CU en `docs/trazabilidad/CU-XXX.md`:
-  - CU con DS (solo ACC-002, ACC-004, ACC-005 y ACC-006, por decisión del profesor): **CU → DA → DS → código → test**.
+  - CU con DS (ACC-002, ACC-004, ACC-005 y ACC-006 por decisión del profesor, y ACC-001 como diagrama base «Iniciar aplicación» por decisión del usuario, 2026-12-02): **CU → DA → DS → código → test**.
   - Resto: **CU → DA → modelo de dominio → código → test** (sin DS ni especificación v16); el código cumple el CU y el DA y usa las clases, atributos y operaciones del dominio con sus nombres.
 - El diagrama de secuencia representa el código **literalmente**: cada lifeline es una clase real y cada mensaje una llamada real, con el mismo nombre, el mismo orden y los mismos fragmentos `alt`/`opt`/`loop`/`ref`.
 - Cada diferencia DS ↔ código se registra con su salida (a) ajustar el código o (b) actualizar el DS en la v16; decide el equipo. Un CU no está "hecho" con diferencias abiertas.

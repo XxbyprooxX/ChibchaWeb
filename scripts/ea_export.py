@@ -28,7 +28,8 @@ ENCABEZADO = (
     "NO EDITAR A MANO: se regenera desde el modelo. -->\n\n"
 )
 PAQUETE_DOMINIO = "Modelo de Dominio"  # paquete raiz del modelo de dominio
-PATRON_CODIGO = re.compile(r"^\s*([A-Z]{2,6}-\d{2,4})\b\s*(.*)$")
+# El sufijo .n identifica los diagramas de detalle (ref) de un DS, p. ej. «ACC-001.3 Ejemplificar ...».
+PATRON_CODIGO = re.compile(r"^\s*([A-Z]{2,6}-\d{2,4}(?:\.\d+)?)\b\s*(.*)$")
 TIPOS_CLASIFICADOR = ("Class", "Interface", "Enumeration", "DataType")
 NTYPE_FRAGMENTO = {
     0: "alt", 1: "opt", 2: "break", 3: "par", 4: "loop", 5: "critical",
@@ -217,7 +218,7 @@ class Exportador:
             did = self.ids.asignar(d["ea_guid"], prefijo, None, codigo, limpiar(d["Name"]),
                                    "secuencia" if tipo == "Sequence" else "actividades")
             info = {"id": did, "codigo": codigo, "titulo": titulo or limpiar(d["Name"]), "diag": d,
-                    "cu": por_codigo.get(codigo)}
+                    "cu": por_codigo.get((codigo or "").split(".")[0])}
             (self.ds if tipo == "Sequence" else self.da)[d["Diagram_ID"]] = info
             if info["cu"]:
                 info["cu"]["ds" if tipo == "Sequence" else "da"].append(info)
@@ -491,6 +492,13 @@ class Exportador:
                     partes.append((limpiar(m.group(1)), int(m.group(2))))
         return partes
 
+    def etiqueta_lifeline(self, oid):
+        """«nombre : Clase» cuando la línea de vida tiene clasificador (anónima: «: Clase»)."""
+        o = self.m.objetos.get(oid)
+        if o is None or not o["Classifier"] or o["Object_Type"] == "Actor":
+            return self.m.nombre(oid)
+        return f"{limpiar(o['Name'])} : {self.m.nombre(o['Classifier'])}".strip()
+
     def exportar_secuencias(self):
         for did, info in sorted(self.ds.items(), key=lambda kv: kv[1]["id"]):
             d = info["diag"]
@@ -550,7 +558,8 @@ class Exportador:
                 if c["SubType"] in ("New", "Delete"):
                     tipo += f" · {c['SubType'].lower()}"
                 y = c["PtStartY"] or 0
-                l.append(f"| {c['SeqNo']} | {celda(self.m.nombre(c['Start_Object_ID']))} | {celda(self.m.nombre(c['End_Object_ID']))} | "
+                l.append(f"| {c['SeqNo']} | {celda(self.etiqueta_lifeline(c['Start_Object_ID']))} | "
+                         f"{celda(self.etiqueta_lifeline(c['End_Object_ID']))} | "
                          f"{celda(texto)} | {celda(tipo)} | {celda(' › '.join(fragmentos_de(y)))} |")
             info["ruta"] = f"secuencia/{info['id']}-{slug(info['titulo'])}.md"
             escribir(self.salida / info["ruta"], "\n".join(l), self.escritos)

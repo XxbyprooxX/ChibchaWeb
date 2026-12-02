@@ -516,6 +516,36 @@
       "tipo": "requisito",
       "nombre": "RF-31 Cargar la interfaz principal según el perfil del usuario"
     },
+    "{BF18D5EB-0725-4C30-9AB0-BDCAB4A0898B}": {
+      "id": "DS-ACC-001",
+      "tipo": "secuencia",
+      "nombre": "ACC-001 Cargar Interfaz"
+    },
+    "{B64C207D-8F1C-4BA6-BA0F-266750251091}": {
+      "id": "DS-ACC-001.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.1 Ejemplificar PanelAcceso"
+    },
+    "{3509FD1E-5C2E-459D-8A47-14CA10DBD24F}": {
+      "id": "DS-ACC-001.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.2 Ejemplificar InicioAccesoPanel"
+    },
+    "{C181F892-EFCB-4412-AE27-7A0F2BDD05DB}": {
+      "id": "DS-ACC-001.3",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.3 Ejemplificar IniciarSesionPanel"
+    },
+    "{6497746D-81D7-40C3-8780-5DB86488B32D}": {
+      "id": "DS-ACC-001.4",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.4 Ejemplificar CrearPerfilPanel"
+    },
+    "{7FA21536-9533-4220-AEF0-0566DDE4C31A}": {
+      "id": "DS-ACC-001.5",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.5 Ejemplificar RecuperarContrasenaPanel"
+    },
     "{D6FD143A-165C-41ED-9C79-4E6E575A80D8}": {
       "id": "DS-ACC-002",
       "tipo": "secuencia",

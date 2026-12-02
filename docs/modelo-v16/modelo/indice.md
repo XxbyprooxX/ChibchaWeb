@@ -10,7 +10,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 | Casos de uso | 38 |
 | Actores | 7 |
 | Clasificadores del dominio | 57 |
-| Diagramas de secuencia | 4 |
+| Diagramas de secuencia | 10 |
 | Diagramas de actividades | 35 |
 | Requisitos | 30 |
 
@@ -28,7 +28,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 
 | ID | Nombre | Paquete | Actores | DA | DS | Requisitos |
 |---|---|---|---|---|---|---|
-| [CU-ACC-001](casos-de-uso/CU-ACC-001-cargar-interfaz.md) | Cargar Interfaz | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) |  | RF-31 |
+| [CU-ACC-001](casos-de-uso/CU-ACC-001-cargar-interfaz.md) | Cargar Interfaz | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) | [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) [DS-ACC-001.1](secuencia/DS-ACC-001.1-ejemplificar-panelacceso.md) [DS-ACC-001.2](secuencia/DS-ACC-001.2-ejemplificar-inicioaccesopanel.md) [DS-ACC-001.3](secuencia/DS-ACC-001.3-ejemplificar-iniciarsesionpanel.md) [DS-ACC-001.4](secuencia/DS-ACC-001.4-ejemplificar-crearperfilpanel.md) [DS-ACC-001.5](secuencia/DS-ACC-001.5-ejemplificar-recuperarcontrasenapanel.md) | RF-31 |
 | [CU-ACC-002](casos-de-uso/CU-ACC-002-iniciar-sesion.md) | Iniciar Sesion | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-002](actividades/DA-ACC-002-iniciar-sesion.md) | [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) | RF-29, RF-31 |
 | [CU-ACC-003](casos-de-uso/CU-ACC-003-recuperar-contrasena.md) | Recuperar Contraseña | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-003](actividades/DA-ACC-003-recuperar-contrasena.md) |  | RF-31 |
 | [CU-ACC-004](casos-de-uso/CU-ACC-004-crear-perfil.md) | Crear Perfil | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-004](actividades/DA-ACC-004-crear-perfil.md) | [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) | RF-01 |
@@ -69,6 +69,12 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 
 ## Diagramas de secuencia
 
+- [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) Cargar Interfaz — 24 lifelines, 86 mensajes
+- [DS-ACC-001.1](secuencia/DS-ACC-001.1-ejemplificar-panelacceso.md) Ejemplificar PanelAcceso — 6 lifelines, 10 mensajes
+- [DS-ACC-001.2](secuencia/DS-ACC-001.2-ejemplificar-inicioaccesopanel.md) Ejemplificar InicioAccesoPanel — 6 lifelines, 12 mensajes
+- [DS-ACC-001.3](secuencia/DS-ACC-001.3-ejemplificar-iniciarsesionpanel.md) Ejemplificar IniciarSesionPanel — 16 lifelines, 42 mensajes
+- [DS-ACC-001.4](secuencia/DS-ACC-001.4-ejemplificar-crearperfilpanel.md) Ejemplificar CrearPerfilPanel — 47 lifelines, 185 mensajes
+- [DS-ACC-001.5](secuencia/DS-ACC-001.5-ejemplificar-recuperarcontrasenapanel.md) Ejemplificar RecuperarContrasenaPanel — 28 lifelines, 74 mensajes
 - [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) Iniciar Sesion — 21 lifelines, 106 mensajes
 - [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) Crear Perfil — 18 lifelines, 65 mensajes
 - [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) Validar Datos — 16 lifelines, 91 mensajes
