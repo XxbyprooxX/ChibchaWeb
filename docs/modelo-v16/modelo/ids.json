@@ -516,25 +516,110 @@
       "tipo": "requisito",
       "nombre": "RF-31 Cargar la interfaz principal según el perfil del usuario"
     },
+    "{BF18D5EB-0725-4C30-9AB0-BDCAB4A0898B}": {
+      "id": "DS-ACC-001",
+      "tipo": "secuencia",
+      "nombre": "ACC-001 Cargar Interfaz"
+    },
+    "{B64C207D-8F1C-4BA6-BA0F-266750251091}": {
+      "id": "DS-ACC-001.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.1 Ejemplificar PanelAcceso"
+    },
+    "{3509FD1E-5C2E-459D-8A47-14CA10DBD24F}": {
+      "id": "DS-ACC-001.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.2 Ejemplificar InicioAccesoPanel"
+    },
+    "{C181F892-EFCB-4412-AE27-7A0F2BDD05DB}": {
+      "id": "DS-ACC-001.3",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.3 Ejemplificar IniciarSesionPanel"
+    },
+    "{6497746D-81D7-40C3-8780-5DB86488B32D}": {
+      "id": "DS-ACC-001.4",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.4 Ejemplificar CrearPerfilPanel"
+    },
+    "{7FA21536-9533-4220-AEF0-0566DDE4C31A}": {
+      "id": "DS-ACC-001.5",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.5 Ejemplificar RecuperarContrasenaPanel"
+    },
+    "{857FCCD2-2754-4B46-AABD-5075BE75ECC5}": {
+      "id": "DS-ACC-001.6",
+      "tipo": "secuencia",
+      "nombre": "ACC-001.6 Componer servicios"
+    },
     "{D6FD143A-165C-41ED-9C79-4E6E575A80D8}": {
       "id": "DS-ACC-002",
       "tipo": "secuencia",
       "nombre": "ACC-002 Iniciar Sesion"
+    },
+    "{AAE2F84C-81AC-49C7-B5CE-E0FE9D83890B}": {
+      "id": "DS-ACC-002.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-002.1 Ejemplificar PanelAplicacion"
+    },
+    "{5661DDB6-4C56-46FA-ADBF-A39303286D44}": {
+      "id": "DS-ACC-002.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-002.2 Registrar vistas"
+    },
+    "{230C5E75-706A-48EF-A07B-CF62DCF7986C}": {
+      "id": "DS-ACC-002.3",
+      "tipo": "secuencia",
+      "nombre": "ACC-002.3 Ejemplificar BarraLateral"
+    },
+    "{ED2C0D52-50C3-498D-9F9A-524C9AB955A0}": {
+      "id": "DS-ACC-002.4",
+      "tipo": "secuencia",
+      "nombre": "ACC-002.4 Ejemplificar PanelInicio"
     },
     "{9A8A9E73-19AD-4B00-A75C-05883A9AAD63}": {
       "id": "DS-ACC-004",
       "tipo": "secuencia",
       "nombre": "ACC-004 Crear Perfil"
     },
+    "{30EADC52-87C4-408B-B730-D6729F7E5D04}": {
+      "id": "DS-ACC-004.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-004.1 Obtener datos del formulario"
+    },
+    "{BD3FD42A-2A1F-4FC4-BEC1-B891096B30D3}": {
+      "id": "DS-ACC-004.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-004.2 Armar la solicitud de validacion"
+    },
     "{52A31514-8E73-49B3-B7BA-709A22B9DFD5}": {
       "id": "DS-ACC-005",
       "tipo": "secuencia",
       "nombre": "ACC-005 Validar Datos"
     },
+    "{72FBC7B6-EFFA-4B04-BEEF-A7BC62D1E0BB}": {
+      "id": "DS-ACC-005.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-005.1 Ensamblar persona"
+    },
+    "{7F4D46B9-634F-4023-89C2-9C05D33C5E75}": {
+      "id": "DS-ACC-005.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-005.2 Verificar tarjeta"
+    },
     "{8E056A3C-EF2F-4952-B7D6-A80249556D03}": {
       "id": "DS-ACC-006",
       "tipo": "secuencia",
       "nombre": "ACC-006 Realizar Autenticacion en Dos Pasos"
+    },
+    "{C7937C61-81DA-4093-B3F7-E0DB81AA1CDE}": {
+      "id": "DS-ACC-006.1",
+      "tipo": "secuencia",
+      "nombre": "ACC-006.1 Ejemplificar VerificacionCorreoDialog"
+    },
+    "{960F36F8-1F58-445C-9ACA-3FFEAA1A3231}": {
+      "id": "DS-ACC-006.2",
+      "tipo": "secuencia",
+      "nombre": "ACC-006.2 Enviar codigo"
     }
   }
 }

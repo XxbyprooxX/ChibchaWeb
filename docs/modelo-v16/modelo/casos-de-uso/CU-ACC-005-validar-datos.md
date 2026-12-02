@@ -7,7 +7,7 @@
 - **Paquete:** Model / Casos de Uso / Acceso y Seguridad
 - **Actores:** _(ninguno directo)_ · por relación: Administrador (vía CU-EMP-001), Cliente (vía CU-ACC-001), Personal RR.HH. (vía CU-EMP-001), Usuario (vía CU-ACC-001)
 - **Diagrama de actividades:** DA-ACC-005
-- **Diagrama de secuencia:** DS-ACC-005
+- **Diagrama de secuencia:** DS-ACC-005, DS-ACC-005.1, DS-ACC-005.2
 
 ## Descripción
 
