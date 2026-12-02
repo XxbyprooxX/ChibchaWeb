@@ -2,7 +2,7 @@
 
 - **Estado:** implementado.
 - **Cadena:** CU → DA → DS → código → test (ADR-006).
-- **DS de referencia:** el código coincide con la especificación v16 [`DS-ACC-004-Crear-Perfil.md`](../modelo-v16/DS-ACC-004-Crear-Perfil.md). Falta que el equipo la dibuje en EA.
+- **DS de referencia:** el código coincide con la especificación v16 [`DS-ACC-004-Crear-Perfil.md`](../modelo-v16/DS-ACC-004-Crear-Perfil.md). Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-004`](../modelo-v16/modelo/secuencia/DS-ACC-004-crear-perfil.md); detalle con `ref`), pendiente de la revisión del usuario en EA.
 - **Decisiones del usuario (2026-11-30):** Q1 = a (PostgreSQL) y Q2 = a (3 rechazos) ([plan](../planes/plan-cu-acc-004.md)).
 
 ## Matriz

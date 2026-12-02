@@ -33,8 +33,8 @@ actual. La v15 no se modifica (el script se niega a escribir sobre ella).
   MIG-001…003) o no se desarrolló en el código queda exactamente como en la v15; se lista en la sección «Se conserva
   de la v15 sin código» de CAMBIOS-v16.md.
 - **Diagramas de secuencia:** desde el 2026-12-02 se dibujan en el .qea con `scripts/generar_ds_v16.py` (ver abajo).
-  Los que aún no se rehacen (ACC-002, ACC-004, ACC-005, ACC-006) siguen como en la v15 y su especificación está en
-  esta carpeta.
+  ACC-002, ACC-004, ACC-005 y ACC-006 se rehicieron desde el código y reemplazan a los de la v15 (conservan su
+  ea_guid e ID); las especificaciones `DS-ACC-00x-*.md` de esta carpeta quedan como antecedente.
 - **Exportación:** `modelo/` es la exportación de la v16 con `scripts/ea_export.py` (mismos IDs que `docs/modelo/`).
   `ModeloEstructuralTest` y `ConformidadDiagramasActividadesTest` la comparan con el código.
 
@@ -55,6 +55,20 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   de acceso y sus widgets hasta `ventana.setVisible(true)`. Para que se pueda leer, cada pantalla tiene su diagrama de
   detalle enlazado con `ref` (ACC-001.1 PanelAcceso, .2 InicioAccesoPanel, .3 IniciarSesionPanel, .4 CrearPerfilPanel,
   .5 RecuperarContrasenaPanel). Todas sus líneas de vida viven en el paquete `ACC-001 Cargar Interfaz`.
+- **Diagramas y detalle (`ref`):** cada DS vive en su subpaquete de `Diagramas de Secuencia`:
+  - ACC-001 Cargar Interfaz: .1 PanelAcceso, .2 InicioAccesoPanel, .3 IniciarSesionPanel, .4 CrearPerfilPanel,
+    .5 RecuperarContrasenaPanel, .6 Componer servicios (lo que `App` ejemplifica para la Capa de Servicios).
+  - ACC-002 Iniciar Sesion: .1 Ejemplificar PanelAplicacion, .2 Registrar vistas, .3 Ejemplificar BarraLateral,
+    .4 Ejemplificar PanelInicio.
+  - ACC-004 Crear Perfil: .1 Obtener datos del formulario, .2 Armar la solicitud de validacion (incluye ACC-005 y
+    ACC-006 con `ref`).
+  - ACC-005 Validar Datos: .1 Ensamblar persona, .2 Verificar tarjeta.
+  - ACC-006 Realizar Autenticacion en Dos Pasos: .1 Ejemplificar VerificacionCorreoDialog, .2 Enviar codigo.
+- **Repository:** el DS llega hasta la clase que inyecta `App` (`UsuariosEnTransicion`, `PersonasConEspejoGui`,
+  `RepositoriosCatalogoJpa`) y termina ahí con una nota; lo que devuelve un Repository no lleva «create».
+- **Paneles de módulo:** en ACC-002.2 solo se ejemplifican y registran (`nav.registrar`), sin sus widgets.
+- **Clases de la GUI con nombre del dominio** (`Usuario`, `Persona`, `Rol`, `DatosPerfil`…) se agregan con alias
+  `gui:` y una nota que las distingue de las del dominio.
 - **Reutilización:** los demás DS ponen en su diagrama el mismo elemento de EA (no lo vuelven a crear); EA lo muestra
   *from «ACC-001 Cargar Interfaz»*. El primer objeto que recibe el mensaje del actor es el widget (p. ej. `ingresar :
   Boton`), y el widget llama directo al método del panel (`ingresar()`), sin línea de vida `ActionListener`.
@@ -69,6 +83,9 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   Java (Swing)` («library», solo las operaciones que se usan). Los widgets se tipan con la clase del código
   (`Boton`, `CampoTexto`, `CampoClave`) que generaliza a la de Swing (`JButton`, `JTextField`, `JPasswordField`).
 - El script valida que cada mensaje sea una operación de la clase de su línea de vida (o de sus padres) y falla si no.
+
+Los DS se generan con `scripts/ds_acc_001.py`, `ds_acc_002.py` y `ds_acc_004.py` (ACC-004, 005 y 006). Un DS que ya
+estaba en la exportación conserva su ea_guid, así que su ID no cambia al regenerar.
 
 Regenerar desde la v16 sin diagramas nuevos (el script se niega a correr dos veces sobre el mismo archivo):
 

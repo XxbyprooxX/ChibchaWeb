@@ -2,7 +2,7 @@
 
 Estado: **implementado**. Las diferencias E1–E9 con DS-ACC-002 v15 se resolvieron con (b): el código coincide con la
 especificación v16 [`docs/modelo-v16/DS-ACC-002-Iniciar-Sesion.md`](../modelo-v16/DS-ACC-002-Iniciar-Sesion.md),
-pendiente de dibujarse en EA.
+Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-002`](../modelo-v16/modelo/secuencia/DS-ACC-002-iniciar-sesion.md); detalle con `ref`), pendiente de la revisión del usuario en EA.
 Convenciones como en `CU-ACC-005.md`.
 
 ## Matriz

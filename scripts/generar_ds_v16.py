@@ -27,6 +27,7 @@ import random
 import re
 import shutil
 import sys
+import json
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -37,12 +38,27 @@ from generar_qea_v16 import Qea, guid  # noqa: E402
 RAIZ_CODIGO = Path("app/src/main/java/edu/udistrital/ChibchaWeb")
 AUTOR = "and-CL"
 FECHA = "2026-12-02 12:00:00"
+IDS_EXPORTACION = Path(__file__).resolve().parents[1] / "docs/modelo-v16/modelo/ids.json"
+
+
+def guid_diagrama(nombre: str) -> str:
+    """Conserva el ea_guid que ya tiene un DS en la exportación de la v16, para que su ID (ids.json) no cambie."""
+    if IDS_EXPORTACION.exists():
+        ids = json.loads(IDS_EXPORTACION.read_text(encoding="utf-8"))["ids"]
+        for g, v in sorted(ids.items(), key=lambda e: not e[1]["id"].startswith("DS-ACC")):
+            if v["tipo"] == "secuencia" and v["nombre"] == nombre:
+                return g
+    return guid()
+
+
 NOTA_CLASE = "v16: agregada desde el código ({archivo}) para tipar las líneas de vida de los diagramas de secuencia."
 
 # Paquetes que ya existen en la v16.
 PAQ_ESTRUCTURAL = 163
 PAQ_CAPA_SERVICIOS = 177
 PAQ_DTO = 181
+PAQ_PERSISTENCIA = 182
+PAQ_PUERTOS = 180  # Capa de Servicios / Integracion Externa (IPasarelaPago, INotificador...)
 PAQ_SECUENCIA = 189
 ACTOR_USUARIO = 2
 
@@ -87,9 +103,122 @@ CLASES_CODIGO = [
     ("modelo/servicios/usecases/LectorParametros.java", "casos_de_uso"),
     ("modelo/servicios/dto/ResultadoCargaInterfaz.java", "dto"),
     ("modelo/servicios/dto/CodigoCargaInterfaz.java", "dto"),
+    # DS-ACC-002 Iniciar Sesion
+    ("vista/principal/PanelAplicacion.java", "vista"),
+    ("vista/navegacion/Navegador.java", "vista"),
+    ("vista/navegacion/Vista.java", "vista"),
+    ("vista/principal/BarraLateral.java", "vista"),
+    ("vista/principal/BarraSuperior.java", "vista"),
+    ("vista/principal/PanelInicio.java", "vista"),
+    ("vista/componentes/MenuOpciones.java", "vista"),
+    ("vista/vistas/comun/VistaCrearPerfil.java", "vista"),
+    ("vista/vistas/comun/VistaModificarPerfil.java", "vista"),
+    ("vista/vistas/comun/VistaEliminarPerfil.java", "vista"),
+    ("vista/vistas/comun/VistaSeleccionDetalle.java", "vista"),
+    ("vista/vistas/consultas/ConsultaPersonasPanel.java", "vista"),
+    ("controlador/puertos/PuertoSesionGui.java", "controlador"),
+    ("controlador/IniciarSesionControlador.java", "controlador"),
+    ("controlador/simulado/servicio/SesionSimulada.java", "controlador"),
+    ("controlador/simulado/servicio/AlmacenDatos.java", "controlador"),
+    ("controlador/simulado/modelo/Usuario.java", "controlador", "gui:Usuario"),
+    ("controlador/simulado/modelo/Persona.java", "controlador", "gui:Persona"),
+    ("controlador/simulado/modelo/Rol.java", "controlador", "gui:Rol"),
+    ("controlador/simulado/modelo/Modulo.java", "controlador"),
+    ("transicion/UsuariosEnTransicion.java", "transicion"),
+    ("transicion/PersonasConEspejoGui.java", "transicion"),
+    ("modelo/servicios/usecases/IniciarSesion.java", "casos_de_uso"),
+    ("modelo/servicios/dto/ResultadoInicioSesion.java", "dto"),
+    ("modelo/servicios/dto/CodigoInicioSesion.java", "dto"),
+    ("modelo/servicios/dto/DatosSesion.java", "dto"),
+    ("modelo/servicios/dto/ModuloHabilitado.java", "dto"),
+    ("modelo/servicios/ports/Reloj.java", "puertos"),
+    ("modelo/integracion/RelojDelSistema.java", "integracion"),
+    ("modelo/persistencia/RepositoriosCatalogoJpa.java", "persistencia"),
+    # DS-ACC-004, DS-ACC-005 y DS-ACC-006
+    ("vista/vistas/acceso/VerificacionCorreoDialog.java", "vista"),
+    ("controlador/simulado/modelo/DatosPerfil.java", "controlador", "gui:DatosPerfil"),
+    ("controlador/simulado/modelo/ResultadoValidacion.java", "controlador", "gui:ResultadoValidacion"),
+    ("controlador/simulado/modelo/Direccion.java", "controlador", "gui:Direccion"),
+    ("controlador/simulado/modelo/ItemCatalogo.java", "controlador", "gui:ItemCatalogo"),
+    ("controlador/simulado/modelo/TipoIdentificacion.java", "controlador", "gui:TipoIdentificacion"),
+    ("controlador/simulado/modelo/AreaEmpleado.java", "controlador", "gui:AreaEmpleado"),
+    ("controlador/simulado/modelo/NivelSoporte.java", "controlador", "gui:NivelSoporte"),
+    ("controlador/simulado/modelo/PlanHosting.java", "controlador", "gui:PlanHosting"),
+    ("controlador/simulado/modelo/PeriodoPago.java", "controlador", "gui:PeriodoPago"),
+    ("controlador/simulado/modelo/FranquiciaTarjeta.java", "controlador", "gui:FranquiciaTarjeta"),
+    ("controlador/mappers/ValidacionMapper.java", "controlador"),
+    ("controlador/puertos/PuertoVerificacionCorreo.java", "controlador"),
+    ("controlador/VerificacionCorreoControlador.java", "controlador"),
+    ("controlador/VerificacionesRecientes.java", "controlador"),
+    ("controlador/simulado/servicio/NotificadorCorreo.java", "controlador"),
+    ("controlador/puertos/PuertoBandejaCorreo.java", "controlador"),
+    ("controlador/simulado/servicio/ExcepcionRed.java", "controlador"),
+    ("modelo/servicios/usecases/ValidarDatos.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/ValidarRegistroCliente.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/RegistroEnCurso.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/CrearPerfilCliente.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/EnsambladorPersona.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/CatalogosPerfil.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/VerificarTarjeta.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/EnviarCodigoVerificacion.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/VerificarCodigo.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/VerificacionEnCurso.java", "casos_de_uso"),
+    ("modelo/servicios/dto/SolicitudValidacion.java", "dto"),
+    ("modelo/servicios/dto/ResultadoCrearPerfil.java", "dto"),
+    ("modelo/servicios/dto/CodigoCrearPerfil.java", "dto"),
+    ("modelo/servicios/dto/ResultadoVerificacionCorreo.java", "dto"),
+    ("modelo/servicios/dto/CodigoVerificacionCorreo.java", "dto"),
+    ("modelo/servicios/dto/TipoPerfil.java", "dto"),
+    ("modelo/servicios/ports/GeneradorCodigo.java", "puertos"),
+    ("modelo/servicios/ports/GeneradorSal.java", "puertos"),
+    ("modelo/servicios/ports/ErrorRed.java", "puertos"),
+    ("modelo/integracion/BandejaCorreoSimulada.java", "integracion"),
+    ("modelo/integracion/PasarelaPagoSimulada.java", "integracion"),
+    ("modelo/integracion/GeneradorCodigoAleatorio.java", "integracion"),
+    ("modelo/integracion/GeneradorSalAleatoria.java", "integracion"),
+] + [(ruta, "vista") for ruta in (
+    # Pantallas de los módulos que PanelAplicacion.registrarVistas ejemplifica (DS-ACC-002.2).
+    "vista/vistas/clientes/GestionClientePanel.java", "vista/vistas/clientes/ModificarPerfilClientePanel.java",
+    "vista/vistas/clientes/OrdenarEliminacionPanel.java", "vista/vistas/clientes/SolicitudesEliminacionPanel.java",
+    "vista/vistas/empleados/GestionEmpleadosPanel.java", "vista/vistas/empleados/CrearEmpleadoPanel.java",
+    "vista/vistas/empleados/ModificarEmpleadoPanel.java", "vista/vistas/empleados/EliminarEmpleadoPanel.java",
+    "vista/vistas/distribuidores/GestionDistribuidoresPanel.java", "vista/vistas/distribuidores/CrearDistribuidorPanel.java",
+    "vista/vistas/distribuidores/ModificarDistribuidorPanel.java",
+    "vista/vistas/distribuidores/EliminarDistribuidorPanel.java", "vista/vistas/distribuidores/GenerarChequePanel.java",
+    "vista/vistas/consultas/GestionConsultasPanel.java", "vista/vistas/consultas/ConsultarClientePanel.java",
+    "vista/vistas/consultas/ConsultarDistribuidorPanel.java", "vista/vistas/consultas/ConsultarEmpleadoPanel.java",
+    "vista/vistas/pagos/GestionPagosPanel.java", "vista/vistas/pagos/CargarPagoPanel.java",
+    "vista/vistas/pagos/HistorialCobrosPanel.java", "vista/vistas/dominios/GestionDominiosPanel.java",
+    "vista/vistas/dominios/SolicitarRegistroDominioPanel.java", "vista/vistas/dominios/TransferirDominioPanel.java",
+    "vista/vistas/dominios/SolicitudesDominioPanel.java", "vista/vistas/soporte/GestionSoportePanel.java",
+    "vista/vistas/soporte/GenerarTicketPanel.java", "vista/vistas/soporte/MisTicketsPanel.java",
+    "vista/vistas/soporte/ConsultarTicketsPanel.java", "vista/vistas/migracion/GestionMigracionPanel.java",
+    "vista/vistas/migracion/MigrarDatosPanel.java", "vista/vistas/migracion/VerificarDatosPanel.java")]
+
+# Clases anidadas privadas (el lector solo lee la clase de primer nivel): (nombre, paquete, padre, constructor, nota).
+CLASES_ANIDADAS = [
+    ("ElementoMenu", "vista", "JPanel", [("m", "Modulo"), ("accion", "Runnable")],
+     "Clase anidada privada de BarraLateral (BarraLateral.java): opción del menú lateral; mouseClicked ejecuta accion.",
+     [("setActivo", "void", [("activo", "boolean")])]),
+    ("Tile", "vista", "PanelTarjeta", [("sigla", "String"), ("titulo", "String"), ("descripcion", "String"),
+                                       ("codigo", "String"), ("color", "Color"), ("accion", "Runnable")],
+     "Clase anidada privada de MenuOpciones (MenuOpciones.java): tarjeta seleccionable; mouseClicked ejecuta accion."),
+    ("Candidata", "casos_de_uso", None, [("persona", "Persona"), ("existente", "Persona"),
+                                         ("tarjetaNueva", "TarjetaCredito"), ("errores", "List<String>")],
+     "Record anidado EnsambladorPersona.Candidata (EnsambladorPersona.java): persona armada con los datos, la persona "
+     "existente (al modificar), la tarjeta nueva y los errores.",
+     [("persona", "Persona", []), ("existente", "Persona", []), ("tarjetaNueva", "TarjetaCredito", []),
+      ("errores", "List<String>", []), ("construida", "boolean", []), ("personaExistente", "Optional<Persona>", [])]),
+    ("CorreoSimulado", "integracion", None, [("destinatario", "String"), ("asunto", "String"), ("cuerpo", "String")],
+     "Record anidado BandejaCorreoSimulada.CorreoSimulado (BandejaCorreoSimulada.java): correo en la bandeja simulada.",
+     [("destinatario", "String", []), ("asunto", "String", []), ("cuerpo", "String", [])]),
+    ("CorreoEnviado", "controlador", None, [("destinatario", "String"), ("asunto", "String"), ("cuerpo", "String")],
+     "Clase anidada pública NotificadorCorreo.CorreoEnviado (NotificadorCorreo.java): correo que muestra la bandeja "
+     "simulada."),
 ]
 ESTEREOTIPOS = {"App": "composition root", "Componentes": "utility", "Mensajes": "utility", "Tema": "utility",
-                "ManejadorErroresInesperados": "utility", "LectorParametros": "utility", "Sesion": "utility"}
+                "ManejadorErroresInesperados": "utility", "LectorParametros": "utility", "Sesion": "utility",
+                "ValidacionMapper": "utility"}
 
 # Clases de Java (Swing y java.lang) como «library»: (nombre, padre, nota).
 BIBLIOTECA = [
@@ -98,6 +227,7 @@ BIBLIOTECA = [
     ("System", None, "java.lang.System"),
     ("JComponent", None, "javax.swing.JComponent"),
     ("JFrame", None, "javax.swing.JFrame"),
+    ("JDialog", None, "javax.swing.JDialog"),
     ("JPanel", "JComponent", "javax.swing.JPanel"),
     ("JButton", "JComponent", "javax.swing.JButton"),
     ("JTextField", "JComponent", "javax.swing.JTextField"),
@@ -113,18 +243,24 @@ BIBLIOTECA = [
 OPERACIONES_BIBLIOTECA = {
     "Exception": [("getMessage", "String", [])],
     "System": [("exit", "void", [("status", "int")], True)],
-    "JComponent": [("setEnabled", "void", [("enabled", "boolean")])],
+    "JComponent": [("setEnabled", "void", [("enabled", "boolean")]), ("revalidate", "void", []),
+                   ("isEnabled", "boolean", []),
+                   ("requestFocusInWindow", "boolean", [])],
+    "JDialog": [("setVisible", "void", [("b", "boolean")]), ("dispose", "void", []), ("pack", "void", []),
+                ("setContentPane", "void", [("contentPane", "Container")])],
     "JFrame": [("setDefaultCloseOperation", "void", [("operation", "int")]),
                ("setContentPane", "void", [("contentPane", "Container")]),
                ("setVisible", "void", [("b", "boolean")]), ("setTitle", "void", [("title", "String")])],
     "JPanel": [("JPanel", "", []), ("JPanel", "", [("layout", "LayoutManager")]),
                ("add", "Component", [("comp", "Component")]),
-               ("add", "void", [("comp", "Component"), ("constraints", "Object")])],
+               ("add", "void", [("comp", "Component"), ("constraints", "Object")]),
+               ("remove", "void", [("comp", "Component")])],
     "JButton": [("JButton", "", [("text", "String")]), ("addActionListener", "void", [("l", "ActionListener")])],
     "JTextField": [("JTextField", "", []), ("addActionListener", "void", [("l", "ActionListener")]),
                    ("setText", "void", [("t", "String")])],
-    "JPasswordField": [("JPasswordField", "", [])],
-    "JCheckBox": [("JCheckBox", "", [("text", "String")]), ("addActionListener", "void", [("l", "ActionListener")])],
+    "JPasswordField": [("JPasswordField", "", []), ("getPassword", "char[]", [])],
+    "JCheckBox": [("JCheckBox", "", [("text", "String")]), ("addActionListener", "void", [("l", "ActionListener")]),
+                  ("setSelected", "void", [("b", "boolean")])],
     "JComboBox": [("JComboBox", "", [("items", "E[]")]), ("setSelectedItem", "void", [("anObject", "Object")]),
                   ("addActionListener", "void", [("l", "ActionListener")]), ("getSelectedItem", "Object", [])],
     "JScrollPane": [("JScrollPane", "", [("view", "Component")])],
@@ -206,6 +342,14 @@ class Generador:
         p["casos_de_uso"] = self.paquete("Casos de Uso (interactores)", PAQ_CAPA_SERVICIOS,
                                          "Paquete edu.udistrital.ChibchaWeb.modelo.servicios.usecases.")
         p["dto"] = PAQ_DTO
+        p["transicion"] = self.paquete("Transicion", p["vyc"],
+                                       "Paquete edu.udistrital.ChibchaWeb.transicion (ADR-003): Repository que combinan "
+                                       "PostgreSQL y la memoria de la GUI mientras migran los CU.")
+        p["puertos"] = PAQ_PUERTOS
+        p["persistencia"] = PAQ_PERSISTENCIA
+        p["integracion"] = self.paquete("Integracion (adaptadores)", PAQ_ESTRUCTURAL,
+                                        "v16: paquete edu.udistrital.ChibchaWeb.modelo.integracion (implementaciones de "
+                                        "los puertos de la Capa de Servicios), agregado desde el código.")
         p["biblioteca"] = self.paquete("Bibliotecas Java (Swing)", PAQ_ESTRUCTURAL,
                                        "v16: clases de la biblioteca estándar de Java que aparecen en los diagramas "
                                        "de secuencia («library»). Solo se modelan las operaciones que se usan.")
@@ -216,16 +360,21 @@ class Generador:
                 self.operacion(self.ids[nombre], op[0], op[1], op[2], estatico=len(op) > 3,
                                constructor=op[0] == nombre)
         clases = []
-        for ruta, destino in CLASES_CODIGO:
+        for ruta, destino, *alias in CLASES_CODIGO:
             c = leer_clase(RAIZ_CODIGO / ruta)
+            clave = alias[0] if alias else c["nombre"]
             tipo_ea = {"interface": "Interface", "enum": "Enumeration", "record": "DataType"}.get(c["tipo"], "Class")
             nota = NOTA_CLASE.format(archivo=ruta)
             oid = self.objeto_modelo(c["nombre"], tipo_ea, p[destino], nota, ESTEREOTIPOS.get(c["nombre"]),
                                      c["abstracta"])
-            if c["nombre"] in self.ids:
-                raise SystemExit(f"Clase repetida: {c['nombre']}")
-            self.ids[c["nombre"]] = oid
+            if clave in self.ids:
+                raise SystemExit(f"Clase repetida: {clave}")
+            self.ids[clave] = oid
+            if alias:
+                self.q.agregar_nota_objeto(oid, "No es la clase del Modelo de Dominio del mismo nombre: es la de la "
+                                                "transición simulada de la GUI (ADR-003).")
             clases.append((oid, c))
+            c["clave"] = clave
             for lit in c["literales"]:
                 self.atributo(oid, lit, "", "Public", False, None)
             for f in c["campos"]:
@@ -233,17 +382,28 @@ class Generador:
             for m in c["metodos"]:
                 self.operacion(oid, m["nombre"], m["retorno"], m["params"], m["vis"], m["estatico"], m["abstracto"],
                                None, m["constructor"])
+        for nombre, destino, padre, params, nota, *ops in CLASES_ANIDADAS:
+            oid = self.objeto_modelo(nombre, "Class", p[destino], nota)
+            self.ids[nombre] = oid
+            self.operacion(oid, nombre, "", params, constructor=True)
+            for op in (ops[0] if ops else []):
+                self.operacion(oid, *op, vis="Package")
+            if padre:
+                clases.append((oid, dict(nombre=nombre, padre=padre, interfaces=[], tipo="class")))
         for nombre, padre, _ in BIBLIOTECA:
             if padre:
                 self.q.conectar("Generalization", self.ids[nombre], self.ids[padre])
         for oid, c in clases:
             for padre in ([c["padre"]] if c["padre"] else []) + c["interfaces"]:
-                base = re.sub(r"<.*", "", padre)
-                if base not in self.ids:
+                nombre_base = re.sub(r"<.*", "", padre)
+                prefijo = c.get("clave", "").rpartition(":")[0]
+                base = (self.ids.get(f"{prefijo}:{nombre_base}") if prefijo else None) or \
+                    self.clase(nombre_base, obligatoria=False)
+                if not base:
                     continue
-                es_interfaz = self.q.uno("select Object_Type from t_object where Object_ID=?", self.ids[base]) == "Interface"
+                es_interfaz = self.q.uno("select Object_Type from t_object where Object_ID=?", base) == "Interface"
                 tipo = "Realisation" if es_interfaz and c["tipo"] != "interface" else "Generalization"
-                self.q.conectar(tipo, oid, self.ids[base])
+                self.q.conectar(tipo, oid, base)
         self.clases_codigo = {c["nombre"]: c for _, c in clases}
         # Excepciones del dominio: en el código extienden RuntimeException (la v16 no lo dibujaba).
         for nombre in ("AccesoDenegado", "CatalogoIncompleto", "ErrorAccesoDatos", "TransicionNoPermitida"):
@@ -252,15 +412,17 @@ class Generador:
 
     def diagramas_de_clases(self):
         """Un diagrama de clases por paquete nuevo, en cuadrícula, con sus generalizaciones."""
-        nombres = {self.paquetes["aplicacion"]: "Aplicacion - composition root",
+        nombres = {self.paquetes["transicion"]: "Transicion - Repository de la GUI y PostgreSQL",
+                   self.paquetes["integracion"]: "Integracion - adaptadores de los puertos",
+                   self.paquetes["aplicacion"]: "Aplicacion - composition root",
                    self.paquetes["vista"]: "Vista - pantallas y componentes Swing",
                    self.paquetes["controlador"]: "Controlador - puertos y adaptadores de entrada",
                    self.paquetes["casos_de_uso"]: "Casos de Uso - interactores",
                    self.paquetes["biblioteca"]: "Bibliotecas Java (Swing)"}
         plantilla = self.q.uno("select Diagram_ID from t_diagram where Package_ID=182 order by Diagram_ID limit 1")
         for paquete, objetos in self.por_paquete.items():
-            if paquete == PAQ_DTO:
-                diagrama = self.q.diagrama_de(PAQ_DTO)
+            if paquete in (PAQ_DTO, PAQ_PUERTOS, PAQ_PERSISTENCIA):
+                diagrama = self.q.diagrama_de(paquete)
                 if diagrama is None:
                     continue
                 arriba = self.q.borde_inferior(diagrama) - 60
@@ -282,6 +444,25 @@ class Generador:
                         "select count(*) from t_diagramlinks where DiagramID=? and ConnectorID=?", diagrama, cid):
                     self.q.mostrar_en_diagramas(cid, a, b)
 
+    def clase(self, nombre: str, obligatoria=True) -> int | None:
+        """Clase del modelo por nombre: primero las agregadas desde el código; luego el modelo de la v16 (sin el
+        Modelo Relacional, que repite nombres del dominio)."""
+        if nombre in self.ids:
+            return self.ids[nombre]
+        nombre = nombre.removeprefix("dominio:")
+        agregadas = set(self.ids.values())
+        filas = [f for f in self.q.filas("select o.Object_ID, o.Package_ID from t_object o where o.Name=? and "
+                                         "o.Object_Type in ('Class','Interface','DataType','Enumeration') and "
+                                         "o.Package_ID not in (184, 187)", nombre) if f[0] not in agregadas]
+        if len(filas) > 1:
+            dominio = [f for f in filas if self.q.uno("select Parent_ID from t_package where Package_ID=?", f[1]) == 165]
+            filas = dominio or filas
+        if len(filas) != 1:
+            if obligatoria:
+                raise SystemExit(f"La clase {nombre} no está en el modelo o está repetida: {filas}")
+            return None
+        return filas[0][0]
+
     # -------------------------------------------------------------------------- operaciones de una clase
     def ancestros(self, oid: int) -> list[int]:
         res, pendientes = [], [oid]
@@ -302,6 +483,23 @@ class Generador:
                     "select Stereotype from t_object where Object_ID=?", a) == "library":
                 return a
         return None
+
+    def completar(self, oid: int, nombre: str) -> bool:
+        """Operación que el código usa y la clase de la v16 no tiene: se agrega leyendo el código y se anota."""
+        clase = self.q.nombre(oid)
+        rutas = [r for r in (RAIZ_CODIGO / "modelo").rglob(f"{clase}.java")]
+        if len(rutas) != 1:
+            return False
+        c = leer_clase(rutas[0])
+        metodos = [m for m in c["metodos"] if m["nombre"] == nombre]
+        if not metodos:
+            return False
+        for m in metodos:
+            self.operacion(oid, m["nombre"], m["retorno"], m["params"], m["vis"], m["estatico"], m["abstracto"],
+                           f"v16: agregada desde el código ({rutas[0].relative_to(RAIZ_CODIGO).as_posix()}) porque la "
+                           "usa un diagrama de secuencia.", m["constructor"])
+        self.log.append(f"{clase}.{nombre}")
+        return True
 
     def tiene_operacion(self, oid: int, nombre: str) -> bool:
         visitados = set()
@@ -344,11 +542,14 @@ class Secuencia:
     def __init__(self, gen: Generador, paquete: int, nombre: str, nota: str, padre_lifelines: int | None = None):
         self.gen, self.q, self.paquete, self.nombre = gen, gen.q, paquete, nombre
         g = guid()
+        g_diagrama = guid_diagrama(nombre)
+        if self.q.uno("select count(*) from t_diagram where ea_guid=?", g_diagrama):
+            g_diagrama = guid()  # lo recibe después con reemplazar()
         self.interaccion = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3081,), dict(
             Name=nombre, Package_ID=paquete, Note=nota, ea_guid=g, CreatedDate=FECHA, ModifiedDate=FECHA,
             Author=AUTOR, Version="16"))
         self.diagrama = self.q.clonar("t_diagram", "Diagram_ID", "Diagram_ID=?", (217,), dict(
-            Package_ID=paquete, ParentID=self.interaccion, Name=nombre, Notes=nota, ea_guid=guid(),
+            Package_ID=paquete, ParentID=self.interaccion, Name=nombre, Notes=nota, ea_guid=g_diagrama,
             CreatedDate=FECHA, ModifiedDate=FECHA, Author=AUTOR, Version="16"))
         self.q.con.execute("update t_object set PDATA1=? where Object_ID=?", (str(self.diagrama), self.interaccion))
         self.lifelines: list[Lifeline] = []
@@ -373,15 +574,12 @@ class Secuencia:
                 CreatedDate=FECHA, ModifiedDate=FECHA, Classifier=ACTOR_USUARIO))
             ll = Lifeline(oid, "Usuario", "Usuario", ACTOR_USUARIO, 90)
         else:
-            clasificador = self.gen.ids.get(clase) or self.q.uno(
-                "select Object_ID from t_object where Name=? and Object_Type in ('Class','Interface','DataType',"
-                "'Enumeration') order by Package_ID desc limit 1", clase)
-            if not clasificador:
-                raise SystemExit(f"La clase {clase} no está en el modelo")
+            clasificador = self.gen.clase(clase)
             oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3188,), dict(
                 Name=nombre, Package_ID=self.paquete, ParentID=self.interaccion, Note=nota, Classifier=clasificador,
                 CreatedDate=FECHA, ModifiedDate=FECHA, Stereotype=None))
-            ll = Lifeline(oid, nombre, clase, clasificador, self._ancho(f"{nombre} : {clase}"))
+            ll = Lifeline(oid, nombre, clase.split(":")[-1], clasificador,
+                          self._ancho(f"{nombre} : {clase.split(':')[-1]}"))
         return self._colocar(ll)
 
     def existente(self, ll: Lifeline) -> Lifeline:
@@ -539,7 +737,7 @@ class Secuencia:
         for cid, a, b, y in self.mensajes:
             nombre, sub, ret = self.q.con.execute("select Name, SubType, PDATA4 from t_connector where Connector_ID=?",
                                                   (cid,)).fetchone()
-            if ret == "1" or b.clase == "Usuario":
+            if ret == "1" or ACTOR_USUARIO in (a.clasificador, b.clasificador):
                 continue
             if sub == "New":
                 op = getattr(b, "constructor", "").split(".")[-1]
@@ -547,12 +745,13 @@ class Secuencia:
                     if not self.gen.tiene_operacion(b.clasificador, op):
                         errores.append(f"{self.nombre}: falta el constructor {op} en OPERACIONES_BIBLIOTECA")
                     continue
-                if op not in (b.clase, ) and not self.gen.tiene_operacion(b.clasificador, op):
+                if op not in (b.clase, ) and not self.gen.tiene_operacion(b.clasificador, op) \
+                        and not self.gen.completar(b.clasificador, op):
                     errores.append(f"{self.nombre}: «create» {op} no es constructor ni fábrica de {b.clase}")
                 continue
             if "." in nombre or nombre in ("super",):
                 continue  # llamada a un campo del propio objeto (p. ej. tarjetas.show) o al constructor padre
-            if self.gen.tiene_operacion(b.clasificador, nombre):
+            if self.gen.tiene_operacion(b.clasificador, nombre) or self.gen.completar(b.clasificador, nombre):
                 continue
             destino = self.gen.biblioteca_de(b.clasificador)
             if destino:
@@ -566,10 +765,57 @@ class Secuencia:
         return errores
 
 
-# ------------------------------------------------------------------------------------------------ DS-ACC-001
-def ds_acc_001(gen: Generador, paquete: int) -> dict:
-    from ds_acc_001 import construir
-    return construir(gen, paquete, Secuencia)
+# ------------------------------------------------------------------------------------------------ reemplazo
+def reemplazar(q: Qea, viejo: int, nuevo: Secuencia):
+    """Borra el DS de la v15 (interacción ``viejo``, su diagrama, líneas de vida, mensajes, fragmentos, ref y notas)
+    y le pasa su ea_guid al DS nuevo, para que su ID estable (ids.json) no cambie."""
+    viejo_diagrama = int(q.uno("select PDATA1 from t_object where Object_ID=?", viejo))
+    guid_interaccion = q.uno("select ea_guid from t_object where Object_ID=?", viejo)
+    guid_diagrama = q.uno("select ea_guid from t_diagram where Diagram_ID=?", viejo_diagrama)
+    borrar = [r[0] for r in q.filas("select Object_ID from t_object where ParentID=?", viejo)] + [viejo]
+    borrar += [r[0] for r in q.filas(
+        "select o.Object_ID from t_object o join t_diagramobjects d on d.Object_ID=o.Object_ID where d.Diagram_ID=? "
+        "and o.Object_Type in ('Note','Text') and not exists (select 1 from t_diagramobjects x where "
+        "x.Object_ID=o.Object_ID and x.Diagram_ID<>?)", viejo_diagrama, viejo_diagrama)]
+    marcas = ",".join("?" * len(borrar))
+    conectores = [r[0] for r in q.filas(f"select Connector_ID from t_connector where DiagramID=? or Start_Object_ID in "
+                                        f"({marcas}) or End_Object_ID in ({marcas})", viejo_diagrama, *borrar, *borrar)]
+    for cid in conectores:
+        g = q.uno("select ea_guid from t_connector where Connector_ID=?", cid)
+        q.con.execute("delete from t_xref where Client=?", (g,))
+        q.con.execute("delete from t_diagramlinks where ConnectorID=?", (cid,))
+        q.con.execute("delete from t_connector where Connector_ID=?", (cid,))
+    tablas = [r[0] for r in q.filas("select name from sqlite_master where type='table'")]
+    for oid in borrar:
+        g = q.uno("select ea_guid from t_object where Object_ID=?", oid)
+        q.con.execute("delete from t_xref where Client=?", (g,))
+        for tabla in tablas:
+            columnas = [r[1] for r in q.con.execute(f"pragma table_info({tabla})")]
+            if "Object_ID" in columnas and tabla != "t_object":
+                q.con.execute(f"delete from {tabla} where Object_ID=?", (oid,))
+        q.con.execute("delete from t_object where Object_ID=?", (oid,))
+    q.con.execute("delete from t_diagramobjects where Diagram_ID=?", (viejo_diagrama,))
+    q.con.execute("delete from t_diagram where Diagram_ID=?", (viejo_diagrama,))
+    q.con.execute("update t_object set Classifier=? where Classifier=?", (nuevo.interaccion, viejo))
+    q.con.execute("update t_object set ea_guid=? where Object_ID=?", (guid_interaccion, nuevo.interaccion))
+    q.con.execute("update t_diagram set ea_guid=? where Diagram_ID=?", (guid_diagrama, nuevo.diagrama))
+
+
+# ------------------------------------------------------------------------------------------------ main
+# Interacciones de la v15 que se reemplazan (sus ea_guid pasan a los DS nuevos).
+INTERACCION_V15 = {"ACC-002": 3081, "ACC-004": 3078, "ACC-005": 3079, "ACC-006": 3080}
+NOTAS_PAQUETE = {
+    "ACC-001 Cargar Interfaz": "DS-ACC-001 Cargar Interfaz («Iniciar aplicación»): App.main ejemplifica la ventana, las "
+                               "pantallas de acceso y sus widgets hasta ventana.setVisible(true). Los demás diagramas "
+                               "de secuencia reutilizan estas líneas de vida (from «ACC-001 Cargar Interfaz»).",
+    "ACC-002 Iniciar Sesion": "DS-ACC-002 Iniciar Sesion tomado del código: del clic en «Iniciar sesión» hasta la "
+                              "ventana principal con los módulos del rol.",
+    "ACC-005 Validar Datos": "DS-ACC-005 Validar Datos tomado del código (ValidarDatos, incluido por ACC-004).",
+    "ACC-006 Realizar Autenticacion en Dos Pasos": "DS-ACC-006 tomado del código: verificación del correo con un "
+                                                   "código (VerificacionCorreoDialog, incluido por ACC-004).",
+    "ACC-004 Crear Perfil": "DS-ACC-004 Crear Perfil tomado del código: del clic en «Crear perfil de cliente» hasta "
+                            "el perfil guardado.",
+}
 
 
 def main(argv=None) -> int:
@@ -585,11 +831,16 @@ def main(argv=None) -> int:
     q = Qea(salida)
     gen = Generador(q)
     gen.crear_estructura()
-    paquete = gen.paquete("ACC-001 Cargar Interfaz", PAQ_SECUENCIA,
-                          "DS-ACC-001 Cargar Interfaz («Iniciar aplicación»): App.main ejemplifica la ventana, las "
-                          "pantallas de acceso y sus widgets hasta ventana.setVisible(true). Los demás diagramas de "
-                          "secuencia reutilizan estas líneas de vida (from «ACC-001 Cargar Interfaz»).")
-    diagramas = ds_acc_001(gen, paquete)
+    paquetes = {n: gen.paquete(n, PAQ_SECUENCIA, nota) for n, nota in NOTAS_PAQUETE.items()}
+    import ds_acc_001
+    import ds_acc_002
+    import ds_acc_004
+    acc_002 = Secuencia(gen, paquetes["ACC-002 Iniciar Sesion"], "ACC-002 Iniciar Sesion",
+                        "DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: "
+                        "IniciarSesionPanel, IniciarSesionControlador, IniciarSesion, VentanaPrincipal.")
+    diagramas = ds_acc_001.construir(gen, paquetes["ACC-001 Cargar Interfaz"], Secuencia, acc_002)
+    diagramas.update(ds_acc_002.construir(gen, paquetes["ACC-002 Iniciar Sesion"], Secuencia, acc_002))
+    diagramas.update(ds_acc_004.construir(gen, paquetes, Secuencia))
     errores = []
     for s in diagramas.values():
         s.cerrar()
@@ -599,11 +850,18 @@ def main(argv=None) -> int:
         print("\n".join(errores), file=sys.stderr)
         q.con.rollback()
         return 1
+    for codigo, viejo in INTERACCION_V15.items():
+        nuevo = next((s for n, s in diagramas.items() if n.startswith(codigo + " ")), None)
+        if nuevo is None:
+            raise SystemExit(f"Falta el DS nuevo de {codigo}")
+        reemplazar(q, viejo, nuevo)
     q.con.commit()
     q.con.execute("vacuum")
     for s in diagramas.values():
         print(f"{s.nombre}: {len(s.lifelines)} líneas de vida, {len(s.mensajes)} mensajes, "
               f"{len(s.fragmentos)} fragmentos, {len(s.refs)} ref")
+    if gen.log:
+        print("Operaciones agregadas a clases de la v16 porque las usa un DS: " + ", ".join(sorted(set(gen.log))))
     return 0
 
 

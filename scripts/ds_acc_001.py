@@ -10,14 +10,12 @@ pantalla: así el diagrama base no tiene 75 líneas de vida. Todas las líneas d
 """
 from __future__ import annotations
 
-INTERACCION_ACC_002_V15 = 3081  # se conserva su elemento al rehacer DS-ACC-002 (mismo ea_guid e ID estable)
-
 NOTA_HIBERNATE = ("Cada ParametroSistema lo ejemplifica RepositorioParametrosJpa.buscarPorCodigo (Hibernate lee "
                   "ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del dominio); llega como valor de "
                   "retorno y por eso no tiene «create» en este diagrama.")
 
 
-def construir(gen, paquete, Secuencia) -> dict:
+def construir(gen, paquete, Secuencia, acc_002) -> dict:
     d = {}
     principal = Secuencia(gen, paquete, "ACC-001 Cargar Interfaz",
                           "DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). "
@@ -33,10 +31,14 @@ def construir(gen, paquete, Secuencia) -> dict:
                          "(CrearPerfilPanel.java, FormularioPerfil.java, EncabezadoVista.java, Componentes.java).")
     recuperar = Secuencia(gen, paquete, "ACC-001.5 Ejemplificar RecuperarContrasenaPanel",
                           "Constructor de RecuperarContrasenaPanel (RecuperarContrasenaPanel.java, MarcoAcceso.java).")
-    for s in (principal, panel_acceso, inicio, login, registro, recuperar):
+    componer = Secuencia(gen, paquete, "ACC-001.6 Componer servicios",
+                         "App.componerServicios(fabrica): ejemplifica los Repository, los casos de uso y los "
+                         "controladores que usan los DS (App.java). Solo se dibujan los objetos que reciben mensajes en "
+                         "DS-ACC-001, DS-ACC-002, DS-ACC-004, DS-ACC-005 y DS-ACC-006.")
+    for s in (principal, panel_acceso, inicio, login, registro, recuperar, componer):
         d[s.nombre] = s
 
-    L = diagrama_principal(principal, panel_acceso)
+    L = diagrama_principal(principal, panel_acceso, componer, acc_002)
     P = diagrama_panel_acceso(panel_acceso, L, inicio, login, registro, recuperar)
     diagrama_inicio(inicio, P)
     diagrama_login(login, L, P)
@@ -47,20 +49,16 @@ def construir(gen, paquete, Secuencia) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ principal
-def diagrama_principal(s, sub_panel_acceso):
+def diagrama_principal(s, sub_panel_acceso, sub_componer, acc_002):
     usuario = s.nueva("Usuario", "Usuario", "Persona que abre la aplicación.", actor=True)
     app = s.nueva("", "App", "Clase App (composition root): métodos estáticos main y componerServicios.")
     manejador = s.nueva("", "ManejadorErroresInesperados", "Clase con métodos estáticos.")
-    parametros = s.nueva("parametros", "RepositorioParametrosJpa", "IRepositorioParametros parametros = "
-                         "new RepositorioParametrosJpa(fabrica) en App.componerServicios.")
-    simulados = s.nueva("simulados", "ServiciosSimulados", "new ServiciosSimulados(), primer argumento de "
-                        "ServiciosConCasosDeUso.")
-    roles = s.nueva("roles", "RepositorioRolesJpa", "new RepositorioRolesJpa(fabrica), argumento de CargarInterfaz.")
-    cargar = s.nueva("cargarInterfaz", "CargarInterfaz", "Interactor de CU-ACC-001.")
-    controlador = s.nueva("cargarInterfazControlador", "CargarInterfazControlador",
-                          "Implementa PuertoCargarInterfaz; ServiciosConCasosDeUso lo guarda en su campo cargarInterfaz.")
-    servicios = s.nueva("servicios", "ServiciosConCasosDeUso",
-                        "ServiciosPresentacion servicios: lo devuelve App.componerServicios().")
+    C = diagrama_componer(sub_componer, app)
+    parametros = s.existente(C["parametros"])
+    roles = s.existente(C["roles"])
+    cargar = s.existente(C["cargarInterfaz"])
+    controlador = s.existente(C["cargarInterfazControlador"])
+    servicios = s.existente(C["servicios"])
     opciones = s.nueva("", "JOptionPane", "Clase de Swing (métodos estáticos).")
     sistema = s.nueva("", "System", "java.lang.System (métodos estáticos).")
     swing = s.nueva("", "SwingUtilities", "Clase de Swing (métodos estáticos).")
@@ -84,13 +82,7 @@ def diagrama_principal(s, sub_panel_acceso):
     s.m(app, manejador, "instalar")
     s.m(app, app, "componerServicios", "", "ServiciosPresentacion")
     s.m(app, app, "componerServicios", "UnidadPersistencia.crear(ESQUEMA, GENERACION_ESQUEMA)", "ServiciosPresentacion")
-    s.c(app, parametros, "RepositorioParametrosJpa", "fabrica")
-    s.c(app, simulados, "ServiciosSimulados")
-    s.c(app, roles, "RepositorioRolesJpa", "fabrica")
-    s.c(app, cargar, "CargarInterfaz", "parametros, new RepositorioRolesJpa(fabrica)")
-    s.c(app, controlador, "CargarInterfazControlador", "new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))")
-    s.c(app, servicios, "ServiciosConCasosDeUso",
-        "new ServiciosSimulados(), …, new CargarInterfazControlador(…), …, soporte")
+    s.ref(sub_componer, [app])
     s.r(app, app, "servicios: ServiciosPresentacion")
     with s.frag("break", "[catch (PersistenceException | ErrorAccesoDatos e)]",
                 "DA-ACC-001: evento «Error al conectar a la base de datos» → «Mostrar mensaje de error de base de "
@@ -123,8 +115,7 @@ def diagrama_principal(s, sub_panel_acceso):
     s.r(sesion, ventana, "activa: boolean")
     with s.frag("alt", "[Sesion.activa()]"):
         s.m(ventana, ventana, "alIniciarSesion")
-        s.ref_externa(INTERACCION_ACC_002_V15, "ACC-002 Iniciar Sesion", [ventana],
-                      "Al arrancar nunca hay sesión activa; alIniciarSesion() está detallado en DS-ACC-002.")
+        s.ref(acc_002, [ventana], "Al arrancar nunca hay sesión activa; alIniciarSesion() está detallado en DS-ACC-002.")
         s.operando("[else]")
         s.m(ventana, panel_acceso, "mostrar", "PanelAcceso.INICIO")
         s.m(panel_acceso, panel_acceso, "tarjetas.show", "contenido, tarjeta")
@@ -212,7 +203,130 @@ def diagrama_principal(s, sub_panel_acceso):
         s.m(app, sistema, "exit", "1")
         s.operando("[else]")
         s.m(app, ventana, "setVisible", "true")
-    return dict(servicios=servicios, ventana=ventana, panelAcceso=panel_acceso, simulados=simulados)
+    return dict(ventana=ventana, panelAcceso=panel_acceso, app=app, sesion=sesion, mensajes=mensajes, lector=lector,
+                actor=usuario, contenedor=contenedor, catalogo=catalogo,
+                parametro=parametro, **C)
+
+
+# ------------------------------------------------------------------------------------------------ componerServicios
+def diagrama_componer(s, app_principal):
+    """App.componerServicios(fabrica), en el orden del código. Solo los objetos que reciben mensajes en los DS."""
+    app = s.existente(app_principal)
+    L = {}
+
+    def nueva(clave, nombre, clase, nota):
+        L[clave] = s.nueva(nombre, clase, nota)
+        return L[clave]
+
+    catalogos_jpa = nueva("catalogosJpa", "catalogosJpa", "RepositoriosCatalogoJpa",
+                          "RepositoriosCatalogoJpa catalogosJpa = new RepositoriosCatalogoJpa(fabrica).")
+    lambdas = {}
+    for metodo, interfaz in (("tiposIdentificacion", "IRepositorioTiposIdentificacion"),
+                             ("franquicias", "IRepositorioFranquicias"), ("planes", "IRepositorioPlanesHosting"),
+                             ("periodos", "IRepositorioPeriodosPago")):
+        lambdas[metodo] = nueva(f"repo_{metodo}", "", interfaz,
+                                f"Objeto lambda que devuelve catalogosJpa.{metodo}() (RepositoriosCatalogoJpa); no "
+                                "tiene clase propia, por eso no tiene «create»: llega como valor de retorno.")
+    catalogos = nueva("catalogos", "catalogos", "CatalogosPerfil", "CatalogosPerfil catalogos (record con los "
+                      "Repository de los catálogos).")
+    personas = nueva("personas", "personas", "PersonasConEspejoGui",
+                     "IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()).")
+    usuarios = nueva("usuarios", "usuarios", "UsuariosEnTransicion",
+                     "UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen).")
+    parametros = nueva("parametros", "parametros", "RepositorioParametrosJpa",
+                       "IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica).")
+    reloj = nueva("reloj", "reloj", "RelojDelSistema", "RelojDelSistema reloj = new RelojDelSistema().")
+    franquicia = nueva("franquicia", "franquicia", "PasarelaPagoSimulada",
+                       "PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada().")
+    verificar_tarjeta = nueva("verificarTarjeta", "verificarTarjeta", "VerificarTarjeta",
+                              "VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj).")
+    validar = nueva("validarRegistro", "validarRegistro", "ValidarDatos",
+                    "ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): "
+                    "ACC-005 incluido por ACC-004 (valida contra PostgreSQL).")
+    ensamblador = nueva("ensamblador", "ensamblador", "EnsambladorPersona",
+                        "Campo ensamblador de ValidarDatos (validarRegistro).")
+    iniciar = nueva("iniciarSesion", "iniciarSesion", "IniciarSesion",
+                    "IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj).")
+    correo = nueva("correo", "correo", "BandejaCorreoSimulada",
+                   "BandejaCorreoSimulada correo = new BandejaCorreoSimulada().")
+    generador_codigo = nueva("generadorCodigo", "", "GeneradorCodigoAleatorio",
+                             "new GeneradorCodigoAleatorio(), argumento de EnviarCodigoVerificacion (campo generador).")
+    enviar = nueva("enviarCodigo", "enviarCodigo", "EnviarCodigoVerificacion",
+                   "EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, "
+                   "new GeneradorCodigoAleatorio(), correo).")
+    verificar = nueva("verificarCodigo", "verificarCodigo", "VerificarCodigo",
+                      "VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj).")
+    bandeja = nueva("bandeja", "bandeja", "PuertoBandejaCorreo",
+                    "PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de "
+                    "App.componerServicios; no tiene clase propia, por eso no tiene «create».")
+    verificaciones = nueva("verificaciones", "verificaciones", "VerificacionesRecientes",
+                           "VerificacionesRecientes verificaciones = new VerificacionesRecientes().")
+    roles_cliente = nueva("rolesCliente", "", "RepositorioRolesJpa",
+                          "new RepositorioRolesJpa(fabrica), argumento roles de CrearPerfilCliente.")
+    generador_sal = nueva("generadorSal", "", "GeneradorSalAleatoria",
+                          "new GeneradorSalAleatoria(), argumento generadorSal de CrearPerfilCliente.")
+    crear = nueva("crearPerfil", "crearPerfil", "CrearPerfilCliente",
+                  "CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, "
+                  "new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria()).")
+    ensamblador_crear = nueva("ensambladorCrear", "ensamblador", "EnsambladorPersona",
+                              "Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de "
+                              "ValidarDatos.")
+    validar_cliente = nueva("validarRegistroCliente", "validarRegistroCliente", "ValidarRegistroCliente",
+                            "ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro).")
+    simulados = nueva("simulados", "simulados", "ServiciosSimulados",
+                      "new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso.")
+    sesion_gui = nueva("sesionGui", "", "SesionSimulada", "new SesionSimulada(), argumento de IniciarSesionControlador "
+                       "(campo sesionGui).")
+    iniciar_ctrl = nueva("iniciarSesionControlador", "", "IniciarSesionControlador",
+                         "new IniciarSesionControlador(iniciarSesion, new SesionSimulada()), argumento de "
+                         "ServiciosConCasosDeUso; IniciarSesionPanel lo guarda en su campo servicio.")
+    roles = nueva("roles", "roles", "RepositorioRolesJpa", "new RepositorioRolesJpa(fabrica), argumento de CargarInterfaz.")
+    cargar = nueva("cargarInterfaz", "cargarInterfaz", "CargarInterfaz", "Interactor de CU-ACC-001.")
+    controlador = nueva("cargarInterfazControlador", "cargarInterfazControlador", "CargarInterfazControlador",
+                        "Implementa PuertoCargarInterfaz; ServiciosConCasosDeUso lo guarda en su campo cargarInterfaz.")
+    servicios = nueva("servicios", "servicios", "ServiciosConCasosDeUso",
+                      "ServiciosPresentacion servicios: lo devuelve App.componerServicios().")
+    s.nota("Se omiten los objetos que ningún DS usa todavía (DatosInicialesDesdeGui, CopiaInicialEnLaGui, los "
+           "Repository de la GUI, los casos de uso de CLI, EMP, DIST, CONS, DOM, PAG y TCK…) y los que solo usan "
+           "UsuariosEnTransicion y PersonasConEspejoGui por dentro (usuariosJpa, personasJpa, gui, almacen).")
+    s.c(app, catalogos_jpa, "RepositoriosCatalogoJpa", "fabrica")
+    for metodo, interfaz in (("tiposIdentificacion", "IRepositorioTiposIdentificacion"),
+                             ("franquicias", "IRepositorioFranquicias"), ("planes", "IRepositorioPlanesHosting"),
+                             ("periodos", "IRepositorioPeriodosPago")):
+        s.m(app, catalogos_jpa, metodo, "", interfaz)
+        s.r(catalogos_jpa, app, f"{metodo}: {interfaz}")
+    s.c(app, catalogos, "CatalogosPerfil", "catalogosJpa.tiposIdentificacion(), catalogosJpa.franquicias(), …, "
+                                           "catalogosJpa.periodos()")
+    s.c(app, personas, "PersonasConEspejoGui", "personasJpa, gui.personas()")
+    s.c(app, usuarios, "UsuariosEnTransicion", "usuariosJpa, gui.usuarios(), almacen")
+    s.c(app, parametros, "RepositorioParametrosJpa", "fabrica")
+    s.c(app, reloj, "RelojDelSistema")
+    s.c(app, franquicia, "PasarelaPagoSimulada")
+    s.c(app, verificar_tarjeta, "VerificarTarjeta", "franquicia, reloj")
+    s.c(app, validar, "ValidarDatos", "catalogos, personas, usuarios, verificarTarjeta")
+    s.c(validar, ensamblador, "EnsambladorPersona", "Objects.requireNonNull(catalogos, \"catalogos\"), personas")
+    s.c(app, iniciar, "IniciarSesion", "usuarios, personas, parametros, reloj")
+    s.c(app, correo, "BandejaCorreoSimulada")
+    s.c(app, generador_codigo, "GeneradorCodigoAleatorio")
+    s.c(app, enviar, "EnviarCodigoVerificacion", "parametros, reloj, new GeneradorCodigoAleatorio(), correo")
+    s.c(app, verificar, "VerificarCodigo", "parametros, reloj")
+    s.c(app, verificaciones, "VerificacionesRecientes")
+    s.c(app, roles_cliente, "RepositorioRolesJpa", "fabrica")
+    s.c(app, generador_sal, "GeneradorSalAleatoria")
+    s.c(app, crear, "CrearPerfilCliente", "validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), "
+                                          "parametros, new GeneradorSalAleatoria()")
+    s.c(crear, ensamblador_crear, "EnsambladorPersona", "Objects.requireNonNull(catalogos, \"catalogos\"), personas")
+    s.c(app, validar_cliente, "ValidarRegistroCliente", "validarRegistro")
+    s.c(app, simulados, "ServiciosSimulados")
+    s.c(app, sesion_gui, "SesionSimulada")
+    s.c(app, iniciar_ctrl, "IniciarSesionControlador", "iniciarSesion, new SesionSimulada()")
+    s.c(app, roles, "RepositorioRolesJpa", "fabrica")
+    s.c(app, cargar, "CargarInterfaz", "parametros, new RepositorioRolesJpa(fabrica)")
+    s.c(app, controlador, "CargarInterfazControlador", "new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))")
+    s.c(app, servicios, "ServiciosConCasosDeUso",
+        "new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui), new IniciarSesionControlador(…), "
+        "destino -> { … }, () -> new CrearPerfilControlador(…), …, new CargarInterfazControlador(…), …, soporte")
+    return L
 
 
 # ------------------------------------------------------------------------------------------------ PanelAcceso
