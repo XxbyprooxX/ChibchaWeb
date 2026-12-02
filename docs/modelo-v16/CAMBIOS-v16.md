@@ -12,23 +12,15 @@
 - Clase nueva `InformeEstructura` (paquete Perfiles).
 - `AreaEmpleado`: operación nueva `esSoporteTecnico()`.
 - `AsignacionPermiso`: atributo nuevo `permiso: Permiso`.
-- `CatalogoBase`: se quita el atributo `descripcion` (no está en el código).
-- `CatalogoBase`: se quita el atributo `activo` (no está en el código).
 - `CatalogoBase.tieneCodigo`: parámetros (codigo) → (otroCodigo).
 - `CategoriaDistribuidor`: operación nueva `inicial(categorias)`.
 - `Cliente.verificarEstructuraEspecifica`: parámetros () → (informe).
-- `Cliente`: se quita la operación `buscarDominio(url)` (no está en el código).
-- `Cliente`: se quita la operación `removerSitio(sitio)` (no está en el código).
-- `Cliente`: se quita la operación `removerDominio(dominio)` (no está en el código).
 - `Distribuidor.verificarEstructuraEspecifica`: parámetros () → (informe).
 - `Distribuidor`: operación nueva `cambiarCodigoDistribuidor(nuevoCodigo)`.
 - `Distribuidor`: operación nueva `tieneCodigoDistribuidor(codigo)`.
-- `Dominio`: se quita la operación `validarFormatoUrl()` (no está en el código).
 - `Empleado.verificarEstructuraEspecifica`: parámetros () → (informe).
 - `Empleado`: operación nueva `cambiarDatosLaborales(nuevoCodigo, nuevaArea, nuevoNivel)`.
 - `Empleado`: operación nueva `tieneCodigoEmpleado(codigo)`.
-- `EntidadBase`: se quita el atributo `fechaCreacion` (no está en el código).
-- `EntidadBase`: se quita el atributo `fechaModificacion` (no está en el código).
 - `EntidadBase`: operación nueva `esLaMismaQue(otra)`.
 - `EstadoEnAtencion.registrarSolucion`: parámetros (solucion) → (solucion, momento).
 - `EstadoEnAtencion.registrarNoResuelto`: parámetros (descripcion) → (descripcion, momento).
@@ -38,15 +30,11 @@
 - `EstadoTicket`: operación nueva `desdeCodigo(codigo, ticket)`.
 - `FranquiciaTarjeta.longitudesNumero`: tipo String → Integer.
 - `GrupoPermisos`: operación nueva `contiene(otro)` [protected].
-- `ModuloSistema`: se quita el atributo `icono` (no está en el código).
 - `OpcionDominio`: operación nueva `registrarValidez(disponible)`.
 - `OpcionDominio`: operación nueva `esValida()`.
 - `Pagador`: operación nueva `establecerTarjetaPredeterminada(nueva)`.
 - `Pagador`: operación nueva `restaurarTarjeta(tarjeta)`.
 - `Pagador`: operación nueva `tieneTarjetas()`.
-- `Pagador`: se quita la operación `tieneTarjetaVigente(fecha)` (no está en el código).
-- `Pagador`: se quita la operación `removerTarjeta(tarjeta)` (no está en el código).
-- `ParametroSistema`: se quita la operación `comoDecimal()` (no está en el código).
 - `Permiso`: operación nueva `contiene(otro)` [protected].
 - `PermisoSimple.otorga`: parámetros (codigoOperacion) → (codigo).
 - `Persona`: operación nueva `texto(valor)` [protected].
@@ -59,14 +47,8 @@
 - `Persona`: operación nueva `tieneCorreo(otroCorreo)`.
 - `Persona`: operación nueva `esDuenaDe(usuario)`.
 - `Rol`: atributo nuevo `asignaciones: AsignacionPermiso[*]`.
-- `Rol`: se quita el atributo `permisos` (no está en el código).
-- `Rol`: se quita la operación `removerPermiso(permiso)` (no está en el código).
-- `Sesion`: se quita el atributo `ultimaActividad` (no está en el código).
-- `Sesion`: se quita la operación `estaVigente(fecha)` (no está en el código).
-- `SitioWeb`: se quita el atributo `fechaAlta` (no está en el código).
-- `SitioWeb`: se quita el atributo `dominio` (no está en el código).
-- `SitioWeb`: operación nueva `cambiarPlan(nuevoPlan, nuevoPeriodo)`.
 - `SitioWeb`: operación nueva `estaActivo()`.
+- `SitioWeb`: operación nueva `cambiarPlan(nuevoPlan, nuevoPeriodo)`.
 - `SolicitudDominio`: atributo nuevo `dominioRegistrado: Dominio`.
 - `SolicitudDominio`: operación nueva `validarIdentificacionPropietario()`.
 - `SolicitudDominio`: operación nueva `opcionesDistintas()`.
@@ -84,11 +66,11 @@
 - `TarjetaCredito`: operación nueva `tieneTitular()`.
 - `TarjetaCredito`: operación nueva `copia()`.
 - `Ticket`: atributo nuevo `fechaCreacion: DateTime`.
-- `Ticket`: operación nueva `fijarResultado(texto, momento)` [package].
 - `Ticket`: operación nueva `cambiarEstado(nuevo)` [package].
+- `Ticket`: operación nueva `liberar()` [package].
 - `Ticket`: operación nueva `fijarNivel(nivel)` [package].
 - `Ticket`: operación nueva `asignar(empleado)` [package].
-- `Ticket`: operación nueva `liberar()` [package].
+- `Ticket`: operación nueva `fijarResultado(texto, momento)` [package].
 - `Ticket.registrarSolucion`: parámetros (solucion) → (solucion, momento).
 - `Ticket.registrarNoResuelto`: parámetros (descripcion) → (descripcion, momento).
 - `Ticket`: operación nueva `reconstituir(id, titulo, detalleAcciones, comportamientoAnomalo, fechaIncidente, fechaCreacion, reportante, sitioWeb, nivelActual, codigoEstado, atendidoPor, solucion, fechaResolucion)`.
@@ -96,14 +78,12 @@
 - `Ticket`: operación nueva `estaEnAtencionPor(empleado)`.
 - `TipoIdentificacion`: operación nueva `describirFormato()`.
 - `TokenSeguridad`: atributo nuevo `intentosFallidos: Integer`.
-- `TokenSeguridad`: operación nueva `esDeTipo(otro)` [package].
-- `TokenSeguridad`: operación nueva `hashDe(codigo)`.
-- `TokenSeguridad`: operación nueva `renovarCodigo(nuevoHash, emision, vigenciaMinutos)` [package].
 - `TokenSeguridad`: operación nueva `registrarIntentoFallido()`.
 - `TokenSeguridad`: operación nueva `superaMaximoIntentos(maximo)`.
 - `TokenSeguridad`: operación nueva `intentosRestantes(maximo)`.
-- `Usuario`: operación nueva `tieneNombreUsuario(otro)`.
-- `Usuario`: operación nueva `calcularHash(sal, credencial)`.
+- `TokenSeguridad`: operación nueva `renovarCodigo(nuevoHash, emision, vigenciaMinutos)` [package].
+- `TokenSeguridad`: operación nueva `esDeTipo(otro)` [package].
+- `TokenSeguridad`: operación nueva `hashDe(codigo)`.
 - `Usuario`: operación nueva `intentosRestantes(maximo)`.
 - `Usuario`: operación nueva `registrarAcceso(fecha)`.
 - `Usuario.cambiarCredencial`: parámetros (nuevaCredencial) → (nuevaCredencial, nuevaSal).
@@ -115,6 +95,8 @@
 - `Usuario`: operación nueva `esNombreUsuarioValido(nombreUsuario)`.
 - `Usuario`: operación nueva `esCredencialSegura(credencial)`.
 - `Usuario`: operación nueva `mismoHashQue(otro)`.
+- `Usuario`: operación nueva `tieneNombreUsuario(otro)`.
+- `Usuario`: operación nueva `calcularHash(sal, credencial)`.
 - `CriterioTickets`: atributo nuevo `id: Long`.
 - `CriterioTickets`: atributo nuevo `codigoEstado: String`.
 - `CriterioTickets`: atributo nuevo `numeroNivel: Integer`.
@@ -123,50 +105,16 @@
 - `CriterioTickets`: atributo nuevo `idReportante: Long`.
 - `CriterioTickets`: operación nueva `todos()`.
 - `CriterioTickets`: operación nueva `delReportante(idCliente)`.
-- `IRepositorioAreasEmpleado`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioCargos`: se quita la operación `buscarPorPagador(idPagador)` (no está en el código).
-- `IRepositorioCategoriasDistribuidor`: se quita la operación `buscarPorCodigo(codigo)` (no está en el código).
-- `IRepositorioFranquicias`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioNivelesSoporte`: se quita la operación `buscarPorCodigo(codigo)` (no está en el código).
-- `IRepositorioNivelesSoporte`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioParametros`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioPeriodosPago`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioPersonas`: operación nueva `guardar(persona)`.
 - `IRepositorioPersonas`: operación nueva `existeCodigoEmpleado(codigoEmpleado)`.
 - `IRepositorioPersonas`: operación nueva `existeCodigoDistribuidor(codigoDistribuidor)`.
 - `IRepositorioPersonas`: operación nueva `listarPorTipo(tipo)`.
-- `IRepositorioPersonas`: se quita la operación `buscarPagadores()` (no está en el código).
-- `IRepositorioPlanesHosting`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioRoles`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioSolicitudesDominio`: se quita la operación `buscarPorId(id)` (no está en el código).
-- `IRepositorioTickets`: se quita la operación `buscarCreadosEn(fecha)` (no está en el código).
-- `IRepositorioTiposIdentificacion`: se quita la operación `listarActivos()` (no está en el código).
-- `IRepositorioUsuarios`: se quita la operación `eliminar(usuario)` (no está en el código).
+- `IRepositorioPersonas`: operación nueva `guardar(persona)`.
 - `InformeEstructura`: atributo nuevo `errores: String[*]`.
 - `InformeEstructura`: operación nueva `exigir(condicion, mensaje)`.
 - `InformeEstructura`: operación nueva `sinErrores()`.
-- Se quita la generalización `IRepositorioAreasEmpleado` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioCategoriasDistribuidor` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioFranquicias` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioNivelesSoporte` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioParametros` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioPeriodosPago` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioPlanesHosting` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioRoles` → `IRepositorioCatalogo`.
-- Se quita la generalización `IRepositorioTiposIdentificacion` → `IRepositorioCatalogo`.
-- Se quita la asociación `Rol.permisos` → `Permiso` [1..*] (no está en el código).
-- Se quita la asociación `SitioWeb.dominio` → `Dominio` [0..1] (no está en el código).
 - Asociación nueva `AsignacionPermiso.permiso` → `Permiso` [1].
 - Asociación nueva `Rol.asignaciones` → `AsignacionPermiso` [1..*].
 - Asociación nueva `SolicitudDominio.dominioRegistrado` → `Dominio` [0..1].
-- Se quita `CriterioBusqueda` (no está en el código).
-- Se quita `IRepositorioCatalogo` (no está en el código).
-- Se quita `IRepositorioPermisos` (no está en el código).
-- Se quita `IRepositorioModulos` (no está en el código).
-- Se quita `IRepositorioClientes` (no está en el código).
-- Se quita `IRepositorioEmpleados` (no está en el código).
-- Se quita `IRepositorioDistribuidores` (no está en el código).
-- `IAlmacenContingencia` se conserva sin implementar (persistencia de contingencia, RNF).
 
 ## Diagramas de actividades
 
@@ -178,3 +126,76 @@
 - DA-DOM-002: evento «Error de red al enviar la solicitud al registrador» (AD3).
 - DA-ACC-004, DA-EMP-002 y DA-DIST-002: nota de la transacción única (G5, W1, Z1).
 - DA-CLI-001: nota de las opciones por actor (M1).
+
+## Se conserva de la v15 sin código
+
+Elementos del modelo que no están en el contrato o que no se desarrollaron en el código. No se tocan en la v16: quedan exactamente como en la v15.
+
+- `CatalogoBase`: atributo `descripcion`.
+- `CatalogoBase`: atributo `activo`.
+- `CategoriaDistribuidor`: operación `aplicarPorcentaje(totalVentas)` (CU fuera del contrato).
+- `Cliente`: operación `buscarDominio(url)`.
+- `Cliente`: operación `removerSitio(sitio)`.
+- `Cliente`: operación `removerDominio(dominio)`.
+- `Distribuidor`: atributo `ventas` (CU fuera del contrato).
+- `Distribuidor`: operación `contarVentasActivas()` (CU fuera del contrato).
+- `Distribuidor`: operación `totalizarVentasActivas()` (CU fuera del contrato).
+- `Distribuidor`: operación `registrarVenta(venta)` (CU fuera del contrato).
+- `Distribuidor`: operación `obtenerVentasPorEstado(estado)` (CU fuera del contrato).
+- `Dominio`: operación `validarFormatoUrl()`.
+- `EntidadBase`: atributo `fechaCreacion`.
+- `EntidadBase`: atributo `fechaModificacion`.
+- `ModuloSistema`: atributo `icono`.
+- `Pagador`: operación `tieneTarjetaVigente(fecha)`.
+- `Pagador`: operación `removerTarjeta(tarjeta)`.
+- `ParametroSistema`: operación `comoDecimal()`.
+- `Rol`: atributo `permisos`.
+- `Rol`: operación `removerPermiso(permiso)`.
+- `Sesion`: atributo `ultimaActividad`.
+- `Sesion`: operación `estaVigente(fecha)`.
+- `SitioWeb`: atributo `fechaAlta`.
+- `SitioWeb`: atributo `dominio`.
+- `IRepositorioAreasEmpleado`: operación `listarActivos()`.
+- `IRepositorioCargos`: operación `buscarPorPagador(idPagador)`.
+- `IRepositorioCategoriasDistribuidor`: operación `buscarPorCodigo(codigo)`.
+- `IRepositorioFranquicias`: operación `listarActivos()`.
+- `IRepositorioNivelesSoporte`: operación `buscarPorCodigo(codigo)`.
+- `IRepositorioNivelesSoporte`: operación `listarActivos()`.
+- `IRepositorioParametros`: operación `listarActivos()`.
+- `IRepositorioPeriodosPago`: operación `listarActivos()`.
+- `IRepositorioPersonas`: operación `buscarPagadores()`.
+- `IRepositorioPlanesHosting`: operación `listarActivos()`.
+- `IRepositorioRoles`: operación `listarActivos()`.
+- `IRepositorioSolicitudesDominio`: operación `buscarPorId(id)`.
+- `IRepositorioTickets`: operación `buscarCreadosEn(fecha)`.
+- `IRepositorioTiposIdentificacion`: operación `listarActivos()`.
+- `IRepositorioUsuarios`: operación `eliminar(usuario)`.
+- Generalización `IRepositorioAreasEmpleado` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioCategoriasDistribuidor` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioFranquicias` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioNivelesSoporte` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioParametros` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioPeriodosPago` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioPlanesHosting` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioRoles` → `IRepositorioCatalogo`.
+- Generalización `IRepositorioTiposIdentificacion` → `IRepositorioCatalogo`.
+- Asociación `Rol.permisos` → `Permiso` [1..*].
+- Asociación `SitioWeb.dominio` → `Dominio` [0..1].
+- Clase `Venta` (CU fuera del contrato).
+- Clase `ChequeComision` (CU fuera del contrato).
+- Clase `LoteMigracion` (CU fuera del contrato).
+- Clase `RegistroMigrado` (CU fuera del contrato).
+- Clase `IteradorVentasPorEstado` (CU fuera del contrato).
+- Clase `CriterioBusqueda` (no desarrollado en el código).
+- Clase `EstadoVenta` (CU fuera del contrato).
+- Clase `EstadoMigracion` (CU fuera del contrato).
+- Clase `IRepositorioCheques` (CU fuera del contrato).
+- Clase `IRepositorioMigracion` (CU fuera del contrato).
+- Clase `IRepositorioCatalogo` (no desarrollado en el código).
+- Clase `IRepositorioPermisos` (no desarrollado en el código).
+- Clase `IRepositorioModulos` (no desarrollado en el código).
+- Clase `IRepositorioClientes` (no desarrollado en el código).
+- Clase `IRepositorioEmpleados` (no desarrollado en el código).
+- Clase `IRepositorioDistribuidores` (no desarrollado en el código).
+- Clase `IteradorVentas` (CU fuera del contrato).
+- Clase `IAlmacenContingencia` (persistencia de contingencia, RNF sin CU).

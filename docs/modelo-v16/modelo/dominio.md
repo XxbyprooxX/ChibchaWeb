@@ -3,7 +3,7 @@
 
 # Modelo de dominio
 
-Paquete raíz: **Modelo de Dominio** · 57 clasificadores · 87 relaciones.
+Paquete raíz: **Modelo de Dominio** · 57 clasificadores · 89 relaciones.
 
 
 ## Paquete: Acceso y Seguridad
@@ -66,6 +66,7 @@ Origen: RF-31; ACC-002 ('modulos habilitados segun el rol'); carpetas de casos d
 |---|---|---|---|---|---|
 | orden | Integer | Private | 1 |  | Posicion del modulo en el menu principal. |
 | rutaVista | String | Private | 1 |  | Clave de la vista que se abre al elegir el modulo (ruta registrada en el navegador de la interfaz, ej. "clientes"). |
+| icono | String | Private | 0..1 |  | Nombre del icono que se muestra en el menu principal. |
 | casoDeUsoGestion | String | Private | 1 |  | Codigo del caso de uso 'Gestionar ...' que el modulo agrupa (ej. CLI-001, DIST-001). |
 
 | Operación | Retorno | Visibilidad | Nota |
@@ -84,6 +85,7 @@ Origen: ACC-001 ('Cargar Datos Iniciales De Empresa'); ACC-004 (intentos < 3); A
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
 | comoEntero() | Integer | Public | Convierte el valor a entero. |
+| comoDecimal() | Decimal | Public | Convierte el valor a decimal. |
 
 ### Permiso («persistent», abstracta)
 
@@ -126,6 +128,7 @@ Origen: RF-29, RF-31; ACC-002 (rol cargado desde Usuario); actores Administrador
 
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
+| permisos | Permiso | Private | 1..* |  | Asociacion. Extremo de Rol hacia Permiso [1..*]. Permisos del rol; cada enlace es una AsignacionPermiso con su alcance. |
 | asignaciones | AsignacionPermiso | Private | 0..* |  | v16: agregado desde el código (Rol.java). |
 
 | Operación | Retorno | Visibilidad | Nota |
@@ -134,6 +137,7 @@ Origen: RF-29, RF-31; ACC-002 (rol cargado desde Usuario); actores Administrador
 | obtenerAlcance(codigoOperacion: String) | AlcancePermiso | Public | Alcance con el que el rol tiene la operacion (PROPIO o TODOS). Retorno opcional [0..1]. |
 | obtenerModulosHabilitados() | ModuloSistema | Public | Modulos del sistema que el rol puede ver (carga de interfaz, RF-31). |
 | agregarPermiso(permiso: Permiso, alcance: AlcancePermiso) | void | Public | Asigna un permiso al rol con su alcance: crea el enlace AsignacionPermiso. Regla: no se repite un permiso ya asignado. |
+| removerPermiso(permiso: Permiso) | void | Public | Quita un permiso del rol (y su AsignacionPermiso). Regla: el rol conserva al menos un permiso [1..*]. |
 | obtenerPermisos() | Permiso | Public | Retorna los permisos asignados al rol [1..*]. |
 
 ### TipoToken (Enumeration)
@@ -165,12 +169,12 @@ Origen: ACC-003, ACC-006
 | marcarUsado() | void | Public | Marca el token como consumido. |
 | registrarEnvio() | void | Public | Incrementa enviosRealizados. |
 | superaMaximoEnvios(maximo: Integer) | Boolean | Public | Indica si se alcanzo el maximo de envios parametrizado. |
-| esDeTipo(otro: TipoToken) | Boolean | Package | v16: agregado desde el código (TokenSeguridad.java). |
-| hashDe(codigo: String) | String | Public | v16: agregado desde el código (TokenSeguridad.java). |
-| renovarCodigo(nuevoHash: String, emision: DateTime, vigenciaMinutos: Integer) | void | Package | v16: agregado desde el código (TokenSeguridad.java). |
 | registrarIntentoFallido() | void | Public | v16: agregado desde el código (TokenSeguridad.java). |
 | superaMaximoIntentos(maximo: Integer) | Boolean | Public | v16: agregado desde el código (TokenSeguridad.java). |
 | intentosRestantes(maximo: Integer) | Integer | Public | v16: agregado desde el código (TokenSeguridad.java). |
+| renovarCodigo(nuevoHash: String, emision: DateTime, vigenciaMinutos: Integer) | void | Package | v16: agregado desde el código (TokenSeguridad.java). |
+| esDeTipo(otro: TipoToken) | Boolean | Package | v16: agregado desde el código (TokenSeguridad.java). |
+| hashDe(codigo: String) | String | Public | v16: agregado desde el código (TokenSeguridad.java). |
 
 ### Usuario («persistent»)
 
@@ -201,8 +205,6 @@ Origen: RF-29, RF-31; ACC-002, ACC-003, ACC-004, ACC-006, EMP-002, DIST-002
 | buscarTokenVigente(tipo: TipoToken, fecha: DateTime) | TokenSeguridad | Public | Retorna el token vigente del tipo indicado. Retorno opcional [0..1]. |
 | removerTokensVencidos(fecha: DateTime) | void | Public | Elimina de la composicion los tokens vencidos o usados a la fecha recibida. |
 | cambiarCredencial(nuevaCredencial: String, nuevaSal: String) | void | Public | Genera una sal nueva y recalcula hashCredencial con la nueva contrasena (ACC-003, RNF-07). La contrasena en claro no se |
-| tieneNombreUsuario(otro: String) | Boolean | Public | v16: agregado desde el código (Usuario.java). |
-| calcularHash(sal: String, credencial: String) | String | Public | v16: agregado desde el código (Usuario.java). |
 | intentosRestantes(maximo: Integer) | Integer | Public | v16: agregado desde el código (Usuario.java). |
 | registrarAcceso(fecha: DateTime) | void | Public | v16: agregado desde el código (Usuario.java). |
 | asignarRol(nuevoRol: Rol) | void | Public | v16: agregado desde el código (Usuario.java). |
@@ -212,6 +214,8 @@ Origen: RF-29, RF-31; ACC-002, ACC-003, ACC-004, ACC-006, EMP-002, DIST-002
 | esNombreUsuarioValido(nombreUsuario: String) | Boolean | Public | v16: agregado desde el código (Usuario.java). |
 | esCredencialSegura(credencial: String) | Boolean | Public | v16: agregado desde el código (Usuario.java). |
 | mismoHashQue(otro: Usuario) | Boolean | Public | v16: agregado desde el código (Usuario.java). |
+| tieneNombreUsuario(otro: String) | Boolean | Public | v16: agregado desde el código (Usuario.java). |
+| calcularHash(sal: String, credencial: String) | String | Public | v16: agregado desde el código (Usuario.java). |
 
 
 ## Paquete: Clientes
@@ -231,9 +235,12 @@ Origen: RF-01, RF-02, RF-03, RF-04; ACC-004, CLI-001..004; almacen Cliente
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
 | tieneSitiosActivos() | Boolean | Public | Indica si tiene al menos un sitio web activo. |
+| buscarDominio(url: String) | Dominio | Public | Busca entre sus dominios por URL. Retorno opcional [0..1]. |
 | agregarSitio(sitio: SitioWeb) | void | Public | Agrega un sitio web a la composicion. Regla: el sitio debe tener plan de hosting y periodo de pago (getPlan() y getPerio |
 | agregarDominio(dominio: Dominio) | void | Public | Agrega un dominio a la composicion. Regla: no se admite una URL repetida entre los dominios del cliente (usa buscarDomin |
 | verificarEstructuraEspecifica(informe: InformeEstructura) | Boolean | Protected | Implementa el paso variable: direccion completa (Direccion.estaCompleta() y validarCodigoPostal(), campo 'Ubicacion' de |
+| removerSitio(sitio: SitioWeb) | void | Public | Quita un sitio web del cliente (composicion: el sitio se elimina con el). |
+| removerDominio(dominio: Dominio) | void | Public | Quita un dominio del cliente; los sitios que lo usaban quedan sin dominio. |
 
 ### Dominio («persistent»)
 
@@ -250,6 +257,7 @@ Origen: RF-18, RF-20; DOM-002 ('Guardar dominio registrado en el almacen Cliente
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
 | estaVigente(fecha: Date) | Boolean | Public | Indica si el dominio esta vigente. |
+| validarFormatoUrl() | Boolean | Public | Verifica la estructura de la URL. |
 
 ### EstadoSolicitudEliminacion (Enumeration)
 
@@ -293,15 +301,17 @@ Origen: RF-01 (sitio Web), RF-23; ACC-004 ('Tipo de paquete', 'Plan de pago')
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
 | nombre | String | Private | 1 |  | Nombre o URL del sitio. |
+| fechaAlta | Date | Private | 1 |  | Fecha de alta del hosting. |
 | activo | Boolean | Private | 1 | true | Indica si el hosting esta vigente. |
 | plan | PlanHosting | Private | 1 |  | Asociacion. Extremo de SitioWeb hacia PlanHosting [1]. Paquete de hosting contratado. |
 | periodoPago | PeriodoPago | Private | 1 |  | Asociacion. Extremo de SitioWeb hacia PeriodoPago [1]. Periodo de pago elegido. |
+| dominio | Dominio | Private | 0..1 |  | Asociacion. Extremo de SitioWeb hacia Dominio [0..1]. Dominio que publica el sitio (propuesta). |
 
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
 | calcularValorPeriodo() | Decimal | Public | Valor a cobrar por periodo = precio del plan x meses del periodo con descuento. |
-| cambiarPlan(nuevoPlan: PlanHosting, nuevoPeriodo: PeriodoPago) | void | Public | v16: agregado desde el código (SitioWeb.java). |
 | estaActivo() | Boolean | Public | v16: agregado desde el código (SitioWeb.java). |
+| cambiarPlan(nuevoPlan: PlanHosting, nuevoPeriodo: PeriodoPago) | void | Public | v16: agregado desde el código (SitioWeb.java). |
 
 ### SolicitudEliminacion («persistent»)
 
@@ -352,6 +362,8 @@ Origen: regla R2 del profesor (catalogos en lugar de enumeraciones)
 |---|---|---|---|---|---|
 | codigo | String | Protected | 1 |  | Clave de negocio del valor: texto corto, unico y legible que usan los usuarios y los parametros (ej. ROL_CLIENTE, VISA, |
 | nombre | String | Protected | 1 |  | Nombre visible del valor. |
+| descripcion | String | Protected | 0..1 |  | Descripcion del valor. |
+| activo | Boolean | Protected | 1 | true | Indica si el valor puede usarse en nuevas operaciones. |
 
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
@@ -374,6 +386,8 @@ Origen: propuesta (identidad de las entidades; TCK-002 ID del ticket)
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
 | id | Long | Protected | 1 |  | Identidad del objeto: numero unico sin significado de negocio que distingue a cada entidad aunque cambien sus datos (por |
+| fechaCreacion | DateTime | Protected | 1 |  | Fecha y hora de creacion del registro (TCK-002 'fecha y hora de creacion'). |
+| fechaModificacion | DateTime | Protected | 0..1 |  | Fecha y hora de la ultima modificacion. |
 
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
@@ -764,7 +778,9 @@ Origen: RF-16, RF-17; PAG-002 ('Seleccionar cliente o distribuidor', 'Buscar tar
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
 | obtenerTarjetaPredeterminada() | TarjetaCredito | Public | Tarjeta marcada como predeterminada. Retorno opcional [0..1]. |
+| tieneTarjetaVigente(fecha: Date) | Boolean | Public | Indica si posee alguna tarjeta vigente. |
 | agregarTarjeta(tarjeta: TarjetaCredito) | void | Public | Agrega una tarjeta a la composicion. Regla: la primera tarjeta queda predeterminada (setEsPredeterminada(true)) y no se |
+| removerTarjeta(tarjeta: TarjetaCredito) | void | Public | Quita una tarjeta del pagador. Regla: si era la predeterminada, otra tarjeta vigente pasa a serlo. |
 | establecerTarjetaPredeterminada(nueva: TarjetaCredito) | void | Public | v16: agregado desde el código (Pagador.java). |
 | restaurarTarjeta(tarjeta: TarjetaCredito) | void | Public | v16: agregado desde el código (Pagador.java). |
 | tieneTarjetas() | Boolean | Public | v16: agregado desde el código (Pagador.java). |
@@ -972,11 +988,11 @@ Origen: RF-23..RF-26; TCK-002..005; almacen Ticket
 | registrarNoResuelto(descripcion: String, momento: DateTime) | void | Public | Registra que el nivel actual no pudo resolver y lo intentado. Reenvia a su estado: solo se permite En atencion (pasa a N |
 | permiteModificacion() | Boolean | Public | Delega en getEstado().permiteModificacion(). |
 | validarDatosObligatorios() | Boolean | Public | Verifica titulo, detalle, comportamiento y fecha. |
-| fijarResultado(texto: String, momento: DateTime) | void | Package | v16: agregado desde el código (Ticket.java). |
 | cambiarEstado(nuevo: EstadoTicket) | void | Package | v16: agregado desde el código (Ticket.java). |
+| liberar() | void | Package | v16: agregado desde el código (Ticket.java). |
 | fijarNivel(nivel: NivelSoporte) | void | Package | v16: agregado desde el código (Ticket.java). |
 | asignar(empleado: Empleado) | void | Package | v16: agregado desde el código (Ticket.java). |
-| liberar() | void | Package | v16: agregado desde el código (Ticket.java). |
+| fijarResultado(texto: String, momento: DateTime) | void | Package | v16: agregado desde el código (Ticket.java). |
 | reconstituir(id: Long, titulo: String, detalleAcciones: String, comportamientoAnomalo: String, fechaIncidente: DateTime, fechaCreacion: DateTime, reportante: Cliente, sitioWeb: SitioWeb, nivelActual: NivelSoporte, codigoEstado: String, atendidoPor: Empleado, solucion: String, fechaResolucion: DateTime) | Ticket | Public | v16: agregado desde el código (Ticket.java). |
 | fechaIncidenteValida(ahora: DateTime) | Boolean | Public | v16: agregado desde el código (Ticket.java). |
 | estaEnAtencionPor(empleado: Empleado) | Boolean | Public | v16: agregado desde el código (Ticket.java). |
@@ -1010,6 +1026,8 @@ Origen: RF-23..RF-26; TCK-002..005; almacen Ticket
 | asociación | Permiso | 0..* | ModuloSistema | 1 | modulo |
 | asociación | Persona | 0..* | TipoIdentificacion | 1 | tipoIdentificacion |
 | asociación | Persona | 1 | Usuario | 0..1 | cuenta |
+| asociación | Rol | 0..* | Permiso | 1..* | asignacion · permisos |
+| asociación | SitioWeb | 0..1 | Dominio | 0..1 | dominio |
 | asociación | SitioWeb | 0..* | PeriodoPago | 1 | periodoPago |
 | asociación | SitioWeb | 0..* | PlanHosting | 1 | plan |
 | asociación | SolicitudDominio | 0..* | Cliente | 1 | solicitante |
@@ -1111,6 +1129,7 @@ classDiagram
         <<persistent>>
         orden : Integer
         rutaVista : String
+        icono : String
         casoDeUsoGestion : String
         +precedeA()
     }
@@ -1118,6 +1137,7 @@ classDiagram
         <<persistent>>
         valor : String
         +comoEntero()
+        +comoDecimal()
     }
     class Permiso {
         <<persistent>>
@@ -1139,11 +1159,13 @@ classDiagram
     }
     class Rol {
         <<persistent>>
+        permisos : Permiso
         asignaciones : AsignacionPermiso
         +tienePermiso()
         +obtenerAlcance()
         +obtenerModulosHabilitados()
         +agregarPermiso()
+        +removerPermiso()
         +obtenerPermisos()
     }
     class TipoToken {
@@ -1165,12 +1187,12 @@ classDiagram
         +marcarUsado()
         +registrarEnvio()
         +superaMaximoEnvios()
-        +esDeTipo()
-        +hashDe()
-        +renovarCodigo()
         +registrarIntentoFallido()
         +superaMaximoIntentos()
         +intentosRestantes()
+        +renovarCodigo()
+        +esDeTipo()
+        +hashDe()
     }
     class Usuario {
         <<persistent>>
@@ -1193,8 +1215,6 @@ classDiagram
         +buscarTokenVigente()
         +removerTokensVencidos()
         +cambiarCredencial()
-        +tieneNombreUsuario()
-        +calcularHash()
         +intentosRestantes()
         +registrarAcceso()
         +asignarRol()
@@ -1204,15 +1224,20 @@ classDiagram
         +esNombreUsuarioValido()
         +esCredencialSegura()
         +mismoHashQue()
+        +tieneNombreUsuario()
+        +calcularHash()
     }
     class Cliente {
         <<persistent>>
         sitiosWeb : SitioWeb
         dominios : Dominio
         +tieneSitiosActivos()
+        +buscarDominio()
         +agregarSitio()
         +agregarDominio()
         +verificarEstructuraEspecifica()
+        +removerSitio()
+        +removerDominio()
     }
     class Dominio {
         <<persistent>>
@@ -1221,6 +1246,7 @@ classDiagram
         fechaVencimiento : Date
         origen : TipoSolicitudDominio
         +estaVigente()
+        +validarFormatoUrl()
     }
     class EstadoSolicitudEliminacion {
         <<Enumeration>>
@@ -1242,12 +1268,14 @@ classDiagram
     class SitioWeb {
         <<persistent>>
         nombre : String
+        fechaAlta : Date
         activo : Boolean
         plan : PlanHosting
         periodoPago : PeriodoPago
+        dominio : Dominio
         +calcularValorPeriodo()
-        +cambiarPlan()
         +estaActivo()
+        +cambiarPlan()
     }
     class SolicitudEliminacion {
         <<persistent>>
@@ -1271,6 +1299,8 @@ classDiagram
     class CatalogoBase {
         codigo : String
         nombre : String
+        descripcion : String
+        activo : Boolean
         +tieneCodigo()
     }
     class CatalogoIncompleto {
@@ -1278,6 +1308,8 @@ classDiagram
     }
     class EntidadBase {
         id : Long
+        fechaCreacion : DateTime
+        fechaModificacion : DateTime
         +esLaMismaQue()
     }
     class ErrorAccesoDatos {
@@ -1483,7 +1515,9 @@ classDiagram
         <<persistent>>
         tarjetas : TarjetaCredito
         +obtenerTarjetaPredeterminada()
+        +tieneTarjetaVigente()
         +agregarTarjeta()
+        +removerTarjeta()
         +establecerTarjetaPredeterminada()
         +restaurarTarjeta()
         +tieneTarjetas()
@@ -1600,11 +1634,11 @@ classDiagram
         +registrarNoResuelto()
         +permiteModificacion()
         +validarDatosObligatorios()
-        +fijarResultado()
         +cambiarEstado()
+        +liberar()
         +fijarNivel()
         +asignar()
-        +liberar()
+        +fijarResultado()
         +reconstituir()
         +fechaIncidenteValida()
         +estaEnAtencionPor()
@@ -1633,6 +1667,8 @@ classDiagram
     Permiso "0..*" --> "1" ModuloSistema
     Persona "0..*" --> "1" TipoIdentificacion
     Persona "1" --> "0..1" Usuario
+    Rol "0..*" --> "1..*" Permiso
+    SitioWeb "0..1" --> "0..1" Dominio
     SitioWeb "0..*" --> "1" PeriodoPago
     SitioWeb "0..*" --> "1" PlanHosting
     SolicitudDominio "0..*" --> "1" Cliente

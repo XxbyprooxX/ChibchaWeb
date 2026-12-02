@@ -6,8 +6,9 @@ La v15 NUNCA se modifica: se copia y solo se escribe la copia. Cambios que aplic
 1. Modelo de dominio (paquetes «Modelo de Dominio» y «Repositories»): clases, atributos, operaciones, literales,
    generalizaciones y asociaciones (con multiplicidad) quedan iguales al código (`scripts/VolcarCodigo.java`).
    - Lo que el código agrega se agrega al modelo (nota «v16: agregado desde el código»).
-   - Lo que el código no tiene se quita, salvo lo de los CU fuera del contrato (cláusula segunda: DIST-005…007,
-     DOM-003, MIG-001…003), que se conserva con el valor etiquetado `implementado = no`.
+   - Lo que cambió en el código (tipos, parámetros, abstracta) se ajusta en el modelo.
+   - NADA se borra: lo que el código no tiene (CU fuera del contrato o no desarrollado) se deja tal como está en la
+     v15, sin tocarlo. Solo se lista en CAMBIOS-v16.md, sección «Se conserva de la v15 sin código».
 2. Diagramas de actividades: las ramas y eventos que el programa implementa y el DA v15 no tenía (decisiones del
    equipo registradas en docs/modelo/discrepancias.md con salida «→ v16»).
 3. Notas en los DA y en la raíz del modelo que explican la v16.
@@ -142,6 +143,7 @@ class Qea:
         self.con = sqlite3.connect(ruta)
         self.con.text_factory = decodificar
         self.cambios: list[str] = []
+        self.conservados: list[str] = []
 
     def uno(self, sql, *p):
         fila = self.con.execute(sql, p).fetchone()
@@ -178,34 +180,11 @@ class Qea:
     def nombre(self, oid: int) -> str:
         return self.uno("select Name from t_object where Object_ID=?", oid)
 
-    def etiquetar(self, oid: int, propiedad: str, valor: str, nota: str = ""):
-        if self.uno("select count(*) from t_objectproperties where Object_ID=? and Property=?", oid, propiedad):
-            return
-        self.con.execute("insert into t_objectproperties (Object_ID, Property, Value, Notes, ea_guid) "
-                         "values (?,?,?,?,?)", (oid, propiedad, valor, nota, guid()))
-
-    def etiquetar_miembro(self, tabla: str, eid: int, propiedad: str, valor: str):
-        self.con.execute(f"insert into {tabla} (ElementID, Property, VALUE, NOTES, ea_guid) values (?,?,?,?,?)",
-                         (eid, propiedad, valor, "", guid()))
-
     def agregar_nota_objeto(self, oid: int, texto: str):
         nota = self.uno("select Note from t_object where Object_ID=?", oid) or ""
         if texto not in nota:
             self.con.execute("update t_object set Note=? where Object_ID=?",
                              ((nota + "\r\n\r\n" if nota else "") + texto, oid))
-
-    def eliminar_objeto(self, oid: int):
-        for (cid,) in self.filas("select Connector_ID from t_connector where Start_Object_ID=? or End_Object_ID=?",
-                                 oid, oid):
-            self.eliminar_conector(cid)
-        for (op,) in self.filas("select OperationID from t_operation where Object_ID=?", oid):
-            self.con.execute("delete from t_operationparams where OperationID=?", (op,))
-            self.con.execute("delete from t_operationtag where ElementID=?", (op,))
-        for (at,) in self.filas("select ID from t_attribute where Object_ID=?", oid):
-            self.con.execute("delete from t_attributetag where ElementID=?", (at,))
-        for tabla in ("t_operation", "t_attribute", "t_objectproperties", "t_diagramobjects"):
-            self.con.execute(f"delete from {tabla} where Object_ID=?", (oid,))
-        self.con.execute("delete from t_object where Object_ID=?", (oid,))
 
     def eliminar_conector(self, cid: int):
         self.con.execute("delete from t_diagramlinks where ConnectorID=?", (cid,))
@@ -327,8 +306,7 @@ class Sincronizador:
                 self.log(f"`{nombre}`: literal nuevo `{literal}`.")
         for literal, aid in modelo.items():
             if literal not in codigo:
-                self.quitar_atributo(aid)
-                self.log(f"`{nombre}`: se quita el literal `{literal}` (no está en el código).")
+                self.conservado(f"`{nombre}`: literal `{literal}`.")
 
     def sincronizar_atributos(self, nombre: str, oid: int):
         modelo = {n: (i, t) for i, n, t in self.q.filas("select ID, Name, Type from t_attribute where Object_ID=?", oid)}
@@ -351,11 +329,7 @@ class Sincronizador:
         for atributo, (aid, _) in modelo.items():
             if atributo in campos:
                 continue
-            if self.conservar(nombre, atributo):
-                self.q.etiquetar_miembro("t_attributetag", aid, "implementado", "no (fuera del contrato)")
-                continue
-            self.quitar_atributo(aid)
-            self.log(f"`{nombre}`: se quita el atributo `{atributo}` (no está en el código).")
+            self.conservado(f"`{nombre}`: atributo `{atributo}`{self.motivo(nombre, atributo)}.")
 
     def agregar_atributo(self, oid, clase, nombre, tipo, visibilidad, inferior, superior, estatico=False):
         plantilla = self.q.uno("select ID from t_attribute limit 1")
@@ -367,12 +341,12 @@ class Sincronizador:
             Containment="Not Specified", Derived="0", Style=None, StyleEx="volatile=0;"))
         return aid
 
-    def quitar_atributo(self, aid):
-        self.q.con.execute("delete from t_attributetag where ElementID=?", (aid,))
-        self.q.con.execute("delete from t_attribute where ID=?", (aid,))
+    def motivo(self, clase: str, miembro: str) -> str:
+        return " (CU fuera del contrato)" if (clase, miembro) in MIEMBROS_FUERA_DE_ALCANCE else ""
 
-    def conservar(self, clase: str, miembro: str) -> bool:
-        return (clase, miembro) in MIEMBROS_FUERA_DE_ALCANCE
+    def conservado(self, texto: str):
+        """Elemento de la v15 sin código: no se toca, solo se registra en CAMBIOS-v16.md."""
+        self.q.conservados.append(texto)
 
     def sincronizar_operaciones(self, nombre: str, oid: int):
         modelo = defaultdict(list)
@@ -399,18 +373,14 @@ class Sincronizador:
                     continue
                 existentes.remove(igual)
                 self.actualizar_operacion(igual[0], m)
-            for op_id, params in existentes:  # sobrecargas del modelo que el código ya no tiene
-                self.quitar_operacion(op_id)
-                self.log(f"`{nombre}.{op_nombre}({', '.join(params)})`: se quita (el código tiene otra firma).")
+            for op_id, params in existentes:  # sobrecargas del modelo que el código no tiene
+                self.conservado(f"`{nombre}`: operación `{op_nombre}({', '.join(params)})`.")
         for op_nombre, ops in modelo.items():
             if op_nombre in codigo:
                 continue
             for op_id, params in ops:
-                if self.conservar(nombre, op_nombre):
-                    self.q.etiquetar_miembro("t_operationtag", op_id, "implementado", "no (fuera del contrato)")
-                    continue
-                self.quitar_operacion(op_id)
-                self.log(f"`{nombre}`: se quita la operación `{op_nombre}({', '.join(params)})` (no está en el código).")
+                self.conservado(f"`{nombre}`: operación `{op_nombre}({', '.join(params)})`"
+                                f"{self.motivo(nombre, op_nombre)}.")
 
     def agregar_operacion(self, oid, clase, m):
         plantilla = self.q.uno("select OperationID from t_operation limit 1")
@@ -444,11 +414,6 @@ class Sincronizador:
             self.q.con.execute("insert into t_operationparams (OperationID, Name, Type, Pos, [Const], Kind, Classifier, "
                                "ea_guid, StyleEx) values (?,?,?,?,0,'in','0',?,'')", (op_id, nombre, tipo, pos, guid()))
 
-    def quitar_operacion(self, op_id):
-        self.q.con.execute("delete from t_operationparams where OperationID=?", (op_id,))
-        self.q.con.execute("delete from t_operationtag where ElementID=?", (op_id,))
-        self.q.con.execute("delete from t_operation where OperationID=?", (op_id,))
-
     # ------------------------------------------------------------------------------------------ generalizaciones
     def sincronizar_generalizaciones(self):
         for nombre, c in self.c.clases.items():
@@ -458,8 +423,7 @@ class Sincronizador:
                                 "and Connector_Type in ('Generalization','Realisation')", oid)
             for cid, destino in gens:
                 if self.q.nombre(destino) not in padres:
-                    self.q.eliminar_conector(cid)
-                    self.log(f"Se quita la generalización `{nombre}` → `{self.q.nombre(destino)}`.")
+                    self.conservado(f"Generalización `{nombre}` → `{self.q.nombre(destino)}`.")
             actuales = {self.q.nombre(d) for _, d in gens}
             for padre in padres:
                 if padre not in actuales:
@@ -489,14 +453,15 @@ class Sincronizador:
 
     def sincronizar_asociaciones(self):
         for cid, dueno, rol, destino, multiplicidad in self.extremos():
-            if dueno in FUERA_DE_ALCANCE or destino in FUERA_DE_ALCANCE or self.conservar(dueno, rol):
+            if dueno in FUERA_DE_ALCANCE or destino in FUERA_DE_ALCANCE or (dueno, rol) in MIEMBROS_FUERA_DE_ALCANCE:
+                self.conservado(f"Asociación `{dueno}.{rol}` → `{destino}` [{multiplicidad}] (CU fuera del contrato).")
                 continue
             if dueno not in self.c.clases:
+                self.conservado(f"Asociación `{dueno}.{rol}` → `{destino}` [{multiplicidad}].")
                 continue
             campos = {f["nombre"]: f for f in self.c.campos_instancia(dueno)}
             if rol not in campos:
-                self.q.eliminar_conector(cid)
-                self.log(f"Se quita la asociación `{dueno}.{rol}` → `{destino}` [{multiplicidad}] (no está en el código).")
+                self.conservado(f"Asociación `{dueno}.{rol}` → `{destino}` [{multiplicidad}].")
                 continue
             tipo, coleccion = tipo_modelo(campos[rol]["tipo"])
             muchos = (multiplicidad or "").endswith("*") or re.search(r"\.\.[2-9]", multiplicidad or "")
@@ -533,15 +498,10 @@ class Sincronizador:
                                         "Object_Type in ('Class','Interface','Enumeration','DataType')"):
             if nombre in self.c.clases:
                 continue
-            if nombre in FUERA_DE_ALCANCE:
-                self.q.etiquetar(oid, "implementado", "no", "CU fuera del contrato (cláusula segunda).")
-                continue
-            if nombre in SIN_IMPLEMENTAR_CONSERVADO:
-                self.q.etiquetar(oid, "implementado", "no", "Persistencia de contingencia (RNF) sin implementar.")
-                self.log(f"`{nombre}` se conserva sin implementar (persistencia de contingencia, RNF).")
-                continue
-            self.q.eliminar_objeto(oid)
-            self.log(f"Se quita `{nombre}` (no está en el código).")
+            motivo = (" (CU fuera del contrato)" if nombre in FUERA_DE_ALCANCE else
+                      " (persistencia de contingencia, RNF sin CU)" if nombre in SIN_IMPLEMENTAR_CONSERVADO else
+                      " (no desarrollado en el código)")
+            self.conservado(f"Clase `{nombre}`{motivo}.")
 
     def ubicar_nuevas(self):
         for paquete, objetos in self.nuevas_por_paquete.items():
@@ -794,7 +754,8 @@ def editar_actividades(q: Qea):
 def marcar_version(q: Qea, origen: str):
     nota = q.uno("select Notes from t_package where Package_ID=1") or ""
     texto = (f"v16 (generada desde {origen} y el código de ChibchaWeb con scripts/generar_qea_v16.py): el modelo de "
-             "dominio, los Repository y los diagramas de actividades reflejan el programa. Detalle en "
+             "dominio, los Repository y los diagramas de actividades de lo implementado se ajustaron al programa; lo que "
+             "no está en el contrato o no se desarrolló en el código se conserva igual que en la v15. Detalle en "
              "docs/modelo-v16/CAMBIOS-v16.md.")
     q.con.execute("update t_package set Notes=? where Package_ID=1", ((nota + "\r\n\r\n" if nota else "") + texto,))
 
@@ -826,7 +787,11 @@ def main(argv=None) -> int:
             f"# Cambios de la v16 del modelo respecto de {args.v15.name}\n\n"
             "## Modelo de dominio y Repository (desde el código)\n\n"
             + "\n".join(f"- {c}" for c in estructura)
-            + "\n\n## Diagramas de actividades\n\n" + "\n".join(f"- {c}" for c in actividades) + "\n",
+            + "\n\n## Diagramas de actividades\n\n" + "\n".join(f"- {c}" for c in actividades)
+            + "\n\n## Se conserva de la v15 sin código\n\n"
+            "Elementos del modelo que no están en el contrato o que no se desarrollaron en el código. No se tocan en "
+            "la v16: quedan exactamente como en la v15.\n\n"
+            + "\n".join(f"- {c}" for c in q.conservados) + "\n",
             encoding="utf-8")
     print(f"{len(q.cambios)} cambios → {args.v16}")
     return 0
