@@ -72,7 +72,9 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   transición (`UsuariosEnTransicion`, `PersonasConEspejoGui`), la persistencia (Repository JPA), la integración
   (bandeja de correo, generadores, reloj, pasarela) y `java.lang` no son de esas tres capas y quedan sin estereotipo.
   Los `try` / `catch` de cara al usuario (mensajes de error) están en las líneas de vida «boundary» (los paneles).
-- **try / catch:** cada bloque `try` va en su propio marco (operador `seq`, guarda `[try]`). Sus `catch` van en el
+- **try / catch:** cada bloque `try` va dentro de un Boundary de EA (el rectángulo de la caja de herramientas)
+  llamado «try»: marca la región interrumpible, como lo enseña el profesor (UML no tiene notación de try). Los
+  `.qea` hechos antes con `seq [try]` se convierten con `python scripts/try_a_boundary.py <archivo.qea>`. Sus `catch` van en el
   marco siguiente: `opt [catch (…)]` si hay uno solo (un multi-catch `A | B` es un solo catch) y `alt` con un operando
   por `catch` si hay dos o más.
 - **if / else:** `opt` para un `if` sin `else`, `alt` para `if / else if / else` (y para un `switch`). Un `if` que

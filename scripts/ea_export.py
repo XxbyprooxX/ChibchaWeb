@@ -504,12 +504,16 @@ class Exportador:
             d = info["diag"]
             pos = {x["Object_ID"]: x for x in self.m.objetos_diagrama[did]}
             objs = [self.m.objetos[i] for i in pos if i in self.m.objetos]
-            lifelines = sorted([o for o in objs if o["Object_Type"] in ("Sequence", "Actor", "Boundary", "Object", "Class", "Interface")],
+            lifelines = sorted([o for o in objs if o["Object_Type"] in ("Sequence", "Actor", "Object", "Class", "Interface")],
                                key=lambda o: pos[o["Object_ID"]]["RectLeft"])
-            frags = [o for o in objs if o["Object_Type"] == "InteractionFragment"]
+            frags = [o for o in objs if o["Object_Type"] in ("InteractionFragment", "Boundary")]  # Boundary = región «try»
             refs = [o for o in objs if o["Object_Type"] == "InteractionOccurrence"]
             msgs = sorted([c for c in self.m.conectores.values() if c["DiagramID"] == did and c["Connector_Type"] == "Sequence"],
                           key=lambda c: (c["SeqNo"] or 0, c["Connector_ID"]))
+            def tipo_marco(f):
+                if f["Object_Type"] == "Boundary":
+                    return f"Boundary {f['Name']}"
+                return NTYPE_FRAGMENTO.get(f["NType"], f"fragmento({f['NType']})")
             rango = {}
             for f in frags:
                 p = pos[f["Object_ID"]]
@@ -519,7 +523,7 @@ class Exportador:
                 for f in frags:
                     top, bottom = rango[f["Object_ID"]]
                     if bottom <= y <= top:
-                        tipo = NTYPE_FRAGMENTO.get(f["NType"], f"fragmento({f['NType']})")
+                        tipo = tipo_marco(f)
                         guarda, acumulado = "", top
                         for nombre_op, alto in self.operandos(f):
                             if acumulado - alto <= y <= acumulado:
@@ -543,7 +547,7 @@ class Exportador:
                 l += [f"- {una_linea(o['Name'])}" for o in refs]
             l.append("\n## Fragmentos combinados\n")
             for f in sorted(frags, key=lambda f: -rango[f["Object_ID"]][0]):
-                tipo = NTYPE_FRAGMENTO.get(f["NType"], f"fragmento({f['NType']})")
+                tipo = tipo_marco(f)
                 ops = " | ".join(n for n, _ in self.operandos(f))
                 l.append(f"- **{tipo}** {ops} — {una_linea(f['Note'])}")
             if not frags:
