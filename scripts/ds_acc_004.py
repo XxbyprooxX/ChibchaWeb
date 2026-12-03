@@ -7,8 +7,8 @@ ValidacionMapper, ValidarRegistroCliente, RegistroEnCurso, ValidarDatos, Ensambl
 VerificacionCorreoControlador, VerificacionEnCurso, EnviarCodigoVerificacion, VerificarCodigo, Usuario,
 TokenSeguridad y BandejaCorreoSimulada.
 
-Mismas reglas que DS-ACC-001 y DS-ACC-002. Los objetos de App.componerServicios vienen de DS-ACC-001.6; los widgets
-de CrearPerfilPanel, de DS-ACC-001.4. ACC-005 y ACC-006 son CU incluidos: DS-ACC-004 los referencia con ``ref``.
+Mismas reglas que DS-ACC-001 y DS-ACC-002. Los objetos de App.componerServicios y los widgets de CrearPerfilPanel
+vienen de DS-ACC-001. ACC-005 y ACC-006 son CU incluidos: DS-ACC-004 los llama con ``ref`` y gates.
 """
 from __future__ import annotations
 
@@ -20,50 +20,31 @@ CAMPOS_TEXTO = ("identificacion", "nombre", "telefono", "correo", "direccion", "
 
 
 def construir(gen, paquetes, Secuencia) -> dict:
+    """Un diagrama por CU (UML 2.x): el detalle de cada método se dibuja en el mismo diagrama, en el punto del código
+    en que ocurre. DS-ACC-004 llama a DS-ACC-005 y DS-ACC-006 con ref y gates."""
     L = dict(gen.lifelines_acc_002)
-    p5 = paquetes["ACC-005 Validar Datos"]
-    p6 = paquetes["ACC-006 Realizar Autenticacion en Dos Pasos"]
-    p4 = paquetes["ACC-004 Crear Perfil"]
-    acc_005 = Secuencia(gen, p5, "ACC-005 Validar Datos",
+    acc_005 = Secuencia(gen, paquetes["ACC-005 Validar Datos"], "ACC-005 Validar Datos",
                         "DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegistroCliente y "
-                        "CrearPerfilCliente) y los CU de empleados y distribuidores. Fuente: ValidarDatos.java.")
-    ensamblar = Secuencia(gen, p5, "ACC-005.1 Ensamblar persona",
-                          "EnsambladorPersona.ensamblar(solicitud): arma la persona candidata con los catálogos "
-                          "(EnsambladorPersona.java).")
-    tarjeta = Secuencia(gen, p5, "ACC-005.2 Verificar tarjeta",
-                        "VerificarTarjeta.ejecutar(tarjeta, codigoSeguridad) (VerificarTarjeta.java, TarjetaCredito.java).")
-    acc_006 = Secuencia(gen, p6, "ACC-006 Realizar Autenticacion en Dos Pasos",
+                        "CrearPerfilCliente) y los CU de empleados y distribuidores. Fuente: ValidarDatos.java, "
+                        "EnsambladorPersona.java, VerificarTarjeta.java.")
+    acc_006 = Secuencia(gen, paquetes["ACC-006 Realizar Autenticacion en Dos Pasos"],
+                        "ACC-006 Realizar Autenticacion en Dos Pasos",
                         "DS-ACC-006: VerificacionCorreoDialog.verificar(…), incluido por ACC-004. Fuente: "
                         "VerificacionCorreoDialog.java, VerificacionCorreoControlador.java, EnviarCodigoVerificacion.java, "
                         "VerificarCodigo.java.")
-    dialogo = Secuencia(gen, p6, "ACC-006.1 Ejemplificar VerificacionCorreoDialog",
-                        "Constructor privado de VerificacionCorreoDialog (VerificacionCorreoDialog.java).")
-    enviar = Secuencia(gen, p6, "ACC-006.2 Enviar codigo",
-                       "VerificacionCorreoDialog.enviar(): EnviarCodigoVerificacion y la bandeja simulada.")
-    acc_004 = Secuencia(gen, p4, "ACC-004 Crear Perfil",
+    acc_004 = Secuencia(gen, paquetes["ACC-004 Crear Perfil"], "ACC-004 Crear Perfil",
                         "DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fuente: "
-                        "CrearPerfilPanel.java, CrearPerfilControlador.java, CrearPerfilCliente.java.")
-    datos = Secuencia(gen, p4, "ACC-004.1 Obtener datos del formulario",
-                      "FormularioPerfil.obtenerDatos() en modo REGISTRO_CLIENTE (FormularioPerfil.java).")
-    mapper = Secuencia(gen, p4, "ACC-004.2 Armar la solicitud de validacion",
-                       "ValidacionMapper.aSolicitud(datos, rol, existente) y aDatos(f) (ValidacionMapper.java).")
-    diagrama_ensamblar(ensamblar, L)
-    diagrama_verificar_tarjeta(tarjeta, L)
-    diagrama_acc_005(acc_005, L, ensamblar, tarjeta)
-    diagrama_dialogo(dialogo, L)
-    diagrama_enviar(enviar, L)
-    diagrama_acc_006(acc_006, L, dialogo, enviar)
-    diagrama_obtener_datos(datos, L)
-    diagrama_mapper(mapper, L)
-    diagrama_acc_004(acc_004, L, datos, mapper, acc_005, acc_006, ensamblar)
-    return {s.nombre: s for s in (acc_004, datos, mapper, acc_005, ensamblar, tarjeta, acc_006, dialogo, enviar)}
+                        "CrearPerfilPanel.java, FormularioPerfil.java, CrearPerfilControlador.java, ValidacionMapper.java, "
+                        "CrearPerfilCliente.java.")
+    diagrama_acc_005(acc_005, L)
+    diagrama_acc_006(acc_006, L)
+    diagrama_acc_004(acc_004, L, acc_005, acc_006)
+    return {s.nombre: s for s in (acc_004, acc_005, acc_006)}
 
 
 # ================================================================================================ ACC-005
-def diagrama_ensamblar(s, L):
-    ensamblador = s.existente(L["ensamblador"])
-    solicitud = s.nueva("solicitud", "SolicitudValidacion", "Record que arma ValidacionMapper.aSolicitud (DS-ACC-004.2).")
-    datos = s.nueva("d", "DatosPerfil", "DatosPerfil de la Capa de Servicios (solicitud.datos()).")
+def diagrama_ensamblar(s, L, ensamblador, solicitud, datos):
+    """EnsambladorPersona.ensamblar(solicitud), dibujado donde lo llama ValidarDatos o CrearPerfilCliente."""
     personas = s.existente(L["personas"])
     catalogos = s.existente(L["catalogos"])
     repo_tipos = s.existente(L["repo_tiposIdentificacion"])
@@ -83,7 +64,6 @@ def diagrama_ensamblar(s, L):
            "catálogos (lambdas de RepositoriosCatalogoJpa) dentro de Optional; pasan como argumentos y no reciben "
            "mensajes aquí. buscar(codigo, repositorio) es un método estático privado: si el código está vacío "
            "devuelve Optional.empty() sin consultar.")
-    s.m(ensamblador, ensamblador, "ensamblar", "solicitud", "Candidata")
     s.m(ensamblador, solicitud, "datos", "", "DatosPerfil")
     s.r(solicitud, ensamblador, "d: DatosPerfil")
     s.m(ensamblador, solicitud, "idExistente", "", "Optional<Long>")
@@ -143,7 +123,6 @@ def diagrama_ensamblar(s, L):
         s.m(ensamblador, ensamblador, "distribuidor", "d, id, tipo, direccion, cuenta, existente, errores", "Candidata")
     s.nota("Las ramas EMPLEADO y DISTRIBUIDOR (empleado(...) y distribuidor(...)) no se detallan: las usan EMP-002, "
            "EMP-003, DIST-002 y DIST-003, que no tienen DS.")
-    s.r(ensamblador, ensamblador, "candidata: Candidata")
 
 
 def diagrama_verificar_tarjeta(s, L):
@@ -153,10 +132,7 @@ def diagrama_verificar_tarjeta(s, L):
         repo="el Repository de franquicias (tarjeta.franquicia())"))
     reloj = s.existente(L["reloj"])
     pasarela = s.existente(L["franquicia"])
-    r = s.nueva("r", "ResultadoValidacion", "ResultadoValidacion de la Capa de Servicios; cada «create» está en una "
-                                            "rama excluyente.")
-    L["tarjeta_r"] = r
-    s.m(verificar, verificar, "ejecutar", "tarjeta, codigoSeguridad", "ResultadoValidacion")
+    r = s.existente(L["tarjeta_r"])
     s.m(verificar, tarjeta, "franquicia", "", "FranquiciaTarjeta")
     s.m(verificar, franquicia, "nombre", "", "String")
     checks = [("numeroSoloDigitos", "", '"El número de tarjeta solo debe contener dígitos."'),
@@ -165,14 +141,12 @@ def diagrama_verificar_tarjeta(s, L):
               ("verificarDigitoControl", "", '"El número de tarjeta no supera la verificación de dígito de control."'),
               ("tieneTitular", "", '"Ingrese el nombre del titular de la tarjeta."'),
               ("tieneMesVencimientoValido", "", '"Mes de vencimiento inválido."')]
-    primero = True
     for metodo, args, mensaje in checks:
         s.m(verificar, tarjeta, metodo, args, "boolean")
         with s.frag("break", f"[!tarjeta.{metodo}()]  FE-3"):
             s.m(verificar, verificar, "rechazo", mensaje, "ResultadoValidacion")
             s.c(verificar, r, "ResultadoValidacion", "CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje",
-                otra_rama=not primero)
-            primero = False
+                otra_rama=True)
     s.m(verificar, reloj, "hoy", "", "LocalDate")
     s.m(verificar, tarjeta, "verificarVigencia", "reloj.hoy()", "boolean")
     with s.frag("break", "[!tarjeta.verificarVigencia(reloj.hoy())]  FE-3"):
@@ -192,37 +166,39 @@ def diagrama_verificar_tarjeta(s, L):
         s.m(verificar, verificar, "rechazo", "MENSAJE_RECHAZO", "ResultadoValidacion")
         s.c(verificar, r, "ResultadoValidacion", "CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje", otra_rama=True)
     s.c(verificar, r, "ResultadoValidacion.datosValidos", otra_rama=True)
-    s.r(verificar, verificar, "r: ResultadoValidacion")
 
 
-def diagrama_acc_005(s, L, sub_ensamblar, sub_tarjeta):
+def diagrama_acc_005(s, L):
     llamador = s.existente(L["validarRegistroCliente"])
     validar = s.existente(L["validarRegistro"])
     ensamblador = s.existente(L["ensamblador"])
-    candidata = s.existente(L["ens_candidata"])
-    solicitud = s.existente(L["ens_solicitud"])
-    datos = s.existente(L["ens_datos"])
+    solicitud = s.nueva("solicitud", "SolicitudValidacion", "Parámetro de ejecutar(solicitud): record que arma "
+                                                            "ValidacionMapper.aSolicitud en DS-ACC-004.")
+    datos = s.nueva("d", "DatosPerfil", "DatosPerfil de la Capa de Servicios (solicitud.datos()).")
+    r = s.nueva("r", "ResultadoValidacion", "ResultadoValidacion de la Capa de Servicios; cada «create» está en una "
+                                            "rama excluyente.")
+    L["tarjeta_r"] = r
     informe = s.nueva("informe", "InformeEstructura", "Value Object que junta los errores de estructura.")
-    cliente = s.existente(L["ens_cliente"])
-    direccion = s.existente(L["ens_direccion"])
     tipo = s.nueva("tipoIdentificacion", "dominio:TipoIdentificacion", NOTA_REPOSITORIO.format(
-        repo="el Repository de tipos de identificación (ACC-005.1)"))
+        repo="el Repository de tipos de identificación (EnsambladorPersona.ensamblar)"))
     usuario_clase = s.nueva("", "dominio:Usuario", "Clase Usuario del dominio: métodos estáticos esNombreUsuarioValido "
                                                    "y esCredencialSegura.")
     personas = s.existente(L["personas"])
     usuarios = s.existente(L["usuarios"])
     verificar_tarjeta = s.existente(L["verificarTarjeta"])
-    r = s.existente(L["tarjeta_r"])
     e = s.nueva("e", "CatalogoIncompleto", "ErrorAccesoDatos o CatalogoIncompleto que atrapa ValidarDatos.ejecutar.")
     L.update(acc005_r=r)
     s.nota("También llama a ValidarDatos.ejecutar CrearPerfilCliente.guardar (DS-ACC-004) con el mismo objeto "
            "validarRegistro. Persona.verificarEstructura(informe) es el método plantilla (Template Method) y "
            "Cliente.verificarEstructuraEspecifica su paso variable.")
     s.m(llamador, validar, "ejecutar", "solicitud", "ResultadoValidacion")
-    with s.frag("alt", "[try]", "ValidarDatos.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e)."):
+    with s.frag("try", "[try]", "ValidarDatos.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e)."):
         s.m(validar, validar, "validar", "solicitud", "ResultadoValidacion")
         s.m(validar, ensamblador, "ensamblar", "solicitud", "Candidata")
-        s.ref(sub_ensamblar, [ensamblador, candidata])
+        diagrama_ensamblar(s, L, ensamblador, solicitud, datos)
+        candidata = s.existente(L["ens_candidata"])
+        cliente = s.existente(L["ens_cliente"])
+        direccion = s.existente(L["ens_direccion"])
         s.r(ensamblador, validar, "candidata: Candidata")
         s.m(validar, solicitud, "datos", "", "DatosPerfil")
         s.m(validar, validar, "verificarEstructura", "candidata, solicitud.datos()", "List<String>")
@@ -301,7 +277,7 @@ def diagrama_acc_005(s, L, sub_ensamblar, sub_tarjeta):
                 s.operando("[else]")
                 s.m(validar, verificar_tarjeta, "ejecutar", "candidata.tarjetaNueva(), d.codigoSeguridad",
                     "ResultadoValidacion")
-                s.ref(sub_tarjeta, [verificar_tarjeta])
+                diagrama_verificar_tarjeta(s, L)
                 s.r(verificar_tarjeta, validar, "tarjeta: ResultadoValidacion")
             s.m(validar, r, "valido", "", "boolean")
             with s.frag("break", "[!tarjeta.valido()]  FE-3"):
@@ -316,7 +292,8 @@ def diagrama_acc_005(s, L, sub_ensamblar, sub_tarjeta):
 
 
 # ================================================================================================ ACC-006
-def diagrama_dialogo(s, L):
+def diagrama_dialogo(s, L, clase):
+    """VerificacionCorreoDialog.verificar ejemplifica el diálogo: «create» y cuerpo del constructor privado."""
     d = s.nueva("d", "VerificacionCorreoDialog", "Diálogo modal; lo ejemplifica VerificacionCorreoDialog.verificar.")
     codigo = s.nueva("codigo", "CampoTexto", "Campo codigo del diálogo.")
     raiz = s.nueva("raiz", "JPanel", "Variable local del constructor.")
@@ -330,6 +307,7 @@ def diagrama_dialogo(s, L):
              dialogo_cancelar=cancelar)
     s.nota("Se omiten la cabecera (JLabel y Componentes.parrafo), el PanelTarjeta simulado (solo el JLabel buzon), el "
            "JLabel estado y las llamadas cosméticas (setFont, setBorder, setResizable, setLocationRelativeTo).")
+    s.c(clase, d, "VerificacionCorreoDialog", "w, correo, servicio")
     s.m(d, d, "super", 'padre, "Verificación de correo electrónico", ModalityType.APPLICATION_MODAL')
     s.c(d, codigo, "CampoTexto", '"000000", 8')
     s.c(d, raiz, "JPanel", "new BorderLayout(0, 16)")
@@ -352,17 +330,19 @@ def diagrama_dialogo(s, L):
     s.m(d, d, "pack")
 
 
-def diagrama_enviar(s, L):
+def diagrama_enviar(s, L, llamador):
+    """VerificacionCorreoDialog.enviar(): se dibuja cada vez que se ejecuta (primer envío y «Reenviar código»)."""
     d = s.existente(L["dialogo"])
     vctrl = s.nueva("servicio", "VerificacionCorreoControlador", "Campo servicio (PuertoVerificacionCorreo) del "
                                                                  "diálogo; lo ejemplificó servicios.verificacionCorreo "
-                                                                 "(DS-ACC-004).")
+                                                                 "(DS-ACC-004).", reutilizar=True)
     L["vctrl"] = vctrl
     enviar = s.existente(L["enviarCodigo"])
     verificacion = s.nueva("verificacion", "VerificacionEnCurso", "Campo verificacion de VerificacionCorreoControlador "
-                                                                  "(VerificacionEnCurso.para(correo), DS-ACC-004).")
+                                                                  "(VerificacionEnCurso.para(correo), DS-ACC-004).",
+                           reutilizar=True)
     cuenta = s.nueva("cuenta", "dominio:Usuario", "Cuenta provisional de la verificación: new Usuario(null, \"\") en "
-                                                  "VerificacionEnCurso.para (DS-ACC-004).")
+                                                  "VerificacionEnCurso.para (DS-ACC-004).", reutilizar=True)
     L.update(verificacion=verificacion, verificacion_cuenta=cuenta)
     reloj = s.existente(L["reloj"])
     lector = s.existente(L["lector"])
@@ -384,215 +364,217 @@ def diagrama_enviar(s, L):
     codigo = s.existente(L["dialogo_codigo"])
     mensajes = s.existente(L["mensajes"])
     L.update(token=token, parametro_006=parametro, e_006=e, r_006=r, ex_neg_006=ex_neg)
-    s.m(d, d, "enviar", "", "boolean")
-    s.m(d, vctrl, "enviarCodigo", "", "CorreoEnviado")
-    s.m(vctrl, enviar, "ejecutar", "verificacion", "ResultadoVerificacionCorreo")
-    with s.frag("alt", "[try]", "EnviarCodigoVerificacion.ejecutar(): try / catch (ErrorRed) / catch (ErrorAccesoDatos | "
-                                "CatalogoIncompleto)."):
-        s.m(enviar, verificacion, "cuenta", "", "Usuario")
-        s.m(enviar, verificacion, "correo", "", "String")
-        s.m(enviar, enviar, "enviar", "verificacion.cuenta(), verificacion.correo()", "ResultadoVerificacionCorreo")
-        s.m(enviar, reloj, "ahora", "", "LocalDateTime")
-        primero = True
-        for codigo_param in ("MAX_ENVIOS_CODIGO", "VIGENCIA_TOKEN_MINUTOS", "MAX_INTENTOS_CODIGO"):
-            leer_entero(s, enviar, lector, parametros, parametro, e, f"ParametroSistema.{codigo_param}", not primero)
-            primero = False
-        s.m(enviar, cuenta, "buscarTokenVigente", "TipoToken.VERIFICACION_CORREO, ahora", "Optional<TokenSeguridad>")
-        with s.frag("opt", "[hay token vigente]"):
-            s.m(enviar, token, "superaMaximoEnvios", "maximoEnvios", "boolean")
-        with s.frag("break", "[llegoAlLimite]  FE-2", "DA-ACC-006: ¿Envíos realizados < 5? = No."):
-            s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.LIMITE_ENVIOS, "
-                                                          "MENSAJE_LIMITE.formatted(maximoEnvios), maximoEnvios, 0")
-        s.m(enviar, generador, "generar", "", "String")
-        s.r(generador, enviar, "codigo: String")
-        s.m(enviar, token_clase, "hashDe", "codigo", "String")
-        s.m(enviar, cuenta, "emitirToken", "TipoToken.VERIFICACION_CORREO, TokenSeguridad.hashDe(codigo), ahora, "
-                                           "vigenciaMinutos", "TokenSeguridad")
-        s.m(cuenta, cuenta, "removerTokensVencidos", "emision")
-        s.m(cuenta, cuenta, "buscarTokenVigente", "tipo, emision", "Optional<TokenSeguridad>")
-        with s.frag("alt", "[vigente.isPresent()]", "Reenvío: el token vigente recibe el código nuevo y conserva "
-                                                     "envíos e intentos."):
-            s.m(cuenta, token, "renovarCodigo", "codigoHash, emision, vigenciaMinutos")
+    with s.frag("try", "[try]", "VerificacionCorreoDialog.enviar(): try { c = servicio.enviarCodigo(); … return true; } catch (ExcepcionNegocio ex) { … } catch (ExcepcionRed ex) { … }"):
+        s.m(d, vctrl, "enviarCodigo", "", "CorreoEnviado")
+        s.m(vctrl, enviar, "ejecutar", "verificacion", "ResultadoVerificacionCorreo")
+        with s.frag("try", "[try]", "EnviarCodigoVerificacion.ejecutar(): try / catch (ErrorRed) / catch (ErrorAccesoDatos | "
+                                    "CatalogoIncompleto)."):
+            s.m(enviar, verificacion, "cuenta", "", "Usuario")
+            s.m(enviar, verificacion, "correo", "", "String")
+            s.m(enviar, enviar, "enviar", "verificacion.cuenta(), verificacion.correo()", "ResultadoVerificacionCorreo")
+            s.m(enviar, reloj, "ahora", "", "LocalDateTime")
+            primero = True
+            for codigo_param in ("MAX_ENVIOS_CODIGO", "VIGENCIA_TOKEN_MINUTOS", "MAX_INTENTOS_CODIGO"):
+                leer_entero(s, enviar, lector, parametros, parametro, e, f"ParametroSistema.{codigo_param}", not primero)
+                primero = False
+            s.m(enviar, cuenta, "buscarTokenVigente", "TipoToken.VERIFICACION_CORREO, ahora", "Optional<TokenSeguridad>")
+            with s.frag("opt", "[hay token vigente]"):
+                s.m(enviar, token, "superaMaximoEnvios", "maximoEnvios", "boolean")
+            with s.frag("break", "[llegoAlLimite]  FE-2", "DA-ACC-006: ¿Envíos realizados < 5? = No."):
+                s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.LIMITE_ENVIOS, "
+                                                              "MENSAJE_LIMITE.formatted(maximoEnvios), maximoEnvios, 0")
+            s.m(enviar, generador, "generar", "", "String")
+            s.r(generador, enviar, "codigo: String")
+            s.m(enviar, token_clase, "hashDe", "codigo", "String")
+            s.m(enviar, cuenta, "emitirToken", "TipoToken.VERIFICACION_CORREO, TokenSeguridad.hashDe(codigo), ahora, "
+                                               "vigenciaMinutos", "TokenSeguridad")
+            s.m(cuenta, cuenta, "removerTokensVencidos", "emision")
+            s.m(cuenta, cuenta, "buscarTokenVigente", "tipo, emision", "Optional<TokenSeguridad>")
+            with s.frag("alt", "[vigente.isPresent()]", "Reenvío: el token vigente recibe el código nuevo y conserva "
+                                                         "envíos e intentos."):
+                s.m(cuenta, token, "renovarCodigo", "codigoHash, emision, vigenciaMinutos")
+                s.operando("[else]")
+                s.c(cuenta, token, "TokenSeguridad", "null, tipo, codigoHash, emision, vigenciaMinutos")
+            s.r(cuenta, enviar, "token: TokenSeguridad")
+            s.m(enviar, token, "registrarEnvio")
+            s.m(enviar, correo, "enviarCodigoVerificacion", "correo, codigo")
+            with s.frag("break", '[Boolean.getBoolean("chibchaweb.simularErrorRed")]', "Error de red simulado."):
+                s.c(correo, error_red, "ErrorRed", "MENSAJE_SIN_RED")
+                s.throw(correo, enviar, "ErrorRed")
+            s.c(correo, simulado, "CorreoSimulado", 'correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + "."')
+            s.m(enviar, token, "enviosRealizados", "", "int")
+            s.m(enviar, token, "intentosRestantes", "maximoIntentos", "int")
+            s.c(enviar, r, "ResultadoVerificacionCorreo", 'CodigoVerificacionCorreo.CODIGO_ENVIADO, "", '
+                                                          "token.enviosRealizados(), token.intentosRestantes(maximoIntentos)",
+                otra_rama=True)
+            s.operando("[catch (ErrorRed e)]  FE-4")
+            s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_RED, e.getMessage(), 0, 0",
+                otra_rama=True)
+            s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]")
+            s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0",
+                otra_rama=True)
+        s.r(enviar, vctrl, "r: ResultadoVerificacionCorreo")
+        s.m(vctrl, r, "codigo", "", "CodigoVerificacionCorreo")
+        with s.frag("alt", "[r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS]"):
+            s.m(vctrl, r, "mensaje", "", "String")
+            s.c(vctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()")
+            s.throw(vctrl, d, "ExcepcionNegocio")
+            s.operando("[!r.exitoso()]")
+            s.m(vctrl, r, "exitoso", "", "boolean")
+            s.m(vctrl, r, "mensaje", "", "String")
+            s.c(vctrl, ex_red, "ExcepcionRed", "r.mensaje()")
+            s.throw(vctrl, d, "ExcepcionRed")
             s.operando("[else]")
-            s.c(cuenta, token, "TokenSeguridad", "null, tipo, codigoHash, emision, vigenciaMinutos")
-        s.r(cuenta, enviar, "token: TokenSeguridad")
-        s.m(enviar, token, "registrarEnvio")
-        s.m(enviar, correo, "enviarCodigoVerificacion", "correo, codigo")
-        with s.frag("break", '[Boolean.getBoolean("chibchaweb.simularErrorRed")]', "Error de red simulado."):
-            s.c(correo, error_red, "ErrorRed", "MENSAJE_SIN_RED")
-            s.throw(correo, enviar, "ErrorRed")
-        s.c(correo, simulado, "CorreoSimulado", 'correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + "."')
-        s.m(enviar, token, "enviosRealizados", "", "int")
-        s.m(enviar, token, "intentosRestantes", "maximoIntentos", "int")
-        s.c(enviar, r, "ResultadoVerificacionCorreo", 'CodigoVerificacionCorreo.CODIGO_ENVIADO, "", '
-                                                      "token.enviosRealizados(), token.intentosRestantes(maximoIntentos)",
-            otra_rama=True)
-        s.operando("[catch (ErrorRed e)]  FE-4")
-        s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_RED, e.getMessage(), 0, 0",
-            otra_rama=True)
-        s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]")
-        s.c(enviar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0",
-            otra_rama=True)
-    s.r(enviar, vctrl, "r: ResultadoVerificacionCorreo")
-    s.m(vctrl, r, "codigo", "", "CodigoVerificacionCorreo")
-    with s.frag("alt", "[r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS]"):
-        s.m(vctrl, r, "mensaje", "", "String")
-        s.c(vctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()")
-        s.throw(vctrl, d, "ExcepcionNegocio")
-        s.operando("[!r.exitoso()]")
-        s.m(vctrl, r, "exitoso", "", "boolean")
-        s.m(vctrl, r, "mensaje", "", "String")
-        s.c(vctrl, ex_red, "ExcepcionRed", "r.mensaje()")
-        s.throw(vctrl, d, "ExcepcionRed")
-        s.operando("[else]")
-        s.m(vctrl, vctrl, "recordar", "r")
-        s.m(vctrl, r, "enviosRealizados", "", "int")
-        s.m(vctrl, r, "intentosRestantes", "", "int")
-        s.m(vctrl, verificacion, "correo", "", "String")
-        s.m(vctrl, bandeja, "ultimoPara", "verificacion.correo()", "CorreoEnviado")
-        s.m(bandeja, correo, "ultimoPara", "destinatario", "Optional<CorreoSimulado>")
-        s.r(correo, bandeja, "Optional<CorreoSimulado>")
-        with s.frag("alt", "[correo presente]"):
-            s.m(bandeja, simulado, "destinatario", "", "String")
-            s.m(bandeja, simulado, "asunto", "", "String")
-            s.m(bandeja, simulado, "cuerpo", "", "String")
-            s.c(bandeja, enviado, "CorreoEnviado", "c.destinatario(), c.asunto(), c.cuerpo()")
-            s.operando("[else]")
-            s.throw(bandeja, vctrl, "IllegalStateException")
-        s.r(bandeja, vctrl, "c: CorreoEnviado")
-        s.r(vctrl, d, "c: CorreoEnviado")
-    with s.frag("alt", "[sin excepción]"):
+            s.m(vctrl, vctrl, "recordar", "r")
+            s.m(vctrl, r, "enviosRealizados", "", "int")
+            s.m(vctrl, r, "intentosRestantes", "", "int")
+            s.m(vctrl, verificacion, "correo", "", "String")
+            s.m(vctrl, bandeja, "ultimoPara", "verificacion.correo()", "CorreoEnviado")
+            s.m(bandeja, correo, "ultimoPara", "destinatario", "Optional<CorreoSimulado>")
+            s.r(correo, bandeja, "Optional<CorreoSimulado>")
+            with s.frag("alt", "[correo presente]"):
+                s.m(bandeja, simulado, "destinatario", "", "String")
+                s.m(bandeja, simulado, "asunto", "", "String")
+                s.m(bandeja, simulado, "cuerpo", "", "String")
+                s.c(bandeja, enviado, "CorreoEnviado", "c.destinatario(), c.asunto(), c.cuerpo()")
+                s.operando("[else]")
+                s.throw(bandeja, vctrl, "IllegalStateException")
+            s.r(bandeja, vctrl, "c: CorreoEnviado")
+            s.r(vctrl, d, "c: CorreoEnviado")
         s.m(d, d, "buzon.setText", '"<html><b>Bandeja simulada · " + c.destinatario + "</b><br>" + c.cuerpo + "</html>"')
         s.m(d, codigo, "setText", '""')
         s.m(d, d, "actualizarEstado")
         s.m(d, vctrl, "getIntentosRestantes", "", "int")
         s.m(d, vctrl, "getEnviosRealizados", "", "int")
         s.m(d, d, "estado.setText", '"Intentos restantes: " + … + " de " + ServicioVerificacionCorreo.MAX_ENVIOS')
-        s.r(d, d, "true")
+        s.r(d, llamador, "true")
         s.operando("[catch (ExcepcionNegocio ex)]  FE-2")
         s.m(d, ex_neg, "getMessage", "", "String")
         s.m(d, mensajes, "advertencia", 'this, "Límite de envíos alcanzado", ex.getMessage()')
         s.m(d, d, "dispose")
-        s.r(d, d, "false")
+        s.r(d, llamador, "false")
         s.operando("[catch (ExcepcionRed ex)]  FE-4")
         s.m(d, ex_red, "getMessage", "", "String")
         s.m(d, mensajes, "errorRed", "this, ex.getMessage()")
         s.m(d, d, "dispose")
-        s.r(d, d, "false")
+        s.r(d, llamador, "false")
 
 
-def diagrama_acc_006(s, L, sub_dialogo, sub_enviar):
+def diagrama_acc_006(s, L):
     usuario = s.existente(L["actor"])
     registro = s.existente(L["registro"])
     clase = s.nueva("", "VerificacionCorreoDialog", "Clase VerificacionCorreoDialog: método estático verificar.")
     componentes = s.nueva("", "Componentes", "Clase con métodos estáticos.")
+    s.nota("Lo llama CrearPerfilPanel.confirmar (DS-ACC-004): VerificacionCorreoDialog.verificar(this, datos.correo, "
+           "acceso.servicios().verificacionCorreo(datos.correo)). El controlador servicio (VerificacionCorreoControlador), "
+           "su verificación y la cuenta provisional los ejemplifica DS-ACC-004 antes de llamar a este diagrama.")
+    s.m(registro, clase, "verificar", "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)",
+        "boolean")
+    s.m(clase, componentes, "ventanaDe", "padre", "Window")
+    s.r(componentes, clase, "w: Window")
+    diagrama_dialogo(s, L, clase)
     d = s.existente(L["dialogo"])
     codigo = s.existente(L["dialogo_codigo"])
     b_verificar = s.existente(L["dialogo_verificar"])
     b_reenviar = s.existente(L["dialogo_reenviar"])
     b_cancelar = s.existente(L["dialogo_cancelar"])
+    s.m(clase, d, "enviar", "", "boolean")
+    diagrama_enviar(s, L, clase)
     vctrl = s.existente(L["vctrl"])
-    verificar = s.existente(L["verificarCodigo"])
     verificacion = s.existente(L["verificacion"])
     cuenta = s.existente(L["verificacion_cuenta"])
-    reloj = s.existente(L["reloj"])
-    lector = s.existente(L["lector"])
-    parametros = s.existente(L["parametros"])
-    parametro = s.existente(L["parametro_006"])
-    e = s.existente(L["e_006"])
     token = s.existente(L["token"])
-    r = s.existente(L["r_006"])
-    ex_neg = s.existente(L["ex_neg_006"])
-    mensajes = s.existente(L["mensajes"])
-    s.nota("Lo llama CrearPerfilPanel.confirmar (DS-ACC-004): VerificacionCorreoDialog.verificar(this, datos.correo, "
-           "acceso.servicios().verificacionCorreo(datos.correo)). Los objetos r, e, parametro y token son los de "
-           "ACC-006.2 Enviar codigo (mismos elementos), porque se ejemplifican allí.")
-    s.m(registro, clase, "verificar", "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)",
-        "boolean")
-    s.m(clase, componentes, "ventanaDe", "padre", "Window")
-    s.r(componentes, clase, "w: Window")
-    s.c(clase, d, "VerificacionCorreoDialog", "w, correo, servicio")
-    s.ref(sub_dialogo, [d])
-    s.m(clase, d, "enviar", "", "boolean")
-    s.ref(sub_enviar, [d, vctrl])
     with s.frag("break", "[!d.enviar()]", "No se pudo enviar el código: el correo queda sin verificar."):
         s.r(clase, registro, "false")
     s.m(clase, d, "pack")
     s.m(clase, d, "setVisible", "true")
     s.nota("setVisible(true) bloquea hasta que el diálogo se cierra (modal). Mientras tanto el usuario usa los botones.")
+    verificar = s.existente(L["verificarCodigo"])
+    reloj = s.existente(L["reloj"])
+    lector = s.existente(L["lector"])
+    parametros = s.existente(L["parametros"])
+    parametro = s.nueva("", "ParametroSistema", NOTA_REPOSITORIO.format(repo="parametros.buscarPorCodigo"))
+    e = s.nueva("e", "CatalogoIncompleto", "La ejemplifica LectorParametros dentro de VerificarCodigo.ejecutar.")
+    r = s.nueva("r", "ResultadoVerificacionCorreo", "Record que devuelve VerificarCodigo.ejecutar; cada «create» está "
+                                                    "en una rama excluyente.")
+    ex_neg = s.nueva("ex", "ExcepcionNegocio", "La lanza VerificacionCorreoControlador.validar; el diálogo la atrapa "
+                                               "como ex.")
+    mensajes = s.existente(L["mensajes"])
     with s.frag("loop", "[mientras el diálogo esté abierto]"):
         with s.frag("alt", "[el usuario pulsa «Verificar» (o Enter)]"):
             s.m(usuario, codigo, "escribe el código recibido")
             s.m(usuario, b_verificar, "clic en «Verificar»")
             s.m(b_verificar, d, "verificar")
-            s.m(d, codigo, "valor", "", "String")
-            s.m(d, vctrl, "validar", "codigo.valor()", "boolean")
-            s.m(vctrl, verificar, "ejecutar", "verificacion, codigo", "ResultadoVerificacionCorreo")
-            with s.frag("alt", "[try]"):
-                s.m(verificar, verificacion, "cuenta", "", "Usuario")
-                s.m(verificar, verificar, "verificar", "verificacion.cuenta(), codigo", "ResultadoVerificacionCorreo")
-                s.m(verificar, reloj, "ahora", "", "LocalDateTime")
-                leer_entero(s, verificar, lector, parametros, parametro, e, "ParametroSistema.MAX_INTENTOS_CODIGO", True)
-                s.m(verificar, cuenta, "buscarTokenVigente", "TipoToken.VERIFICACION_CORREO, ahora",
-                    "Optional<TokenSeguridad>")
-                s.r(cuenta, verificar, "vigente: Optional<TokenSeguridad>")
-                with s.frag("break", "[vigente.isEmpty()]  FE-1", "Sin código vigente (vencido o nunca enviado)."):
-                    s.m(verificar, verificar, "invalido", "0, maximoIntentos", "ResultadoVerificacionCorreo")
-                    s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.CODIGO_INVALIDO, "
-                                                                     "MENSAJE_INVALIDO, envios, restantes", otra_rama=True)
-                s.m(verificar, token, "superaMaximoIntentos", "maximoIntentos", "boolean")
-                with s.frag("break", "[token.superaMaximoIntentos(maximoIntentos)]  FE-5"):
-                    s.m(verificar, token, "enviosRealizados", "", "int")
-                    s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.INTENTOS_AGOTADOS, "
-                                                                     "MENSAJE_AGOTADOS, token.enviosRealizados(), 0",
-                        otra_rama=True)
-                s.m(verificar, token, "coincide", "codigo", "boolean")
-                with s.frag("alt", "[token.coincide(codigo)]  FP", "DA-ACC-006: «Registrar correo como verificado»."):
-                    s.m(verificar, token, "marcarUsado")
-                    s.m(verificar, cuenta, "activar")
-                    s.m(verificar, token, "enviosRealizados", "", "int")
-                    s.m(verificar, token, "intentosRestantes", "maximoIntentos", "int")
-                    s.c(verificar, r, "ResultadoVerificacionCorreo", 'CodigoVerificacionCorreo.CORREO_VERIFICADO, "", '
-                                                                     "token.enviosRealizados(), "
-                                                                     "token.intentosRestantes(maximoIntentos)",
-                        otra_rama=True)
-                    s.operando("[else]  FE-1")
-                    s.m(verificar, token, "registrarIntentoFallido")
-                    s.m(verificar, token, "enviosRealizados", "", "int")
-                    s.m(verificar, token, "intentosRestantes", "maximoIntentos", "int")
-                    s.m(verificar, verificar, "invalido", "token.enviosRealizados(), "
-                                                          "token.intentosRestantes(maximoIntentos)",
-                        "ResultadoVerificacionCorreo")
-                    s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.CODIGO_INVALIDO, "
-                                                                     "MENSAJE_INVALIDO, envios, restantes", otra_rama=True)
-                s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]")
-                s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_DATOS, "
-                                                                 "e.getMessage(), 0, 0", otra_rama=True)
-            s.r(verificar, vctrl, "r: ResultadoVerificacionCorreo")
-            s.m(vctrl, r, "codigo", "", "CodigoVerificacionCorreo")
-            with s.frag("break", "[INTENTOS_AGOTADOS || ERROR_DATOS]"):
-                s.m(vctrl, r, "mensaje", "", "String")
-                s.c(vctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()", otra_rama=True)
-                s.throw(vctrl, d, "ExcepcionNegocio")
-            s.m(vctrl, vctrl, "recordar", "r")
-            s.m(vctrl, r, "enviosRealizados", "", "int")
-            s.m(vctrl, r, "intentosRestantes", "", "int")
-            s.m(vctrl, r, "exitoso", "", "boolean")
-            s.r(vctrl, d, "boolean")
-            with s.frag("alt", "[servicio.validar(codigo.valor())]  FP"):
-                s.m(d, d, "dispose")
-                s.operando("[else]  FE-1")
-                s.m(d, codigo, "marcarError", "true")
-                s.m(d, d, "actualizarEstado")
-                s.m(d, vctrl, "getIntentosRestantes", "", "int")
-                s.m(d, vctrl, "getEnviosRealizados", "", "int")
-                s.m(d, vctrl, "getIntentosRestantes", "", "int")
-                with s.frag("alt", "[servicio.getIntentosRestantes() <= 0]"):
-                    s.m(d, mensajes, "error", 'this, "Código inválido", "Se agotaron los intentos. El correo no fue '
-                                              'verificado."')
+            with s.frag("try", "[try]", "VerificacionCorreoDialog.verificar(): try { if (servicio.validar(codigo.valor())) { … } … } catch (ExcepcionNegocio ex) { … }"):
+                s.m(d, codigo, "valor", "", "String")
+                s.m(d, vctrl, "validar", "codigo.valor()", "boolean")
+                s.m(vctrl, verificar, "ejecutar", "verificacion, codigo", "ResultadoVerificacionCorreo")
+                with s.frag("try", "[try]", "VerificarCodigo.ejecutar(): try / catch (ErrorAccesoDatos | "
+                                            "CatalogoIncompleto e)."):
+                    s.m(verificar, verificacion, "cuenta", "", "Usuario")
+                    s.m(verificar, verificar, "verificar", "verificacion.cuenta(), codigo", "ResultadoVerificacionCorreo")
+                    s.m(verificar, reloj, "ahora", "", "LocalDateTime")
+                    leer_entero(s, verificar, lector, parametros, parametro, e, "ParametroSistema.MAX_INTENTOS_CODIGO", True)
+                    s.m(verificar, cuenta, "buscarTokenVigente", "TipoToken.VERIFICACION_CORREO, ahora",
+                        "Optional<TokenSeguridad>")
+                    s.r(cuenta, verificar, "vigente: Optional<TokenSeguridad>")
+                    with s.frag("break", "[vigente.isEmpty()]  FE-1", "Sin código vigente (vencido o nunca enviado)."):
+                        s.m(verificar, verificar, "invalido", "0, maximoIntentos", "ResultadoVerificacionCorreo")
+                        s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.CODIGO_INVALIDO, "
+                                                                         "MENSAJE_INVALIDO, envios, restantes", otra_rama=True)
+                    s.m(verificar, token, "superaMaximoIntentos", "maximoIntentos", "boolean")
+                    with s.frag("break", "[token.superaMaximoIntentos(maximoIntentos)]  FE-5"):
+                        s.m(verificar, token, "enviosRealizados", "", "int")
+                        s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.INTENTOS_AGOTADOS, "
+                                                                         "MENSAJE_AGOTADOS, token.enviosRealizados(), 0",
+                            otra_rama=True)
+                    s.m(verificar, token, "coincide", "codigo", "boolean")
+                    with s.frag("alt", "[token.coincide(codigo)]  FP", "DA-ACC-006: «Registrar correo como verificado»."):
+                        s.m(verificar, token, "marcarUsado")
+                        s.m(verificar, cuenta, "activar")
+                        s.m(verificar, token, "enviosRealizados", "", "int")
+                        s.m(verificar, token, "intentosRestantes", "maximoIntentos", "int")
+                        s.c(verificar, r, "ResultadoVerificacionCorreo", 'CodigoVerificacionCorreo.CORREO_VERIFICADO, "", '
+                                                                         "token.enviosRealizados(), "
+                                                                         "token.intentosRestantes(maximoIntentos)",
+                            otra_rama=True)
+                        s.operando("[else]  FE-1")
+                        s.m(verificar, token, "registrarIntentoFallido")
+                        s.m(verificar, token, "enviosRealizados", "", "int")
+                        s.m(verificar, token, "intentosRestantes", "maximoIntentos", "int")
+                        s.m(verificar, verificar, "invalido", "token.enviosRealizados(), "
+                                                              "token.intentosRestantes(maximoIntentos)",
+                            "ResultadoVerificacionCorreo")
+                        s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.CODIGO_INVALIDO, "
+                                                                         "MENSAJE_INVALIDO, envios, restantes", otra_rama=True)
+                    s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]")
+                    s.c(verificar, r, "ResultadoVerificacionCorreo", "CodigoVerificacionCorreo.ERROR_DATOS, "
+                                                                     "e.getMessage(), 0, 0", otra_rama=True)
+                s.r(verificar, vctrl, "r: ResultadoVerificacionCorreo")
+                s.m(vctrl, r, "codigo", "", "CodigoVerificacionCorreo")
+                with s.frag("break", "[INTENTOS_AGOTADOS || ERROR_DATOS]"):
+                    s.m(vctrl, r, "mensaje", "", "String")
+                    s.c(vctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()", otra_rama=True)
+                    s.throw(vctrl, d, "ExcepcionNegocio")
+                s.m(vctrl, vctrl, "recordar", "r")
+                s.m(vctrl, r, "enviosRealizados", "", "int")
+                s.m(vctrl, r, "intentosRestantes", "", "int")
+                s.m(vctrl, r, "exitoso", "", "boolean")
+                s.r(vctrl, d, "boolean")
+                with s.frag("alt", "[servicio.validar(codigo.valor())]  FP"):
                     s.m(d, d, "dispose")
-                    s.operando("[else]")
-                    s.m(d, mensajes, "error", 'this, "Código inválido", "El código ingresado no es correcto."')
+                    s.operando("[else]  FE-1")
+                    s.m(d, codigo, "marcarError", "true")
+                    s.m(d, d, "actualizarEstado")
+                    s.m(d, vctrl, "getIntentosRestantes", "", "int")
+                    s.m(d, vctrl, "getEnviosRealizados", "", "int")
+                    s.m(d, vctrl, "getIntentosRestantes", "", "int")
+                    with s.frag("alt", "[servicio.getIntentosRestantes() <= 0]"):
+                        s.m(d, mensajes, "error", 'this, "Código inválido", "Se agotaron los intentos. El correo no fue '
+                                                  'verificado."')
+                        s.m(d, d, "dispose")
+                        s.operando("[else]")
+                        s.m(d, mensajes, "error", 'this, "Código inválido", "El código ingresado no es correcto."')
                 s.operando("[catch (ExcepcionNegocio ex)]  FE-5")
                 s.m(d, ex_neg, "getMessage", "", "String")
                 s.m(d, mensajes, "error", 'this, "Código inválido", ex.getMessage()')
@@ -600,7 +582,7 @@ def diagrama_acc_006(s, L, sub_dialogo, sub_enviar):
             s.operando("[el usuario pulsa «Reenviar código»]  FA")
             s.m(usuario, b_reenviar, "clic en «Reenviar código»")
             s.m(b_reenviar, d, "enviar", "", "boolean")
-            s.ref(sub_enviar, [d, vctrl], "Mismo detalle que el primer envío: el token vigente recibe el código nuevo.")
+            diagrama_enviar(s, L, b_reenviar)
             s.operando("[el usuario pulsa «Cancelar»]")
             s.m(usuario, b_cancelar, "clic en «Cancelar»")
             s.m(b_cancelar, d, "dispose")
@@ -618,7 +600,6 @@ def diagrama_obtener_datos(s, L):
         "plan", "periodo", "franquicia", "numeroTarjeta", "titular", "mes", "anio", "cvv")}
     s.nota("Modo REGISTRO_CLIENTE: d.incluyeCredencial = modo.esCreacion() || …  y  d.incluyeTarjeta = modo == "
            "Modo.REGISTRO_CLIENTE || …: las partes de la derecha no se evalúan.")
-    s.m(formulario, formulario, "obtenerDatos", "", "DatosPerfil")
     s.c(formulario, d, "DatosPerfil")
 
     def valor(campo):
@@ -652,7 +633,6 @@ def diagrama_obtener_datos(s, L):
         with s.frag("opt", f"[{campo}.getSelectedItem() != null]"):
             seleccion(campo, "Integer")
     valor("cvv")
-    s.r(formulario, formulario, "d: DatosPerfil")
     L.update(gui_datos=d, gui_direccion=direccion)
 
 
@@ -667,10 +647,10 @@ def diagrama_mapper(s, L):
     plan = s.nueva("", "gui:PlanHosting", "f.plan (ítem del combo plan).")
     periodo = s.nueva("", "gui:PeriodoPago", "f.periodoPago (ítem del combo periodo).")
     franquicia = s.nueva("", "gui:FranquiciaTarjeta", "f.franquicia (ítem del combo franquicia).")
-    d = s.existente(L["ens_datos"])
-    solicitud = s.existente(L["ens_solicitud"])
-    s.nota("Los objetos d y solicitud son los mismos elementos que usa DS-ACC-005 (solicitud.datos()).")
-    s.m(ctrl, mapper, "aSolicitud", "datos, rol, excluir", "SolicitudValidacion")
+    d = s.nueva("d", "DatosPerfil", "DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos.")
+    solicitud = s.nueva("solicitud", "SolicitudValidacion", "Record que arma ValidacionMapper.aSolicitud; cada «create» "
+                                                            "está en una rama excluyente.")
+    L.update(map_datos=d, map_solicitud=solicitud)
     s.m(mapper, mapper, "aDatos", "f", "DatosPerfil")
     s.c(mapper, d, "DatosPerfil")
     for obj, cond, metodo, tipo_ret in ((tipo, "f.tipoIdentificacion != null", "getCodigo", "String"),
@@ -692,10 +672,9 @@ def diagrama_mapper(s, L):
         s.c(mapper, solicitud, "SolicitudValidacion.alCrear", "tipo, d")
         s.operando("[else]")
         s.c(mapper, solicitud, "SolicitudValidacion.alModificar", "tipo, d, existente.getId()", otra_rama=True)
-    s.r(mapper, ctrl, "solicitud: SolicitudValidacion")
 
 
-def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensamblar):
+def diagrama_acc_004(s, L, acc_005, acc_006):
     usuario = s.existente(L["actor"])
     b_crear = s.existente(L["inicio_crear"])
     panel_acceso = s.existente(L["panelAcceso"])
@@ -706,7 +685,6 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
     W = {k: s.existente(L[f"registro_{k}"]) for k in CAMPOS_TEXTO + ("pais", "clave", "confirmacion", "cvv",
                                                                      "actualizarTarjeta")}
     b_confirmar = s.existente(L["registro_confirmar"])
-    datos = s.existente(L["gui_datos"])
     mapper = s.nueva("", "ValidacionMapper", "Clase con métodos estáticos (controlador.mappers).")
     validar_cliente = s.existente(L["validarRegistroCliente"])
     validar = s.existente(L["validarRegistro"])
@@ -721,10 +699,8 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
     cuenta_v = s.existente(L["verificacion_cuenta"])
     verificaciones = s.existente(L["verificaciones"])
     dialogo = s.nueva("", "VerificacionCorreoDialog", "Clase VerificacionCorreoDialog: método estático verificar.")
-    solicitud = s.existente(L["ens_solicitud"])
     crear = s.existente(L["crearPerfil"])
     ensamblador = s.existente(L["ensambladorCrear"])
-    candidata = s.existente(L["ens_candidata"])
     lector = s.existente(L["lector"])
     parametros = s.existente(L["parametros"])
     parametro = s.nueva("", "ParametroSistema", NOTA_REPOSITORIO.format(repo="parametros.buscarPorCodigo"))
@@ -732,8 +708,6 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
     e = s.nueva("e", "CatalogoIncompleto", "Cada «create» está en una rama excluyente; CrearPerfilCliente.ejecutar la "
                                            "atrapa como e.")
     rol = s.nueva("rolCliente", "dominio:Rol", NOTA_REPOSITORIO.format(repo="roles.buscarPorCodigo(rolCliente)"))
-    cliente = s.existente(L["ens_cliente"])
-    cuenta = s.existente(L["ens_cuenta"])
     sal = s.existente(L["generadorSal"])
     personas = s.existente(L["personas"])
     resultado = s.nueva("r", "ResultadoCrearPerfil", "Record; cada «create» está en una rama excluyente.")
@@ -743,9 +717,9 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
                                                  "App.componerServicios); lo usa la lambda clientePorUsuario.")
     u_gui = s.nueva("", "gui:Usuario", "Cuenta de la GUI que devuelve almacen.buscarUsuario(nombre).")
 
-    s.nota("Se omiten desplazamiento.getVerticalScrollBar().setValue(0) (cosmético) y los setFont/setBorder. Los objetos "
-           "cliente, cuenta, candidata y solicitud son los elementos de DS-ACC-005.1/ACC-004.2; en guardar() los "
-           "vuelve a ejemplificar el ensamblador de CrearPerfilCliente con el mismo algoritmo (ref ACC-005.1).")
+    s.nota("Se omiten desplazamiento.getVerticalScrollBar().setValue(0) (cosmético) y los setFont/setBorder. "
+           "ValidacionMapper.aSolicitud se ejecuta dos veces (validar y crearCliente) y EnsambladorPersona.ensamblar "
+           "una vez aquí (CrearPerfilCliente.guardar): cada ejecución ejemplifica sus propios objetos.")
     # alMostrar
     s.m(usuario, b_crear, "clic en «Crear perfil de cliente»")
     s.m(b_crear, panel_acceso, "mostrar", "PanelAcceso.REGISTRO")
@@ -769,17 +743,16 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
     s.m(usuario, b_confirmar, "clic en «Confirmar»")
     s.m(b_confirmar, registro, "confirmar")
     s.m(registro, formulario, "obtenerDatos", "", "DatosPerfil")
-    s.ref(sub_datos, [formulario, datos])
+    diagrama_obtener_datos(s, L)
     s.r(formulario, registro, "datos: DatosPerfil")
     s.m(registro, ctrl, "validar", "datos, Rol.CLIENTE, null", "ResultadoValidacion")
     s.m(ctrl, mapper, "aSolicitud", "datos, rol, excluir", "SolicitudValidacion")
-    s.ref(sub_mapper, [mapper, solicitud])
+    diagrama_mapper(s, L)
     s.r(mapper, ctrl, "solicitud: SolicitudValidacion")
     s.m(ctrl, validar_cliente, "ejecutar", "registro, ValidacionMapper.aSolicitud(datos, rol, excluir)",
         "ResultadoValidacion")
-    s.m(validar_cliente, validar, "ejecutar", "solicitud", "ResultadoValidacion")
-    s.ref(acc_005, [validar_cliente, validar, r], "«include» ACC-005 Validar Datos.")
-    s.r(validar, validar_cliente, "resultado: ResultadoValidacion")
+    s.ref(acc_005, [validar, r], validar_cliente, "ejecutar", "solicitud", "ResultadoValidacion",
+          "resultado: ResultadoValidacion", "«include» ACC-005 Validar Datos: validarRegistro.ejecutar(solicitud).")
     s.m(validar_cliente, r, "valido", "", "boolean")
     s.m(validar_cliente, r, "codigo", "", "CodigoResultadoValidacion")
     with s.frag("opt", "[!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD]",
@@ -826,19 +799,22 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
     s.r(servicios, registro, "PuertoVerificacionCorreo")
     s.nota("servicios.verificacionCorreo(correo) ejecuta la lambda destino -> { … } de App.componerServicios: "
            "ejemplifica el controlador y registra su verificación en verificaciones.")
-    s.m(registro, dialogo, "verificar", "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)",
-        "boolean")
-    s.ref(acc_006, [dialogo, vctrl], "«include» ACC-006 Realizar Autenticacion en Dos Pasos.")
-    s.r(dialogo, registro, "verificado: boolean")
+    s.ref(acc_006, [dialogo, vctrl], registro, "verificar",
+          "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)", "boolean", "verificado: boolean",
+          "«include» ACC-006 Realizar Autenticacion en Dos Pasos: VerificacionCorreoDialog.verificar(…).")
     with s.frag("break", "[!VerificacionCorreoDialog.verificar(…)]  FE-3", "DA-ACC-004: «¿Correo verificado?» = No."):
         s.m(registro, mensajes, "advertencia", 'this, "Correo no verificado", "No se creó el perfil porque el correo '
                                                'electrónico no fue verificado."')
         s.m(registro, panel_acceso, "mostrar", "PanelAcceso.INICIO")
     # crearCliente
-    with s.frag("alt", "[try]"):
+    with s.frag("try", "[try]", "CrearPerfilPanel.confirmar(): try { servicio.crearCliente(datos); … } catch "
+                                "(ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }"):
         s.m(registro, ctrl, "crearCliente", "datos", "Cliente")
         s.m(ctrl, mapper, "aSolicitud", "datos, Rol.CLIENTE, null", "SolicitudValidacion")
-        s.ref(sub_mapper, [mapper, solicitud])
+        diagrama_mapper(s, L)
+        s.r(mapper, ctrl, "solicitud: SolicitudValidacion")
+        solicitud = s.existente(L["map_solicitud"])
+        d_servicio = s.existente(L["map_datos"])
         s.m(ctrl, verificaciones, "ultimaPara", "datos.correo", "Optional<VerificacionEnCurso>")
         s.r(verificaciones, ctrl, "Optional<VerificacionEnCurso>")
         s.m(ctrl, crear, "ejecutar", "solicitud, verificaciones.ultimaPara(datos.correo).orElse(null)",
@@ -854,11 +830,11 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
             s.m(crear, solicitud, "datos", "", "DatosPerfil")
         with s.frag("break", "[!correoVerificado(solicitud, verificacion)]  FE-3"):
             s.c(crear, resultado, "ResultadoCrearPerfil", "CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO")
-        with s.frag("alt", "[try]"):
+        with s.frag("try", "[try]", "CrearPerfilCliente.ejecutar(): try { return guardar(solicitud); } catch "
+                                    "(ErrorAccesoDatos | CatalogoIncompleto e) { … }"):
             s.m(crear, crear, "guardar", "solicitud", "ResultadoCrearPerfil")
-            s.m(crear, validar, "ejecutar", "solicitud", "ResultadoValidacion")
-            s.ref(acc_005, [crear, validar, r], "«include» ACC-005 Validar Datos (otra vez, antes de guardar).")
-            s.r(validar, crear, "validacion: ResultadoValidacion")
+            s.ref(acc_005, [validar, r], crear, "ejecutar", "solicitud", "ResultadoValidacion",
+                  "validacion: ResultadoValidacion", "«include» ACC-005 Validar Datos (otra vez, antes de guardar).")
             s.m(crear, r, "codigo", "", "CodigoResultadoValidacion")
             with s.frag("break", "[validacion.codigo() == ERROR_CONEXION_BD]  FE-4"):
                 s.m(crear, r, "mensaje", "", "String")
@@ -870,7 +846,10 @@ def diagrama_acc_004(s, L, sub_datos, sub_mapper, acc_005, acc_006, sub_ensambla
                 s.c(crear, resultado, "ResultadoCrearPerfil", "CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()",
                     otra_rama=True)
             s.m(crear, ensamblador, "ensamblar", "solicitud", "Candidata")
-            s.ref(sub_ensamblar, [ensamblador, candidata], "Mismo algoritmo con el ensamblador de CrearPerfilCliente.")
+            diagrama_ensamblar(s, L, ensamblador, solicitud, d_servicio)
+            candidata = s.existente(L["ens_candidata"])
+            cliente = s.existente(L["ens_cliente"])
+            cuenta = s.existente(L["ens_cuenta"])
             s.r(ensamblador, crear, "candidata: Candidata")
             s.m(crear, candidata, "persona", "", "Persona")
             s.r(candidata, crear, "cliente: Persona")

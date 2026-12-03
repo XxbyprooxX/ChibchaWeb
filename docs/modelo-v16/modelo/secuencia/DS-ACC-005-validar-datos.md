@@ -6,7 +6,7 @@
 - **ID estable:** `DS-ACC-005` · **ea_guid:** `{52A31514-8E73-49B3-B7BA-709A22B9DFD5}`
 - **Caso de uso:** CU-ACC-005 Validar Datos
 
-DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegistroCliente y CrearPerfilCliente) y los CU de empleados y distribuidores. Fuente: ValidarDatos.java.
+DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegistroCliente y CrearPerfilCliente) y los CU de empleados y distribuidores. Fuente: ValidarDatos.java, EnsambladorPersona.java, VerificarTarjeta.java.
 
 ## Lifelines
 
@@ -15,28 +15,45 @@ DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegist
 | 1 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
 | 2 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
 | 3 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarRegistro). |
-| 4 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
-| 5 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud (DS-ACC-004.2). |
-| 6 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios (solicitud.datos()). |
+| 4 | solicitud | Sequence |  | SolicitudValidacion | Parámetro de ejecutar(solicitud): record que arma ValidacionMapper.aSolicitud en DS-ACC-004. |
+| 5 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios (solicitud.datos()). |
+| 6 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
 | 7 | informe | Sequence |  | InformeEstructura | Value Object que junta los errores de estructura. |
-| 8 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
-| 9 | direccion | Sequence |  | Direccion | Value Object Direccion de la persona candidata. |
-| 10 | tipoIdentificacion | Sequence |  | TipoIdentificacion | Lo devuelve el Repository de tipos de identificación (ACC-005.1); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 11 |  | Sequence |  | Usuario | Clase Usuario del dominio: métodos estáticos esNombreUsuarioValido y esCredencialSegura. |
-| 12 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
-| 13 | usuarios | Sequence |  | UsuariosEnTransicion | UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen). |
-| 14 | verificarTarjeta | Sequence |  | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
-| 15 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
-| 16 | e | Sequence |  | CatalogoIncompleto | ErrorAccesoDatos o CatalogoIncompleto que atrapa ValidarDatos.ejecutar. |
-
-## Referencias (ref)
-
-- ACC-005.1 Ensamblar persona
-- ACC-005.2 Verificar tarjeta
+| 8 | tipoIdentificacion | Sequence |  | TipoIdentificacion | Lo devuelve el Repository de tipos de identificación (EnsambladorPersona.ensamblar); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 9 |  | Sequence |  | Usuario | Clase Usuario del dominio: métodos estáticos esNombreUsuarioValido y esCredencialSegura. |
+| 10 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
+| 11 | usuarios | Sequence |  | UsuariosEnTransicion | UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen). |
+| 12 | verificarTarjeta | Sequence |  | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
+| 13 | e | Sequence |  | CatalogoIncompleto | ErrorAccesoDatos o CatalogoIncompleto que atrapa ValidarDatos.ejecutar. |
+| 14 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 15 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
+| 16 | cuenta | Sequence |  | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
+| 17 | direccion | Sequence |  | Direccion | Value Object Direccion de la persona candidata. |
+| 18 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
+| 19 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 20 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 21 |  | Sequence |  | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
+| 22 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 23 | nueva | Sequence |  | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
+| 24 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
+| 25 |  | Sequence |  | FranquiciaTarjeta | Lo devuelve el Repository de franquicias (tarjeta.franquicia()); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 26 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
+| 27 | franquicia | Sequence |  | PasarelaPagoSimulada | PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada(). |
 
 ## Fragmentos combinados
 
-- **alt** [try] | [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-4 — ValidarDatos.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e).
+- **seq** [try] — ValidarDatos.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e).
+- **opt** [solicitud.idExistente() presente] — Solo al modificar un perfil (no en ACC-004).
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **alt** [solicitud.tipo() == CLIENTE] | [solicitud.tipo() == EMPLEADO] | [solicitud.tipo() == DISTRIBUIDOR] — 
+- **alt** [!errores.isEmpty()] | [else] — Sin tipo de identificación: errores = [MENSAJE_TIPO_IDENTIFICACION].
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [plan.isPresent() && periodo.isPresent()] — 
+- **opt** [d.incluyeTarjeta] — 
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [franquicia presente] — 
+- **opt** [nueva != null] — 
 - **alt** [!candidata.construida()] | [else] — 
 - **opt** [d.incluyeCredencial] — 
 - **opt** [informe.exigir(…) == true] — 
@@ -49,72 +66,152 @@ DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegist
 - **break** [!registrados.isEmpty()]  FE-2 — DA-ACC-005: ¿Datos ya están registrados? = Sí.
 - **alt** [esCliente(solicitud) && solicitud.datos().incluyeTarjeta]  FP | [else]  FA-1 — DA-ACC-005: ¿Es Cliente? = Sí → ¿Tarjeta válida?
 - **alt** [candidata.tarjetaNueva() == null]  FE-3 | [else] — 
+- **break** [!tarjeta.numeroSoloDigitos()]  FE-3 — 
+- **break** [!tarjeta.verificarNumeroDigitos()]  FE-3 — 
+- **break** [!tarjeta.verificarFranquicia()]  FE-3 — 
+- **break** [!tarjeta.verificarDigitoControl()]  FE-3 — 
+- **break** [!tarjeta.tieneTitular()]  FE-3 — 
+- **break** [!tarjeta.tieneMesVencimientoValido()]  FE-3 — 
+- **break** [!tarjeta.verificarVigencia(reloj.hoy())]  FE-3 — 
+- **opt** [codigoSeguridad != null] — 
+- **break** [!tarjeta.verificarCodigoSeguridad(codigoSeguridad)]  FE-3 — 
+- **break** [!pasarela.validarTarjeta(tarjeta)]  FE-3 — La pasarela es la franquicia simulada (Adapter).
 - **break** [!tarjeta.valido()]  FE-3 — 
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-4 — 
 
 ## Mensajes
 
 | # | Desde | Hacia | Mensaje | Tipo | Fragmento(s) |
 |---|---|---|---|---|---|
 | 1 | validarRegistroCliente : ValidarRegistroCliente | validarRegistro : ValidarDatos | ejecutar(solicitud) | Synchronous |  |
-| 2 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | validar(solicitud) | Synchronous | alt [try] |
-| 3 | validarRegistro : ValidarDatos | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | alt [try] |
-| 4 | ensamblador : EnsambladorPersona | validarRegistro : ValidarDatos | candidata: Candidata | retorno | alt [try] |
-| 5 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | datos() | Synchronous | alt [try] |
-| 6 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarEstructura(candidata, solicitud.datos()) | Synchronous | alt [try] |
-| 7 | validarRegistro : ValidarDatos | candidata : Candidata | construida() | Synchronous | alt [try] |
-| 8 | validarRegistro : ValidarDatos | candidata : Candidata | errores() | Synchronous | alt [try] › alt [!candidata.construida()] |
-| 9 | validarRegistro : ValidarDatos | informe : InformeEstructura | «create» InformeEstructura() | Synchronous · new | alt [try] › alt [else] |
-| 10 | validarRegistro : ValidarDatos | candidata : Candidata | persona() | Synchronous | alt [try] › alt [else] |
-| 11 | candidata : Candidata | validarRegistro : ValidarDatos | cliente: Persona | retorno | alt [try] › alt [else] |
-| 12 | validarRegistro : ValidarDatos | cliente : Cliente | verificarEstructura(informe) | Synchronous | alt [try] › alt [else] |
-| 13 | cliente : Cliente | cliente : Cliente | tieneCamposObligatorios() | Synchronous | alt [try] › alt [else] |
-| 14 | cliente : Cliente | cliente : Cliente | validarIdentificacion() | Synchronous | alt [try] › alt [else] |
-| 15 | cliente : Cliente | tipoIdentificacion : TipoIdentificacion | describirFormato() | Synchronous | alt [try] › alt [else] |
-| 16 | cliente : Cliente | informe : InformeEstructura | exigir(validarIdentificacion(), "La identificación no cumple el formato de " + …) | Synchronous | alt [try] › alt [else] |
-| 17 | cliente : Cliente | cliente : Cliente | validarNombreCompleto() | Synchronous | alt [try] › alt [else] |
-| 18 | cliente : Cliente | informe : InformeEstructura | exigir(validarNombreCompleto(), MENSAJE_NOMBRE) | Synchronous | alt [try] › alt [else] |
-| 19 | cliente : Cliente | cliente : Cliente | validarFormatoCorreo() | Synchronous | alt [try] › alt [else] |
-| 20 | cliente : Cliente | informe : InformeEstructura | exigir(validarFormatoCorreo(), MENSAJE_CORREO) | Synchronous | alt [try] › alt [else] |
-| 21 | cliente : Cliente | cliente : Cliente | validarFormatoTelefono() | Synchronous | alt [try] › alt [else] |
-| 22 | cliente : Cliente | informe : InformeEstructura | exigir(validarFormatoTelefono(), MENSAJE_TELEFONO) | Synchronous | alt [try] › alt [else] |
-| 23 | cliente : Cliente | cliente : Cliente | verificarEstructuraEspecifica(informe) | Synchronous | alt [try] › alt [else] |
-| 24 | cliente : Cliente | direccion : Direccion | estaCompleta() | Synchronous | alt [try] › alt [else] |
-| 25 | cliente : Cliente | direccion : Direccion | validarCodigoPostal() | Synchronous | alt [try] › alt [else] |
-| 26 | cliente : Cliente | informe : InformeEstructura | exigir(direccionValida, MENSAJE_DIRECCION) | Synchronous | alt [try] › alt [else] |
-| 27 | cliente : Cliente | informe : InformeEstructura | exigir(!sitiosWeb.isEmpty(), MENSAJE_SITIO) | Synchronous | alt [try] › alt [else] |
-| 28 | cliente : Cliente | cliente : Cliente | tieneTarjetas() | Synchronous | alt [try] › alt [else] |
-| 29 | cliente : Cliente | informe : InformeEstructura | exigir(tieneTarjetas(), MENSAJE_TARJETA) | Synchronous | alt [try] › alt [else] |
-| 30 | cliente : Cliente | validarRegistro : ValidarDatos | boolean | retorno | alt [try] › alt [else] |
-| 31 | validarRegistro : ValidarDatos | : Usuario | esNombreUsuarioValido(d.nombreUsuario) | Synchronous | alt [try] › alt [else] |
-| 32 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(Usuario.esNombreUsuarioValido(d.nombreUsuario), Usuario.MENSAJE_USUARIO) | Synchronous | alt [try] › alt [else] |
-| 33 | validarRegistro : ValidarDatos | : Usuario | esCredencialSegura(d.credencial) | Synchronous | alt [try] › alt [else] › opt [d.incluyeCredencial] |
-| 34 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(Usuario.esCredencialSegura(d.credencial), Usuario.MENSAJE_CLAVE) | Synchronous | alt [try] › alt [else] › opt [d.incluyeCredencial] |
-| 35 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(d.credencial.equals(d.confirmacionCredencial), Usuario.MENSAJE_CONFIRMACION) | Synchronous | alt [try] › alt [else] › opt [d.incluyeCredencial] › opt [informe.exigir(…) == true] |
-| 36 | validarRegistro : ValidarDatos | informe : InformeEstructura | errores() | Synchronous | alt [try] › alt [else] |
-| 37 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, String.join("\n", erroresEstructura)) | Synchronous · new | alt [try] › break [!erroresEstructura.isEmpty()] FE-1 |
-| 38 | validarRegistro : ValidarDatos | candidata : Candidata | personaExistente() | Synchronous | alt [try] |
-| 39 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarNoRegistrado(solicitud, candidata.personaExistente().orElse(null)) | Synchronous | alt [try] |
-| 40 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | datos() | Synchronous | alt [try] |
-| 41 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaIdentificacion(existente, d) | Synchronous | alt [try] |
-| 42 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeIdentificacion(d.codigoTipoIdentificacion, d.identificacion.trim()) | Synchronous | alt [try] › opt [cambiaIdentificacion(existente, d)] |
-| 43 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaCorreo(existente, d) | Synchronous | alt [try] |
-| 44 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCorreo(d.correo.trim()) | Synchronous | alt [try] › opt [cambiaCorreo(existente, d)] |
-| 45 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaUsuario(existente, d) | Synchronous | alt [try] |
-| 46 | validarRegistro : ValidarDatos | usuarios : UsuariosEnTransicion | existeNombreUsuario(d.nombreUsuario.trim()) | Synchronous | alt [try] › opt [cambiaUsuario(existente, d)] |
-| 47 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | tipo() | Synchronous | alt [try] |
-| 48 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCodigoEmpleado(d.codigoEmpleado.trim()) | Synchronous | alt [try] › opt [solicitud.tipo() == TipoPerfil.EMPLEADO && cambiaCodigoEmpleado(existente, d)] |
-| 49 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCodigoDistribuidor(d.codigoDistribuidor.trim()) | Synchronous | alt [try] › opt [solicitud.tipo() == TipoPerfil.DISTRIBUIDOR && cambiaCodigoDistribuidor(existente, d)] |
-| 50 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS, "Ya existe un perfil registrado con: " + …) | Synchronous · new | alt [try] › break [!registrados.isEmpty()] FE-2 |
-| 51 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | esCliente(solicitud) | Synchronous | alt [try] |
-| 52 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | tipo() | Synchronous | alt [try] |
-| 53 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarTarjetaNueva(candidata, solicitud.datos()) | Synchronous | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
-| 54 | validarRegistro : ValidarDatos | candidata : Candidata | tarjetaNueva() | Synchronous | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
-| 55 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, MENSAJE_FRANQUICIA) | Synchronous · new | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [candidata.tarjetaNueva() == null] FE-3 |
-| 56 | validarRegistro : ValidarDatos | verificarTarjeta : VerificarTarjeta | ejecutar(candidata.tarjetaNueva(), d.codigoSeguridad) | Synchronous | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
-| 57 | verificarTarjeta : VerificarTarjeta | validarRegistro : ValidarDatos | tarjeta: ResultadoValidacion | retorno | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
-| 58 | validarRegistro : ValidarDatos | r : ResultadoValidacion | valido() | Synchronous | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
-| 59 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | tarjeta | retorno | alt [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › break [!tarjeta.valido()] FE-3 |
-| 60 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion.datosValidos() | Synchronous · new | alt [try] |
-| 61 | validarRegistro : ValidarDatos | e : CatalogoIncompleto | getMessage() | Synchronous | alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 62 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 63 | validarRegistro : ValidarDatos | validarRegistroCliente : ValidarRegistroCliente | r: ResultadoValidacion | retorno |  |
+| 2 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | validar(solicitud) | Synchronous | seq [try] |
+| 3 | validarRegistro : ValidarDatos | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | seq [try] |
+| 4 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] |
+| 5 | solicitud : SolicitudValidacion | ensamblador : EnsambladorPersona | d: DatosPerfil | retorno | seq [try] |
+| 6 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | idExistente() | Synchronous | seq [try] |
+| 7 | ensamblador : EnsambladorPersona | personas : PersonasConEspejoGui | buscarPorId(id) | Synchronous | seq [try] › opt [solicitud.idExistente() presente] |
+| 8 | personas : PersonasConEspejoGui | ensamblador : EnsambladorPersona | existente: Persona | retorno | seq [try] › opt [solicitud.idExistente() presente] |
+| 9 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoTipoIdentificacion, catalogos.tiposIdentificacion()::buscarPorCodigo) | Synchronous | seq [try] |
+| 10 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | seq [try] |
+| 11 | ensamblador : EnsambladorPersona | : IRepositorioTiposIdentificacion | buscarPorCodigo(codigo) | Synchronous | seq [try] › opt [codigo != null && !codigo.isBlank()] |
+| 12 | : IRepositorioTiposIdentificacion | ensamblador : EnsambladorPersona | tipo: Optional<TipoIdentificacion> | retorno | seq [try] › opt [codigo != null && !codigo.isBlank()] |
+| 13 | ensamblador : EnsambladorPersona | cuenta : Usuario | «create» Usuario(null, Objects.requireNonNullElse(d.nombreUsuario, "")) | Synchronous · new | seq [try] |
+| 14 | ensamblador : EnsambladorPersona | direccion : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | seq [try] |
+| 15 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] |
+| 16 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | cliente(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] |
+| 17 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(null, existente, null, errores) | Synchronous · new | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [!errores.isEmpty()] |
+| 18 | ensamblador : EnsambladorPersona | cliente : Cliente | «create» Cliente(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo, d.telefono, direccion, cuenta) | Synchronous · new | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 19 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 20 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | planes() | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 21 | ensamblador : EnsambladorPersona | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 22 | : IRepositorioPlanesHosting | ensamblador : EnsambladorPersona | plan: Optional<PlanHosting> | retorno | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 23 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 24 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | periodos() | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 25 | ensamblador : EnsambladorPersona | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 26 | : IRepositorioPeriodosPago | ensamblador : EnsambladorPersona | periodo: Optional<PeriodoPago> | retorno | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 27 | ensamblador : EnsambladorPersona | : SitioWeb | «create» SitioWeb(null, "", plan.get(), periodo.get(), true) | Synchronous · new | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 28 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarSitio(new SitioWeb(…)) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 29 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | tarjetaNueva(d) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 30 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 31 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | franquicias() | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 32 | ensamblador : EnsambladorPersona | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 33 | : IRepositorioFranquicias | ensamblador : EnsambladorPersona | franquicia: Optional<FranquiciaTarjeta> | retorno | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 34 | ensamblador : EnsambladorPersona | nueva : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, f) | Synchronous · new | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [franquicia presente] |
+| 35 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | conservarTarjetas(existente, cliente, nueva) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 36 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarTarjeta(nueva) | Synchronous | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [nueva != null] |
+| 37 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(cliente, existente, nueva, errores) | Synchronous · new | seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 38 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | empleado(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › alt [solicitud.tipo() == EMPLEADO] |
+| 39 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | distribuidor(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › alt [solicitud.tipo() == DISTRIBUIDOR] |
+| 40 | ensamblador : EnsambladorPersona | validarRegistro : ValidarDatos | candidata: Candidata | retorno | seq [try] |
+| 41 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] |
+| 42 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarEstructura(candidata, solicitud.datos()) | Synchronous | seq [try] |
+| 43 | validarRegistro : ValidarDatos | candidata : Candidata | construida() | Synchronous | seq [try] |
+| 44 | validarRegistro : ValidarDatos | candidata : Candidata | errores() | Synchronous | seq [try] › alt [!candidata.construida()] |
+| 45 | validarRegistro : ValidarDatos | informe : InformeEstructura | «create» InformeEstructura() | Synchronous · new | seq [try] › alt [else] |
+| 46 | validarRegistro : ValidarDatos | candidata : Candidata | persona() | Synchronous | seq [try] › alt [else] |
+| 47 | candidata : Candidata | validarRegistro : ValidarDatos | cliente: Persona | retorno | seq [try] › alt [else] |
+| 48 | validarRegistro : ValidarDatos | cliente : Cliente | verificarEstructura(informe) | Synchronous | seq [try] › alt [else] |
+| 49 | cliente : Cliente | cliente : Cliente | tieneCamposObligatorios() | Synchronous | seq [try] › alt [else] |
+| 50 | cliente : Cliente | cliente : Cliente | validarIdentificacion() | Synchronous | seq [try] › alt [else] |
+| 51 | cliente : Cliente | tipoIdentificacion : TipoIdentificacion | describirFormato() | Synchronous | seq [try] › alt [else] |
+| 52 | cliente : Cliente | informe : InformeEstructura | exigir(validarIdentificacion(), "La identificación no cumple el formato de " + …) | Synchronous | seq [try] › alt [else] |
+| 53 | cliente : Cliente | cliente : Cliente | validarNombreCompleto() | Synchronous | seq [try] › alt [else] |
+| 54 | cliente : Cliente | informe : InformeEstructura | exigir(validarNombreCompleto(), MENSAJE_NOMBRE) | Synchronous | seq [try] › alt [else] |
+| 55 | cliente : Cliente | cliente : Cliente | validarFormatoCorreo() | Synchronous | seq [try] › alt [else] |
+| 56 | cliente : Cliente | informe : InformeEstructura | exigir(validarFormatoCorreo(), MENSAJE_CORREO) | Synchronous | seq [try] › alt [else] |
+| 57 | cliente : Cliente | cliente : Cliente | validarFormatoTelefono() | Synchronous | seq [try] › alt [else] |
+| 58 | cliente : Cliente | informe : InformeEstructura | exigir(validarFormatoTelefono(), MENSAJE_TELEFONO) | Synchronous | seq [try] › alt [else] |
+| 59 | cliente : Cliente | cliente : Cliente | verificarEstructuraEspecifica(informe) | Synchronous | seq [try] › alt [else] |
+| 60 | cliente : Cliente | direccion : Direccion | estaCompleta() | Synchronous | seq [try] › alt [else] |
+| 61 | cliente : Cliente | direccion : Direccion | validarCodigoPostal() | Synchronous | seq [try] › alt [else] |
+| 62 | cliente : Cliente | informe : InformeEstructura | exigir(direccionValida, MENSAJE_DIRECCION) | Synchronous | seq [try] › alt [else] |
+| 63 | cliente : Cliente | informe : InformeEstructura | exigir(!sitiosWeb.isEmpty(), MENSAJE_SITIO) | Synchronous | seq [try] › alt [else] |
+| 64 | cliente : Cliente | cliente : Cliente | tieneTarjetas() | Synchronous | seq [try] › alt [else] |
+| 65 | cliente : Cliente | informe : InformeEstructura | exigir(tieneTarjetas(), MENSAJE_TARJETA) | Synchronous | seq [try] › alt [else] |
+| 66 | cliente : Cliente | validarRegistro : ValidarDatos | boolean | retorno | seq [try] › alt [else] |
+| 67 | validarRegistro : ValidarDatos | : Usuario | esNombreUsuarioValido(d.nombreUsuario) | Synchronous | seq [try] › alt [else] |
+| 68 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(Usuario.esNombreUsuarioValido(d.nombreUsuario), Usuario.MENSAJE_USUARIO) | Synchronous | seq [try] › alt [else] |
+| 69 | validarRegistro : ValidarDatos | : Usuario | esCredencialSegura(d.credencial) | Synchronous | seq [try] › alt [else] › opt [d.incluyeCredencial] |
+| 70 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(Usuario.esCredencialSegura(d.credencial), Usuario.MENSAJE_CLAVE) | Synchronous | seq [try] › alt [else] › opt [d.incluyeCredencial] |
+| 71 | validarRegistro : ValidarDatos | informe : InformeEstructura | exigir(d.credencial.equals(d.confirmacionCredencial), Usuario.MENSAJE_CONFIRMACION) | Synchronous | seq [try] › alt [else] › opt [d.incluyeCredencial] › opt [informe.exigir(…) == true] |
+| 72 | validarRegistro : ValidarDatos | informe : InformeEstructura | errores() | Synchronous | seq [try] › alt [else] |
+| 73 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, String.join("\n", erroresEstructura)) | Synchronous · new | seq [try] › break [!erroresEstructura.isEmpty()] FE-1 |
+| 74 | validarRegistro : ValidarDatos | candidata : Candidata | personaExistente() | Synchronous | seq [try] |
+| 75 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarNoRegistrado(solicitud, candidata.personaExistente().orElse(null)) | Synchronous | seq [try] |
+| 76 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] |
+| 77 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaIdentificacion(existente, d) | Synchronous | seq [try] |
+| 78 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeIdentificacion(d.codigoTipoIdentificacion, d.identificacion.trim()) | Synchronous | seq [try] › opt [cambiaIdentificacion(existente, d)] |
+| 79 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaCorreo(existente, d) | Synchronous | seq [try] |
+| 80 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCorreo(d.correo.trim()) | Synchronous | seq [try] › opt [cambiaCorreo(existente, d)] |
+| 81 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | cambiaUsuario(existente, d) | Synchronous | seq [try] |
+| 82 | validarRegistro : ValidarDatos | usuarios : UsuariosEnTransicion | existeNombreUsuario(d.nombreUsuario.trim()) | Synchronous | seq [try] › opt [cambiaUsuario(existente, d)] |
+| 83 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] |
+| 84 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCodigoEmpleado(d.codigoEmpleado.trim()) | Synchronous | seq [try] › opt [solicitud.tipo() == TipoPerfil.EMPLEADO && cambiaCodigoEmpleado(existente, d)] |
+| 85 | validarRegistro : ValidarDatos | personas : PersonasConEspejoGui | existeCodigoDistribuidor(d.codigoDistribuidor.trim()) | Synchronous | seq [try] › opt [solicitud.tipo() == TipoPerfil.DISTRIBUIDOR && cambiaCodigoDistribuidor(existente, d)] |
+| 86 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS, "Ya existe un perfil registrado con: " + …) | Synchronous · new | seq [try] › break [!registrados.isEmpty()] FE-2 |
+| 87 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | esCliente(solicitud) | Synchronous | seq [try] |
+| 88 | validarRegistro : ValidarDatos | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] |
+| 89 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | verificarTarjetaNueva(candidata, solicitud.datos()) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
+| 90 | validarRegistro : ValidarDatos | candidata : Candidata | tarjetaNueva() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
+| 91 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, MENSAJE_FRANQUICIA) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [candidata.tarjetaNueva() == null] FE-3 |
+| 92 | validarRegistro : ValidarDatos | verificarTarjeta : VerificarTarjeta | ejecutar(candidata.tarjetaNueva(), d.codigoSeguridad) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 93 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | franquicia() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 94 | verificarTarjeta : VerificarTarjeta | : FranquiciaTarjeta | nombre() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 95 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | numeroSoloDigitos() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 96 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("El número de tarjeta solo debe contener dígitos.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.numeroSoloDigitos()] FE-3 |
+| 97 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.numeroSoloDigitos()] FE-3 |
+| 98 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | verificarNumeroDigitos() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 99 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("La longitud del número no corresponde a " + nombre + ".") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarNumeroDigitos()] FE-3 |
+| 100 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarNumeroDigitos()] FE-3 |
+| 101 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | verificarFranquicia() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 102 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("El número no corresponde a una tarjeta " + nombre + ".") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarFranquicia()] FE-3 |
+| 103 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarFranquicia()] FE-3 |
+| 104 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | verificarDigitoControl() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 105 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("El número de tarjeta no supera la verificación de dígito de control.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarDigitoControl()] FE-3 |
+| 106 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarDigitoControl()] FE-3 |
+| 107 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | tieneTitular() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 108 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("Ingrese el nombre del titular de la tarjeta.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.tieneTitular()] FE-3 |
+| 109 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.tieneTitular()] FE-3 |
+| 110 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | tieneMesVencimientoValido() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 111 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("Mes de vencimiento inválido.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.tieneMesVencimientoValido()] FE-3 |
+| 112 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.tieneMesVencimientoValido()] FE-3 |
+| 113 | verificarTarjeta : VerificarTarjeta | reloj : RelojDelSistema | hoy() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 114 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | verificarVigencia(reloj.hoy()) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 115 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("La tarjeta está vencida.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarVigencia(reloj.hoy())] FE-3 |
+| 116 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!tarjeta.verificarVigencia(reloj.hoy())] FE-3 |
+| 117 | verificarTarjeta : VerificarTarjeta | nueva : TarjetaCredito | verificarCodigoSeguridad(codigoSeguridad) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › opt [codigoSeguridad != null] |
+| 118 | verificarTarjeta : VerificarTarjeta | : FranquiciaTarjeta | longitudCodigoSeguridad() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › opt [codigoSeguridad != null] › break [!tarjeta.verificarCodigoSeguridad(codigoSeguridad)] FE-3 |
+| 119 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo("El código de seguridad debe tener " + … + " dígitos.") | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › opt [codigoSeguridad != null] › break [!tarjeta.verificarCodigoSeguridad(codigoSeguridad)] FE-3 |
+| 120 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › opt [codigoSeguridad != null] › break [!tarjeta.verificarCodigoSeguridad(codigoSeguridad)] FE-3 |
+| 121 | verificarTarjeta : VerificarTarjeta | franquicia : PasarelaPagoSimulada | validarTarjeta(tarjeta) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 122 | franquicia : PasarelaPagoSimulada | verificarTarjeta : VerificarTarjeta | boolean | retorno | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 123 | verificarTarjeta : VerificarTarjeta | verificarTarjeta : VerificarTarjeta | rechazo(MENSAJE_RECHAZO) | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!pasarela.validarTarjeta(tarjeta)] FE-3 |
+| 124 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.TARJETA_NO_VALIDA, mensaje) | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] › break [!pasarela.validarTarjeta(tarjeta)] FE-3 |
+| 125 | verificarTarjeta : VerificarTarjeta | r : ResultadoValidacion | «create» ResultadoValidacion.datosValidos() | Synchronous · new | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 126 | verificarTarjeta : VerificarTarjeta | validarRegistro : ValidarDatos | tarjeta: ResultadoValidacion | retorno | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › alt [else] |
+| 127 | validarRegistro : ValidarDatos | r : ResultadoValidacion | valido() | Synchronous | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP |
+| 128 | validarRegistro : ValidarDatos | validarRegistro : ValidarDatos | tarjeta | retorno | seq [try] › alt [esCliente(solicitud) && solicitud.datos().incluyeTarjeta] FP › break [!tarjeta.valido()] FE-3 |
+| 129 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion.datosValidos() | Synchronous · new | seq [try] |
+| 130 | validarRegistro : ValidarDatos | e : CatalogoIncompleto | getMessage() | Synchronous | opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 131 | validarRegistro : ValidarDatos | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 132 | validarRegistro : ValidarDatos | validarRegistroCliente : ValidarRegistroCliente | r: ResultadoValidacion | retorno |  |

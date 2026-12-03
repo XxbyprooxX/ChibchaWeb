@@ -2,7 +2,7 @@
 
 - **Estado:** implementado.
 - **Cadena:** CU → DA → DS → código → test (ADR-006).
-- **DS de referencia:** el código coincide con la especificación v16 [`DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md`](../modelo-v16/DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md). Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-006`](../modelo-v16/modelo/secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md); detalle con `ref`), pendiente de la revisión del usuario en EA.
+- **DS de referencia:** el código coincide con la especificación v16 [`DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md`](../modelo-v16/DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.md). Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-006`](../modelo-v16/modelo/secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md); desde el 2026-12-03 un solo diagrama en UML 2.x, con try/catch en marcos y `ref` con gates), pendiente de la revisión del usuario en EA.
 - **Decisiones del usuario (2026-11-30):** P1 = A, P2 = a, P3 = i ([plan](../planes/plan-cu-acc-006.md)).
 
 ## Matriz

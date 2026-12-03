@@ -18,43 +18,104 @@ DS-ACC-006: VerificacionCorreoDialog.verificar(…), incluido por ACC-004. Fuent
 | 4 |  | Sequence |  | Componentes | Clase con métodos estáticos. |
 | 5 | d | Sequence |  | VerificacionCorreoDialog | Diálogo modal; lo ejemplifica VerificacionCorreoDialog.verificar. |
 | 6 | codigo | Sequence |  | CampoTexto | Campo codigo del diálogo. |
-| 7 | verificar | Sequence |  | Boton | Botón «Verificar» (variable local). |
-| 8 | reenviar | Sequence |  | Boton | Botón «Reenviar código» (variable local). |
-| 9 | cancelar | Sequence |  | Boton | Botón «Cancelar» (variable local). |
-| 10 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
-| 11 | verificarCodigo | Sequence |  | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
-| 12 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
-| 13 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
-| 14 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
-| 15 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
-| 16 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 17 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 18 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
-| 19 | token | Sequence |  | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
-| 20 | r | Sequence |  | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
-| 21 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
-| 22 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-
-## Referencias (ref)
-
-- ACC-006.1 Ejemplificar VerificacionCorreoDialog
-- ACC-006.2 Enviar codigo
-- ACC-006.2 Enviar codigo
+| 7 | raiz | Sequence |  | JPanel | Variable local del constructor. |
+| 8 | centro | Sequence |  | JPanel | Variable local del constructor. |
+| 9 | verificar | Sequence |  | Boton | Botón «Verificar» (variable local). |
+| 10 | reenviar | Sequence |  | Boton | Botón «Reenviar código» (variable local). |
+| 11 | cancelar | Sequence |  | Boton | Botón «Cancelar» (variable local). |
+| 12 | p | Sequence |  | JPanel | Fila de botones de Componentes.filaBotones (cancelar, reenviar, verificar). |
+| 13 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
+| 14 | enviarCodigo | Sequence |  | EnviarCodigoVerificacion | EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo). |
+| 15 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
+| 16 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
+| 17 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
+| 18 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 19 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
+| 20 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 21 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
+| 22 | token | Sequence |  | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
+| 23 |  | Sequence |  | TokenSeguridad | Clase TokenSeguridad: método estático hashDe. |
+| 24 |  | Sequence |  | GeneradorCodigoAleatorio | new GeneradorCodigoAleatorio(), argumento de EnviarCodigoVerificacion (campo generador). |
+| 25 | correo | Sequence |  | BandejaCorreoSimulada | BandejaCorreoSimulada correo = new BandejaCorreoSimulada(). |
+| 26 |  | Sequence |  | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
+| 27 |  | Sequence |  | CorreoSimulado | Correo que guarda la bandeja simulada. |
+| 28 | r | Sequence |  | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
+| 29 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 30 | ex | Sequence |  | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 31 | bandeja | Sequence |  | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
+| 32 |  | Sequence |  | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
+| 33 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
+| 34 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
+| 35 | verificarCodigo | Sequence |  | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
+| 36 | e | Sequence |  | CatalogoIncompleto | La ejemplifica LectorParametros dentro de VerificarCodigo.ejecutar. |
+| 37 | r | Sequence |  | ResultadoVerificacionCorreo | Record que devuelve VerificarCodigo.ejecutar; cada «create» está en una rama excluyente. |
+| 38 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador.validar; el diálogo la atrapa como ex. |
+| 39 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
+| 40 | token | Sequence |  | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
+| 41 |  | Sequence |  | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
+| 42 |  | Sequence |  | CorreoSimulado | Correo que guarda la bandeja simulada. |
+| 43 | r | Sequence |  | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
+| 44 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 45 | ex | Sequence |  | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 46 |  | Sequence |  | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
 
 ## Fragmentos combinados
 
+- **loop** [b : botones] — 
+- **seq** [try] — VerificacionCorreoDialog.enviar(): try { c = servicio.enviarCodigo(); … return true; } catch (ExcepcionNegocio ex) { … } catch (ExcepcionRed ex) { … }
+- **seq** [try] — EnviarCodigoVerificacion.ejecutar(): try / catch (ErrorRed) / catch (ErrorAccesoDatos | CatalogoIncompleto).
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **opt** [hay token vigente] — 
+- **break** [llegoAlLimite]  FE-2 — DA-ACC-006: ¿Envíos realizados < 5? = No.
+- **alt** [vigente.isPresent()] | [else] — Reenvío: el token vigente recibe el código nuevo y conserva envíos e intentos.
+- **break** [Boolean.getBoolean("chibchaweb.simularErrorRed")] — Error de red simulado.
+- **alt** [catch (ErrorRed e)]  FE-4 | [catch (ErrorAccesoDatos | CatalogoIncompleto e)] — 
+- **alt** [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] | [!r.exitoso()] | [else] — 
+- **alt** [correo presente] | [else] — 
+- **alt** [catch (ExcepcionNegocio ex)]  FE-2 | [catch (ExcepcionRed ex)]  FE-4 — 
 - **break** [!d.enviar()] — No se pudo enviar el código: el correo queda sin verificar.
 - **loop** [mientras el diálogo esté abierto] — 
 - **alt** [el usuario pulsa «Verificar» (o Enter)] | [el usuario pulsa «Reenviar código»]  FA | [el usuario pulsa «Cancelar»] — 
-- **alt** [try] | [catch (ErrorAccesoDatos | CatalogoIncompleto e)] — 
+- **seq** [try] — VerificacionCorreoDialog.verificar(): try { if (servicio.validar(codigo.valor())) { … } … } catch (ExcepcionNegocio ex) { … }
+- **seq** [try] — VerificarCodigo.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e).
 - **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
 - **opt** [catch (NumberFormatException e)] — 
 - **break** [vigente.isEmpty()]  FE-1 — Sin código vigente (vencido o nunca enviado).
 - **break** [token.superaMaximoIntentos(maximoIntentos)]  FE-5 — 
 - **alt** [token.coincide(codigo)]  FP | [else]  FE-1 — DA-ACC-006: «Registrar correo como verificado».
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)] — 
 - **break** [INTENTOS_AGOTADOS || ERROR_DATOS] — 
-- **alt** [servicio.validar(codigo.valor())]  FP | [else]  FE-1 | [catch (ExcepcionNegocio ex)]  FE-5 — 
+- **alt** [servicio.validar(codigo.valor())]  FP | [else]  FE-1 — 
 - **alt** [servicio.getIntentosRestantes() <= 0] | [else] — 
+- **opt** [catch (ExcepcionNegocio ex)]  FE-5 — 
+- **seq** [try] — VerificacionCorreoDialog.enviar(): try { c = servicio.enviarCodigo(); … return true; } catch (ExcepcionNegocio ex) { … } catch (ExcepcionRed ex) { … }
+- **seq** [try] — EnviarCodigoVerificacion.ejecutar(): try / catch (ErrorRed) / catch (ErrorAccesoDatos | CatalogoIncompleto).
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **opt** [catch (NumberFormatException e)] — 
+- **opt** [hay token vigente] — 
+- **break** [llegoAlLimite]  FE-2 — DA-ACC-006: ¿Envíos realizados < 5? = No.
+- **alt** [vigente.isPresent()] | [else] — Reenvío: el token vigente recibe el código nuevo y conserva envíos e intentos.
+- **break** [Boolean.getBoolean("chibchaweb.simularErrorRed")] — Error de red simulado.
+- **alt** [catch (ErrorRed e)]  FE-4 | [catch (ErrorAccesoDatos | CatalogoIncompleto e)] — 
+- **alt** [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] | [!r.exitoso()] | [else] — 
+- **alt** [correo presente] | [else] — 
+- **alt** [catch (ExcepcionNegocio ex)]  FE-2 | [catch (ExcepcionRed ex)]  FE-4 — 
 
 ## Mensajes
 
@@ -64,72 +125,297 @@ DS-ACC-006: VerificacionCorreoDialog.verificar(…), incluido por ACC-004. Fuent
 | 2 | : VerificacionCorreoDialog | : Componentes | ventanaDe(padre) | Synchronous |  |
 | 3 | : Componentes | : VerificacionCorreoDialog | w: Window | retorno |  |
 | 4 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | «create» VerificacionCorreoDialog(w, correo, servicio) | Synchronous · new |  |
-| 5 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | enviar() | Synchronous |  |
-| 6 | : VerificacionCorreoDialog | registro : CrearPerfilPanel | false | retorno | break [!d.enviar()] |
-| 7 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | pack() | Synchronous |  |
-| 8 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | setVisible(true) | Synchronous |  |
-| 9 | Usuario | codigo : CampoTexto | escribe el código recibido() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 10 | Usuario | verificar : Boton | clic en «Verificar»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 11 | verificar : Boton | d : VerificacionCorreoDialog | verificar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 12 | d : VerificacionCorreoDialog | codigo : CampoTexto | valor() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 13 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | validar(codigo.valor()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 14 | servicio : VerificacionCorreoControlador | verificarCodigo : VerificarCodigo | ejecutar(verificacion, codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 15 | verificarCodigo : VerificarCodigo | verificacion : VerificacionEnCurso | cuenta() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 16 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | verificar(verificacion.cuenta(), codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 17 | verificarCodigo : VerificarCodigo | reloj : RelojDelSistema | ahora() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 18 | verificarCodigo : VerificarCodigo | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_CODIGO) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 19 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 20 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 21 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [Optional vacío] |
-| 22 | : LectorParametros | verificarCodigo : VerificarCodigo | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [Optional vacío] |
-| 23 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] |
-| 24 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] › opt [catch (NumberFormatException e)] |
-| 25 | : ParametroSistema | verificarCodigo : VerificarCodigo | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] › opt [catch (NumberFormatException e)] |
-| 26 | : ParametroSistema | : LectorParametros | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] |
-| 27 | : LectorParametros | verificarCodigo : VerificarCodigo | entero: int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 28 | verificarCodigo : VerificarCodigo | cuenta : Usuario | buscarTokenVigente(TipoToken.VERIFICACION_CORREO, ahora) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 29 | cuenta : Usuario | verificarCodigo : VerificarCodigo | vigente: Optional<TokenSeguridad> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 30 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | invalido(0, maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › break [vigente.isEmpty()] FE-1 |
-| 31 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_INVALIDO, MENSAJE_INVALIDO, envios, restantes) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › break [vigente.isEmpty()] FE-1 |
-| 32 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | superaMaximoIntentos(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 33 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › break [token.superaMaximoIntentos(maximoIntentos)] FE-5 |
-| 34 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.INTENTOS_AGOTADOS, MENSAJE_AGOTADOS, token.enviosRealizados(), 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › break [token.superaMaximoIntentos(maximoIntentos)] FE-5 |
-| 35 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | coincide(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] |
-| 36 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | marcarUsado() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [token.coincide(codigo)] FP |
-| 37 | verificarCodigo : VerificarCodigo | cuenta : Usuario | activar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [token.coincide(codigo)] FP |
-| 38 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [token.coincide(codigo)] FP |
-| 39 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [token.coincide(codigo)] FP |
-| 40 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CORREO_VERIFICADO, "", token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [token.coincide(codigo)] FP |
-| 41 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | registrarIntentoFallido() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] FE-1 |
-| 42 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] FE-1 |
-| 43 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] FE-1 |
-| 44 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | invalido(token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] FE-1 |
-| 45 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_INVALIDO, MENSAJE_INVALIDO, envios, restantes) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [try] › alt [else] FE-1 |
-| 46 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] |
-| 47 | verificarCodigo : VerificarCodigo | servicio : VerificacionCorreoControlador | r: ResultadoVerificacionCorreo | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 48 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | codigo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 49 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
-| 50 | servicio : VerificacionCorreoControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
-| 51 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionNegocio | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
-| 52 | servicio : VerificacionCorreoControlador | servicio : VerificacionCorreoControlador | recordar(r) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 53 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 54 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | intentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 55 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | exitoso() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 56 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | boolean | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
-| 57 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [servicio.validar(codigo.valor())] FP |
-| 58 | d : VerificacionCorreoDialog | codigo : CampoTexto | marcarError(true) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 |
-| 59 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | actualizarEstado() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 |
-| 60 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 |
-| 61 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getEnviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 |
-| 62 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 |
-| 63 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", "Se agotaron los intentos. El correo no fue verificado.") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 › alt [servicio.getIntentosRestantes() <= 0] |
-| 64 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 › alt [servicio.getIntentosRestantes() <= 0] |
-| 65 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", "El código ingresado no es correcto.") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [else] FE-1 › alt [else] |
-| 66 | d : VerificacionCorreoDialog | ex : ExcepcionNegocio | getMessage() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [catch (ExcepcionNegocio ex)] FE-5 |
-| 67 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", ex.getMessage()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [catch (ExcepcionNegocio ex)] FE-5 |
-| 68 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › alt [catch (ExcepcionNegocio ex)] FE-5 |
-| 69 | Usuario | reenviar : Boton | clic en «Reenviar código»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA |
-| 70 | reenviar : Boton | d : VerificacionCorreoDialog | enviar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA |
-| 71 | Usuario | cancelar : Boton | clic en «Cancelar»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Cancelar»] |
-| 72 | cancelar : Boton | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Cancelar»] |
-| 73 | : VerificacionCorreoDialog | registro : CrearPerfilPanel | d.verificado: boolean | retorno |  |
+| 5 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | super(padre, "Verificación de correo electrónico", ModalityType.APPLICATION_MODAL) | Synchronous |  |
+| 6 | d : VerificacionCorreoDialog | codigo : CampoTexto | «create» CampoTexto("000000", 8) | Synchronous · new |  |
+| 7 | d : VerificacionCorreoDialog | raiz : JPanel | «create» JPanel(new BorderLayout(0, 16)) | Synchronous · new |  |
+| 8 | d : VerificacionCorreoDialog | centro : JPanel | «create» JPanel(new BorderLayout(0, 12)) | Synchronous · new |  |
+| 9 | d : VerificacionCorreoDialog | centro : JPanel | add(codigo, BorderLayout.CENTER) | Synchronous |  |
+| 10 | d : VerificacionCorreoDialog | raiz : JPanel | add(centro, BorderLayout.CENTER) | Synchronous |  |
+| 11 | d : VerificacionCorreoDialog | verificar : Boton | «create» Boton("Verificar", Boton.Variante.PRIMARIO, e -> verificar()) | Synchronous · new |  |
+| 12 | d : VerificacionCorreoDialog | reenviar : Boton | «create» Boton("Reenviar código", Boton.Variante.SECUNDARIO, e -> enviar()) | Synchronous · new |  |
+| 13 | d : VerificacionCorreoDialog | cancelar : Boton | «create» Boton("Cancelar", Boton.Variante.SECUNDARIO, e -> dispose()) | Synchronous · new |  |
+| 14 | d : VerificacionCorreoDialog | : Componentes | filaBotones(FlowLayout.RIGHT, cancelar, reenviar, verificar) | Synchronous |  |
+| 15 | : Componentes | p : JPanel | «create» JPanel(new FlowLayout(alineacion, 10, 0)) | Synchronous · new |  |
+| 16 | : Componentes | p : JPanel | add(cancelar) | Synchronous | loop [b : botones] |
+| 17 | : Componentes | p : JPanel | add(reenviar) | Synchronous | loop [b : botones] |
+| 18 | : Componentes | p : JPanel | add(verificar) | Synchronous | loop [b : botones] |
+| 19 | : Componentes | d : VerificacionCorreoDialog | p: JPanel | retorno |  |
+| 20 | d : VerificacionCorreoDialog | raiz : JPanel | add(Componentes.filaBotones(…), BorderLayout.SOUTH) | Synchronous |  |
+| 21 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | getRootPane().setDefaultButton(verificar) | Synchronous |  |
+| 22 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | setContentPane(raiz) | Synchronous |  |
+| 23 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | pack() | Synchronous |  |
+| 24 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | enviar() | Synchronous |  |
+| 25 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | enviarCodigo() | Synchronous | seq [try] |
+| 26 | servicio : VerificacionCorreoControlador | enviarCodigo : EnviarCodigoVerificacion | ejecutar(verificacion) | Synchronous | seq [try] |
+| 27 | enviarCodigo : EnviarCodigoVerificacion | verificacion : VerificacionEnCurso | cuenta() | Synchronous | seq [try] › seq [try] |
+| 28 | enviarCodigo : EnviarCodigoVerificacion | verificacion : VerificacionEnCurso | correo() | Synchronous | seq [try] › seq [try] |
+| 29 | enviarCodigo : EnviarCodigoVerificacion | enviarCodigo : EnviarCodigoVerificacion | enviar(verificacion.cuenta(), verificacion.correo()) | Synchronous | seq [try] › seq [try] |
+| 30 | enviarCodigo : EnviarCodigoVerificacion | reloj : RelojDelSistema | ahora() | Synchronous | seq [try] › seq [try] |
+| 31 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.MAX_ENVIOS_CODIGO) | Synchronous | seq [try] › seq [try] |
+| 32 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
+| 33 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
+| 34 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
+| 35 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
+| 36 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | seq [try] › seq [try] › alt [else] |
+| 37 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | seq [try] › seq [try] › alt [else] › seq [try] |
+| 38 | : Integer | : ParametroSistema | int | retorno | seq [try] › seq [try] › alt [else] › seq [try] |
+| 39 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 40 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 41 | : ParametroSistema | : LectorParametros | int | retorno | seq [try] › seq [try] › alt [else] |
+| 42 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | seq [try] › seq [try] |
+| 43 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.VIGENCIA_TOKEN_MINUTOS) | Synchronous | seq [try] › seq [try] |
+| 44 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
+| 45 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
+| 46 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
+| 47 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
+| 48 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | seq [try] › seq [try] › alt [else] |
+| 49 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | seq [try] › seq [try] › alt [else] › seq [try] |
+| 50 | : Integer | : ParametroSistema | int | retorno | seq [try] › seq [try] › alt [else] › seq [try] |
+| 51 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 52 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 53 | : ParametroSistema | : LectorParametros | int | retorno | seq [try] › seq [try] › alt [else] |
+| 54 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | seq [try] › seq [try] |
+| 55 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_CODIGO) | Synchronous | seq [try] › seq [try] |
+| 56 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
+| 57 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
+| 58 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
+| 59 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
+| 60 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | seq [try] › seq [try] › alt [else] |
+| 61 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | seq [try] › seq [try] › alt [else] › seq [try] |
+| 62 | : Integer | : ParametroSistema | int | retorno | seq [try] › seq [try] › alt [else] › seq [try] |
+| 63 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 64 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 65 | : ParametroSistema | : LectorParametros | int | retorno | seq [try] › seq [try] › alt [else] |
+| 66 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | seq [try] › seq [try] |
+| 67 | enviarCodigo : EnviarCodigoVerificacion | cuenta : Usuario | buscarTokenVigente(TipoToken.VERIFICACION_CORREO, ahora) | Synchronous | seq [try] › seq [try] |
+| 68 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | superaMaximoEnvios(maximoEnvios) | Synchronous | seq [try] › seq [try] › opt [hay token vigente] |
+| 69 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.LIMITE_ENVIOS, MENSAJE_LIMITE.formatted(maximoEnvios), maximoEnvios, 0) | Synchronous · new | seq [try] › seq [try] › break [llegoAlLimite] FE-2 |
+| 70 | enviarCodigo : EnviarCodigoVerificacion | : GeneradorCodigoAleatorio | generar() | Synchronous | seq [try] › seq [try] |
+| 71 | : GeneradorCodigoAleatorio | enviarCodigo : EnviarCodigoVerificacion | codigo: String | retorno | seq [try] › seq [try] |
+| 72 | enviarCodigo : EnviarCodigoVerificacion | : TokenSeguridad | hashDe(codigo) | Synchronous | seq [try] › seq [try] |
+| 73 | enviarCodigo : EnviarCodigoVerificacion | cuenta : Usuario | emitirToken(TipoToken.VERIFICACION_CORREO, TokenSeguridad.hashDe(codigo), ahora, vigenciaMinutos) | Synchronous | seq [try] › seq [try] |
+| 74 | cuenta : Usuario | cuenta : Usuario | removerTokensVencidos(emision) | Synchronous | seq [try] › seq [try] |
+| 75 | cuenta : Usuario | cuenta : Usuario | buscarTokenVigente(tipo, emision) | Synchronous | seq [try] › seq [try] |
+| 76 | cuenta : Usuario | token : TokenSeguridad | renovarCodigo(codigoHash, emision, vigenciaMinutos) | Synchronous | seq [try] › seq [try] › alt [vigente.isPresent()] |
+| 77 | cuenta : Usuario | token : TokenSeguridad | «create» TokenSeguridad(null, tipo, codigoHash, emision, vigenciaMinutos) | Synchronous · new | seq [try] › seq [try] › alt [else] |
+| 78 | cuenta : Usuario | enviarCodigo : EnviarCodigoVerificacion | token: TokenSeguridad | retorno | seq [try] › seq [try] |
+| 79 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | registrarEnvio() | Synchronous | seq [try] › seq [try] |
+| 80 | enviarCodigo : EnviarCodigoVerificacion | correo : BandejaCorreoSimulada | enviarCodigoVerificacion(correo, codigo) | Synchronous | seq [try] › seq [try] |
+| 81 | correo : BandejaCorreoSimulada | : ErrorRed | «create» ErrorRed(MENSAJE_SIN_RED) | Synchronous · new | seq [try] › seq [try] › break [Boolean.getBoolean("chibchaweb.simularErrorRed")] |
+| 82 | correo : BandejaCorreoSimulada | enviarCodigo : EnviarCodigoVerificacion | throw ErrorRed | retorno | seq [try] › seq [try] › break [Boolean.getBoolean("chibchaweb.simularErrorRed")] |
+| 83 | correo : BandejaCorreoSimulada | : CorreoSimulado | «create» CorreoSimulado(correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + ".") | Synchronous · new | seq [try] › seq [try] |
+| 84 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | enviosRealizados() | Synchronous | seq [try] › seq [try] |
+| 85 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | seq [try] › seq [try] |
+| 86 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_ENVIADO, "", token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous · new | seq [try] › seq [try] |
+| 87 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_RED, e.getMessage(), 0, 0) | Synchronous · new | seq [try] › alt [catch (ErrorRed e)] FE-4 |
+| 88 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0) | Synchronous · new | seq [try] › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] |
+| 89 | enviarCodigo : EnviarCodigoVerificacion | servicio : VerificacionCorreoControlador | r: ResultadoVerificacionCorreo | retorno | seq [try] |
+| 90 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | codigo() | Synchronous | seq [try] |
+| 91 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 92 | servicio : VerificacionCorreoControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 93 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionNegocio | retorno | seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 94 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | exitoso() | Synchronous | seq [try] › alt [!r.exitoso()] |
+| 95 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | seq [try] › alt [!r.exitoso()] |
+| 96 | servicio : VerificacionCorreoControlador | ex : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | seq [try] › alt [!r.exitoso()] |
+| 97 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionRed | retorno | seq [try] › alt [!r.exitoso()] |
+| 98 | servicio : VerificacionCorreoControlador | servicio : VerificacionCorreoControlador | recordar(r) | Synchronous | seq [try] › alt [else] |
+| 99 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | enviosRealizados() | Synchronous | seq [try] › alt [else] |
+| 100 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | intentosRestantes() | Synchronous | seq [try] › alt [else] |
+| 101 | servicio : VerificacionCorreoControlador | verificacion : VerificacionEnCurso | correo() | Synchronous | seq [try] › alt [else] |
+| 102 | servicio : VerificacionCorreoControlador | bandeja : PuertoBandejaCorreo | ultimoPara(verificacion.correo()) | Synchronous | seq [try] › alt [else] |
+| 103 | bandeja : PuertoBandejaCorreo | correo : BandejaCorreoSimulada | ultimoPara(destinatario) | Synchronous | seq [try] › alt [else] |
+| 104 | correo : BandejaCorreoSimulada | bandeja : PuertoBandejaCorreo | Optional<CorreoSimulado> | retorno | seq [try] › alt [else] |
+| 105 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | destinatario() | Synchronous | seq [try] › alt [else] › alt [correo presente] |
+| 106 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | asunto() | Synchronous | seq [try] › alt [else] › alt [correo presente] |
+| 107 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | cuerpo() | Synchronous | seq [try] › alt [else] › alt [correo presente] |
+| 108 | bandeja : PuertoBandejaCorreo | : CorreoEnviado | «create» CorreoEnviado(c.destinatario(), c.asunto(), c.cuerpo()) | Synchronous · new | seq [try] › alt [else] › alt [correo presente] |
+| 109 | bandeja : PuertoBandejaCorreo | servicio : VerificacionCorreoControlador | throw IllegalStateException | retorno | seq [try] › alt [else] › alt [else] |
+| 110 | bandeja : PuertoBandejaCorreo | servicio : VerificacionCorreoControlador | c: CorreoEnviado | retorno | seq [try] › alt [else] |
+| 111 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | c: CorreoEnviado | retorno | seq [try] › alt [else] |
+| 112 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | buzon.setText("<html>Bandeja simulada · " + c.destinatario + "" + c.cuerpo + "</html>") | Synchronous | seq [try] |
+| 113 | d : VerificacionCorreoDialog | codigo : CampoTexto | setText("") | Synchronous | seq [try] |
+| 114 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | actualizarEstado() | Synchronous | seq [try] |
+| 115 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | seq [try] |
+| 116 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getEnviosRealizados() | Synchronous | seq [try] |
+| 117 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | estado.setText("Intentos restantes: " + … + " de " + ServicioVerificacionCorreo.MAX_ENVIOS) | Synchronous | seq [try] |
+| 118 | d : VerificacionCorreoDialog | : VerificacionCorreoDialog | true | retorno | seq [try] |
+| 119 | d : VerificacionCorreoDialog | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 120 | d : VerificacionCorreoDialog | : Mensajes | advertencia(this, "Límite de envíos alcanzado", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 121 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 122 | d : VerificacionCorreoDialog | : VerificacionCorreoDialog | false | retorno | alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 123 | d : VerificacionCorreoDialog | ex : ExcepcionRed | getMessage() | Synchronous | alt [catch (ExcepcionRed ex)] FE-4 |
+| 124 | d : VerificacionCorreoDialog | : Mensajes | errorRed(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionRed ex)] FE-4 |
+| 125 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | alt [catch (ExcepcionRed ex)] FE-4 |
+| 126 | d : VerificacionCorreoDialog | : VerificacionCorreoDialog | false | retorno | alt [catch (ExcepcionRed ex)] FE-4 |
+| 127 | : VerificacionCorreoDialog | registro : CrearPerfilPanel | false | retorno | break [!d.enviar()] |
+| 128 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | pack() | Synchronous |  |
+| 129 | : VerificacionCorreoDialog | d : VerificacionCorreoDialog | setVisible(true) | Synchronous |  |
+| 130 | Usuario | codigo : CampoTexto | escribe el código recibido() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
+| 131 | Usuario | verificar : Boton | clic en «Verificar»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
+| 132 | verificar : Boton | d : VerificacionCorreoDialog | verificar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] |
+| 133 | d : VerificacionCorreoDialog | codigo : CampoTexto | valor() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 134 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | validar(codigo.valor()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 135 | servicio : VerificacionCorreoControlador | verificarCodigo : VerificarCodigo | ejecutar(verificacion, codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 136 | verificarCodigo : VerificarCodigo | verificacion : VerificacionEnCurso | cuenta() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 137 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | verificar(verificacion.cuenta(), codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 138 | verificarCodigo : VerificarCodigo | reloj : RelojDelSistema | ahora() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 139 | verificarCodigo : VerificarCodigo | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_CODIGO) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 140 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 141 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 142 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [Optional vacío] |
+| 143 | : LectorParametros | verificarCodigo : VerificarCodigo | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [Optional vacío] |
+| 144 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] |
+| 145 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] › seq [try] |
+| 146 | : Integer | : ParametroSistema | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] › seq [try] |
+| 147 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 148 | : ParametroSistema | verificarCodigo : VerificarCodigo | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 149 | : ParametroSistema | : LectorParametros | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] |
+| 150 | : LectorParametros | verificarCodigo : VerificarCodigo | entero: int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 151 | verificarCodigo : VerificarCodigo | cuenta : Usuario | buscarTokenVigente(TipoToken.VERIFICACION_CORREO, ahora) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 152 | cuenta : Usuario | verificarCodigo : VerificarCodigo | vigente: Optional<TokenSeguridad> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 153 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | invalido(0, maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › break [vigente.isEmpty()] FE-1 |
+| 154 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_INVALIDO, MENSAJE_INVALIDO, envios, restantes) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › break [vigente.isEmpty()] FE-1 |
+| 155 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | superaMaximoIntentos(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 156 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › break [token.superaMaximoIntentos(maximoIntentos)] FE-5 |
+| 157 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.INTENTOS_AGOTADOS, MENSAJE_AGOTADOS, token.enviosRealizados(), 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › break [token.superaMaximoIntentos(maximoIntentos)] FE-5 |
+| 158 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | coincide(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] |
+| 159 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | marcarUsado() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [token.coincide(codigo)] FP |
+| 160 | verificarCodigo : VerificarCodigo | cuenta : Usuario | activar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [token.coincide(codigo)] FP |
+| 161 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [token.coincide(codigo)] FP |
+| 162 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [token.coincide(codigo)] FP |
+| 163 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CORREO_VERIFICADO, "", token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [token.coincide(codigo)] FP |
+| 164 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | registrarIntentoFallido() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] FE-1 |
+| 165 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] FE-1 |
+| 166 | verificarCodigo : VerificarCodigo | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] FE-1 |
+| 167 | verificarCodigo : VerificarCodigo | verificarCodigo : VerificarCodigo | invalido(token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] FE-1 |
+| 168 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_INVALIDO, MENSAJE_INVALIDO, envios, restantes) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › seq [try] › alt [else] FE-1 |
+| 169 | verificarCodigo : VerificarCodigo | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] |
+| 170 | verificarCodigo : VerificarCodigo | servicio : VerificacionCorreoControlador | r: ResultadoVerificacionCorreo | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 171 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | codigo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 172 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
+| 173 | servicio : VerificacionCorreoControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
+| 174 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionNegocio | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › break [INTENTOS_AGOTADOS \|\| ERROR_DATOS] |
+| 175 | servicio : VerificacionCorreoControlador | servicio : VerificacionCorreoControlador | recordar(r) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 176 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 177 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | intentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 178 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | exitoso() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 179 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | boolean | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] |
+| 180 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [servicio.validar(codigo.valor())] FP |
+| 181 | d : VerificacionCorreoDialog | codigo : CampoTexto | marcarError(true) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 |
+| 182 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | actualizarEstado() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 |
+| 183 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 |
+| 184 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getEnviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 |
+| 185 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 |
+| 186 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", "Se agotaron los intentos. El correo no fue verificado.") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 › alt [servicio.getIntentosRestantes() <= 0] |
+| 187 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 › alt [servicio.getIntentosRestantes() <= 0] |
+| 188 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", "El código ingresado no es correcto.") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › seq [try] › alt [else] FE-1 › alt [else] |
+| 189 | d : VerificacionCorreoDialog | ex : ExcepcionNegocio | getMessage() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › opt [catch (ExcepcionNegocio ex)] FE-5 |
+| 190 | d : VerificacionCorreoDialog | : Mensajes | error(this, "Código inválido", ex.getMessage()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › opt [catch (ExcepcionNegocio ex)] FE-5 |
+| 191 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Verificar» (o Enter)] › opt [catch (ExcepcionNegocio ex)] FE-5 |
+| 192 | Usuario | reenviar : Boton | clic en «Reenviar código»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA |
+| 193 | reenviar : Boton | d : VerificacionCorreoDialog | enviar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA |
+| 194 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | enviarCodigo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 195 | servicio : VerificacionCorreoControlador | enviarCodigo : EnviarCodigoVerificacion | ejecutar(verificacion) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 196 | enviarCodigo : EnviarCodigoVerificacion | verificacion : VerificacionEnCurso | cuenta() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 197 | enviarCodigo : EnviarCodigoVerificacion | verificacion : VerificacionEnCurso | correo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 198 | enviarCodigo : EnviarCodigoVerificacion | enviarCodigo : EnviarCodigoVerificacion | enviar(verificacion.cuenta(), verificacion.correo()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 199 | enviarCodigo : EnviarCodigoVerificacion | reloj : RelojDelSistema | ahora() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 200 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.MAX_ENVIOS_CODIGO) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 201 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 202 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 203 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 204 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 205 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 206 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 207 | : Integer | : ParametroSistema | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 208 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 209 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 210 | : ParametroSistema | : LectorParametros | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 211 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 212 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.VIGENCIA_TOKEN_MINUTOS) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 213 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 214 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 215 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 216 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 217 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 218 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 219 | : Integer | : ParametroSistema | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 220 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 221 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 222 | : ParametroSistema | : LectorParametros | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 223 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 224 | enviarCodigo : EnviarCodigoVerificacion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_CODIGO) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 225 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 226 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 227 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 228 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [Optional vacío] |
+| 229 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 230 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 231 | : Integer | : ParametroSistema | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › seq [try] |
+| 232 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 233 | : ParametroSistema | enviarCodigo : EnviarCodigoVerificacion | throw CatalogoIncompleto | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] › opt [catch (NumberFormatException e)] |
+| 234 | : ParametroSistema | : LectorParametros | int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 235 | : LectorParametros | enviarCodigo : EnviarCodigoVerificacion | entero: int | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 236 | enviarCodigo : EnviarCodigoVerificacion | cuenta : Usuario | buscarTokenVigente(TipoToken.VERIFICACION_CORREO, ahora) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 237 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | superaMaximoEnvios(maximoEnvios) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › opt [hay token vigente] |
+| 238 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.LIMITE_ENVIOS, MENSAJE_LIMITE.formatted(maximoEnvios), maximoEnvios, 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › break [llegoAlLimite] FE-2 |
+| 239 | enviarCodigo : EnviarCodigoVerificacion | : GeneradorCodigoAleatorio | generar() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 240 | : GeneradorCodigoAleatorio | enviarCodigo : EnviarCodigoVerificacion | codigo: String | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 241 | enviarCodigo : EnviarCodigoVerificacion | : TokenSeguridad | hashDe(codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 242 | enviarCodigo : EnviarCodigoVerificacion | cuenta : Usuario | emitirToken(TipoToken.VERIFICACION_CORREO, TokenSeguridad.hashDe(codigo), ahora, vigenciaMinutos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 243 | cuenta : Usuario | cuenta : Usuario | removerTokensVencidos(emision) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 244 | cuenta : Usuario | cuenta : Usuario | buscarTokenVigente(tipo, emision) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 245 | cuenta : Usuario | token : TokenSeguridad | renovarCodigo(codigoHash, emision, vigenciaMinutos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [vigente.isPresent()] |
+| 246 | cuenta : Usuario | token : TokenSeguridad | «create» TokenSeguridad(null, tipo, codigoHash, emision, vigenciaMinutos) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › alt [else] |
+| 247 | cuenta : Usuario | enviarCodigo : EnviarCodigoVerificacion | token: TokenSeguridad | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 248 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | registrarEnvio() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 249 | enviarCodigo : EnviarCodigoVerificacion | correo : BandejaCorreoSimulada | enviarCodigoVerificacion(correo, codigo) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 250 | correo : BandejaCorreoSimulada | : ErrorRed | «create» ErrorRed(MENSAJE_SIN_RED) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › break [Boolean.getBoolean("chibchaweb.simularErrorRed")] |
+| 251 | correo : BandejaCorreoSimulada | enviarCodigo : EnviarCodigoVerificacion | throw ErrorRed | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] › break [Boolean.getBoolean("chibchaweb.simularErrorRed")] |
+| 252 | correo : BandejaCorreoSimulada | : CorreoSimulado | «create» CorreoSimulado(correo, ASUNTO_CODIGO, "Su código de verificación es " + codigo + ".") | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 253 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 254 | enviarCodigo : EnviarCodigoVerificacion | token : TokenSeguridad | intentosRestantes(maximoIntentos) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 255 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.CODIGO_ENVIADO, "", token.enviosRealizados(), token.intentosRestantes(maximoIntentos)) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › seq [try] |
+| 256 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_RED, e.getMessage(), 0, 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [catch (ErrorRed e)] FE-4 |
+| 257 | enviarCodigo : EnviarCodigoVerificacion | r : ResultadoVerificacionCorreo | «create» ResultadoVerificacionCorreo(CodigoVerificacionCorreo.ERROR_DATOS, e.getMessage(), 0, 0) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] |
+| 258 | enviarCodigo : EnviarCodigoVerificacion | servicio : VerificacionCorreoControlador | r: ResultadoVerificacionCorreo | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 259 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | codigo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 260 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 261 | servicio : VerificacionCorreoControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 262 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionNegocio | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS] |
+| 263 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | exitoso() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [!r.exitoso()] |
+| 264 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | mensaje() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [!r.exitoso()] |
+| 265 | servicio : VerificacionCorreoControlador | ex : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [!r.exitoso()] |
+| 266 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | throw ExcepcionRed | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [!r.exitoso()] |
+| 267 | servicio : VerificacionCorreoControlador | servicio : VerificacionCorreoControlador | recordar(r) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 268 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | enviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 269 | servicio : VerificacionCorreoControlador | r : ResultadoVerificacionCorreo | intentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 270 | servicio : VerificacionCorreoControlador | verificacion : VerificacionEnCurso | correo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 271 | servicio : VerificacionCorreoControlador | bandeja : PuertoBandejaCorreo | ultimoPara(verificacion.correo()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 272 | bandeja : PuertoBandejaCorreo | correo : BandejaCorreoSimulada | ultimoPara(destinatario) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 273 | correo : BandejaCorreoSimulada | bandeja : PuertoBandejaCorreo | Optional<CorreoSimulado> | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 274 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | destinatario() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] › alt [correo presente] |
+| 275 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | asunto() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] › alt [correo presente] |
+| 276 | bandeja : PuertoBandejaCorreo | : CorreoSimulado | cuerpo() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] › alt [correo presente] |
+| 277 | bandeja : PuertoBandejaCorreo | : CorreoEnviado | «create» CorreoEnviado(c.destinatario(), c.asunto(), c.cuerpo()) | Synchronous · new | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] › alt [correo presente] |
+| 278 | bandeja : PuertoBandejaCorreo | servicio : VerificacionCorreoControlador | throw IllegalStateException | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] › alt [else] |
+| 279 | bandeja : PuertoBandejaCorreo | servicio : VerificacionCorreoControlador | c: CorreoEnviado | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 280 | servicio : VerificacionCorreoControlador | d : VerificacionCorreoDialog | c: CorreoEnviado | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] › alt [else] |
+| 281 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | buzon.setText("<html>Bandeja simulada · " + c.destinatario + "" + c.cuerpo + "</html>") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 282 | d : VerificacionCorreoDialog | codigo : CampoTexto | setText("") | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 283 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | actualizarEstado() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 284 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getIntentosRestantes() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 285 | d : VerificacionCorreoDialog | servicio : VerificacionCorreoControlador | getEnviosRealizados() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 286 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | estado.setText("Intentos restantes: " + … + " de " + ServicioVerificacionCorreo.MAX_ENVIOS) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 287 | d : VerificacionCorreoDialog | reenviar : Boton | true | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › seq [try] |
+| 288 | d : VerificacionCorreoDialog | ex : ExcepcionNegocio | getMessage() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 289 | d : VerificacionCorreoDialog | : Mensajes | advertencia(this, "Límite de envíos alcanzado", ex.getMessage()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 290 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 291 | d : VerificacionCorreoDialog | reenviar : Boton | false | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionNegocio ex)] FE-2 |
+| 292 | d : VerificacionCorreoDialog | ex : ExcepcionRed | getMessage() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionRed ex)] FE-4 |
+| 293 | d : VerificacionCorreoDialog | : Mensajes | errorRed(this, ex.getMessage()) | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionRed ex)] FE-4 |
+| 294 | d : VerificacionCorreoDialog | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionRed ex)] FE-4 |
+| 295 | d : VerificacionCorreoDialog | reenviar : Boton | false | retorno | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Reenviar código»] FA › alt [catch (ExcepcionRed ex)] FE-4 |
+| 296 | Usuario | cancelar : Boton | clic en «Cancelar»() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Cancelar»] |
+| 297 | cancelar : Boton | d : VerificacionCorreoDialog | dispose() | Synchronous | loop [mientras el diálogo esté abierto] › alt [el usuario pulsa «Cancelar»] |
+| 298 | : VerificacionCorreoDialog | registro : CrearPerfilPanel | d.verificado: boolean | retorno |  |

@@ -24,7 +24,7 @@ Origen: Decision de diseno 2; notas de condicion de CONS-001..004 ('unicamente s
 
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
-| alcance | AlcancePermiso | Private | 1 |  | Alcance de la asignacion (PROPIO: solo registros de la persona en sesion; TODOS). |
+| alcance | String | Private | 1 |  | Alcance de la asignacion (PROPIO: solo registros de la persona en sesion; TODOS). Valores permitidos: los literales de l |
 | permiso | Permiso | Private | 1 |  | v16: agregado desde el código (AsignacionPermiso.java). |
 
 | Operación | Retorno | Visibilidad | Nota |
@@ -154,7 +154,7 @@ Origen: ACC-003, ACC-006
 
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
-| tipo | TipoToken | Private | 1 |  | Proposito del token. |
+| tipo | String | Private | 1 |  | Proposito del token. Valores permitidos: los literales de la «enumeration» TipoToken (se guarda el nombre del literal co |
 | codigoHash | String | Private | 1 |  | Hash del codigo o enlace enviado; el codigo en claro no se persiste. |
 | fechaEmision | DateTime | Private | 1 |  | Momento de emision. |
 | fechaExpiracion | DateTime | Private | 1 |  | Momento a partir del cual el token deja de ser valido. |
@@ -186,7 +186,7 @@ Origen: RF-29, RF-31; ACC-002, ACC-003, ACC-004, ACC-006, EMP-002, DIST-002
 | nombreUsuario | String | Private | 1 |  | Usuario/Nickname con el que se inicia sesion (formularios ACC-004, EMP-002, DIST-002). |
 | hashCredencial | String | Private | 1 |  | Hash de la contrasena; la contrasena en claro nunca se persiste. |
 | sal | String | Private | 1 |  | Sal aleatoria y unica de la cuenta (RNF-07). Se concatena con la contrasena antes de calcular hashCredencial, de modo qu |
-| estadoCuenta | EstadoCuenta | Private | 1 |  | Estado de la cuenta (pendiente de verificacion, activa, bloqueada, inactiva). |
+| estadoCuenta | String | Private | 1 |  | Estado de la cuenta (pendiente de verificacion, activa, bloqueada, inactiva). Valores permitidos: los literales de la «e |
 | intentosFallidos | Integer | Private | 1 | 0 | Intentos fallidos consecutivos de inicio de sesion (control de intentos). |
 | fechaUltimoAcceso | DateTime | Private | 0..1 |  | Fecha y hora del ultimo inicio de sesion exitoso. |
 | rol | Rol | Private | 1 |  | Asociacion. Extremo de Usuario hacia Rol [1]. Rol de aplicacion; determina los permisos del usuario. |
@@ -252,7 +252,7 @@ Origen: RF-18, RF-20; DOM-002 ('Guardar dominio registrado en el almacen Cliente
 | url | String | Private | 1 |  | Nombre de dominio (URL). |
 | fechaRegistro | Date | Private | 1 |  | Fecha en que el registrador confirmo el registro o la transferencia. |
 | fechaVencimiento | Date | Private | 0..1 |  | Fecha de vencimiento del registro (propuesta). |
-| origen | TipoSolicitudDominio | Private | 1 |  | Indica si provino de un registro nuevo o de una transferencia. |
+| origen | String | Private | 1 |  | Indica si provino de un registro nuevo o de una transferencia. Valores permitidos: los literales de la «enumeration» Tip |
 
 | Operación | Retorno | Visibilidad | Nota |
 |---|---|---|---|
@@ -321,7 +321,7 @@ Origen: RF-03; CLI-003, CLI-004; almacen 'Solicitud de Eliminacion'
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
 | fechaSolicitud | DateTime | Private | 1 |  | Momento del registro de la solicitud. |
-| estado | EstadoSolicitudEliminacion | Private | 1 |  | Estado de la solicitud. |
+| estado | String | Private | 1 |  | Estado de la solicitud. Valores permitidos: los literales de la «enumeration» EstadoSolicitudEliminacion (se guarda el n |
 | fechaAtencion | DateTime | Private | 0..1 |  | Momento en que fue atendida o cancelada. |
 | solicitante | Cliente | Private | 1 |  | Asociacion. Extremo de SolicitudEliminacion hacia Cliente [1]. Cliente que pide eliminar su perfil. |
 | motivo | String | Private | 1 |  | v16: agregado desde el código (SolicitudEliminacion.java). |
@@ -503,7 +503,7 @@ Origen: DIST-006, DIST-007 (propuesta)
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
 | contenedor | Distribuidor | Private | 1 |  | Asociacion. Extremo de IteradorVentasPorEstado hacia Distribuidor [1]. Contenedor que se recorre (como ac: AllCandidates |
-| estadoFiltro | EstadoVenta | Private | 1 |  | Criterio del filtro: solo se retornan las ventas en este estado (como certificationType en CertifiedCandidates). |
+| estadoFiltro | String | Private | 1 |  | Criterio del filtro: solo se retornan las ventas en este estado (como certificationType en CertifiedCandidates). Valores |
 | posicion | Integer | Private | 1 |  | Estado de la iteracion (posicion actual en las ventas del contenedor). En un iterador externo el estado lo guarda el ite |
 
 | Operación | Retorno | Visibilidad | Nota |
@@ -521,7 +521,7 @@ Origen: DIST-006, DIST-007 (almacen Venta, 'ventas activas asociadas al distribu
 |---|---|---|---|---|---|
 | fecha | Date | Private | 1 |  | Fecha de la venta. |
 | valor | Decimal | Private | 1 |  | Valor de la venta. |
-| estado | EstadoVenta | Private | 1 |  | Estado de la venta. |
+| estado | String | Private | 1 |  | Estado de la venta. Valores permitidos: los literales de la «enumeration» EstadoVenta (se guarda el nombre del literal c |
 | plan | PlanHosting | Private | 1 |  | Asociacion. Extremo de Venta hacia PlanHosting [1]. Paquete vendido (propuesta). |
 
 | Operación | Retorno | Visibilidad | Nota |
@@ -564,9 +564,9 @@ Origen: RF-18, RF-19, RF-20; DOM-002, DOM-003
 
 | Atributo | Tipo | Visibilidad | Multiplicidad | Inicial | Nota |
 |---|---|---|---|---|---|
-| tipo | TipoSolicitudDominio | Private | 1 |  | Registro nuevo o transferencia. |
+| tipo | String | Private | 1 |  | Registro nuevo o transferencia. Valores permitidos: los literales de la «enumeration» TipoSolicitudDominio (se guarda el |
 | fechaSolicitud | DateTime | Private | 1 |  | Momento de la solicitud. |
-| estado | EstadoSolicitudDominio | Private | 1 |  | Estado frente al registrador. |
+| estado | String | Private | 1 |  | Estado frente al registrador. Valores permitidos: los literales de la «enumeration» EstadoSolicitudDominio (se guarda el |
 | identificacionPropietario | String | Private | 1 |  | Cedula/NIT del propietario (formularios DOM-002 y DOM-003). |
 | contenidoXml | String | Private | 0..1 |  | XML generado y enviado al registrador (RF-19). |
 | solicitante | Cliente | Private | 1 |  | Asociacion. Extremo de SolicitudDominio hacia Cliente [1]. Cliente que hace la solicitud. |
@@ -645,7 +645,7 @@ Origen: RF-27, RF-28; MIG-001..003
 |---|---|---|---|---|---|
 | fechaEjecucion | DateTime | Private | 1 |  | Momento de la ejecucion. |
 | sistemaOrigen | String | Private | 1 |  | Nombre del sistema legado de origen. |
-| estado | EstadoMigracion | Private | 1 |  | Estado del lote. |
+| estado | String | Private | 1 |  | Estado del lote. Valores permitidos: los literales de la «enumeration» EstadoMigracion (se guarda el nombre del literal |
 | totalLeidos | Integer | Private | 1 | 0 | Registros leidos del origen. |
 | totalMigrados | Integer | Private | 1 | 0 | Registros insertados en el sistema nuevo. |
 | totalRechazados | Integer | Private | 1 | 0 | Registros que no pasaron la verificacion. |
@@ -693,7 +693,7 @@ Origen: RF-16, RF-17; PAG-002 (formulario: cobrador, ID cliente/distribuidor, mo
 | fecha | DateTime | Private | 1 |  | Momento del cargo. |
 | monto | Decimal | Private | 1 |  | Monto total a pagar. |
 | motivo | String | Private | 1 |  | Razon o motivo del cobro. |
-| estado | EstadoCargo | Private | 1 |  | Resultado del cargo. |
+| estado | String | Private | 1 |  | Resultado del cargo. Valores permitidos: los literales de la «enumeration» EstadoCargo (se guarda el nombre del literal |
 | codigoAutorizacion | String | Private | 0..1 |  | Codigo devuelto por la franquicia si fue aprobado. |
 | pagador | Pagador | Private | 1 |  | Asociacion. Extremo de Cargo hacia Pagador [1]. Cliente o distribuidor al que se cobra. |
 | tarjeta | TarjetaCredito | Private | 1 |  | Asociacion. Extremo de Cargo hacia TarjetaCredito [1]. Tarjeta a la que se carga el pago. |
@@ -1103,7 +1103,7 @@ classDiagram
     }
     class AsignacionPermiso {
         <<persistent>>
-        alcance : AlcancePermiso
+        alcance : String
         permiso : Permiso
         +permiteAccesoTotal()
     }
@@ -1175,7 +1175,7 @@ classDiagram
     }
     class TokenSeguridad {
         <<persistent>>
-        tipo : TipoToken
+        tipo : String
         codigoHash : String
         fechaEmision : DateTime
         fechaExpiracion : DateTime
@@ -1199,7 +1199,7 @@ classDiagram
         nombreUsuario : String
         hashCredencial : String
         sal : String
-        estadoCuenta : EstadoCuenta
+        estadoCuenta : String
         intentosFallidos : Integer
         fechaUltimoAcceso : DateTime
         rol : Rol
@@ -1244,7 +1244,7 @@ classDiagram
         url : String
         fechaRegistro : Date
         fechaVencimiento : Date
-        origen : TipoSolicitudDominio
+        origen : String
         +estaVigente()
         +validarFormatoUrl()
     }
@@ -1280,7 +1280,7 @@ classDiagram
     class SolicitudEliminacion {
         <<persistent>>
         fechaSolicitud : DateTime
-        estado : EstadoSolicitudEliminacion
+        estado : String
         fechaAtencion : DateTime
         solicitante : Cliente
         motivo : String
@@ -1366,7 +1366,7 @@ classDiagram
     }
     class IteradorVentasPorEstado {
         contenedor : Distribuidor
-        estadoFiltro : EstadoVenta
+        estadoFiltro : String
         posicion : Integer
         +remover()
         +siguiente()
@@ -1376,7 +1376,7 @@ classDiagram
         <<persistent>>
         fecha : Date
         valor : Decimal
-        estado : EstadoVenta
+        estado : String
         plan : PlanHosting
         +estaActiva()
     }
@@ -1398,9 +1398,9 @@ classDiagram
     }
     class SolicitudDominio {
         <<persistent>>
-        tipo : TipoSolicitudDominio
+        tipo : String
         fechaSolicitud : DateTime
-        estado : EstadoSolicitudDominio
+        estado : String
         identificacionPropietario : String
         contenidoXml : String
         solicitante : Cliente
@@ -1444,7 +1444,7 @@ classDiagram
         <<persistent>>
         fechaEjecucion : DateTime
         sistemaOrigen : String
-        estado : EstadoMigracion
+        estado : String
         totalLeidos : Integer
         totalMigrados : Integer
         totalRechazados : Integer
@@ -1471,7 +1471,7 @@ classDiagram
         fecha : DateTime
         monto : Decimal
         motivo : String
-        estado : EstadoCargo
+        estado : String
         codigoAutorizacion : String
         pagador : Pagador
         tarjeta : TarjetaCredito

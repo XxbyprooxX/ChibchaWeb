@@ -6,12 +6,14 @@ LectorParametros, Usuario, Sesion y Rol del dominio, SesionSimulada, Sesion de l
 PanelAplicacion, Navegador, BarraLateral, BarraSuperior y PanelInicio.
 
 Decisiones del usuario (2026-12-02, «Haz todos los diagramas y después miramos los errores», recomendaciones D1–D6):
-D1 los objetos de App.componerServicios están en DS-ACC-001.6; D2 el Repository es UsuariosEnTransicion /
+D1 los objetos de App.componerServicios están en DS-ACC-001; D2 el Repository es UsuariosEnTransicion /
 PersonasConEspejoGui (clases literales del código); D3 las pantallas de los módulos son solo líneas de vida («create» +
 nav.registrar) sin sus widgets; D4 el Composite de permisos se dibuja con un loop sobre las asignaciones; D5 el actor
 escribe el usuario y la contraseña; D6 no se dibujan las TarjetaMetrica de PanelInicio.alMostrar.
 """
 from __future__ import annotations
+
+from ds_acc_001 import como_entero
 
 NOTA_REPOSITORIO = ("Lo devuelve {repo} ({como}); no tiene «create» en este diagrama porque lo ejemplifica el "
                     "Repository.")
@@ -44,26 +46,12 @@ MODULOS = [
 
 
 def construir(gen, paquete, Secuencia, principal) -> dict:
-    app = Secuencia(gen, paquete, "ACC-002.1 Ejemplificar PanelAplicacion",
-                    "Constructor de PanelAplicacion: Navegador, barras y vista de inicio (PanelAplicacion.java, "
-                    "Navegador.java, BarraSuperior.java).")
-    vistas = Secuencia(gen, paquete, "ACC-002.2 Registrar vistas",
-                       "PanelAplicacion.registrarVistas(): una pantalla por módulo que el Rol habilita "
-                       "(PanelAplicacion.java, Navegador.registrar).")
-    barra = Secuencia(gen, paquete, "ACC-002.3 Ejemplificar BarraLateral",
-                      "Constructor de BarraLateral: menú de módulos y botón «Cerrar sesión» (BarraLateral.java).")
-    inicio = Secuencia(gen, paquete, "ACC-002.4 Ejemplificar PanelInicio",
-                       "Constructor de PanelInicio: accesos rápidos a los módulos habilitados (PanelInicio.java, "
-                       "Vista.java, MenuOpciones.java).")
+    """Un solo diagrama: el detalle de PanelAplicacion, registrarVistas, BarraLateral y PanelInicio se dibuja en
+    DS-ACC-002, en el punto del código en que ocurre."""
     L = dict(gen.lifelines_acc_001)
-    diagrama_principal(principal, L, app)
-    diagrama_panel_aplicacion(app, L, vistas, barra)
-    diagrama_registrar_vistas(vistas, L, inicio)
-    diagrama_barra_lateral(barra, L)
-    diagrama_panel_inicio(inicio, L)
-    completar_ir(app, L)
+    diagrama_principal(principal, L)
     gen.lifelines_acc_002 = L
-    return {s.nombre: s for s in (principal, app, vistas, barra, inicio)}
+    return {principal.nombre: principal}
 
 
 def leer_entero(s, quien, lector, parametros, parametro, e, codigo, otra_rama):
@@ -75,17 +63,12 @@ def leer_entero(s, quien, lector, parametros, parametro, e, codigo, otra_rama):
         s.c(lector, e, "CatalogoIncompleto", '"Falta el parámetro " + codigo + "."', otra_rama=otra_rama)
         s.throw(lector, quien, "CatalogoIncompleto")
         s.operando("[else]")
-        s.m(lector, parametro, "comoEntero", "", "int")
-        with s.frag("opt", "[catch (NumberFormatException e)]"):
-            s.c(parametro, e, "CatalogoIncompleto", '"El parámetro " + codigo() + " no es numérico: " + valor + "."',
-                otra_rama=True)
-            s.throw(parametro, quien, "CatalogoIncompleto")
-        s.r(parametro, lector, "int")
+        como_entero(s, lector, parametro, e, quien)
     s.r(lector, quien, "entero: int")
 
 
 # ------------------------------------------------------------------------------------------------ principal
-def diagrama_principal(s, L, sub_app):
+def diagrama_principal(s, L):
     usuario = s.existente(L["actor"])
     b_inicio = s.existente(L["inicio_ingresar"])
     panel_acceso = s.existente(L["panelAcceso"])
@@ -163,131 +146,135 @@ def diagrama_principal(s, L, sub_app):
     s.m(login, clave, "marcarError", "faltaClave")
     with s.frag("break", "[faltaUsuario || faltaClave]", "DA-ACC-002: faltan datos."):
         s.m(login, mensajes, "error", 'this, "Datos incompletos", "Ingrese el usuario y la contraseña."')
-    s.m(login, campo_usuario, "valor", "", "String")
-    s.m(login, clave, "getPassword", "", "char[]")
-    s.m(login, ctrl, "iniciarSesion", "usuario.valor(), clave.getPassword()", "Usuario")
-    s.m(ctrl, iniciar, "ejecutar", "nombreUsuario, new String(clave)", "ResultadoInicioSesion")
-    with s.frag("alt", "[try]", "IniciarSesion.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e). "
-                                "ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos."):
-        s.m(iniciar, iniciar, "autenticar", 'nombreUsuario == null ? "" : nombreUsuario.trim(), credencial',
-            "ResultadoInicioSesion")
-        s.m(iniciar, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
-        s.r(usuarios, iniciar, "encontrada: Optional<Usuario>")
-        with s.frag("break", "[encontrada.isEmpty()]  FE-1"):
-            s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CREDENCIALES_INVALIDAS, "
-                                                             "MENSAJE_INCORRECTAS")
-        s.m(iniciar, cuenta, "estadoCuenta", "", "EstadoCuenta")
-        s.r(cuenta, iniciar, "estado: EstadoCuenta")
-        s.m(iniciar, iniciar, "rechazoPorEstado", "cuenta.estadoCuenta()", "Optional<ResultadoInicioSesion>")
-        with s.frag("break", "[estado == BLOQUEADA]  FE-1", "Ramas del switch de rechazoPorEstado; ACTIVA no rechaza."):
-            s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEADA",
-                otra_rama=True)
-            s.operando("[estado == INACTIVA]  FE-1")
-            s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_INACTIVA, MENSAJE_INACTIVA",
-                otra_rama=True)
-            s.operando("[estado == PENDIENTE_VERIFICACION]  FE-1")
-            s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_NO_VERIFICADA, "
-                                                             "MENSAJE_NO_VERIFICADA", otra_rama=True)
-        s.m(iniciar, cuenta, "verificarCredencial", "credencial", "boolean")
-        s.r(cuenta, iniciar, "boolean")
-        with s.frag("break", "[!cuenta.verificarCredencial(credencial)]  FE-1",
-                    "Suma un intento y bloquea al llegar al máximo parametrizado."):
-            s.m(iniciar, iniciar, "registrarIntentoFallido", "cuenta", "ResultadoInicioSesion")
-            s.m(iniciar, iniciar, "maximoIntentos", "", "int")
-            leer_entero(s, iniciar, lector, parametros, parametro, e, "ParametroSistema.MAX_INTENTOS_SESION", False)
-            s.m(iniciar, cuenta, "registrarIntentoFallido")
-            s.m(iniciar, cuenta, "superaMaximoIntentos", "maximo", "boolean")
-            s.r(cuenta, iniciar, "llegoAlMaximo: boolean")
-            with s.frag("opt", "[llegoAlMaximo]"):
-                s.m(iniciar, cuenta, "bloquear")
-            s.m(iniciar, usuarios, "guardar", "cuenta")
-            with s.frag("alt", "[llegoAlMaximo]"):
-                s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO",
-                    otra_rama=True)
-                s.operando("[else]")
-                s.m(iniciar, cuenta, "intentosRestantes", "maximo", "int")
+    with s.frag("try", "[try]", "IniciarSesionPanel.ingresar(): try { servicio.iniciarSesion(usuario.valor(), clave.getPassword()); acceso.getVentana().alIniciarSesion(); } catch (ExcepcionNegocio ex) { … } catch (ExcepcionBaseDatos ex) { … }"):
+        s.m(login, campo_usuario, "valor", "", "String")
+        s.m(login, clave, "getPassword", "", "char[]")
+        s.m(login, ctrl, "iniciarSesion", "usuario.valor(), clave.getPassword()", "Usuario")
+        s.m(ctrl, iniciar, "ejecutar", "nombreUsuario, new String(clave)", "ResultadoInicioSesion")
+        with s.frag("try", "[try]", "IniciarSesion.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e). "
+                                    "ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos."):
+            s.m(iniciar, iniciar, "autenticar", 'nombreUsuario == null ? "" : nombreUsuario.trim(), credencial',
+                "ResultadoInicioSesion")
+            s.m(iniciar, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
+            s.r(usuarios, iniciar, "encontrada: Optional<Usuario>")
+            with s.frag("break", "[encontrada.isEmpty()]  FE-1"):
                 s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CREDENCIALES_INVALIDAS, "
-                    "MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)", otra_rama=True)
-        # FP: abrirSesion
-        s.m(iniciar, iniciar, "abrirSesion", "cuenta", "ResultadoInicioSesion")
-        s.m(iniciar, reloj, "ahora", "", "LocalDateTime")
-        s.r(reloj, iniciar, "ahora: LocalDateTime")
-        s.c(iniciar, sesion, "Sesion", "cuenta, ahora")
-        s.m(iniciar, sesion, "usuario", "", "Usuario")
-        s.r(sesion, iniciar, "cuenta: Usuario")
-        s.m(iniciar, cuenta, "rol", "", "Optional<Rol>")
-        s.r(cuenta, iniciar, "Optional<Rol>")
-        with s.frag("break", "[rol vacío: orElseThrow]"):
-            s.c(iniciar, e, "CatalogoIncompleto", '"La cuenta no tiene rol asignado."', otra_rama=True)
-            s.throw(iniciar, iniciar, "CatalogoIncompleto")
-        s.m(iniciar, personas, "buscarPorCuenta", "cuenta", "Optional<Persona>")
-        s.r(personas, iniciar, "Optional<Persona>")
-        with s.frag("alt", "[persona presente]"):
-            s.m(iniciar, persona, "nombreCompleto", "", "String")
-            s.r(persona, iniciar, "nombrePersona: String")
-            s.operando("[else]")
+                                                                 "MENSAJE_INCORRECTAS")
+            s.m(iniciar, cuenta, "estadoCuenta", "", "EstadoCuenta")
+            s.r(cuenta, iniciar, "estado: EstadoCuenta")
+            s.m(iniciar, iniciar, "rechazoPorEstado", "cuenta.estadoCuenta()", "Optional<ResultadoInicioSesion>")
+            with s.frag("alt", "[estado == BLOQUEADA]", "switch de rechazoPorEstado(estado): ACTIVA devuelve Optional.empty()."):
+                s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEADA",
+                    otra_rama=True)
+                s.operando("[estado == INACTIVA]")
+                s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_INACTIVA, MENSAJE_INACTIVA",
+                    otra_rama=True)
+                s.operando("[estado == PENDIENTE_VERIFICACION]")
+                s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_NO_VERIFICADA, "
+                                                                 "MENSAJE_NO_VERIFICADA", otra_rama=True)
+                s.operando("[estado == ACTIVA]")
+            with s.frag("break", "[rechazoPorEstado.isPresent()]  FE-1", "La cuenta no está ACTIVA: no suma intentos."):
+                s.r(iniciar, iniciar, "rechazoPorEstado.get(): ResultadoInicioSesion")
+            s.m(iniciar, cuenta, "verificarCredencial", "credencial", "boolean")
+            s.r(cuenta, iniciar, "boolean")
+            with s.frag("break", "[!cuenta.verificarCredencial(credencial)]  FE-1",
+                        "Suma un intento y bloquea al llegar al máximo parametrizado."):
+                s.m(iniciar, iniciar, "registrarIntentoFallido", "cuenta", "ResultadoInicioSesion")
+                s.m(iniciar, iniciar, "maximoIntentos", "", "int")
+                leer_entero(s, iniciar, lector, parametros, parametro, e, "ParametroSistema.MAX_INTENTOS_SESION", False)
+                s.m(iniciar, cuenta, "registrarIntentoFallido")
+                s.m(iniciar, cuenta, "superaMaximoIntentos", "maximo", "boolean")
+                s.r(cuenta, iniciar, "llegoAlMaximo: boolean")
+                with s.frag("opt", "[llegoAlMaximo]"):
+                    s.m(iniciar, cuenta, "bloquear")
+                s.m(iniciar, usuarios, "guardar", "cuenta")
+                with s.frag("alt", "[llegoAlMaximo]"):
+                    s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO",
+                        otra_rama=True)
+                    s.operando("[else]")
+                    s.m(iniciar, cuenta, "intentosRestantes", "maximo", "int")
+                    s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.CREDENCIALES_INVALIDAS, "
+                        "MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)", otra_rama=True)
+            # FP: abrirSesion
+            s.m(iniciar, iniciar, "abrirSesion", "cuenta", "ResultadoInicioSesion")
+            s.m(iniciar, reloj, "ahora", "", "LocalDateTime")
+            s.r(reloj, iniciar, "ahora: LocalDateTime")
+            s.c(iniciar, sesion, "Sesion", "cuenta, ahora")
+            s.m(iniciar, sesion, "usuario", "", "Usuario")
+            s.r(sesion, iniciar, "cuenta: Usuario")
+            s.m(iniciar, cuenta, "rol", "", "Optional<Rol>")
+            s.r(cuenta, iniciar, "Optional<Rol>")
+            with s.frag("break", "[rol vacío: orElseThrow]"):
+                s.c(iniciar, e, "CatalogoIncompleto", '"La cuenta no tiene rol asignado."', otra_rama=True)
+                s.throw(iniciar, iniciar, "CatalogoIncompleto")
+            s.m(iniciar, personas, "buscarPorCuenta", "cuenta", "Optional<Persona>")
+            s.r(personas, iniciar, "Optional<Persona>")
+            with s.frag("alt", "[persona presente]"):
+                s.m(iniciar, persona, "nombreCompleto", "", "String")
+                s.r(persona, iniciar, "nombrePersona: String")
+                s.operando("[else]")
+                s.m(iniciar, cuenta, "nombreUsuario", "", "String")
             s.m(iniciar, cuenta, "nombreUsuario", "", "String")
-        s.m(iniciar, cuenta, "nombreUsuario", "", "String")
-        s.m(iniciar, rol, "codigo", "", "String")
-        s.m(iniciar, rol, "nombre", "", "String")
-        s.m(iniciar, rol, "obtenerModulosHabilitados", "", "List<ModuloSistema>")
-        with s.frag("loop", "[a : asignaciones]", "Rol (Client del Composite) recorre sus permisos de forma uniforme, "
-                                                   "sin repetir módulos y en el orden del menú."):
-            s.m(rol, asignacion, "permiso", "", "Permiso")
-            s.r(asignacion, rol, "Permiso")
-            s.m(rol, permiso, "obtenerModulos", "", "List<ModuloSistema>")
-            s.r(permiso, rol, "List<ModuloSistema>")
-        s.r(rol, iniciar, "List<ModuloSistema>")
-        with s.frag("loop", "[m : rol.obtenerModulosHabilitados()]"):
-            s.m(iniciar, modulo, "codigo", "", "String")
-            s.m(iniciar, modulo, "nombre", "", "String")
-            s.m(iniciar, modulo, "rutaVista", "", "String")
-            s.m(iniciar, modulo, "orden", "", "int")
-            s.c(iniciar, habilitado, "ModuloHabilitado", "m.codigo(), m.nombre(), m.rutaVista(), m.orden()")
-        s.c(iniciar, datos, "DatosSesion", "cuenta.nombreUsuario(), nombrePersona, rol.codigo(), rol.nombre(), …")
-        s.m(iniciar, cuenta, "registrarAcceso", "ahora")
-        s.m(iniciar, usuarios, "guardar", "cuenta")
-        s.c(iniciar, r, "ResultadoInicioSesion", 'CodigoInicioSesion.SESION_INICIADA, "", datos', otra_rama=True)
-        s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2")
-        s.m(iniciar, e, "getMessage", "", "String")
-        s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()",
-            otra_rama=True)
-    s.r(iniciar, ctrl, "r: ResultadoInicioSesion")
-    s.m(ctrl, r, "exitoso", "", "boolean")
-    with s.frag("alt", "[r.exitoso()]"):
-        s.m(ctrl, r, "sesion", "", "DatosSesion")
-        s.r(r, ctrl, "datos: DatosSesion")
-        s.m(ctrl, datos, "nombreUsuario", "", "String")
-        s.m(ctrl, datos, "modulos", "", "List<ModuloHabilitado>")
-        with s.frag("loop", "[ModuloHabilitado::codigo]"):
-            s.m(ctrl, habilitado, "codigo", "", "String")
-        s.m(ctrl, sesion_gui, "abrir", "r.sesion().nombreUsuario(), códigos de los módulos", "Usuario")
-        s.m(sesion_gui, almacen, "get", "", "AlmacenDatos")
-        s.r(almacen, sesion_gui, "AlmacenDatos")
-        with s.frag("loop", "[u : almacen.usuarios, hasta el primero que coincide]"):
-            s.m(sesion_gui, u_gui, "getNombreUsuario", "", "String")
-        with s.frag("break", "[ninguna cuenta coincide]"):
-            s.throw(sesion_gui, ctrl, "IllegalStateException")
-        s.m(sesion_gui, sesion_estatica, "iniciar", "usuario, modulosHabilitados")
-        s.r(sesion_gui, ctrl, "usuario: Usuario")
-        s.r(ctrl, login, "Usuario")
-        s.operando("[r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD]  FE-2")
-        s.m(ctrl, r, "codigo", "", "CodigoInicioSesion")
-        s.m(ctrl, r, "mensaje", "", "String")
-        s.c(ctrl, ex_bd, "ExcepcionBaseDatos", "r.mensaje()")
-        s.throw(ctrl, login, "ExcepcionBaseDatos")
-        s.operando("[else]  FE-1")
-        s.m(ctrl, r, "mensaje", "", "String")
-        s.c(ctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()")
-        s.throw(ctrl, login, "ExcepcionNegocio")
-    with s.frag("alt", "[sin excepción]  FP", "DA-ACC-002: «Mostrar ventana principal con los módulos habilitados»."):
+            s.m(iniciar, rol, "codigo", "", "String")
+            s.m(iniciar, rol, "nombre", "", "String")
+            s.m(iniciar, rol, "obtenerModulosHabilitados", "", "List<ModuloSistema>")
+            with s.frag("loop", "[a : asignaciones]", "Rol (Client del Composite) recorre sus permisos de forma uniforme, "
+                                                       "sin repetir módulos y en el orden del menú."):
+                s.m(rol, asignacion, "permiso", "", "Permiso")
+                s.r(asignacion, rol, "Permiso")
+                s.m(rol, permiso, "obtenerModulos", "", "List<ModuloSistema>")
+                s.r(permiso, rol, "List<ModuloSistema>")
+            s.r(rol, iniciar, "List<ModuloSistema>")
+            with s.frag("loop", "[m : rol.obtenerModulosHabilitados()]"):
+                s.m(iniciar, modulo, "codigo", "", "String")
+                s.m(iniciar, modulo, "nombre", "", "String")
+                s.m(iniciar, modulo, "rutaVista", "", "String")
+                s.m(iniciar, modulo, "orden", "", "int")
+                s.c(iniciar, habilitado, "ModuloHabilitado", "m.codigo(), m.nombre(), m.rutaVista(), m.orden()")
+            s.c(iniciar, datos, "DatosSesion", "cuenta.nombreUsuario(), nombrePersona, rol.codigo(), rol.nombre(), …")
+            s.m(iniciar, cuenta, "registrarAcceso", "ahora")
+            s.m(iniciar, usuarios, "guardar", "cuenta")
+            s.c(iniciar, r, "ResultadoInicioSesion", 'CodigoInicioSesion.SESION_INICIADA, "", datos', otra_rama=True)
+            s.operando("[catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2")
+            s.m(iniciar, e, "getMessage", "", "String")
+            s.c(iniciar, r, "ResultadoInicioSesion.rechazo", "CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()",
+                otra_rama=True)
+        s.r(iniciar, ctrl, "r: ResultadoInicioSesion")
+        s.m(ctrl, r, "exitoso", "", "boolean")
+        with s.frag("alt", "[r.exitoso()]"):
+            s.m(ctrl, r, "sesion", "", "DatosSesion")
+            s.r(r, ctrl, "datos: DatosSesion")
+            s.m(ctrl, datos, "nombreUsuario", "", "String")
+            s.m(ctrl, datos, "modulos", "", "List<ModuloHabilitado>")
+            with s.frag("loop", "[ModuloHabilitado::codigo]"):
+                s.m(ctrl, habilitado, "codigo", "", "String")
+            s.m(ctrl, sesion_gui, "abrir", "r.sesion().nombreUsuario(), códigos de los módulos", "Usuario")
+            s.m(sesion_gui, almacen, "get", "", "AlmacenDatos")
+            s.r(almacen, sesion_gui, "AlmacenDatos")
+            with s.frag("loop", "[u : almacen.usuarios, hasta el primero que coincide]"):
+                s.m(sesion_gui, u_gui, "getNombreUsuario", "", "String")
+            with s.frag("break", "[ninguna cuenta coincide]"):
+                s.throw(sesion_gui, ctrl, "IllegalStateException")
+            s.m(sesion_gui, sesion_estatica, "iniciar", "usuario, modulosHabilitados")
+            s.r(sesion_gui, ctrl, "usuario: Usuario")
+            s.r(ctrl, login, "Usuario")
+            s.operando("[r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD]  FE-2")
+            s.m(ctrl, r, "codigo", "", "CodigoInicioSesion")
+            s.m(ctrl, r, "mensaje", "", "String")
+            s.c(ctrl, ex_bd, "ExcepcionBaseDatos", "r.mensaje()")
+            s.throw(ctrl, login, "ExcepcionBaseDatos")
+            s.operando("[else]  FE-1")
+            s.m(ctrl, r, "mensaje", "", "String")
+            s.c(ctrl, ex_neg, "ExcepcionNegocio", "r.mensaje()")
+            s.throw(ctrl, login, "ExcepcionNegocio")
+        s.nota("DA-ACC-002: sin excepción → «Mostrar ventana principal con los módulos habilitados» (acceso.getVentana().alIniciarSesion()).")
         s.m(login, panel_acceso, "getVentana", "", "VentanaPrincipal")
         s.r(panel_acceso, login, "ventana: VentanaPrincipal")
         s.m(login, ventana, "alIniciarSesion")
         with s.frag("opt", "[panelAplicacion != null]"):
             s.m(ventana, contenedor, "remove", "panelAplicacion")
         s.c(ventana, panel_app, "PanelAplicacion", "this")
-        s.ref(sub_app, [panel_app])
+        diagrama_panel_aplicacion(s, L)
         s.m(ventana, contenedor, "add", "panelAplicacion, TARJETA_APLICACION")
         s.m(ventana, ventana, "raiz.show", "contenedor, TARJETA_APLICACION")
         s.m(ventana, contenedor, "revalidate")
@@ -310,7 +297,7 @@ def diagrama_principal(s, L, sub_app):
 
 
 # ------------------------------------------------------------------------------------------------ PanelAplicacion
-def diagrama_panel_aplicacion(s, L, sub_vistas, sub_barra):
+def diagrama_panel_aplicacion(s, L):
     ventana = s.existente(L["ventana"])
     panel_app = s.existente(L["panelAplicacion"])
     nav = s.nueva("nav", "Navegador", "Campo nav de PanelAplicacion.")
@@ -329,9 +316,9 @@ def diagrama_panel_aplicacion(s, L, sub_vistas, sub_barra):
     s.c(panel_app, nav, "Navegador", "ventana.servicios()")
     s.c(nav, nav_contenedor, "JPanel", "tarjetas")
     s.m(panel_app, panel_app, "registrarVistas")
-    s.ref(sub_vistas, [panel_app, nav])
+    diagrama_registrar_vistas(s, L)
     s.c(panel_app, barra, "BarraLateral", "nav, this::cerrarSesion")
-    s.ref(sub_barra, [barra])
+    diagrama_barra_lateral(s, L)
     s.m(panel_app, panel_app, "add", "new BarraLateral(nav, this::cerrarSesion), BorderLayout.WEST")
     s.c(panel_app, centro, "JPanel", "new BorderLayout()")
     s.c(panel_app, superior, "BarraSuperior", "nav")
@@ -347,12 +334,11 @@ def diagrama_panel_aplicacion(s, L, sub_vistas, sub_barra):
     s.m(panel_app, centro, "add", "nav.getContenedor(), BorderLayout.CENTER")
     s.m(panel_app, panel_app, "add", "centro, BorderLayout.CENTER")
     s.m(panel_app, nav, "ir", "Rutas.INICIO")
-    s._pendiente_ir = (nav, barra, superior)  # sigue en completar_ir, cuando existen PanelInicio y ElementoMenu
+    completar_ir(s, L, nav, barra, superior)
 
 
-def completar_ir(s, L):
+def completar_ir(s, L, nav, barra, superior):
     """nav.ir(Rutas.INICIO): alMostrar de PanelInicio, show del CardLayout y los oyentes (marcar y migas)."""
-    nav, barra, superior = s._pendiente_ir
     inicio = s.existente(L["panelInicio"])
     sesion = s.existente(L["sesion"])
     elemento = s.existente(L["elementoMenu"])
@@ -371,7 +357,7 @@ def completar_ir(s, L):
 
 
 # ------------------------------------------------------------------------------------------------ registrarVistas
-def diagrama_registrar_vistas(s, L, sub_inicio):
+def diagrama_registrar_vistas(s, L):
     panel_app = s.existente(L["panelAplicacion"])
     sesion = s.existente(L["sesion"])
     nav = s.existente(L["nav"])
@@ -393,7 +379,7 @@ def diagrama_registrar_vistas(s, L, sub_inicio):
     s.m(panel_app, sesion, "rol", "", "Rol")
     s.r(sesion, panel_app, "rol: Rol")
     s.c(panel_app, inicio, "PanelInicio", "nav")
-    s.ref(sub_inicio, [inicio])
+    diagrama_panel_inicio(s, L)
     registrar("INICIO", "PanelInicio", inicio)
     for modulo, vistas in MODULOS:
         s.m(panel_app, panel_app, "permite", f"Modulo.{modulo}", "boolean")

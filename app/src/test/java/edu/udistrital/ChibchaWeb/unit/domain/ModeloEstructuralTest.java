@@ -198,6 +198,16 @@ class ModeloEstructuralTest {
         return padres;
     }
 
+    /**
+     * Regla UML del modelo v16 (2026-12-02): en el Modelo de Dominio un atributo no se tipa con una Enumeration sino
+     * con el tipo con que se guarda (String, el nombre del literal); la «enumeration» queda aparte como catálogo de
+     * valores. El código conserva el enum, que debe estar en el modelo como Enumeration.
+     */
+    private static boolean enumeracionGuardadaComoTexto(String tipoModelo, Class<?> tipoCodigo) {
+        return "String".equals(tipoModelo) && tipoCodigo.isEnum() && filas.stream().anyMatch(
+                f -> "CLASE".equals(f[0]) && f[1].equals(tipoCodigo.getSimpleName()) && "Enumeration".equals(f[2]));
+    }
+
     // ---------------------------------------------------------------------------------- atributos y asociaciones
     @Test
     void atributosConSuTipoYMultiplicidad() {
@@ -212,7 +222,8 @@ class ModeloEstructuralTest {
                 return;
             }
             String tipo = tipoModelo(campo.get().getGenericType());
-            if (!f[3].equals(tipo) && !EQUIVALENTES.contains(List.of(f[3], tipo))) {
+            if (!f[3].equals(tipo) && !EQUIVALENTES.contains(List.of(f[3], tipo))
+                    && !enumeracionGuardadaComoTexto(f[3], campo.get().getType())) {
                 errores.add(f[1] + "." + f[2] + ": tipo " + f[3] + " en el modelo y " + tipo + " en el código");
             }
             if (muchos(f[4]) != esColeccion(campo.get().getGenericType())) {

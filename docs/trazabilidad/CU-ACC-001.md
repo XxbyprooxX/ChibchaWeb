@@ -23,15 +23,20 @@ DS-ACC-001 está en el .qea v16 (paquete `Modelado Dinamico/Diagramas de Secuenc
 texto en [`docs/modelo-v16/modelo/secuencia/DS-ACC-001-cargar-interfaz.md`](../modelo-v16/modelo/secuencia/DS-ACC-001-cargar-interfaz.md).
 Lo genera `scripts/generar_ds_v16.py` (contenido en `scripts/ds_acc_001.py`, tomado del código línea por línea).
 
-| Paso de DA-ACC-001 | Mensajes de DS-ACC-001 | Código | Diagrama de detalle (`ref`) |
-|---|---|---|---|
-| 2 Abre la aplicación | 1 `main(args)`, 2 `instalar()` | `App.main` | — |
-| (composition root) | 3–11 `componerServicios()`, «create» de los repositorios, `CargarInterfaz`, `CargarInterfazControlador` y `ServiciosConCasosDeUso` | `App.componerServicios` | — |
-| 11 Error al conectar a la base de datos (al componer) | 12–13 `break [catch (PersistenceException \| ErrorAccesoDatos e)]` | `App.main` (catch) | — |
-| 3 Carga interfaz de arranque | 19–33 `invokeLater`, «create» `VentanaPrincipal`, `JPanel`, `PanelAcceso`, `mostrarAcceso()` | `VentanaPrincipal(servicios)` | ACC-001.1 PanelAcceso → ACC-001.2…5 (InicioAccesoPanel, IniciarSesionPanel, CrearPerfilPanel, RecuperarContrasenaPanel) |
-| 4 Cargar Datos Iniciales De Empresa / 5 ¿Datos iniciales completos? | 34–84 `cargarInterfaz()` → `ejecutar()` → `cargarDatosInicialesDeEmpresa()` (`loop`, `alt`) | `VentanaPrincipal.cargarInterfaz`, `CargarInterfazControlador`, `CargarInterfaz`, `LectorParametros` | — |
-| 7 / 10 Mostrar mensaje y cerrar | 76–83, 85 `Mensajes.error*`, `exit(1)` | `VentanaPrincipal.cargarInterfaz`, `App.main` | — |
-| 6 Mostrar opciones de acceso | 86 `setVisible(true)` | `App.main` | — |
+Desde el 2026-12-03 DS-ACC-001 es **un solo diagrama** (UML 2.x, sin diagramas de detalle): el cuerpo de
+`App.componerServicios` y de los constructores de las pantallas de acceso se dibuja en el punto del código en que se
+ejecuta. Los `try` van en su propio marco y sus `catch` en un `opt` (uno) o un `alt` (varios). El único `ref` lleva a
+DS-ACC-002 con gates.
+
+| Paso de DA-ACC-001 | Parte de DS-ACC-001 | Código |
+|---|---|---|
+| 2 Abre la aplicación | `main(args)`, `instalar()` | `App.main` |
+| (composition root) | marco `try`: `componerServicios()` y los «create» de los Repository, casos de uso y controladores | `App.componerServicios` |
+| 11 Error al conectar a la base de datos (al componer) | `alt [catch (PersistenceException \| ErrorAccesoDatos e)] / [catch (RuntimeException e)]` | `App.main` (catch) |
+| 3 Carga interfaz de arranque | `invokeLater`, «create» `VentanaPrincipal`, `JPanel`, `PanelAcceso` y, en el mismo diagrama, las cuatro pantallas de acceso con sus widgets; `mostrarAcceso()` (`alt [Sesion.activa()]` con `ref` DS-ACC-002) | `VentanaPrincipal(servicios)`, `PanelAcceso(...)`, `InicioAccesoPanel`, `IniciarSesionPanel`, `CrearPerfilPanel`, `RecuperarContrasenaPanel` |
+| 4 Cargar Datos Iniciales De Empresa / 5 ¿Datos iniciales completos? | marco `try` de `cargarInterfaz()` → `ejecutar()` (marco `try` con `alt` de dos `catch`) → `cargarDatosInicialesDeEmpresa()` (`loop`, `alt`, `try` de `comoEntero` con `opt [catch (NumberFormatException e)]`) | `VentanaPrincipal.cargarInterfaz`, `CargarInterfazControlador`, `CargarInterfaz`, `LectorParametros`, `ParametroSistema.comoEntero` |
+| 7 / 10 Mostrar mensaje y cerrar | `alt` con los tres `catch` de `cargarInterfaz()`, `exit(1)` | `VentanaPrincipal.cargarInterfaz`, `App.main` |
+| 6 Mostrar opciones de acceso | `setVisible(true)` | `App.main` |
 
 ## Diferencias DA / modelo ↔ código
 

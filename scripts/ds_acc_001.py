@@ -4,8 +4,9 @@ Fuentes: App.main, VentanaPrincipal, PanelAcceso, InicioAccesoPanel, IniciarSesi
 RecuperarContrasenaPanel, MarcoAcceso, FormularioPerfil, FormularioBuilder, EncabezadoVista, Componentes,
 ServiciosConCasosDeUso, CargarInterfazControlador, CargarInterfaz y LectorParametros.
 
-Cada diagrama es una función que recibe las líneas de vida que ya existen. Los ``ref`` llevan al detalle de cada
-pantalla: así el diagrama base no tiene 75 líneas de vida. Todas las líneas de vida viven en el paquete
+Un solo diagrama (UML 2.x): el detalle de cada constructor y de App.componerServicios se dibuja en el mismo
+diagrama, en el punto del código en que ocurre. Cada función dibuja un método sobre el diagrama que recibe. El único
+``ref`` lleva a DS-ACC-002 (otro DS principal) con gates. Todas las líneas de vida viven en el paquete
 «ACC-001 Cargar Interfaz».
 """
 from __future__ import annotations
@@ -16,51 +17,51 @@ NOTA_HIBERNATE = ("Cada ParametroSistema lo ejemplifica RepositorioParametrosJpa
 
 
 def construir(gen, paquete, Secuencia, acc_002) -> dict:
-    d = {}
     principal = Secuencia(gen, paquete, "ACC-001 Cargar Interfaz",
                           "DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). "
-                          "Fuente: App.java, VentanaPrincipal.java, CargarInterfazControlador.java, CargarInterfaz.java.")
-    panel_acceso = Secuencia(gen, paquete, "ACC-001.1 Ejemplificar PanelAcceso",
-                             "Constructor de PanelAcceso: ejemplifica las cuatro pantallas de acceso (PanelAcceso.java).")
-    inicio = Secuencia(gen, paquete, "ACC-001.2 Ejemplificar InicioAccesoPanel",
-                       "Constructor de InicioAccesoPanel: opciones de acceso (InicioAccesoPanel.java, MarcoAcceso.java).")
-    login = Secuencia(gen, paquete, "ACC-001.3 Ejemplificar IniciarSesionPanel",
-                      "Constructor de IniciarSesionPanel (IniciarSesionPanel.java, MarcoAcceso.java, FormularioBuilder.java).")
-    registro = Secuencia(gen, paquete, "ACC-001.4 Ejemplificar CrearPerfilPanel",
-                         "Constructor de CrearPerfilPanel con FormularioPerfil en modo REGISTRO_CLIENTE "
-                         "(CrearPerfilPanel.java, FormularioPerfil.java, EncabezadoVista.java, Componentes.java).")
-    recuperar = Secuencia(gen, paquete, "ACC-001.5 Ejemplificar RecuperarContrasenaPanel",
-                          "Constructor de RecuperarContrasenaPanel (RecuperarContrasenaPanel.java, MarcoAcceso.java).")
-    componer = Secuencia(gen, paquete, "ACC-001.6 Componer servicios",
-                         "App.componerServicios(fabrica): ejemplifica los Repository, los casos de uso y los "
-                         "controladores que usan los DS (App.java). Solo se dibujan los objetos que reciben mensajes en "
-                         "DS-ACC-001, DS-ACC-002, DS-ACC-004, DS-ACC-005 y DS-ACC-006.")
-    for s in (principal, panel_acceso, inicio, login, registro, recuperar, componer):
-        d[s.nombre] = s
-
-    L = diagrama_principal(principal, panel_acceso, componer, acc_002)
-    P = diagrama_panel_acceso(panel_acceso, L, inicio, login, registro, recuperar)
-    diagrama_inicio(inicio, P)
-    diagrama_login(login, L, P)
-    diagrama_registro(registro, L, P)
-    diagrama_recuperar(recuperar, L, P)
-    gen.lifelines_acc_001 = {**L, **P}
-    return d
+                          "Fuente: App.java, VentanaPrincipal.java, PanelAcceso.java y sus pantallas, "
+                          "CargarInterfazControlador.java, CargarInterfaz.java.")
+    gen.lifelines_acc_001 = diagrama_principal(principal, acc_002)
+    return {principal.nombre: principal}
 
 
 # ------------------------------------------------------------------------------------------------ principal
-def diagrama_principal(s, sub_panel_acceso, sub_componer, acc_002):
+def diagrama_principal(s, acc_002):
     usuario = s.nueva("Usuario", "Usuario", "Persona que abre la aplicación.", actor=True)
     app = s.nueva("", "App", "Clase App (composition root): métodos estáticos main y componerServicios.")
     manejador = s.nueva("", "ManejadorErroresInesperados", "Clase con métodos estáticos.")
-    C = diagrama_componer(sub_componer, app)
+    opciones = s.nueva("", "JOptionPane", "Clase de Swing (métodos estáticos).")
+    sistema = s.nueva("", "System", "java.lang.System (métodos estáticos).")
+
+    s.m(usuario, app, "main", "args")
+    s.m(app, manejador, "instalar")
+    with s.frag("try", "[try]", "App.main(): try { servicios = componerServicios(); } catch (PersistenceException | "
+                                "ErrorAccesoDatos e) { … } catch (RuntimeException e) { … }"):
+        s.m(app, app, "componerServicios", "", "ServiciosPresentacion")
+        s.m(app, app, "componerServicios", "UnidadPersistencia.crear(ESQUEMA, GENERACION_ESQUEMA)",
+            "ServiciosPresentacion")
+        C = diagrama_componer(s, app)
+        s.r(app, app, "servicios: ServiciosPresentacion")
+        s.operando("[catch (PersistenceException | ErrorAccesoDatos e)]")
+        s.m(app, opciones, "showMessageDialog", 'null, MENSAJE_SIN_BASE, "Error de base de datos", '
+                                               "JOptionPane.ERROR_MESSAGE")
+        s.m(app, sistema, "exit", "1")
+        s.operando("[catch (RuntimeException e)]")
+        s.m(app, app, "REGISTRO_APP.log", 'Level.SEVERE, "No se pudo iniciar ChibchaWeb", e')
+        s.m(app, manejador, "detalle", "e", "String")
+        s.r(manejador, app, "detalle: String")
+        s.m(app, opciones, "showMessageDialog", 'null, MENSAJE_ARRANQUE + ManejadorErroresInesperados.detalle(e), '
+                                               '"Error al iniciar", JOptionPane.ERROR_MESSAGE')
+        s.m(app, sistema, "exit", "1")
+    s.nota("DA-ACC-001: el catch (PersistenceException | ErrorAccesoDatos e) es el evento «Error al conectar a la "
+           "base de datos» → «Mostrar mensaje de error de base de datos y cerrar la aplicación». El catch "
+           "(RuntimeException e) no está en el DA-ACC-001 (registrado en discrepancias.md). Los dos terminan con "
+           "System.exit(1).")
     parametros = s.existente(C["parametros"])
     roles = s.existente(C["roles"])
     cargar = s.existente(C["cargarInterfaz"])
     controlador = s.existente(C["cargarInterfazControlador"])
     servicios = s.existente(C["servicios"])
-    opciones = s.nueva("", "JOptionPane", "Clase de Swing (métodos estáticos).")
-    sistema = s.nueva("", "System", "java.lang.System (métodos estáticos).")
     swing = s.nueva("", "SwingUtilities", "Clase de Swing (métodos estáticos).")
     tema = s.nueva("", "Tema", "Clase con métodos estáticos.")
     ventana = s.nueva("ventana", "VentanaPrincipal", "JFrame principal de la aplicación.")
@@ -77,27 +78,9 @@ def diagrama_principal(s, sub_panel_acceso, sub_componer, acc_002):
     error_bd = s.nueva("e", "ExcepcionBaseDatos", "La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e.")
     error_negocio = s.nueva("e", "ExcepcionNegocio", "La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e.")
     mensajes = s.nueva("", "Mensajes", "Clase con métodos estáticos (diálogos).")
+    L = dict(ventana=ventana, panelAcceso=panel_acceso, app=app, sesion=sesion, mensajes=mensajes, lector=lector,
+             actor=usuario, contenedor=contenedor, catalogo=catalogo, parametro=parametro, **C)
 
-    s.m(usuario, app, "main", "args")
-    s.m(app, manejador, "instalar")
-    s.m(app, app, "componerServicios", "", "ServiciosPresentacion")
-    s.m(app, app, "componerServicios", "UnidadPersistencia.crear(ESQUEMA, GENERACION_ESQUEMA)", "ServiciosPresentacion")
-    s.ref(sub_componer, [app])
-    s.r(app, app, "servicios: ServiciosPresentacion")
-    with s.frag("break", "[catch (PersistenceException | ErrorAccesoDatos e)]",
-                "DA-ACC-001: evento «Error al conectar a la base de datos» → «Mostrar mensaje de error de base de "
-                "datos y cerrar la aplicación»."):
-        s.m(app, opciones, "showMessageDialog", 'null, MENSAJE_SIN_BASE, "Error de base de datos", '
-                                               "JOptionPane.ERROR_MESSAGE")
-        s.m(app, sistema, "exit", "1")
-    with s.frag("break", "[catch (RuntimeException e)]",
-                "No está en el DA-ACC-001 (registrado en discrepancias.md): defecto al armar los servicios."):
-        s.m(app, app, "REGISTRO_APP.log", 'Level.SEVERE, "No se pudo iniciar ChibchaWeb", e')
-        s.m(app, manejador, "detalle", "e", "String")
-        s.r(manejador, app, "detalle: String")
-        s.m(app, opciones, "showMessageDialog", 'null, MENSAJE_ARRANQUE + ManejadorErroresInesperados.detalle(e), '
-                                               '"Error al iniciar", JOptionPane.ERROR_MESSAGE')
-        s.m(app, sistema, "exit", "1")
     s.m(app, swing, "invokeLater", "() -> { … }")
     s.nota("El cuerpo de la lambda de SwingUtilities.invokeLater (mensajes siguientes) corre en el hilo de eventos "
            "de Swing. Se omiten las llamadas cosméticas (setMinimumSize, setSize, setLocationRelativeTo, "
@@ -107,84 +90,85 @@ def diagrama_principal(s, sub_panel_acceso, sub_componer, acc_002):
     s.c(ventana, contenedor, "JPanel", "raiz")
     s.m(ventana, ventana, "setDefaultCloseOperation", "WindowConstants.EXIT_ON_CLOSE")
     s.c(ventana, panel_acceso, "PanelAcceso", "this")
-    s.ref(sub_panel_acceso, [panel_acceso])
+    L.update(diagrama_panel_acceso(s, L))
     s.m(ventana, contenedor, "add", "panelAcceso, TARJETA_ACCESO")
     s.m(ventana, ventana, "setContentPane", "contenedor")
     s.m(ventana, ventana, "mostrarAcceso")
     s.m(ventana, sesion, "activa", "", "boolean")
     s.r(sesion, ventana, "activa: boolean")
     with s.frag("alt", "[Sesion.activa()]"):
-        s.m(ventana, ventana, "alIniciarSesion")
-        s.ref(acc_002, [ventana], "Al arrancar nunca hay sesión activa; alIniciarSesion() está detallado en DS-ACC-002.")
+        s.ref(acc_002, [contenedor, panel_acceso], ventana, "alIniciarSesion", retorno="",
+              nota="ref DS-ACC-002 Iniciar Sesion: al arrancar nunca hay sesión activa; alIniciarSesion() está "
+                   "dibujado en DS-ACC-002.")
         s.operando("[else]")
         s.m(ventana, panel_acceso, "mostrar", "PanelAcceso.INICIO")
         s.m(panel_acceso, panel_acceso, "tarjetas.show", "contenido, tarjeta")
         s.m(ventana, ventana, "raiz.show", "contenedor, TARJETA_ACCESO")
     # «Cargar Datos Iniciales De Empresa»
     s.m(app, ventana, "cargarInterfaz", "", "boolean")
-    s.m(ventana, servicios, "cargarInterfaz", "", "PuertoCargarInterfaz")
-    s.r(servicios, ventana, "cargarInterfaz: PuertoCargarInterfaz")
-    s.m(ventana, controlador, "cargarInterfaz")
-    s.m(controlador, cargar, "ejecutar", "", "ResultadoCargaInterfaz")
-    with s.frag("alt", "[try]", "CargarInterfaz.ejecutar(): try / catch (CatalogoIncompleto) / catch (ErrorAccesoDatos). "
-                "ErrorAccesoDatos la lanza AccesoJpa dentro de buscarPorCodigo cuando falla la base de datos."):
-        s.m(cargar, cargar, "cargarDatosInicialesDeEmpresa")
-        with s.frag("loop", "[codigo : PARAMETROS_NUMERICOS]",
-                    "MAX_INTENTOS_SESION, MAX_ENVIOS_CODIGO, MAX_INTENTOS_CODIGO, VIGENCIA_TOKEN_MINUTOS."):
-            s.m(cargar, lector, "entero", "parametros, codigo", "int")
+    with s.frag("try", "[try]", "VentanaPrincipal.cargarInterfaz(): try { servicios.cargarInterfaz().cargarInterfaz(); "
+                                "return true; } catch (ExcepcionBaseDatos e) … catch (ExcepcionNegocio e) … catch "
+                                "(RuntimeException e) …; return false."):
+        s.m(ventana, servicios, "cargarInterfaz", "", "PuertoCargarInterfaz")
+        s.r(servicios, ventana, "cargarInterfaz: PuertoCargarInterfaz")
+        s.m(ventana, controlador, "cargarInterfaz")
+        s.m(controlador, cargar, "ejecutar", "", "ResultadoCargaInterfaz")
+        with s.frag("try", "[try]", "CargarInterfaz.ejecutar(): try / catch (CatalogoIncompleto) / catch "
+                                    "(ErrorAccesoDatos). ErrorAccesoDatos la lanza AccesoJpa dentro de buscarPorCodigo "
+                                    "cuando falla la base de datos."):
+            s.m(cargar, cargar, "cargarDatosInicialesDeEmpresa")
+            with s.frag("loop", "[codigo : PARAMETROS_NUMERICOS]",
+                        "MAX_INTENTOS_SESION, MAX_ENVIOS_CODIGO, MAX_INTENTOS_CODIGO, VIGENCIA_TOKEN_MINUTOS."):
+                s.m(cargar, lector, "entero", "parametros, codigo", "int")
+                s.m(lector, parametros, "buscarPorCodigo", "codigo", "Optional<ParametroSistema>")
+                s.r(parametros, lector, "Optional<ParametroSistema>")
+                with s.frag("alt", "[Optional vacío]"):
+                    s.c(lector, catalogo, "CatalogoIncompleto", '"Falta el parámetro " + codigo + "."')
+                    s.throw(lector, cargar, "CatalogoIncompleto")
+                    s.operando("[else]")
+                    como_entero(s, lector, parametro, catalogo, cargar)
+                s.r(lector, cargar, "entero: int")
+                with s.frag("opt", "[LectorParametros.entero(parametros, codigo) <= 0]"):
+                    s.c(cargar, catalogo, "CatalogoIncompleto",
+                        '"El parámetro " + codigo + " debe ser un número mayor que cero."', otra_rama=True)
+                    s.throw(cargar, cargar, "CatalogoIncompleto")
+            s.m(cargar, lector, "texto", "parametros, ParametroSistema.ROL_CLIENTE", "String")
             s.m(lector, parametros, "buscarPorCodigo", "codigo", "Optional<ParametroSistema>")
             s.r(parametros, lector, "Optional<ParametroSistema>")
             with s.frag("alt", "[Optional vacío]"):
-                s.c(lector, catalogo, "CatalogoIncompleto", '"Falta el parámetro " + codigo + "."')
+                s.c(lector, catalogo, "CatalogoIncompleto", '"Falta el parámetro " + codigo + "."', otra_rama=True)
                 s.throw(lector, cargar, "CatalogoIncompleto")
                 s.operando("[else]")
-                s.m(lector, parametro, "comoEntero", "", "int")
-                with s.frag("opt", "[catch (NumberFormatException e)]"):
-                    s.c(parametro, catalogo, "CatalogoIncompleto",
-                        '"El parámetro " + codigo() + " no es numérico: " + valor + "."', otra_rama=True)
-                    s.throw(parametro, cargar, "CatalogoIncompleto")
-                s.r(parametro, lector, "int")
-            s.r(lector, cargar, "entero: int")
-            with s.frag("opt", "[LectorParametros.entero(parametros, codigo) <= 0]"):
+                s.m(lector, parametro, "valor", "", "String")
+                s.r(parametro, lector, "String")
+            s.r(lector, cargar, "rolCliente: String")
+            s.m(cargar, roles, "buscarPorCodigo", "rolCliente", "Optional<Rol>")
+            s.r(roles, cargar, "Optional<Rol>")
+            with s.frag("opt", "[roles.buscarPorCodigo(rolCliente).isEmpty()]"):
                 s.c(cargar, catalogo, "CatalogoIncompleto",
-                    '"El parámetro " + codigo + " debe ser un número mayor que cero."', otra_rama=True)
+                    '"El rol " + rolCliente + " del parámetro " + ParametroSistema.ROL_CLIENTE + " no existe."',
+                    otra_rama=True)
                 s.throw(cargar, cargar, "CatalogoIncompleto")
-        s.m(cargar, lector, "texto", "parametros, ParametroSistema.ROL_CLIENTE", "String")
-        s.m(lector, parametros, "buscarPorCodigo", "codigo", "Optional<ParametroSistema>")
-        s.r(parametros, lector, "Optional<ParametroSistema>")
-        with s.frag("alt", "[Optional vacío]"):
-            s.c(lector, catalogo, "CatalogoIncompleto", '"Falta el parámetro " + codigo + "."', otra_rama=True)
-            s.throw(lector, cargar, "CatalogoIncompleto")
-            s.operando("[else]")
-            s.m(lector, parametro, "valor", "", "String")
-            s.r(parametro, lector, "String")
-        s.r(lector, cargar, "rolCliente: String")
-        s.m(cargar, roles, "buscarPorCodigo", "rolCliente", "Optional<Rol>")
-        s.r(roles, cargar, "Optional<Rol>")
-        with s.frag("opt", "[roles.buscarPorCodigo(rolCliente).isEmpty()]"):
-            s.c(cargar, catalogo, "CatalogoIncompleto",
-                '"El rol " + rolCliente + " del parámetro " + ParametroSistema.ROL_CLIENTE + " no existe."', otra_rama=True)
-            s.throw(cargar, cargar, "CatalogoIncompleto")
-        s.c(cargar, resultado, "ResultadoCargaInterfaz.cargada")
-        s.operando("[catch (CatalogoIncompleto e)]  FE-1")
-        s.m(cargar, catalogo, "getMessage", "", "String")
-        s.c(cargar, resultado, "ResultadoCargaInterfaz.fallo", "CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()",
-            otra_rama=True)
-        s.operando("[catch (ErrorAccesoDatos e)]  FE-2")
-        s.c(cargar, resultado, "ResultadoCargaInterfaz.fallo", "CodigoCargaInterfaz.ERROR_CONEXION_BD, e.getMessage()",
-            otra_rama=True)
-    s.r(cargar, controlador, "r: ResultadoCargaInterfaz")
-    s.m(controlador, resultado, "codigo", "", "CodigoCargaInterfaz")
-    with s.frag("alt", "[r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD]"):
-        s.m(controlador, resultado, "mensaje", "", "String")
-        s.c(controlador, error_bd, "ExcepcionBaseDatos", "r.mensaje()")
-        s.throw(controlador, ventana, "ExcepcionBaseDatos")
-        s.operando("[r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS]")
-        s.m(controlador, resultado, "mensaje", "", "String")
-        s.c(controlador, error_negocio, "ExcepcionNegocio", "r.mensaje()")
-        s.throw(controlador, ventana, "ExcepcionNegocio")
-    with s.frag("alt", "[catch (ExcepcionBaseDatos e)]  FE-2",
-                "DA-ACC-001: «Mostrar mensaje de error de base de datos y cerrar la aplicación»."):
+            s.c(cargar, resultado, "ResultadoCargaInterfaz.cargada")
+            s.operando("[catch (CatalogoIncompleto e)]  FE-1")
+            s.m(cargar, catalogo, "getMessage", "", "String")
+            s.c(cargar, resultado, "ResultadoCargaInterfaz.fallo",
+                "CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()", otra_rama=True)
+            s.operando("[catch (ErrorAccesoDatos e)]  FE-2")
+            s.c(cargar, resultado, "ResultadoCargaInterfaz.fallo", "CodigoCargaInterfaz.ERROR_CONEXION_BD, "
+                                                                   "e.getMessage()", otra_rama=True)
+        s.r(cargar, controlador, "r: ResultadoCargaInterfaz")
+        s.m(controlador, resultado, "codigo", "", "CodigoCargaInterfaz")
+        with s.frag("alt", "[r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD]"):
+            s.m(controlador, resultado, "mensaje", "", "String")
+            s.c(controlador, error_bd, "ExcepcionBaseDatos", "r.mensaje()")
+            s.throw(controlador, ventana, "ExcepcionBaseDatos")
+            s.operando("[r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS]")
+            s.m(controlador, resultado, "mensaje", "", "String")
+            s.c(controlador, error_negocio, "ExcepcionNegocio", "r.mensaje()")
+            s.throw(controlador, ventana, "ExcepcionNegocio")
+        s.r(ventana, app, "true")
+        s.operando("[catch (ExcepcionBaseDatos e)]  FE-2")
         s.m(ventana, error_bd, "getMessage", "", "String")
         s.m(ventana, mensajes, "errorBaseDatos", "this, e.getMessage()")
         s.r(ventana, app, "false")
@@ -195,17 +179,27 @@ def diagrama_principal(s, sub_panel_acceso, sub_componer, acc_002):
         s.operando("[catch (RuntimeException e)]")
         s.m(ventana, mensajes, "error", 'this, "Error al cargar la interfaz", String.valueOf(e.getMessage())')
         s.r(ventana, app, "false")
-        s.operando("[sin excepción]")
-        s.r(ventana, app, "true")
     with s.frag("alt", "[!ventana.cargarInterfaz()]",
                 "DA-ACC-001: «¿Datos iniciales completos?» No → cerrar la aplicación; Sí → «Mostrar opciones de "
                 "acceso»."):
         s.m(app, sistema, "exit", "1")
         s.operando("[else]")
         s.m(app, ventana, "setVisible", "true")
-    return dict(ventana=ventana, panelAcceso=panel_acceso, app=app, sesion=sesion, mensajes=mensajes, lector=lector,
-                actor=usuario, contenedor=contenedor, catalogo=catalogo,
-                parametro=parametro, **C)
+    return L
+
+
+def como_entero(s, lector, parametro, catalogo, quien):
+    """ParametroSistema.comoEntero(): try { Integer.parseInt(valor.trim()) } catch (NumberFormatException e)."""
+    entero = s.nueva("", "Integer", "java.lang.Integer (métodos estáticos).")
+    s.m(lector, parametro, "comoEntero", "", "int")
+    with s.frag("try", "[try]", "ParametroSistema.comoEntero(): try / catch (NumberFormatException e)."):
+        s.m(parametro, entero, "parseInt", "valor.trim()", "int")
+        s.r(entero, parametro, "int")
+        s.operando("[catch (NumberFormatException e)]")
+        s.c(parametro, catalogo, "CatalogoIncompleto",
+            '"El parámetro " + codigo() + " no es numérico: " + valor + "."', otra_rama=True)
+        s.throw(parametro, quien, "CatalogoIncompleto")
+    s.r(parametro, lector, "int")
 
 
 # ------------------------------------------------------------------------------------------------ componerServicios
@@ -330,7 +324,7 @@ def diagrama_componer(s, app_principal):
 
 
 # ------------------------------------------------------------------------------------------------ PanelAcceso
-def diagrama_panel_acceso(s, L, sub_inicio, sub_login, sub_registro, sub_recuperar):
+def diagrama_panel_acceso(s, L):
     panel_acceso = s.existente(L["panelAcceso"])
     contenido = s.nueva("contenido", "JPanel", "Campo contenido de PanelAcceso (CardLayout tarjetas).")
     login = s.nueva("login", "IniciarSesionPanel", "Campo login de PanelAcceso.")
@@ -338,22 +332,23 @@ def diagrama_panel_acceso(s, L, sub_inicio, sub_login, sub_registro, sub_recuper
     recuperar = s.nueva("recuperar", "RecuperarContrasenaPanel", "Campo recuperar de PanelAcceso.")
     inicio = s.nueva("", "InicioAccesoPanel", "new InicioAccesoPanel(this): pantalla de opciones de acceso "
                      "(sin variable en el código).")
+    P = dict(login=login, registro=registro, recuperar=recuperar, inicioAcceso=inicio, contenido=contenido)
     s.nota("Se omite add(new PanelMarca(), BorderLayout.WEST): PanelMarca es decorativo (solo JLabel).")
     s.c(panel_acceso, contenido, "JPanel", "tarjetas")
     s.c(panel_acceso, login, "IniciarSesionPanel", "this")
-    s.ref(sub_login, [login])
+    diagrama_login(s, L, P)
     s.c(panel_acceso, registro, "CrearPerfilPanel", "this")
-    s.ref(sub_registro, [registro])
+    diagrama_registro(s, L, P)
     s.c(panel_acceso, recuperar, "RecuperarContrasenaPanel", "this")
-    s.ref(sub_recuperar, [recuperar])
+    diagrama_recuperar(s, L, P)
     s.c(panel_acceso, inicio, "InicioAccesoPanel", "this")
-    s.ref(sub_inicio, [inicio])
+    diagrama_inicio(s, P)
     s.m(panel_acceso, contenido, "add", "new InicioAccesoPanel(this), INICIO")
     s.m(panel_acceso, contenido, "add", "login, LOGIN")
     s.m(panel_acceso, contenido, "add", "registro, REGISTRO")
     s.m(panel_acceso, contenido, "add", "recuperar, RECUPERAR")
     s.m(panel_acceso, panel_acceso, "add", "contenido, BorderLayout.CENTER")
-    return dict(login=login, registro=registro, recuperar=recuperar, inicioAcceso=inicio, contenido=contenido)
+    return P
 
 
 # ------------------------------------------------------------------------------------------------ comunes
