@@ -13,49 +13,49 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
-| 2 | recuperar | Sequence |  | Boton | Botón «¿Olvidó su contraseña? Recuperarla» de InicioAccesoPanel (variable local). |
-| 3 | panelAcceso | Sequence |  | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
-| 4 | recuperar | Sequence |  | RecuperarContrasenaPanel | Campo recuperar de PanelAcceso. |
-| 5 | contenedor | Sequence |  | JPanel | Campo contenedor de RecuperarContrasenaPanel (CardLayout pasos). |
-| 6 | cuenta | Sequence |  | CampoTexto | Campo cuenta de RecuperarContrasenaPanel. |
-| 7 | nueva | Sequence |  | CampoClave | Campo nueva de RecuperarContrasenaPanel. |
-| 8 | confirmar | Sequence |  | CampoClave | Campo confirmar de RecuperarContrasenaPanel. |
-| 9 |  | Sequence |  | Boton | new Boton("Enviar", …) en pasoSolicitar() (sin variable). |
-| 10 |  | Sequence |  | Boton | new Boton("Abrir enlace de recuperación", …) en pasoEnlace() (sin variable). |
-| 11 |  | Sequence |  | Boton | new Boton("Guardar", …) en pasoNueva() (sin variable). |
-| 12 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 13 | servicio | Sequence |  | RecuperarContrasenaControlador | Campo servicio (PuertoRecuperarContrasena); lo ejemplifica el Supplier recuperarContrasena de App.componerServicios. |
-| 14 | solicitarRecuperacion | Sequence |  | SolicitarRecuperacion | SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo): ACC-003. |
+| 2 | recuperar | Sequence | boundary | Boton | Botón «¿Olvidó su contraseña? Recuperarla» de InicioAccesoPanel (variable local). |
+| 3 | panelAcceso | Sequence | boundary | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
+| 4 | recuperar | Sequence | boundary | RecuperarContrasenaPanel | Campo recuperar de PanelAcceso. |
+| 5 | contenedor | Sequence | boundary | JPanel | Campo contenedor de RecuperarContrasenaPanel (CardLayout pasos). |
+| 6 | cuenta | Sequence | boundary | CampoTexto | Campo cuenta de RecuperarContrasenaPanel. |
+| 7 | nueva | Sequence | boundary | CampoClave | Campo nueva de RecuperarContrasenaPanel. |
+| 8 | confirmar | Sequence | boundary | CampoClave | Campo confirmar de RecuperarContrasenaPanel. |
+| 9 |  | Sequence | boundary | Boton | new Boton("Enviar", …) en pasoSolicitar() (sin variable). |
+| 10 |  | Sequence | boundary | Boton | new Boton("Abrir enlace de recuperación", …) en pasoEnlace() (sin variable). |
+| 11 |  | Sequence | boundary | Boton | new Boton("Guardar", …) en pasoNueva() (sin variable). |
+| 12 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
+| 13 | servicio | Sequence | boundary | RecuperarContrasenaControlador | Campo servicio (PuertoRecuperarContrasena); lo ejemplifica el Supplier recuperarContrasena de App.componerServicios. |
+| 14 | solicitarRecuperacion | Sequence | control | SolicitarRecuperacion | SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo): ACC-003. |
 | 15 | usuarios | Sequence |  | UsuariosEnTransicion | UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen). |
-| 16 | cuenta | Sequence |  | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(buscado) o usuarios.buscarPorCorreo(buscado) (Optional<Usuario> encontrada; cuenta = encontrada.get()); no tiene «cr |
+| 16 | cuenta | Sequence | entity | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(buscado) o usuarios.buscarPorCorreo(buscado) (Optional<Usuario> encontrada; cuenta = encontrada.get()); no tiene «cr |
 | 17 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
-| 18 |  | Sequence |  | Persona | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona>); lo ejemplifica el Repository. |
+| 18 |  | Sequence | entity | Persona | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona>); lo ejemplifica el Repository. |
 | 19 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
-| 20 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 20 |  | Sequence | control | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
 | 21 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 22 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del dominio). |
-| 23 | e | Sequence |  | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); SolicitarRecuperacion.ejecutar la atrapa como e. |
+| 22 |  | Sequence | entity | ParametroSistema | Lo devuelve parametros.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del dominio). |
+| 23 | e | Sequence | entity | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); SolicitarRecuperacion.ejecutar la atrapa como e. |
 | 24 |  | Sequence |  | GeneradorEnlaceAleatorio | new GeneradorEnlaceAleatorio(), argumento de SolicitarRecuperacion (campo generador). |
-| 25 |  | Sequence |  | TokenSeguridad | Clase TokenSeguridad: método estático hashDe. |
-| 26 | token | Sequence |  | TokenSeguridad | Enlace de recuperación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente (se le asigna el código nuevo). |
+| 25 |  | Sequence | entity | TokenSeguridad | Clase TokenSeguridad: método estático hashDe. |
+| 26 | token | Sequence | entity | TokenSeguridad | Enlace de recuperación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente (se le asigna el código nuevo). |
 | 27 | correo | Sequence |  | BandejaCorreoSimulada | BandejaCorreoSimulada correo = new BandejaCorreoSimulada(). |
-| 28 |  | Sequence |  | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador); SolicitarRecuperacion.ejecutar la atrapa como e. |
+| 28 |  | Sequence | control | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador); SolicitarRecuperacion.ejecutar la atrapa como e. |
 | 29 |  | Sequence |  | CorreoSimulado | Correo que guarda la bandeja simulada. |
-| 30 | r | Sequence |  | ResultadoRecuperacion | Record que devuelve SolicitarRecuperacion.ejecutar(); cada «create» está en una rama excluyente. |
-| 31 | ex | Sequence |  | ExcepcionBaseDatos | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
-| 32 | ex | Sequence |  | ExcepcionRed | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
-| 33 | ex | Sequence |  | ExcepcionNegocio | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
-| 34 | bandeja | Sequence |  | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
-| 35 |  | Sequence |  | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
-| 36 | restablecerCredencial | Sequence |  | RestablecerCredencial | RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()): ACC-003. |
-| 37 |  | Sequence |  | Usuario | Clase Usuario: método estático esCredencialSegura. |
-| 38 | cuenta | Sequence |  | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(nombreUsuario) en RestablecerCredencial.actualizar (Optional<Usuario> encontrada; cuenta = encontrada.get()); es otr |
-| 39 | t | Sequence |  | TokenSeguridad | Enlace vigente de la cuenta (Optional<TokenSeguridad> enlace; lo ejemplifica el Repository al reconstruir la cuenta). |
+| 30 | r | Sequence | control | ResultadoRecuperacion | Record que devuelve SolicitarRecuperacion.ejecutar(); cada «create» está en una rama excluyente. |
+| 31 | ex | Sequence | boundary | ExcepcionBaseDatos | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
+| 32 | ex | Sequence | boundary | ExcepcionRed | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
+| 33 | ex | Sequence | boundary | ExcepcionNegocio | La lanza RecuperarContrasenaControlador; enviar() la atrapa como ex. |
+| 34 | bandeja | Sequence | boundary | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
+| 35 |  | Sequence | boundary | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
+| 36 | restablecerCredencial | Sequence | control | RestablecerCredencial | RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()): ACC-003. |
+| 37 |  | Sequence | entity | Usuario | Clase Usuario: método estático esCredencialSegura. |
+| 38 | cuenta | Sequence | entity | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(nombreUsuario) en RestablecerCredencial.actualizar (Optional<Usuario> encontrada; cuenta = encontrada.get()); es otr |
+| 39 | t | Sequence | entity | TokenSeguridad | Enlace vigente de la cuenta (Optional<TokenSeguridad> enlace; lo ejemplifica el Repository al reconstruir la cuenta). |
 | 40 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento de RestablecerCredencial (campo generadorSal): otro objeto, distinto del de CrearPerfilCliente. |
-| 41 | r | Sequence |  | ResultadoRecuperacion | Record que devuelve RestablecerCredencial.ejecutar(); cada «create» está en una rama excluyente. |
-| 42 | ex | Sequence |  | ExcepcionBaseDatos | La lanza cambiarContrasena; guardar() la atrapa como ex. |
-| 43 | e | Sequence |  | ExcepcionRed | La lanza lanzarSiFalla y la atrapa el mismo cambiarContrasena como e. |
-| 44 | ex | Sequence |  | ExcepcionNegocio | La lanza cambiarContrasena (lanzarSiFalla o su catch); guardar() la atrapa como ex. Cada «create» está en una rama excluyente. |
+| 41 | r | Sequence | control | ResultadoRecuperacion | Record que devuelve RestablecerCredencial.ejecutar(); cada «create» está en una rama excluyente. |
+| 42 | ex | Sequence | boundary | ExcepcionBaseDatos | La lanza cambiarContrasena; guardar() la atrapa como ex. |
+| 43 | e | Sequence | boundary | ExcepcionRed | La lanza lanzarSiFalla y la atrapa el mismo cambiarContrasena como e. |
+| 44 | ex | Sequence | boundary | ExcepcionNegocio | La lanza cambiarContrasena (lanzarSiFalla o su catch); guardar() la atrapa como ex. Cada «create» está en una rama excluyente. |
 | 45 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
 
 ## Fragmentos combinados

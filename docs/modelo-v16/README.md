@@ -65,6 +65,13 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   Cada DS vive en su subpaquete de `Diagramas de Secuencia`.
 - **DS-ACC-001 Cargar Interfaz es «Iniciar aplicación»**: `App.main` ejemplifica («create») los servicios, la ventana,
   las pantallas de acceso y sus widgets hasta `ventana.setVisible(true)`.
+- **Boundary, Control y Entity (BCE, 2026-12-03):** cada línea de vida lleva el estereotipo de su capa (CLAUDE.md
+  §4.3), como los elementos Boundary, Control y Entity de la caja de herramientas de secuencia de EA: «boundary» para
+  la vista y el controlador (pantallas, widgets Swing, `Mensajes`, controladores, mappers y la GUI simulada),
+  «control» para la Capa de Servicios (interactores, DTO y puertos) y «entity» para el Modelo de Dominio. `App`, la
+  transición (`UsuariosEnTransicion`, `PersonasConEspejoGui`), la persistencia (Repository JPA), la integración
+  (bandeja de correo, generadores, reloj, pasarela) y `java.lang` no son de esas tres capas y quedan sin estereotipo.
+  Los `try` / `catch` de cara al usuario (mensajes de error) están en las líneas de vida «boundary» (los paneles).
 - **try / catch:** cada bloque `try` va en su propio marco (operador `seq`, guarda `[try]`). Sus `catch` van en el
   marco siguiente: `opt [catch (…)]` si hay uno solo (un multi-catch `A | B` es un solo catch) y `alt` con un operando
   por `catch` si hay dos o más.

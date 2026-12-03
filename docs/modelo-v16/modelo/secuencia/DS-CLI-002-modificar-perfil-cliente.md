@@ -13,87 +13,87 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
-| 2 |  | Sequence |  | Tile | Tarjeta «Modificar Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
-| 3 | nav | Sequence |  | Navegador | Campo nav de PanelAplicacion. |
-| 4 |  | Sequence |  | ModificarPerfilClientePanel | new ModificarPerfilClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
-| 5 | formulario | Sequence |  | FormularioPerfil | Campo formulario de ModificarPerfilClientePanel. |
-| 6 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
-| 7 | identificacion | Sequence |  | CampoTexto | Campo identificacion de FormularioPerfil. |
-| 8 | nombre | Sequence |  | CampoTexto | Campo nombre de FormularioPerfil. |
-| 9 | correo | Sequence |  | CampoTexto | Campo correo de FormularioPerfil. |
-| 10 | telefono | Sequence |  | CampoTexto | Campo telefono de FormularioPerfil. |
-| 11 | direccion | Sequence |  | CampoTexto | Campo direccion de FormularioPerfil. |
-| 12 | ciudad | Sequence |  | CampoTexto | Campo ciudad de FormularioPerfil. |
-| 13 | departamento | Sequence |  | CampoTexto | Campo departamento de FormularioPerfil. |
-| 14 | pais | Sequence |  | CampoTexto | Campo pais de FormularioPerfil. |
-| 15 | codigoPostal | Sequence |  | CampoTexto | Campo codigoPostal de FormularioPerfil. |
-| 16 | usuario | Sequence |  | CampoTexto | Campo usuario de FormularioPerfil. |
-| 17 | clave | Sequence |  | CampoClave | Campo clave de FormularioPerfil. |
-| 18 | confirmacion | Sequence |  | CampoClave | Campo confirmacion de FormularioPerfil. |
-| 19 | codigoEmpleado | Sequence |  | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
-| 20 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
-| 21 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
-| 22 | codigoDistribuidor | Sequence |  | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
-| 23 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
-| 24 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
-| 25 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
-| 26 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
-| 27 | numeroTarjeta | Sequence |  | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
-| 28 | titular | Sequence |  | CampoTexto | Campo titular de FormularioPerfil. |
-| 29 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
-| 30 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
-| 31 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
-| 32 |  | Sequence |  | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
-| 33 | c | Sequence |  | Cliente | Sesion.persona(): el Cliente de la GUI de la sesión (p en cargar, cliente en guardar). |
-| 34 |  | Sequence |  | Boton | new Boton("Guardar", …) del constructor (sin variable). |
-| 35 |  | Sequence |  | ModificarPerfilClienteControlador | Lo ejemplifica la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) cuando el constr |
-| 36 |  | Sequence |  | ValidarDatosControlador | new ValidarDatosControlador(validarEnLaGui), argumento validarDatos de ServiciosConCasosDeUso. |
-| 37 |  | Sequence |  | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
-| 38 | validarEnLaGui | Sequence |  | ValidarDatos | ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta): ACC-005 desde las pantallas aún simuladas y d |
-| 39 | resultado | Sequence |  | ResultadoValidacion | Record de la Capa de Servicios que devuelve validarEnLaGui.ejecutar (DS-ACC-005). |
-| 40 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la GUI que arma ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
-| 41 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 42 | modificarPerfil | Sequence |  | ModificarPerfilCliente | ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()): CLI-002. |
+| 2 |  | Sequence | boundary | Tile | Tarjeta «Modificar Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 3 | nav | Sequence | boundary | Navegador | Campo nav de PanelAplicacion. |
+| 4 |  | Sequence | boundary | ModificarPerfilClientePanel | new ModificarPerfilClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 5 | formulario | Sequence | boundary | FormularioPerfil | Campo formulario de ModificarPerfilClientePanel. |
+| 6 | tipoId | Sequence | boundary | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 7 | identificacion | Sequence | boundary | CampoTexto | Campo identificacion de FormularioPerfil. |
+| 8 | nombre | Sequence | boundary | CampoTexto | Campo nombre de FormularioPerfil. |
+| 9 | correo | Sequence | boundary | CampoTexto | Campo correo de FormularioPerfil. |
+| 10 | telefono | Sequence | boundary | CampoTexto | Campo telefono de FormularioPerfil. |
+| 11 | direccion | Sequence | boundary | CampoTexto | Campo direccion de FormularioPerfil. |
+| 12 | ciudad | Sequence | boundary | CampoTexto | Campo ciudad de FormularioPerfil. |
+| 13 | departamento | Sequence | boundary | CampoTexto | Campo departamento de FormularioPerfil. |
+| 14 | pais | Sequence | boundary | CampoTexto | Campo pais de FormularioPerfil. |
+| 15 | codigoPostal | Sequence | boundary | CampoTexto | Campo codigoPostal de FormularioPerfil. |
+| 16 | usuario | Sequence | boundary | CampoTexto | Campo usuario de FormularioPerfil. |
+| 17 | clave | Sequence | boundary | CampoClave | Campo clave de FormularioPerfil. |
+| 18 | confirmacion | Sequence | boundary | CampoClave | Campo confirmacion de FormularioPerfil. |
+| 19 | codigoEmpleado | Sequence | boundary | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
+| 20 | area | Sequence | boundary | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 21 | nivel | Sequence | boundary | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 22 | codigoDistribuidor | Sequence | boundary | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
+| 23 | plan | Sequence | boundary | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 24 | periodo | Sequence | boundary | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 25 | actualizarTarjeta | Sequence | boundary | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
+| 26 | franquicia | Sequence | boundary | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 27 | numeroTarjeta | Sequence | boundary | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
+| 28 | titular | Sequence | boundary | CampoTexto | Campo titular de FormularioPerfil. |
+| 29 | mes | Sequence | boundary | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 30 | anio | Sequence | boundary | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 31 | cvv | Sequence | boundary | CampoClave | Campo cvv de FormularioPerfil. |
+| 32 |  | Sequence | boundary | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
+| 33 | c | Sequence | boundary | Cliente | Sesion.persona(): el Cliente de la GUI de la sesión (p en cargar, cliente en guardar). |
+| 34 |  | Sequence | boundary | Boton | new Boton("Guardar", …) del constructor (sin variable). |
+| 35 |  | Sequence | boundary | ModificarPerfilClienteControlador | Lo ejemplifica la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) cuando el constr |
+| 36 |  | Sequence | boundary | ValidarDatosControlador | new ValidarDatosControlador(validarEnLaGui), argumento validarDatos de ServiciosConCasosDeUso. |
+| 37 |  | Sequence | boundary | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
+| 38 | validarEnLaGui | Sequence | control | ValidarDatos | ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta): ACC-005 desde las pantallas aún simuladas y d |
+| 39 | resultado | Sequence | control | ResultadoValidacion | Record de la Capa de Servicios que devuelve validarEnLaGui.ejecutar (DS-ACC-005). |
+| 40 | r | Sequence | boundary | ResultadoValidacion | ResultadoValidacion de la GUI que arma ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
+| 41 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
+| 42 | modificarPerfil | Sequence | control | ModificarPerfilCliente | ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()): CLI-002. |
 | 43 | usuariosJpa | Sequence |  | RepositorioUsuariosJpa | IRepositorioUsuarios usuariosJpa = new RepositorioUsuariosJpa(fabrica). |
 | 44 | personasJpa | Sequence |  | RepositorioPersonasJpa | IRepositorioPersonas personasJpa = new RepositorioPersonasJpa(fabrica). |
-| 45 | cliente | Sequence |  | Cliente | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona> filtrado a Cliente; cliente = encontrado.get()); no tiene «create» en este diagrama porque lo ej |
-| 46 | cuenta | Sequence |  | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(nombreUsuario); es también cliente.cuenta(); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 47 | solicitud | Sequence |  | SolicitudValidacion | SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, datos, cliente.id().orElse(null)). |
-| 48 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
-| 49 | validacion | Sequence |  | ResultadoValidacion | Record que devuelve validarDatos.ejecutar (DS-ACC-005). |
-| 50 |  | Sequence |  | AplicadorDatosPerfil | Clase con métodos estáticos (paquete de los casos de uso). |
-| 51 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 45 | cliente | Sequence | entity | Cliente | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona> filtrado a Cliente; cliente = encontrado.get()); no tiene «create» en este diagrama porque lo ej |
+| 46 | cuenta | Sequence | entity | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario(nombreUsuario); es también cliente.cuenta(); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 47 | solicitud | Sequence | control | SolicitudValidacion | SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, datos, cliente.id().orElse(null)). |
+| 48 | validarRegistro | Sequence | control | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
+| 49 | validacion | Sequence | control | ResultadoValidacion | Record que devuelve validarDatos.ejecutar (DS-ACC-005). |
+| 50 |  | Sequence | control | AplicadorDatosPerfil | Clase con métodos estáticos (paquete de los casos de uso). |
+| 51 | catalogos | Sequence | control | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
 | 52 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
-| 53 | e | Sequence |  | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); ModificarPerfilCliente.ejecutar la atrapa como e. |
-| 54 |  | Sequence |  | Direccion | new Direccion(d.direccionLinea, …) de AplicadorDatosPerfil. |
+| 53 | e | Sequence | entity | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); ModificarPerfilCliente.ejecutar la atrapa como e. |
+| 54 |  | Sequence | entity | Direccion | new Direccion(d.direccionLinea, …) de AplicadorDatosPerfil. |
 | 55 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento de ModificarPerfilCliente (campo generadorSal). |
 | 56 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
 | 57 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 58 | s | Sequence |  | SitioWeb | Sitio del cliente (cliente.sitiosWeb()); lo ejemplifica el Repository. |
+| 58 | s | Sequence | entity | SitioWeb | Sitio del cliente (cliente.sitiosWeb()); lo ejemplifica el Repository. |
 | 59 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 60 |  | Sequence |  | TarjetaCredito | new TarjetaCredito(null, d.numeroTarjeta, …) de aplicarModoDePago. |
-| 61 | t | Sequence |  | TarjetaCredito | Tarjeta ya registrada del cliente (Pagador.tarjetas); la ejemplifica el Repository. |
-| 62 | r | Sequence |  | ResultadoModificacionPerfil | Record que devuelve ModificarPerfilCliente.ejecutar(); cada «create» está en una rama excluyente. |
-| 63 |  | Sequence |  | ServicioPerfiles | new ServicioPerfiles() de la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(…) (campo espejoGui). |
-| 64 | ex | Sequence |  | ExcepcionBaseDatos | La lanza ModificarPerfilClienteControlador; guardar() la atrapa como ex. |
-| 65 | ex | Sequence |  | ExcepcionNegocio | La lanza ModificarPerfilClienteControlador; guardar() la atrapa como ex. |
-| 66 |  | Sequence |  | GestionClientePanel | new GestionClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
-| 67 |  | Sequence |  | BarraLateral | new BarraLateral(nav, this::cerrarSesion) (sin variable). |
-| 68 |  | Sequence |  | BarraSuperior | new BarraSuperior(nav) (sin variable). Solo tiene JLabel e Insignia: sus etiquetas no se dibujan. |
-| 69 | e | Sequence |  | ElementoMenu | Una opción por módulo permitido (variable local del loop). |
-| 70 | dir | Sequence |  | Direccion | p.getDireccion(): Direccion de la GUI. |
-| 71 | t | Sequence |  | TarjetaCredito | c.getTarjetaPredeterminada(): tarjeta de la GUI. |
-| 72 | d | Sequence |  | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
-| 73 |  | Sequence |  | Direccion | new Direccion(…) de la GUI, asignada a d.direccion. |
-| 74 |  | Sequence |  | TipoIdentificacion | f.tipoIdentificacion (ítem del combo tipoId). |
-| 75 |  | Sequence |  | AreaEmpleado | f.area (ítem del combo area). |
-| 76 |  | Sequence |  | NivelSoporte | f.nivelSoporte (ítem del combo nivel). |
-| 77 |  | Sequence |  | PlanHosting | f.plan (ítem del combo plan). |
-| 78 |  | Sequence |  | PeriodoPago | f.periodoPago (ítem del combo periodo). |
-| 79 |  | Sequence |  | FranquiciaTarjeta | f.franquicia (ítem del combo franquicia). |
-| 80 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
-| 81 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
-| 82 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 60 |  | Sequence | entity | TarjetaCredito | new TarjetaCredito(null, d.numeroTarjeta, …) de aplicarModoDePago. |
+| 61 | t | Sequence | entity | TarjetaCredito | Tarjeta ya registrada del cliente (Pagador.tarjetas); la ejemplifica el Repository. |
+| 62 | r | Sequence | control | ResultadoModificacionPerfil | Record que devuelve ModificarPerfilCliente.ejecutar(); cada «create» está en una rama excluyente. |
+| 63 |  | Sequence | boundary | ServicioPerfiles | new ServicioPerfiles() de la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(…) (campo espejoGui). |
+| 64 | ex | Sequence | boundary | ExcepcionBaseDatos | La lanza ModificarPerfilClienteControlador; guardar() la atrapa como ex. |
+| 65 | ex | Sequence | boundary | ExcepcionNegocio | La lanza ModificarPerfilClienteControlador; guardar() la atrapa como ex. |
+| 66 |  | Sequence | boundary | GestionClientePanel | new GestionClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 67 |  | Sequence | boundary | BarraLateral | new BarraLateral(nav, this::cerrarSesion) (sin variable). |
+| 68 |  | Sequence | boundary | BarraSuperior | new BarraSuperior(nav) (sin variable). Solo tiene JLabel e Insignia: sus etiquetas no se dibujan. |
+| 69 | e | Sequence | boundary | ElementoMenu | Una opción por módulo permitido (variable local del loop). |
+| 70 | dir | Sequence | boundary | Direccion | p.getDireccion(): Direccion de la GUI. |
+| 71 | t | Sequence | boundary | TarjetaCredito | c.getTarjetaPredeterminada(): tarjeta de la GUI. |
+| 72 | d | Sequence | boundary | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
+| 73 |  | Sequence | boundary | Direccion | new Direccion(…) de la GUI, asignada a d.direccion. |
+| 74 |  | Sequence | boundary | TipoIdentificacion | f.tipoIdentificacion (ítem del combo tipoId). |
+| 75 |  | Sequence | boundary | AreaEmpleado | f.area (ítem del combo area). |
+| 76 |  | Sequence | boundary | NivelSoporte | f.nivelSoporte (ítem del combo nivel). |
+| 77 |  | Sequence | boundary | PlanHosting | f.plan (ítem del combo plan). |
+| 78 |  | Sequence | boundary | PeriodoPago | f.periodoPago (ítem del combo periodo). |
+| 79 |  | Sequence | boundary | FranquiciaTarjeta | f.franquicia (ítem del combo franquicia). |
+| 80 | d | Sequence | control | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 81 | solicitud | Sequence | control | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
+| 82 | d | Sequence | control | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
 
 ## Referencias (ref)
 

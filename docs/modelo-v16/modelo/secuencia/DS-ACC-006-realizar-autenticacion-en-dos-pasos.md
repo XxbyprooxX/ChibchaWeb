@@ -13,51 +13,51 @@ DS-ACC-006: VerificacionCorreoDialog.verificar(…), incluido por ACC-004. Fuent
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
-| 2 | registro | Sequence |  | CrearPerfilPanel | Campo registro de PanelAcceso. |
-| 3 |  | Sequence |  | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
-| 4 |  | Sequence |  | Componentes | Clase con métodos estáticos. |
-| 5 | d | Sequence |  | VerificacionCorreoDialog | Diálogo modal; lo ejemplifica VerificacionCorreoDialog.verificar. |
-| 6 | codigo | Sequence |  | CampoTexto | Campo codigo del diálogo. |
-| 7 | raiz | Sequence |  | JPanel | Variable local del constructor. |
-| 8 | centro | Sequence |  | JPanel | Variable local del constructor. |
-| 9 | verificar | Sequence |  | Boton | Botón «Verificar» (variable local). |
-| 10 | reenviar | Sequence |  | Boton | Botón «Reenviar código» (variable local). |
-| 11 | cancelar | Sequence |  | Boton | Botón «Cancelar» (variable local). |
-| 12 | p | Sequence |  | JPanel | Fila de botones de Componentes.filaBotones (cancelar, reenviar, verificar). |
-| 13 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
-| 14 | enviarCodigo | Sequence |  | EnviarCodigoVerificacion | EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo). |
-| 15 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
-| 16 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
+| 2 | registro | Sequence | boundary | CrearPerfilPanel | Campo registro de PanelAcceso. |
+| 3 |  | Sequence | boundary | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
+| 4 |  | Sequence | boundary | Componentes | Clase con métodos estáticos. |
+| 5 | d | Sequence | boundary | VerificacionCorreoDialog | Diálogo modal; lo ejemplifica VerificacionCorreoDialog.verificar. |
+| 6 | codigo | Sequence | boundary | CampoTexto | Campo codigo del diálogo. |
+| 7 | raiz | Sequence | boundary | JPanel | Variable local del constructor. |
+| 8 | centro | Sequence | boundary | JPanel | Variable local del constructor. |
+| 9 | verificar | Sequence | boundary | Boton | Botón «Verificar» (variable local). |
+| 10 | reenviar | Sequence | boundary | Boton | Botón «Reenviar código» (variable local). |
+| 11 | cancelar | Sequence | boundary | Boton | Botón «Cancelar» (variable local). |
+| 12 | p | Sequence | boundary | JPanel | Fila de botones de Componentes.filaBotones (cancelar, reenviar, verificar). |
+| 13 | servicio | Sequence | boundary | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
+| 14 | enviarCodigo | Sequence | control | EnviarCodigoVerificacion | EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo). |
+| 15 | verificacion | Sequence | control | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
+| 16 | cuenta | Sequence | entity | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
 | 17 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
-| 18 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 18 |  | Sequence | control | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
 | 19 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 20 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 21 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
-| 22 | token | Sequence |  | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
-| 23 |  | Sequence |  | TokenSeguridad | Clase TokenSeguridad: método estático hashDe. |
+| 20 |  | Sequence | entity | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 21 | e | Sequence | entity | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
+| 22 | token | Sequence | entity | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
+| 23 |  | Sequence | entity | TokenSeguridad | Clase TokenSeguridad: método estático hashDe. |
 | 24 |  | Sequence |  | GeneradorCodigoAleatorio | new GeneradorCodigoAleatorio(), argumento de EnviarCodigoVerificacion (campo generador). |
 | 25 | correo | Sequence |  | BandejaCorreoSimulada | BandejaCorreoSimulada correo = new BandejaCorreoSimulada(). |
-| 26 |  | Sequence |  | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
+| 26 |  | Sequence | control | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
 | 27 |  | Sequence |  | CorreoSimulado | Correo que guarda la bandeja simulada. |
-| 28 | r | Sequence |  | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
-| 29 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
-| 30 | ex | Sequence |  | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
-| 31 | bandeja | Sequence |  | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
-| 32 |  | Sequence |  | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
-| 33 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
+| 28 | r | Sequence | control | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
+| 29 | ex | Sequence | boundary | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 30 | ex | Sequence | boundary | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 31 | bandeja | Sequence | boundary | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
+| 32 |  | Sequence | boundary | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
+| 33 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
 | 34 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
-| 35 | verificarCodigo | Sequence |  | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
-| 36 | e | Sequence |  | CatalogoIncompleto | La ejemplifica LectorParametros dentro de VerificarCodigo.ejecutar. |
-| 37 | r | Sequence |  | ResultadoVerificacionCorreo | Record que devuelve VerificarCodigo.ejecutar; cada «create» está en una rama excluyente. |
-| 38 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador.validar; el diálogo la atrapa como ex. |
-| 39 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
-| 40 | token | Sequence |  | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
-| 41 |  | Sequence |  | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
+| 35 | verificarCodigo | Sequence | control | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
+| 36 | e | Sequence | entity | CatalogoIncompleto | La ejemplifica LectorParametros dentro de VerificarCodigo.ejecutar. |
+| 37 | r | Sequence | control | ResultadoVerificacionCorreo | Record que devuelve VerificarCodigo.ejecutar; cada «create» está en una rama excluyente. |
+| 38 | ex | Sequence | boundary | ExcepcionNegocio | La lanza VerificacionCorreoControlador.validar; el diálogo la atrapa como ex. |
+| 39 | e | Sequence | entity | CatalogoIncompleto | Cada «create» está en una rama excluyente. |
+| 40 | token | Sequence | entity | TokenSeguridad | Token de verificación de la cuenta: lo ejemplifica cuenta.emitirToken, o es el vigente que devuelve buscarTokenVigente. |
+| 41 |  | Sequence | control | ErrorRed | Excepción de la Capa de Servicios (puerto INotificador). |
 | 42 |  | Sequence |  | CorreoSimulado | Correo que guarda la bandeja simulada. |
-| 43 | r | Sequence |  | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
-| 44 | ex | Sequence |  | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
-| 45 | ex | Sequence |  | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
-| 46 |  | Sequence |  | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
+| 43 | r | Sequence | control | ResultadoVerificacionCorreo | Record; cada «create» está en una rama excluyente. |
+| 44 | ex | Sequence | boundary | ExcepcionNegocio | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 45 | ex | Sequence | boundary | ExcepcionRed | La lanza VerificacionCorreoControlador; el diálogo la atrapa como ex. |
+| 46 |  | Sequence | boundary | CorreoEnviado | NotificadorCorreo.CorreoEnviado que arma la lambda bandeja. |
 
 ## Fragmentos combinados
 
