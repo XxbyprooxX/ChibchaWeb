@@ -576,6 +576,11 @@
       "tipo": "secuencia",
       "nombre": "ACC-002.4 Ejemplificar PanelInicio"
     },
+    "{50901E6F-28DF-481F-B3AF-7A05CA541D4A}": {
+      "id": "DS-ACC-003",
+      "tipo": "secuencia",
+      "nombre": "ACC-003 Recuperar Contraseña"
+    },
     "{9A8A9E73-19AD-4B00-A75C-05883A9AAD63}": {
       "id": "DS-ACC-004",
       "tipo": "secuencia",
@@ -620,6 +625,11 @@
       "id": "DS-ACC-006.2",
       "tipo": "secuencia",
       "nombre": "ACC-006.2 Enviar codigo"
+    },
+    "{3E0F0154-B33E-4776-B23E-9856C2C69589}": {
+      "id": "DS-CLI-002",
+      "tipo": "secuencia",
+      "nombre": "CLI-002 Modificar Perfil Cliente"
     }
   }
 }

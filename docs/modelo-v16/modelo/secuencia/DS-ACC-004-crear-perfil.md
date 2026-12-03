@@ -6,7 +6,7 @@
 - **ID estable:** `DS-ACC-004` · **ea_guid:** `{9A8A9E73-19AD-4B00-A75C-05883A9AAD63}`
 - **Caso de uso:** CU-ACC-004 Crear Perfil
 
-DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fuente: CrearPerfilPanel.java, CrearPerfilControlador.java, CrearPerfilCliente.java.
+DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fuente: CrearPerfilPanel.java, FormularioPerfil.java, CrearPerfilControlador.java, ValidacionMapper.java, CrearPerfilCliente.java.
 
 ## Lifelines
 
@@ -38,70 +38,124 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 24 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
 | 25 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
 | 26 | confirmar | Sequence |  | Boton | Botón «Confirmar» de CrearPerfilPanel (variable local). |
-| 27 | d | Sequence |  | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
-| 28 |  | Sequence |  | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
-| 29 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
-| 30 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
-| 31 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
-| 32 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la GUI que devuelve ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
-| 33 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 34 | ventana | Sequence |  | VentanaPrincipal | JFrame principal de la aplicación. |
-| 35 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
-| 36 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
-| 37 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
-| 38 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
-| 39 | verificaciones | Sequence |  | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
-| 40 |  | Sequence |  | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
-| 41 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud (DS-ACC-004.2). |
-| 42 | crearPerfil | Sequence |  | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
-| 43 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
-| 44 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
-| 45 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
-| 46 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 47 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 48 |  | Sequence |  | RepositorioRolesJpa | new RepositorioRolesJpa(fabrica), argumento roles de CrearPerfilCliente. |
-| 49 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente; CrearPerfilCliente.ejecutar la atrapa como e. |
-| 50 | rolCliente | Sequence |  | Rol | Lo devuelve roles.buscarPorCodigo(rolCliente); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 51 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
-| 52 | cuenta | Sequence |  | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
-| 53 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento generadorSal de CrearPerfilCliente. |
-| 54 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
-| 55 | r | Sequence |  | ResultadoCrearPerfil | Record; cada «create» está en una rama excluyente. |
-| 56 | ex | Sequence |  | ExcepcionBaseDatos | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
-| 57 | ex | Sequence |  | ExcepcionNegocio | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
-| 58 | almacen | Sequence |  | AlmacenDatos | Almacén en memoria de la GUI (AlmacenDatos.get() en App.componerServicios); lo usa la lambda clientePorUsuario. |
-| 59 |  | Sequence |  | Usuario | Cuenta de la GUI que devuelve almacen.buscarUsuario(nombre). |
+| 27 |  | Sequence |  | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
+| 28 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
+| 29 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
+| 30 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
+| 31 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la GUI que devuelve ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
+| 32 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
+| 33 | ventana | Sequence |  | VentanaPrincipal | JFrame principal de la aplicación. |
+| 34 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
+| 35 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
+| 36 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
+| 37 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
+| 38 | verificaciones | Sequence |  | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
+| 39 |  | Sequence |  | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
+| 40 | crearPerfil | Sequence |  | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
+| 41 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
+| 42 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 43 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
+| 44 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 45 |  | Sequence |  | RepositorioRolesJpa | new RepositorioRolesJpa(fabrica), argumento roles de CrearPerfilCliente. |
+| 46 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente; CrearPerfilCliente.ejecutar la atrapa como e. |
+| 47 | rolCliente | Sequence |  | Rol | Lo devuelve roles.buscarPorCodigo(rolCliente); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 48 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento generadorSal de CrearPerfilCliente. |
+| 49 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
+| 50 | r | Sequence |  | ResultadoCrearPerfil | Record; cada «create» está en una rama excluyente. |
+| 51 | ex | Sequence |  | ExcepcionBaseDatos | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
+| 52 | ex | Sequence |  | ExcepcionNegocio | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
+| 53 | almacen | Sequence |  | AlmacenDatos | Almacén en memoria de la GUI (AlmacenDatos.get() en App.componerServicios); lo usa la lambda clientePorUsuario. |
+| 54 |  | Sequence |  | Usuario | Cuenta de la GUI que devuelve almacen.buscarUsuario(nombre). |
+| 55 | d | Sequence |  | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
+| 56 |  | Sequence |  | Direccion | new Direccion(…) de la GUI, asignada a d.direccion. |
+| 57 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 58 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 59 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 60 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 61 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 62 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 63 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 64 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 65 |  | Sequence |  | TipoIdentificacion | f.tipoIdentificacion (ítem del combo tipoId). |
+| 66 |  | Sequence |  | AreaEmpleado | f.area (ítem del combo area). |
+| 67 |  | Sequence |  | NivelSoporte | f.nivelSoporte (ítem del combo nivel). |
+| 68 |  | Sequence |  | PlanHosting | f.plan (ítem del combo plan). |
+| 69 |  | Sequence |  | PeriodoPago | f.periodoPago (ítem del combo periodo). |
+| 70 |  | Sequence |  | FranquiciaTarjeta | f.franquicia (ítem del combo franquicia). |
+| 71 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 72 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
+| 73 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 74 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
+| 75 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 76 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
+| 77 | cuenta | Sequence |  | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
+| 78 | direccion | Sequence |  | Direccion | Value Object Direccion de la persona candidata. |
+| 79 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
+| 80 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 81 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 82 |  | Sequence |  | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
+| 83 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
+| 84 | nueva | Sequence |  | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
+| 85 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
 
 ## Referencias (ref)
 
-- ACC-004.1 Obtener datos del formulario
-- ACC-004.2 Armar la solicitud de validacion
 - ACC-005 Validar Datos
 - ACC-006 Realizar Autenticacion en Dos Pasos
-- ACC-004.2 Armar la solicitud de validacion
 - ACC-005 Validar Datos
-- ACC-005.1 Ensamblar persona
 
 ## Fragmentos combinados
 
 - **loop** [c : identificacion, nombre, telefono, correo, direccion, ciudad, departamento, codigoPostal, usuario, codigoEmpleado, codigoDistribuidor, numeroTarjeta, titular] — 
 - **opt** [modo == Modo.EDICION_CLIENTE] — 
+- **opt** [nivel.isEnabled()] — 
+- **opt** [mes.getSelectedItem() != null] — 
+- **opt** [anio.getSelectedItem() != null] — 
+- **opt** [f.tipoIdentificacion != null] — 
+- **opt** [f.direccion != null] — 
+- **opt** [f.area != null] — 
+- **opt** [f.nivelSoporte != null] — 
+- **opt** [f.plan != null] — 
+- **opt** [f.periodoPago != null] — 
+- **opt** [f.franquicia != null] — 
+- **alt** [existente == null] | [else] — En ACC-004 siempre existente == null (TipoPerfil.CLIENTE).
 - **opt** [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] — DA-ACC-004: «¿Resultado?» = No → mensaje de error → «¿Intentos fallidos < 3?».
 - **alt** [r.valido()] | [else] — 
 - **break** [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD]  FE-4 — 
 - **break** [!r.isValido()]  FE-1 / FE-2 — DA-ACC-004: ¿Intentos fallidos < 3?
 - **opt** [servicio.registroCerrado()]  FE-2 — Tres rechazos: se cierra el registro.
 - **break** [!VerificacionCorreoDialog.verificar(…)]  FE-3 — DA-ACC-004: «¿Correo verificado?» = No.
-- **alt** [try] | [catch (ExcepcionBaseDatos ex)]  FE-4 | [catch (ExcepcionNegocio ex)] — 
+- **seq** [try] — CrearPerfilPanel.confirmar(): try { servicio.crearCliente(datos); … } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
+- **opt** [f.tipoIdentificacion != null] — 
+- **opt** [f.direccion != null] — 
+- **opt** [f.area != null] — 
+- **opt** [f.nivelSoporte != null] — 
+- **opt** [f.plan != null] — 
+- **opt** [f.periodoPago != null] — 
+- **opt** [f.franquicia != null] — 
+- **alt** [existente == null] | [else] — En ACC-004 siempre existente == null (TipoPerfil.CLIENTE).
 - **break** [solicitud.tipo() != TipoPerfil.CLIENTE] — 
 - **opt** [verificacion != null] — 
 - **break** [!correoVerificado(solicitud, verificacion)]  FE-3 — 
-- **alt** [try] | [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-4 — 
+- **seq** [try] — CrearPerfilCliente.ejecutar(): try { return guardar(solicitud); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }
 - **break** [validacion.codigo() == ERROR_CONEXION_BD]  FE-4 — 
 - **break** [!validacion.valido()]  FE-1 — 
+- **opt** [solicitud.idExistente() presente] — Solo al modificar un perfil (no en ACC-004).
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **alt** [solicitud.tipo() == CLIENTE] | [solicitud.tipo() == EMPLEADO] | [solicitud.tipo() == DISTRIBUIDOR] — 
+- **alt** [!errores.isEmpty()] | [else] — Sin tipo de identificación: errores = [MENSAJE_TIPO_IDENTIFICACION].
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [plan.isPresent() && periodo.isPresent()] — 
+- **opt** [d.incluyeTarjeta] — 
+- **opt** [codigo != null && !codigo.isBlank()] — 
+- **opt** [franquicia presente] — 
+- **opt** [nueva != null] — 
 - **alt** [Optional vacío] | [else] — 
 - **break** [rol vacío: orElseThrow] — 
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-4 — 
 - **alt** [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] | [!r.exitoso()] | [else]  FP — 
+- **alt** [catch (ExcepcionBaseDatos ex)]  FE-4 | [catch (ExcepcionNegocio ex)] — 
 
 ## Mensajes
 
@@ -137,119 +191,226 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 28 | Usuario | confirmar : Boton | clic en «Confirmar»() | Synchronous |  |
 | 29 | confirmar : Boton | registro : CrearPerfilPanel | confirmar() | Synchronous |  |
 | 30 | registro : CrearPerfilPanel | formulario : FormularioPerfil | obtenerDatos() | Synchronous |  |
-| 31 | formulario : FormularioPerfil | registro : CrearPerfilPanel | datos: DatosPerfil | retorno |  |
-| 32 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | validar(datos, Rol.CLIENTE, null) | Synchronous |  |
-| 33 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, rol, excluir) | Synchronous |  |
-| 34 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno |  |
-| 35 | servicio : CrearPerfilControlador | validarRegistroCliente : ValidarRegistroCliente | ejecutar(registro, ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
-| 36 | validarRegistroCliente : ValidarRegistroCliente | validarRegistro : ValidarDatos | ejecutar(solicitud) | Synchronous |  |
-| 37 | validarRegistro : ValidarDatos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
-| 38 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | valido() | Synchronous |  |
-| 39 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | codigo() | Synchronous |  |
-| 40 | validarRegistroCliente : ValidarRegistroCliente | registro : RegistroEnCurso | registrarRechazo() | Synchronous | opt [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] |
-| 41 | validarRegistroCliente : ValidarRegistroCliente | servicio : CrearPerfilControlador | resultado: ResultadoValidacion | retorno |  |
-| 42 | servicio : CrearPerfilControlador | : ValidacionMapper | aPantalla(r) | Synchronous |  |
-| 43 | : ValidacionMapper | r : ResultadoValidacion | valido() | Synchronous |  |
-| 44 | : ValidacionMapper | r : ResultadoValidacion | «create» ResultadoValidacion.valido() | Synchronous · new | alt [r.valido()] |
-| 45 | : ValidacionMapper | r : ResultadoValidacion | codigo() | Synchronous | alt [else] |
-| 46 | : ValidacionMapper | r : ResultadoValidacion | mensaje() | Synchronous | alt [else] |
-| 47 | : ValidacionMapper | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.valueOf(r.codigo().name()), r.mensaje()) | Synchronous · new | alt [else] |
-| 48 | : ValidacionMapper | servicio : CrearPerfilControlador | ResultadoValidacion | retorno |  |
-| 49 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | r: ResultadoValidacion | retorno |  |
-| 50 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous |  |
-| 51 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
-| 52 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, r.getMensaje()) | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
-| 53 | registro : CrearPerfilPanel | r : ResultadoValidacion | isValido() | Synchronous |  |
-| 54 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 55 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 56 | registro : CrearPerfilPanel | : Mensajes | error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje()) | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 57 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | registroCerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 58 | servicio : CrearPerfilControlador | registro : RegistroEnCurso | cerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 59 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | boolean | retorno | break [!r.isValido()] FE-1 / FE-2 |
-| 60 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!r.isValido()] FE-1 / FE-2 › opt [servicio.registroCerrado()] FE-2 |
-| 61 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | servicios() | Synchronous |  |
-| 62 | panelAcceso : PanelAcceso | ventana : VentanaPrincipal | servicios() | Synchronous |  |
-| 63 | ventana : VentanaPrincipal | panelAcceso : PanelAcceso | servicios: ServiciosPresentacion | retorno |  |
-| 64 | panelAcceso : PanelAcceso | registro : CrearPerfilPanel | servicios: ServiciosPresentacion | retorno |  |
-| 65 | registro : CrearPerfilPanel | servicios : ServiciosConCasosDeUso | verificacionCorreo(datos.correo) | Synchronous |  |
-| 66 | servicios : ServiciosConCasosDeUso | servicio : VerificacionCorreoControlador | «create» VerificacionCorreoControlador(enviarCodigo, verificarCodigo, bandeja, destino) | Synchronous · new |  |
-| 67 | servicio : VerificacionCorreoControlador | verificacion : VerificacionEnCurso | «create» VerificacionEnCurso.para(correo) | Synchronous · new |  |
-| 68 | verificacion : VerificacionEnCurso | cuenta : Usuario | «create» Usuario(null, "") | Synchronous · new |  |
-| 69 | servicios : ServiciosConCasosDeUso | servicio : VerificacionCorreoControlador | verificacion() | Synchronous |  |
-| 70 | servicios : ServiciosConCasosDeUso | verificaciones : VerificacionesRecientes | registrar(controlador.verificacion()) | Synchronous |  |
-| 71 | verificaciones : VerificacionesRecientes | verificacion : VerificacionEnCurso | correo() | Synchronous |  |
-| 72 | servicios : ServiciosConCasosDeUso | registro : CrearPerfilPanel | PuertoVerificacionCorreo | retorno |  |
-| 73 | registro : CrearPerfilPanel | : VerificacionCorreoDialog | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
-| 74 | : VerificacionCorreoDialog | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
-| 75 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
-| 76 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
-| 77 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | alt [try] |
-| 78 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, Rol.CLIENTE, null) | Synchronous | alt [try] |
-| 79 | servicio : CrearPerfilControlador | verificaciones : VerificacionesRecientes | ultimaPara(datos.correo) | Synchronous | alt [try] |
-| 80 | verificaciones : VerificacionesRecientes | servicio : CrearPerfilControlador | Optional<VerificacionEnCurso> | retorno | alt [try] |
-| 81 | servicio : CrearPerfilControlador | crearPerfil : CrearPerfilCliente | ejecutar(solicitud, verificaciones.ultimaPara(datos.correo).orElse(null)) | Synchronous | alt [try] |
-| 82 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | tipo() | Synchronous | alt [try] |
-| 83 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | throw IllegalArgumentException | retorno | alt [try] › break [solicitud.tipo() != TipoPerfil.CLIENTE] |
-| 84 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | correoVerificado(solicitud, verificacion) | Synchronous | alt [try] |
-| 85 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correoVerificado() | Synchronous | alt [try] › opt [verificacion != null] |
-| 86 | verificacion : VerificacionEnCurso | cuenta : Usuario | estadoCuenta() | Synchronous | alt [try] › opt [verificacion != null] |
-| 87 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correo() | Synchronous | alt [try] › opt [verificacion != null] |
-| 88 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | alt [try] › opt [verificacion != null] |
-| 89 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | alt [try] › break [!correoVerificado(solicitud, verificacion)] FE-3 |
-| 90 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | alt [try] › alt [try] |
-| 91 | crearPerfil : CrearPerfilCliente | validarRegistro : ValidarDatos | ejecutar(solicitud) | Synchronous | alt [try] › alt [try] |
-| 92 | validarRegistro : ValidarDatos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | alt [try] › alt [try] |
-| 93 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | alt [try] › alt [try] |
-| 94 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | alt [try] › alt [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
-| 95 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | alt [try] › alt [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
-| 96 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | valido() | Synchronous | alt [try] › alt [try] |
-| 97 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | alt [try] › alt [try] › break [!validacion.valido()] FE-1 |
-| 98 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | alt [try] › alt [try] › break [!validacion.valido()] FE-1 |
-| 99 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | alt [try] › alt [try] |
-| 100 | ensamblador : EnsambladorPersona | crearPerfil : CrearPerfilCliente | candidata: Candidata | retorno | alt [try] › alt [try] |
-| 101 | crearPerfil : CrearPerfilCliente | candidata : Candidata | persona() | Synchronous | alt [try] › alt [try] |
-| 102 | candidata : Candidata | crearPerfil : CrearPerfilCliente | cliente: Persona | retorno | alt [try] › alt [try] |
-| 103 | crearPerfil : CrearPerfilCliente | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | alt [try] › alt [try] |
-| 104 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | alt [try] › alt [try] |
-| 105 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | alt [try] › alt [try] |
-| 106 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | alt [try] › alt [try] › alt [Optional vacío] |
-| 107 | : LectorParametros | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | alt [try] › alt [try] › alt [Optional vacío] |
-| 108 | : LectorParametros | : ParametroSistema | valor() | Synchronous | alt [try] › alt [try] › alt [else] |
-| 109 | : ParametroSistema | : LectorParametros | String | retorno | alt [try] › alt [try] › alt [else] |
-| 110 | : LectorParametros | crearPerfil : CrearPerfilCliente | rolCliente: String | retorno | alt [try] › alt [try] |
-| 111 | crearPerfil : CrearPerfilCliente | : RepositorioRolesJpa | buscarPorCodigo(LectorParametros.texto(parametros, ParametroSistema.ROL_CLIENTE)) | Synchronous | alt [try] › alt [try] |
-| 112 | : RepositorioRolesJpa | crearPerfil : CrearPerfilCliente | Optional<Rol> | retorno | alt [try] › alt [try] |
-| 113 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("No existe el rol de cliente.") | Synchronous · new | alt [try] › alt [try] › break [rol vacío: orElseThrow] |
-| 114 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | alt [try] › alt [try] › break [rol vacío: orElseThrow] |
-| 115 | crearPerfil : CrearPerfilCliente | cliente : Cliente | cuenta() | Synchronous | alt [try] › alt [try] |
-| 116 | cliente : Cliente | crearPerfil : CrearPerfilCliente | cuenta: Usuario | retorno | alt [try] › alt [try] |
-| 117 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | alt [try] › alt [try] |
-| 118 | crearPerfil : CrearPerfilCliente | : GeneradorSalAleatoria | generar() | Synchronous | alt [try] › alt [try] |
-| 119 | : GeneradorSalAleatoria | crearPerfil : CrearPerfilCliente | sal: String | retorno | alt [try] › alt [try] |
-| 120 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | cambiarCredencial(solicitud.datos().credencial, generadorSal.generar()) | Synchronous | alt [try] › alt [try] |
-| 121 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | asignarRol(rolCliente) | Synchronous | alt [try] › alt [try] |
-| 122 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | activar() | Synchronous | alt [try] › alt [try] |
-| 123 | crearPerfil : CrearPerfilCliente | personas : PersonasConEspejoGui | guardar(cliente) | Synchronous | alt [try] › alt [try] |
-| 124 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | nombreUsuario() | Synchronous | alt [try] › alt [try] |
-| 125 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.PERFIL_CREADO, MENSAJE_CREADO.formatted(cuenta.nombreUsuario())) | Synchronous · new | alt [try] › alt [try] |
-| 126 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | alt [try] › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 127 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | alt [try] › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 128 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | r: ResultadoCrearPerfil | retorno | alt [try] |
-| 129 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | codigo() | Synchronous | alt [try] |
-| 130 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | alt [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 131 | servicio : CrearPerfilControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | alt [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 132 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionBaseDatos | retorno | alt [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 133 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | exitoso() | Synchronous | alt [try] › alt [!r.exitoso()] |
-| 134 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | alt [try] › alt [!r.exitoso()] |
-| 135 | servicio : CrearPerfilControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | alt [try] › alt [!r.exitoso()] |
-| 136 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionNegocio | retorno | alt [try] › alt [!r.exitoso()] |
-| 137 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | alt [try] › alt [else] FP |
-| 138 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | alt [try] › alt [else] FP |
-| 139 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | alt [try] › alt [else] FP |
-| 140 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | alt [try] › alt [else] FP |
-| 141 | registro : CrearPerfilPanel | : Mensajes | exito(this, "Registro exitoso", "Su perfil fue creado. Ya puede iniciar sesión con el usuario \"" + datos.nombreUsuario + "\".") | Synchronous | alt [try] |
-| 142 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | alt [try] |
-| 143 | registro : CrearPerfilPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
-| 144 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
-| 145 | registro : CrearPerfilPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] |
-| 146 | registro : CrearPerfilPanel | : Mensajes | error(this, "No se creó el perfil", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] |
+| 31 | formulario : FormularioPerfil | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new |  |
+| 32 | formulario : FormularioPerfil | tipoId : JComboBox | getSelectedItem() | Synchronous |  |
+| 33 | tipoId : JComboBox | formulario : FormularioPerfil | (TipoIdentificacion) | retorno |  |
+| 34 | formulario : FormularioPerfil | identificacion : CampoTexto | valor() | Synchronous |  |
+| 35 | formulario : FormularioPerfil | nombre : CampoTexto | valor() | Synchronous |  |
+| 36 | formulario : FormularioPerfil | correo : CampoTexto | valor() | Synchronous |  |
+| 37 | formulario : FormularioPerfil | telefono : CampoTexto | valor() | Synchronous |  |
+| 38 | formulario : FormularioPerfil | direccion : CampoTexto | valor() | Synchronous |  |
+| 39 | formulario : FormularioPerfil | ciudad : CampoTexto | valor() | Synchronous |  |
+| 40 | formulario : FormularioPerfil | departamento : CampoTexto | valor() | Synchronous |  |
+| 41 | formulario : FormularioPerfil | pais : CampoTexto | valor() | Synchronous |  |
+| 42 | formulario : FormularioPerfil | codigoPostal : CampoTexto | valor() | Synchronous |  |
+| 43 | formulario : FormularioPerfil | : Direccion | «create» Direccion(direccion.valor(), ciudad.valor(), departamento.valor(), pais.valor(), codigoPostal.valor()) | Synchronous · new |  |
+| 44 | formulario : FormularioPerfil | usuario : CampoTexto | valor() | Synchronous |  |
+| 45 | formulario : FormularioPerfil | clave : CampoClave | valor() | Synchronous |  |
+| 46 | formulario : FormularioPerfil | confirmacion : CampoClave | valor() | Synchronous |  |
+| 47 | formulario : FormularioPerfil | codigoEmpleado : CampoTexto | valor() | Synchronous |  |
+| 48 | formulario : FormularioPerfil | area : JComboBox | getSelectedItem() | Synchronous |  |
+| 49 | area : JComboBox | formulario : FormularioPerfil | (AreaEmpleado) | retorno |  |
+| 50 | formulario : FormularioPerfil | nivel : JComboBox | isEnabled() | Synchronous |  |
+| 51 | formulario : FormularioPerfil | nivel : JComboBox | getSelectedItem() | Synchronous | opt [nivel.isEnabled()] |
+| 52 | nivel : JComboBox | formulario : FormularioPerfil | (NivelSoporte) | retorno | opt [nivel.isEnabled()] |
+| 53 | formulario : FormularioPerfil | codigoDistribuidor : CampoTexto | valor() | Synchronous |  |
+| 54 | formulario : FormularioPerfil | plan : JComboBox | getSelectedItem() | Synchronous |  |
+| 55 | plan : JComboBox | formulario : FormularioPerfil | (PlanHosting) | retorno |  |
+| 56 | formulario : FormularioPerfil | periodo : JComboBox | getSelectedItem() | Synchronous |  |
+| 57 | periodo : JComboBox | formulario : FormularioPerfil | (PeriodoPago) | retorno |  |
+| 58 | formulario : FormularioPerfil | franquicia : JComboBox | getSelectedItem() | Synchronous |  |
+| 59 | franquicia : JComboBox | formulario : FormularioPerfil | (FranquiciaTarjeta) | retorno |  |
+| 60 | formulario : FormularioPerfil | numeroTarjeta : CampoTexto | valor() | Synchronous |  |
+| 61 | formulario : FormularioPerfil | titular : CampoTexto | valor() | Synchronous |  |
+| 62 | formulario : FormularioPerfil | mes : JComboBox | getSelectedItem() | Synchronous |  |
+| 63 | formulario : FormularioPerfil | mes : JComboBox | getSelectedItem() | Synchronous | opt [mes.getSelectedItem() != null] |
+| 64 | mes : JComboBox | formulario : FormularioPerfil | (Integer) | retorno | opt [mes.getSelectedItem() != null] |
+| 65 | formulario : FormularioPerfil | anio : JComboBox | getSelectedItem() | Synchronous |  |
+| 66 | formulario : FormularioPerfil | anio : JComboBox | getSelectedItem() | Synchronous | opt [anio.getSelectedItem() != null] |
+| 67 | anio : JComboBox | formulario : FormularioPerfil | (Integer) | retorno | opt [anio.getSelectedItem() != null] |
+| 68 | formulario : FormularioPerfil | cvv : CampoClave | valor() | Synchronous |  |
+| 69 | formulario : FormularioPerfil | registro : CrearPerfilPanel | datos: DatosPerfil | retorno |  |
+| 70 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | validar(datos, Rol.CLIENTE, null) | Synchronous |  |
+| 71 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, rol, excluir) | Synchronous |  |
+| 72 | : ValidacionMapper | : ValidacionMapper | aDatos(f) | Synchronous |  |
+| 73 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new |  |
+| 74 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | opt [f.tipoIdentificacion != null] |
+| 75 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | opt [f.direccion != null] |
+| 76 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | opt [f.direccion != null] |
+| 77 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | opt [f.direccion != null] |
+| 78 | : ValidacionMapper | : Direccion | getPais() | Synchronous | opt [f.direccion != null] |
+| 79 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | opt [f.direccion != null] |
+| 80 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | opt [f.area != null] |
+| 81 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | opt [f.nivelSoporte != null] |
+| 82 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | opt [f.plan != null] |
+| 83 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | opt [f.periodoPago != null] |
+| 84 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | opt [f.franquicia != null] |
+| 85 | : ValidacionMapper | : ValidacionMapper | d: DatosPerfil | retorno |  |
+| 86 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alCrear(tipo, d) | Synchronous · new | alt [existente == null] |
+| 87 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | alt [else] |
+| 88 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno |  |
+| 89 | servicio : CrearPerfilControlador | validarRegistroCliente : ValidarRegistroCliente | ejecutar(registro, ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
+| 90 | validarRegistroCliente : ValidarRegistroCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous |  |
+| 91 | ACC-005 Validar Datos : ACC-005 Validar Datos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
+| 92 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | valido() | Synchronous |  |
+| 93 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | codigo() | Synchronous |  |
+| 94 | validarRegistroCliente : ValidarRegistroCliente | registro : RegistroEnCurso | registrarRechazo() | Synchronous | opt [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] |
+| 95 | validarRegistroCliente : ValidarRegistroCliente | servicio : CrearPerfilControlador | resultado: ResultadoValidacion | retorno |  |
+| 96 | servicio : CrearPerfilControlador | : ValidacionMapper | aPantalla(r) | Synchronous |  |
+| 97 | : ValidacionMapper | r : ResultadoValidacion | valido() | Synchronous |  |
+| 98 | : ValidacionMapper | r : ResultadoValidacion | «create» ResultadoValidacion.valido() | Synchronous · new | alt [r.valido()] |
+| 99 | : ValidacionMapper | r : ResultadoValidacion | codigo() | Synchronous | alt [else] |
+| 100 | : ValidacionMapper | r : ResultadoValidacion | mensaje() | Synchronous | alt [else] |
+| 101 | : ValidacionMapper | r : ResultadoValidacion | «create» ResultadoValidacion(CodigoResultadoValidacion.valueOf(r.codigo().name()), r.mensaje()) | Synchronous · new | alt [else] |
+| 102 | : ValidacionMapper | servicio : CrearPerfilControlador | ResultadoValidacion | retorno |  |
+| 103 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | r: ResultadoValidacion | retorno |  |
+| 104 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous |  |
+| 105 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
+| 106 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, r.getMensaje()) | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
+| 107 | registro : CrearPerfilPanel | r : ResultadoValidacion | isValido() | Synchronous |  |
+| 108 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
+| 109 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
+| 110 | registro : CrearPerfilPanel | : Mensajes | error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje()) | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
+| 111 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | registroCerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
+| 112 | servicio : CrearPerfilControlador | registro : RegistroEnCurso | cerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
+| 113 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | boolean | retorno | break [!r.isValido()] FE-1 / FE-2 |
+| 114 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!r.isValido()] FE-1 / FE-2 › opt [servicio.registroCerrado()] FE-2 |
+| 115 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | servicios() | Synchronous |  |
+| 116 | panelAcceso : PanelAcceso | ventana : VentanaPrincipal | servicios() | Synchronous |  |
+| 117 | ventana : VentanaPrincipal | panelAcceso : PanelAcceso | servicios: ServiciosPresentacion | retorno |  |
+| 118 | panelAcceso : PanelAcceso | registro : CrearPerfilPanel | servicios: ServiciosPresentacion | retorno |  |
+| 119 | registro : CrearPerfilPanel | servicios : ServiciosConCasosDeUso | verificacionCorreo(datos.correo) | Synchronous |  |
+| 120 | servicios : ServiciosConCasosDeUso | servicio : VerificacionCorreoControlador | «create» VerificacionCorreoControlador(enviarCodigo, verificarCodigo, bandeja, destino) | Synchronous · new |  |
+| 121 | servicio : VerificacionCorreoControlador | verificacion : VerificacionEnCurso | «create» VerificacionEnCurso.para(correo) | Synchronous · new |  |
+| 122 | verificacion : VerificacionEnCurso | cuenta : Usuario | «create» Usuario(null, "") | Synchronous · new |  |
+| 123 | servicios : ServiciosConCasosDeUso | servicio : VerificacionCorreoControlador | verificacion() | Synchronous |  |
+| 124 | servicios : ServiciosConCasosDeUso | verificaciones : VerificacionesRecientes | registrar(controlador.verificacion()) | Synchronous |  |
+| 125 | verificaciones : VerificacionesRecientes | verificacion : VerificacionEnCurso | correo() | Synchronous |  |
+| 126 | servicios : ServiciosConCasosDeUso | registro : CrearPerfilPanel | PuertoVerificacionCorreo | retorno |  |
+| 127 | registro : CrearPerfilPanel | ACC-006 Realizar Autenticacion en Dos Pasos : ACC-006 Realizar Autenticacion en Dos Pasos | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
+| 128 | ACC-006 Realizar Autenticacion en Dos Pasos : ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
+| 129 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
+| 130 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
+| 131 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | seq [try] |
+| 132 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, Rol.CLIENTE, null) | Synchronous | seq [try] |
+| 133 | : ValidacionMapper | : ValidacionMapper | aDatos(f) | Synchronous | seq [try] |
+| 134 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new | seq [try] |
+| 135 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | seq [try] › opt [f.tipoIdentificacion != null] |
+| 136 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | seq [try] › opt [f.direccion != null] |
+| 137 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | seq [try] › opt [f.direccion != null] |
+| 138 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | seq [try] › opt [f.direccion != null] |
+| 139 | : ValidacionMapper | : Direccion | getPais() | Synchronous | seq [try] › opt [f.direccion != null] |
+| 140 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | seq [try] › opt [f.direccion != null] |
+| 141 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | seq [try] › opt [f.area != null] |
+| 142 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | seq [try] › opt [f.nivelSoporte != null] |
+| 143 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | seq [try] › opt [f.plan != null] |
+| 144 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | seq [try] › opt [f.periodoPago != null] |
+| 145 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | seq [try] › opt [f.franquicia != null] |
+| 146 | : ValidacionMapper | : ValidacionMapper | d: DatosPerfil | retorno | seq [try] |
+| 147 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alCrear(tipo, d) | Synchronous · new | seq [try] › alt [existente == null] |
+| 148 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | seq [try] › alt [else] |
+| 149 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno | seq [try] |
+| 150 | servicio : CrearPerfilControlador | verificaciones : VerificacionesRecientes | ultimaPara(datos.correo) | Synchronous | seq [try] |
+| 151 | verificaciones : VerificacionesRecientes | servicio : CrearPerfilControlador | Optional<VerificacionEnCurso> | retorno | seq [try] |
+| 152 | servicio : CrearPerfilControlador | crearPerfil : CrearPerfilCliente | ejecutar(solicitud, verificaciones.ultimaPara(datos.correo).orElse(null)) | Synchronous | seq [try] |
+| 153 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] |
+| 154 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | throw IllegalArgumentException | retorno | seq [try] › break [solicitud.tipo() != TipoPerfil.CLIENTE] |
+| 155 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | correoVerificado(solicitud, verificacion) | Synchronous | seq [try] |
+| 156 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correoVerificado() | Synchronous | seq [try] › opt [verificacion != null] |
+| 157 | verificacion : VerificacionEnCurso | cuenta : Usuario | estadoCuenta() | Synchronous | seq [try] › opt [verificacion != null] |
+| 158 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correo() | Synchronous | seq [try] › opt [verificacion != null] |
+| 159 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › opt [verificacion != null] |
+| 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | seq [try] › break [!correoVerificado(solicitud, verificacion)] FE-3 |
+| 161 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | seq [try] › seq [try] |
+| 162 | crearPerfil : CrearPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | seq [try] › seq [try] |
+| 163 | ACC-005 Validar Datos : ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | seq [try] › seq [try] |
+| 164 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | seq [try] › seq [try] |
+| 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
+| 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
+| 167 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | valido() | Synchronous | seq [try] › seq [try] |
+| 168 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
+| 169 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
+| 170 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | seq [try] › seq [try] |
+| 171 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › seq [try] |
+| 172 | solicitud : SolicitudValidacion | ensamblador : EnsambladorPersona | d: DatosPerfil | retorno | seq [try] › seq [try] |
+| 173 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | idExistente() | Synchronous | seq [try] › seq [try] |
+| 174 | ensamblador : EnsambladorPersona | personas : PersonasConEspejoGui | buscarPorId(id) | Synchronous | seq [try] › seq [try] › opt [solicitud.idExistente() presente] |
+| 175 | personas : PersonasConEspejoGui | ensamblador : EnsambladorPersona | existente: Persona | retorno | seq [try] › seq [try] › opt [solicitud.idExistente() presente] |
+| 176 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoTipoIdentificacion, catalogos.tiposIdentificacion()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] |
+| 177 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | seq [try] › seq [try] |
+| 178 | ensamblador : EnsambladorPersona | : IRepositorioTiposIdentificacion | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
+| 179 | : IRepositorioTiposIdentificacion | ensamblador : EnsambladorPersona | tipo: Optional<TipoIdentificacion> | retorno | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
+| 180 | ensamblador : EnsambladorPersona | cuenta : Usuario | «create» Usuario(null, Objects.requireNonNullElse(d.nombreUsuario, "")) | Synchronous · new | seq [try] › seq [try] |
+| 181 | ensamblador : EnsambladorPersona | direccion : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | seq [try] › seq [try] |
+| 182 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] › seq [try] |
+| 183 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | cliente(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] |
+| 184 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(null, existente, null, errores) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [!errores.isEmpty()] |
+| 185 | ensamblador : EnsambladorPersona | cliente : Cliente | «create» Cliente(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo, d.telefono, direccion, cuenta) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 186 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 187 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | planes() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 188 | ensamblador : EnsambladorPersona | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 189 | : IRepositorioPlanesHosting | ensamblador : EnsambladorPersona | plan: Optional<PlanHosting> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 190 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 191 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | periodos() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 192 | ensamblador : EnsambladorPersona | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 193 | : IRepositorioPeriodosPago | ensamblador : EnsambladorPersona | periodo: Optional<PeriodoPago> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 194 | ensamblador : EnsambladorPersona | : SitioWeb | «create» SitioWeb(null, "", plan.get(), periodo.get(), true) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 195 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarSitio(new SitioWeb(…)) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 196 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | tarjetaNueva(d) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 197 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 198 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | franquicias() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 199 | ensamblador : EnsambladorPersona | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 200 | : IRepositorioFranquicias | ensamblador : EnsambladorPersona | franquicia: Optional<FranquiciaTarjeta> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 201 | ensamblador : EnsambladorPersona | nueva : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, f) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [franquicia presente] |
+| 202 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | conservarTarjetas(existente, cliente, nueva) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 203 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarTarjeta(nueva) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [nueva != null] |
+| 204 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(cliente, existente, nueva, errores) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 205 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | empleado(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == EMPLEADO] |
+| 206 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | distribuidor(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == DISTRIBUIDOR] |
+| 207 | ensamblador : EnsambladorPersona | crearPerfil : CrearPerfilCliente | candidata: Candidata | retorno | seq [try] › seq [try] |
+| 208 | crearPerfil : CrearPerfilCliente | candidata : Candidata | persona() | Synchronous | seq [try] › seq [try] |
+| 209 | candidata : Candidata | crearPerfil : CrearPerfilCliente | cliente: Persona | retorno | seq [try] › seq [try] |
+| 210 | crearPerfil : CrearPerfilCliente | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | seq [try] › seq [try] |
+| 211 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
+| 212 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
+| 213 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
+| 214 | : LectorParametros | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
+| 215 | : LectorParametros | : ParametroSistema | valor() | Synchronous | seq [try] › seq [try] › alt [else] |
+| 216 | : ParametroSistema | : LectorParametros | String | retorno | seq [try] › seq [try] › alt [else] |
+| 217 | : LectorParametros | crearPerfil : CrearPerfilCliente | rolCliente: String | retorno | seq [try] › seq [try] |
+| 218 | crearPerfil : CrearPerfilCliente | : RepositorioRolesJpa | buscarPorCodigo(LectorParametros.texto(parametros, ParametroSistema.ROL_CLIENTE)) | Synchronous | seq [try] › seq [try] |
+| 219 | : RepositorioRolesJpa | crearPerfil : CrearPerfilCliente | Optional<Rol> | retorno | seq [try] › seq [try] |
+| 220 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("No existe el rol de cliente.") | Synchronous · new | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
+| 221 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
+| 222 | crearPerfil : CrearPerfilCliente | cliente : Cliente | cuenta() | Synchronous | seq [try] › seq [try] |
+| 223 | cliente : Cliente | crearPerfil : CrearPerfilCliente | cuenta: Usuario | retorno | seq [try] › seq [try] |
+| 224 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › seq [try] |
+| 225 | crearPerfil : CrearPerfilCliente | : GeneradorSalAleatoria | generar() | Synchronous | seq [try] › seq [try] |
+| 226 | : GeneradorSalAleatoria | crearPerfil : CrearPerfilCliente | sal: String | retorno | seq [try] › seq [try] |
+| 227 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | cambiarCredencial(solicitud.datos().credencial, generadorSal.generar()) | Synchronous | seq [try] › seq [try] |
+| 228 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | asignarRol(rolCliente) | Synchronous | seq [try] › seq [try] |
+| 229 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | activar() | Synchronous | seq [try] › seq [try] |
+| 230 | crearPerfil : CrearPerfilCliente | personas : PersonasConEspejoGui | guardar(cliente) | Synchronous | seq [try] › seq [try] |
+| 231 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | nombreUsuario() | Synchronous | seq [try] › seq [try] |
+| 232 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.PERFIL_CREADO, MENSAJE_CREADO.formatted(cuenta.nombreUsuario())) | Synchronous · new | seq [try] › seq [try] |
+| 233 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 234 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 235 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | r: ResultadoCrearPerfil | retorno | seq [try] |
+| 236 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | codigo() | Synchronous | seq [try] |
+| 237 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 238 | servicio : CrearPerfilControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 239 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionBaseDatos | retorno | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 240 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | exitoso() | Synchronous | seq [try] › alt [!r.exitoso()] |
+| 241 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | seq [try] › alt [!r.exitoso()] |
+| 242 | servicio : CrearPerfilControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [!r.exitoso()] |
+| 243 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionNegocio | retorno | seq [try] › alt [!r.exitoso()] |
+| 244 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | seq [try] › alt [else] FP |
+| 245 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | seq [try] › alt [else] FP |
+| 246 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | seq [try] › alt [else] FP |
+| 247 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | seq [try] › alt [else] FP |
+| 248 | registro : CrearPerfilPanel | : Mensajes | exito(this, "Registro exitoso", "Su perfil fue creado. Ya puede iniciar sesión con el usuario \"" + datos.nombreUsuario + "\".") | Synchronous | seq [try] |
+| 249 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | seq [try] |
+| 250 | registro : CrearPerfilPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
+| 251 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
+| 252 | registro : CrearPerfilPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] |
+| 253 | registro : CrearPerfilPanel | : Mensajes | error(this, "No se creó el perfil", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] |

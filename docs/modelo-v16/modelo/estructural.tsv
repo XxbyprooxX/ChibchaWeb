@@ -8,14 +8,14 @@ CLASE	AreaEmpleado	Class	0	si
 ATRIBUTO	AreaEmpleado	rolAsociado	Rol	1	si
 OPERACION	AreaEmpleado	esSoporteTecnico	0		si
 CLASE	AsignacionPermiso	Class	0	si
-ATRIBUTO	AsignacionPermiso	alcance	AlcancePermiso	1	si
+ATRIBUTO	AsignacionPermiso	alcance	String	1	si
 ATRIBUTO	AsignacionPermiso	permiso	Permiso	1	si
 OPERACION	AsignacionPermiso	permiteAccesoTotal	0		si
 CLASE	Cargo	Class	0	si
 ATRIBUTO	Cargo	fecha	DateTime	1	si
 ATRIBUTO	Cargo	monto	Decimal	1	si
 ATRIBUTO	Cargo	motivo	String	1	si
-ATRIBUTO	Cargo	estado	EstadoCargo	1	si
+ATRIBUTO	Cargo	estado	String	1	si
 ATRIBUTO	Cargo	codigoAutorizacion	String	0..1	si
 ATRIBUTO	Cargo	pagador	Pagador	1	si
 ATRIBUTO	Cargo	tarjeta	TarjetaCredito	1	si
@@ -98,7 +98,7 @@ CLASE	Dominio	Class	0	si
 ATRIBUTO	Dominio	url	String	1	si
 ATRIBUTO	Dominio	fechaRegistro	Date	1	si
 ATRIBUTO	Dominio	fechaVencimiento	Date	0..1	si
-ATRIBUTO	Dominio	origen	TipoSolicitudDominio	1	si
+ATRIBUTO	Dominio	origen	String	1	si
 OPERACION	Dominio	estaVigente	1	fecha	si
 OPERACION	Dominio	validarFormatoUrl	0		si
 CLASE	Empleado	Class	0	si
@@ -287,7 +287,7 @@ OPERACION	IteradorVentas	siguiente	0		si
 OPERACION	IteradorVentas	tieneSiguiente	0		si
 CLASE	IteradorVentasPorEstado	Class	0	si
 ATRIBUTO	IteradorVentasPorEstado	contenedor	Distribuidor	1	si
-ATRIBUTO	IteradorVentasPorEstado	estadoFiltro	EstadoVenta	1	si
+ATRIBUTO	IteradorVentasPorEstado	estadoFiltro	String	1	si
 ATRIBUTO	IteradorVentasPorEstado	posicion	Integer	1	si
 OPERACION	IteradorVentasPorEstado	remover	0		si
 OPERACION	IteradorVentasPorEstado	siguiente	0		si
@@ -295,7 +295,7 @@ OPERACION	IteradorVentasPorEstado	tieneSiguiente	0		si
 CLASE	LoteMigracion	Class	0	si
 ATRIBUTO	LoteMigracion	fechaEjecucion	DateTime	1	si
 ATRIBUTO	LoteMigracion	sistemaOrigen	String	1	si
-ATRIBUTO	LoteMigracion	estado	EstadoMigracion	1	si
+ATRIBUTO	LoteMigracion	estado	String	1	si
 ATRIBUTO	LoteMigracion	totalLeidos	Integer	1	si
 ATRIBUTO	LoteMigracion	totalMigrados	Integer	1	si
 ATRIBUTO	LoteMigracion	totalRechazados	Integer	1	si
@@ -406,9 +406,9 @@ OPERACION	SitioWeb	calcularValorPeriodo	0		si
 OPERACION	SitioWeb	estaActivo	0		si
 OPERACION	SitioWeb	cambiarPlan	2	nuevoPlan,nuevoPeriodo	si
 CLASE	SolicitudDominio	Class	0	si
-ATRIBUTO	SolicitudDominio	tipo	TipoSolicitudDominio	1	si
+ATRIBUTO	SolicitudDominio	tipo	String	1	si
 ATRIBUTO	SolicitudDominio	fechaSolicitud	DateTime	1	si
-ATRIBUTO	SolicitudDominio	estado	EstadoSolicitudDominio	1	si
+ATRIBUTO	SolicitudDominio	estado	String	1	si
 ATRIBUTO	SolicitudDominio	identificacionPropietario	String	1	si
 ATRIBUTO	SolicitudDominio	contenidoXml	String	0..1	si
 ATRIBUTO	SolicitudDominio	solicitante	Cliente	1	si
@@ -426,7 +426,7 @@ OPERACION	SolicitudDominio	erroresDeValidacion	0		si
 OPERACION	SolicitudDominio	primeraOpcionValida	0		si
 CLASE	SolicitudEliminacion	Class	0	si
 ATRIBUTO	SolicitudEliminacion	fechaSolicitud	DateTime	1	si
-ATRIBUTO	SolicitudEliminacion	estado	EstadoSolicitudEliminacion	1	si
+ATRIBUTO	SolicitudEliminacion	estado	String	1	si
 ATRIBUTO	SolicitudEliminacion	fechaAtencion	DateTime	0..1	si
 ATRIBUTO	SolicitudEliminacion	solicitante	Cliente	1	si
 ATRIBUTO	SolicitudEliminacion	motivo	String	1	si
@@ -496,7 +496,7 @@ CLASE	TipoToken	Enumeration	0	si
 LITERAL	TipoToken	VERIFICACION_CORREO		1	si
 LITERAL	TipoToken	RECUPERACION_CREDENCIAL		1	si
 CLASE	TokenSeguridad	Class	0	si
-ATRIBUTO	TokenSeguridad	tipo	TipoToken	1	si
+ATRIBUTO	TokenSeguridad	tipo	String	1	si
 ATRIBUTO	TokenSeguridad	codigoHash	String	1	si
 ATRIBUTO	TokenSeguridad	fechaEmision	DateTime	1	si
 ATRIBUTO	TokenSeguridad	fechaExpiracion	DateTime	1	si
@@ -519,7 +519,7 @@ CLASE	Usuario	Class	0	si
 ATRIBUTO	Usuario	nombreUsuario	String	1	si
 ATRIBUTO	Usuario	hashCredencial	String	1	si
 ATRIBUTO	Usuario	sal	String	1	si
-ATRIBUTO	Usuario	estadoCuenta	EstadoCuenta	1	si
+ATRIBUTO	Usuario	estadoCuenta	String	1	si
 ATRIBUTO	Usuario	intentosFallidos	Integer	1	si
 ATRIBUTO	Usuario	fechaUltimoAcceso	DateTime	0..1	si
 ATRIBUTO	Usuario	rol	Rol	1	si
@@ -549,7 +549,7 @@ OPERACION	Usuario	calcularHash	2	sal,credencial	si
 CLASE	Venta	Class	0	si
 ATRIBUTO	Venta	fecha	Date	1	si
 ATRIBUTO	Venta	valor	Decimal	1	si
-ATRIBUTO	Venta	estado	EstadoVenta	1	si
+ATRIBUTO	Venta	estado	String	1	si
 ATRIBUTO	Venta	plan	PlanHosting	1	si
 OPERACION	Venta	estaActiva	0		si
 PADRE	CatalogoBase	EntidadBase	si

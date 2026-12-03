@@ -34,7 +34,8 @@ actual. La v15 no se modifica (el script se niega a escribir sobre ella).
   de la v15 sin código» de CAMBIOS-v16.md.
 - **Diagramas de secuencia:** desde el 2026-12-02 se dibujan en el .qea con `scripts/generar_ds_v16.py` (ver abajo).
   ACC-002, ACC-004, ACC-005 y ACC-006 se rehicieron desde el código y reemplazan a los de la v15 (conservan su
-  ea_guid e ID); las especificaciones `DS-ACC-00x-*.md` de esta carpeta quedan como antecedente.
+  ea_guid e ID); desde el 2026-12-03 cada uno es un solo diagrama UML 2.x. Las especificaciones `DS-ACC-00x-*.md` de
+  esta carpeta quedan como antecedente.
 - **Exportación:** `modelo/` es la exportación de la v16 con `scripts/ea_export.py` (mismos IDs que `docs/modelo/`).
   `ModeloEstructuralTest` y `ConformidadDiagramasActividadesTest` la comparan con el código.
 
@@ -46,34 +47,51 @@ python scripts/generar_qea_v16.py docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11
 python scripts/ea_export.py docs/modelo/fuente/Nuevo_Modelado_and-CL_01_12_2026_v16.qea --salida docs/modelo-v16/modelo
 ```
 
-## Diagramas de secuencia en el `.qea` (2026-12-02)
+## Diagramas de secuencia en el `.qea` (2026-12-02, UML 2.x desde el 2026-12-03)
 
 `scripts/generar_ds_v16.py` agrega al .qea v16 los diagramas de secuencia tomados del código y las clases que sus
 líneas de vida necesitan. Reglas acordadas con el usuario:
 
-- **DS-ACC-001 Cargar Interfaz es «Iniciar aplicación»**: `App.main` ejemplifica («create») la ventana, las pantallas
-  de acceso y sus widgets hasta `ventana.setVisible(true)`. Para que se pueda leer, cada pantalla tiene su diagrama de
-  detalle enlazado con `ref` (ACC-001.1 PanelAcceso, .2 InicioAccesoPanel, .3 IniciarSesionPanel, .4 CrearPerfilPanel,
-  .5 RecuperarContrasenaPanel). Todas sus líneas de vida viven en el paquete `ACC-001 Cargar Interfaz`.
-- **Diagramas y detalle (`ref`):** cada DS vive en su subpaquete de `Diagramas de Secuencia`:
-  - ACC-001 Cargar Interfaz: .1 PanelAcceso, .2 InicioAccesoPanel, .3 IniciarSesionPanel, .4 CrearPerfilPanel,
-    .5 RecuperarContrasenaPanel, .6 Componer servicios (lo que `App` ejemplifica para la Capa de Servicios).
-  - ACC-002 Iniciar Sesion: .1 Ejemplificar PanelAplicacion, .2 Registrar vistas, .3 Ejemplificar BarraLateral,
-    .4 Ejemplificar PanelInicio.
-  - ACC-004 Crear Perfil: .1 Obtener datos del formulario, .2 Armar la solicitud de validacion (incluye ACC-005 y
-    ACC-006 con `ref`).
-  - ACC-005 Validar Datos: .1 Ensamblar persona, .2 Verificar tarjeta.
-  - ACC-006 Realizar Autenticacion en Dos Pasos: .1 Ejemplificar VerificacionCorreoDialog, .2 Enviar codigo.
+- **Los 5 DS de la entrega** (decisión del usuario del 2026-12-03): un DS que existe solo porque otro CU lo incluye
+  («include») no cuenta. ACC-005 y ACC-006 son «include» de ACC-004 (ACC-005 también de CLI-002), así que los 5 que
+  cuentan son **ACC-001, ACC-002, ACC-003, ACC-004 y CLI-002**; DS-ACC-005 y DS-ACC-006 se conservan porque los
+  referencian (`ref`). En el modelo, «include» une el CU base con el que siempre ejecuta (ACC-004 → ACC-005, ACC-006;
+  CLI-002, EMP-002/003 y DIST-002/003 → ACC-005) y «extend» une un CU opcional con el que extiende (ACC-002, ACC-003 y
+  ACC-004 → ACC-001; CLI-002 → CLI-001).
+- **Un solo diagrama por CU** (regla del 2026-12-03): ACC-001, ACC-002, ACC-003, ACC-004, ACC-005, ACC-006 y CLI-002
+  son un diagrama cada uno, sin diagramas de detalle. El cuerpo de cada método (constructores de las pantallas,
+  `App.componerServicios`, `EnsambladorPersona.ensamblar`, `ValidacionMapper.aSolicitud`…) se dibuja en el punto del
+  código en que se ejecuta; si se ejecuta dos veces, se dibuja dos veces y cada ejecución tiene sus propios objetos.
+  Cada DS vive en su subpaquete de `Diagramas de Secuencia`.
+- **DS-ACC-001 Cargar Interfaz es «Iniciar aplicación»**: `App.main` ejemplifica («create») los servicios, la ventana,
+  las pantallas de acceso y sus widgets hasta `ventana.setVisible(true)`.
+- **try / catch:** cada bloque `try` va en su propio marco (operador `seq`, guarda `[try]`). Sus `catch` van en el
+  marco siguiente: `opt [catch (…)]` si hay uno solo (un multi-catch `A | B` es un solo catch) y `alt` con un operando
+  por `catch` si hay dos o más.
+- **if / else:** `opt` para un `if` sin `else`, `alt` para `if / else if / else` (y para un `switch`). Un `if` que
+  termina el método (`return` o `throw`) se dibuja con `break`, el operador de UML 2.x para «el resto del fragmento
+  que lo contiene no se ejecuta».
+- **ref con gates:** solo se referencian otros DS principales (ACC-001 → ACC-002; ACC-004 → ACC-005 dos veces y →
+  ACC-006; CLI-002 → ACC-005 dos veces, una por cada validación del código: la pantalla sobre la copia de la GUI y la
+  Capa de Servicios sobre PostgreSQL). El mensaje de entrada sale del llamador y termina en el borde del marco `ref` (gate), y el de retorno sale
+  del borde y vuelve al llamador; el llamador queda fuera del marco.
+- **Auditoría de mensajes:** el script comprueba que cada mensaje (llamada, «create», retorno) una dos elementos que
+  están en el diagrama (línea de vida, actor o el gate de un `ref`), y falla si alguno queda suelto.
+- **Retornos:** cada llamada lleva su tipo en el valor de retorno del mensaje; las flechas de retorno se dibujan donde
+  el valor se usa después y en los gates.
 - **Repository:** el DS llega hasta la clase que inyecta `App` (`UsuariosEnTransicion`, `PersonasConEspejoGui`,
   `RepositoriosCatalogoJpa`) y termina ahí con una nota; lo que devuelve un Repository no lleva «create».
-- **Paneles de módulo:** en ACC-002.2 solo se ejemplifican y registran (`nav.registrar`), sin sus widgets.
+- **Paneles de módulo:** en DS-ACC-002 solo se ejemplifican y registran (`nav.registrar`), sin sus widgets. Excepción:
+  `GestionClientePanel` (su tarjeta «Modificar Perfil») y `ModificarPerfilClientePanel` (su `FormularioPerfil` en modo
+  EDICION_CLIENTE y sus botones), porque DS-CLI-002 usa esos widgets y se ejemplifican al iniciar sesión.
 - **Clases de la GUI con nombre del dominio** (`Usuario`, `Persona`, `Rol`, `DatosPerfil`…) se agregan con alias
   `gui:` y una nota que las distingue de las del dominio.
 - **Reutilización:** los demás DS ponen en su diagrama el mismo elemento de EA (no lo vuelven a crear); EA lo muestra
   *from «ACC-001 Cargar Interfaz»*. El primer objeto que recibe el mensaje del actor es el widget (p. ej. `ingresar :
   Boton`), y el widget llama directo al método del panel (`ingresar()`), sin línea de vida `ActionListener`.
-- **Ejemplificar antes de usar:** todo objeto que recibe un mensaje tiene antes su «create», viene de ACC-001 o lo
-  devuelve un repositorio (el objeto lo crea el repositorio; se anota en el elemento).
+- **Ejemplificar antes de usar:** todo objeto que recibe un mensaje tiene antes su «create», viene de un DS que lo
+  ejemplifica antes en ejecución (ACC-001, o ACC-004 para el controlador de ACC-006), lo devuelve un repositorio
+  (se anota en el elemento) o llega como parámetro.
 - **Qué se dibuja:** contenedores en el camino del `JFrame` a un widget interactivo y los widgets interactivos; no los
   `JLabel`, los layouts ni las llamadas cosméticas (`setFont`, `setOpaque`, `setBorder`…). Los botones sin variable
   son líneas de vida anónimas (`: Boton`) con su texto en la nota.
@@ -84,8 +102,17 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   (`Boton`, `CampoTexto`, `CampoClave`) que generaliza a la de Swing (`JButton`, `JTextField`, `JPasswordField`).
 - El script valida que cada mensaje sea una operación de la clase de su línea de vida (o de sus padres) y falla si no.
 
-Los DS se generan con `scripts/ds_acc_001.py`, `ds_acc_002.py` y `ds_acc_004.py` (ACC-004, 005 y 006). Un DS que ya
+Los DS se generan con `scripts/ds_acc_001.py`, `ds_acc_002.py`, `ds_acc_003.py`, `ds_acc_004.py` (ACC-004, 005 y
+006) y `ds_cli_002.py` (también los constructores de las dos pantallas de clientes que llama DS-ACC-002). Un DS que ya
 estaba en la exportación conserva su ea_guid, así que su ID no cambia al regenerar.
+
+**Modelo de Dominio (2026-12-03):** el mismo script tipa con `String` los atributos del dominio que tenían una
+Enumeration como tipo (`Usuario.estadoCuenta`, `TokenSeguridad.tipo`, `AsignacionPermiso.alcance`, `Dominio.origen`,
+`SolicitudEliminacion.estado`, `Venta.estado`, `Cargo.estado`, `SolicitudDominio.tipo` y `estado`,
+`LoteMigracion.estado`, `IteradorVentasPorEstado.estadoFiltro`): es el tipo con que se guardan (el nombre del literal,
+texto en PostgreSQL). Las «enumeration» quedan aparte, con su dependencia, como catálogo de valores permitidos, y la
+nota del atributo dice cuál. El código conserva el enum; `ModeloEstructuralTest` acepta `String` en el modelo cuando el
+campo es un enum que está en el modelo como Enumeration.
 
 Regenerar desde la v16 sin diagramas nuevos (el script se niega a correr dos veces sobre el mismo archivo):
 

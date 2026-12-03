@@ -124,7 +124,7 @@ Estructura MVC (ADR-007): **vista** (Swing) → **controlador** → **modelo** (
 ### 4.1.2 Trazabilidad DS = código (ADR-006, regla del equipo)
 
 - **Regla permanente:** trazabilidad en todo momento, con matriz por CU en `docs/trazabilidad/CU-XXX.md`:
-  - CU con DS (ACC-002, ACC-004, ACC-005 y ACC-006 por decisión del profesor, y ACC-001 como diagrama base «Iniciar aplicación» por decisión del usuario, 2026-12-02): **CU → DA → DS → código → test**.
+  - CU con DS (ACC-002, ACC-004, ACC-005 y ACC-006 por decisión del profesor, ACC-001 como diagrama base «Iniciar aplicación» por decisión del usuario, 2026-12-02, y ACC-003 y CLI-002 por decisión del usuario, 2026-12-03: los 5 DS de la entrega son ACC-001, ACC-002, ACC-003, ACC-004 y CLI-002, porque ACC-005 y ACC-006 son «include» y no cuentan): **CU → DA → DS → código → test**.
   - Resto: **CU → DA → modelo de dominio → código → test** (sin DS ni especificación v16); el código cumple el CU y el DA y usa las clases, atributos y operaciones del dominio con sus nombres.
 - El diagrama de secuencia representa el código **literalmente**: cada lifeline es una clase real y cada mensaje una llamada real, con el mismo nombre, el mismo orden y los mismos fragmentos `alt`/`opt`/`loop`/`ref`.
 - Cada diferencia DS ↔ código se registra con su salida (a) ajustar el código o (b) actualizar el DS en la v16; decide el equipo. Un CU no está "hecho" con diferencias abiertas.
@@ -293,7 +293,7 @@ Si el plugin Superpowers está instalado, úsalo en este orden: brainstorming �
 - [ ] Lint y formato sin errores.
 - [ ] Cobertura: dominio ≥ 90 %, aplicación ≥ 80 % (JaCoCo aún no configurado: pedir aprobación para añadirlo).
 - [ ] Etiquetas `@trace` presentes; `docs/trazabilidad.md` actualizado.
-- [ ] Matriz `docs/trazabilidad/CU-XXX.md` creada y al día (ADR-006): paso del DA → mensaje del DS → clase.método → test en los 4 CU con DS; paso del DA → elemento del dominio → clase.método → test en los demás.
+- [ ] Matriz `docs/trazabilidad/CU-XXX.md` creada y al día (ADR-006): paso del DA → mensaje del DS → clase.método → test en los CU con DS; paso del DA → elemento del dominio → clase.método → test en los demás.
 - [ ] CU con DS: el código coincide con el DS (especificación v16 en `docs/modelo-v16/`), o cada diferencia está registrada en `docs/modelo/discrepancias.md` con su salida (a)/(b) decidida por el equipo.
 - [ ] CU sin DS: cada paso y rama del DA está en el código y tiene test, y el código usa los nombres del modelo de dominio; toda diferencia está registrada en `discrepancias.md`. Sin esto ningún CU se da por terminado.
 - [ ] Sin TODOs sin ID ni código comentado.

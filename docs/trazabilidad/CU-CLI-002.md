@@ -1,7 +1,8 @@
 # Trazabilidad CU-CLI-002 Modificar Perfil Cliente
 
 - **Estado:** implementado.
-- **Cadena:** CU → DA → modelo de dominio → código → test (ADR-006; sin DS). Incluye CU-ACC-005.
+- **Cadena:** CU → DA → DS → código → test (ADR-006). Desde el 2026-12-03 CLI-002 tiene DS (decisión del usuario: es
+  uno de los 5 DS de la entrega). Incluye CU-ACC-005: en DS-CLI-002 es un `ref` a DS-ACC-005 con gates, dos veces (N2).
 - **Decisiones (2026-11-30, por recomendación):** U1 = a, U2 = a ([plan](../planes/plan-cu-cli.md)).
 
 ## Matriz
@@ -16,6 +17,21 @@
 | 11 Mensaje de cambios guardados | — | `CAMBIOS_GUARDADOS` → `Mensajes.exito` | `cuCli002_fp_*` | ✓ |
 | Evento «Error al conectar a la base de datos» → 12 | `ErrorAccesoDatos` | `ModificarPerfilCliente.ejecutar` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuCli002_fe2_errorAlConectarALaBaseDeDatos` | ✓ |
 | (sin nodo) La sesión no es de un cliente | actor Cliente | `CLIENTE_NO_ENCONTRADO` | `cuCli002_fe3_laSesionDebeSerDeUnCliente` | ✓ |
+
+## DS-CLI-002 (un solo diagrama en el .qea v16, generado con `scripts/ds_cli_002.py`)
+
+| Paso de DA-CLI-002 | Mensajes de DS-CLI-002 | Código (clase.método) | Test |
+|---|---|---|---|
+| 2-3 Seleccionar «Modificar Perfil» / formulario con datos actuales | clic en «Modificar Perfil» (`Tile`) → `nav.ir(CLI_MODIFICAR)` → `alMostrar` → `Sesion.persona()` → `formulario.cargar` (`limpiar`, `opt [p instanceof Cliente c]`, `opt [t != null]`) | `GestionClientePanel` (lambda de la tarjeta), `Navegador.ir`, `ModificarPerfilClientePanel.alMostrar`, `FormularioPerfil.cargar` | (GUI, sin cambios) |
+| 5-7 Editar, «Guardar», capturar datos | `guardar` → `obtenerDatos` (con `actualizarTarjeta.isSelected()`) | `ModificarPerfilClientePanel.guardar`, `FormularioPerfil.obtenerDatos` | `ModificarPerfilClienteDesdeLaGuiTest.*` |
+| 8 ACC-005 (pantalla, copia de la GUI) | `validar` → `ValidarDatosControlador.validar` → `aSolicitud` (`alModificar`) → **ref ACC-005** (`validarEnLaGui`) → `aPantalla`; `break [ERROR_CONEXION_BD] FE-2`, `break [!r.isValido()] FE-1` | `ModificarPerfilClienteControlador.validar`, `ValidarDatosControlador.validar`, `ValidacionMapper` | `ModificarPerfilClienteDesdeLaGuiTest.cuCli002_fe1_*` |
+| 8-9 ACC-005 (servicio, PostgreSQL) y guardar | `actualizarCliente` → `aDatos` → `ejecutar` → `seq [try]` `modificar` → `break FE-3` → `SolicitudValidacion.alModificar` → **ref ACC-005** (`validarRegistro`) → `break FE-2`, `break FE-1` → `aplicarDatosPersonales`, `aplicarCuenta` (FA-1), `aplicarModoDePago` (`loop` `cambiarPlan`, `opt FA-2` `establecerTarjetaPredeterminada`) → `personas.guardar` | `ModificarPerfilCliente.ejecutar/modificar/aplicarModoDePago`, `AplicadorDatosPerfil`, `RepositorioPersonasJpa.guardar` | `cuCli002_fp_*`, `cuCli002_fa1_*`, `cuCli002_fa2_*`, `cuCli002_fe1_*`, `cuCli002_fe2_*`, `cuCli002_fe3_*` |
+| 11 Mensaje de cambios guardados / 15 menú de gestión | `alt [CAMBIOS_GUARDADOS]` `reflejarEnLaGui` (`espejoGui.actualizarCliente`) → `Mensajes.exito` → `volver` → `nav.ir(rutaPadre)`; catch `ExcepcionBaseDatos` FE-2 y `ExcepcionNegocio` FE-1/FE-3 | `ModificarPerfilClienteControlador.actualizarCliente/reflejarEnLaGui`, `Vista.volver` | `ModificarPerfilClienteDesdeLaGuiTest.cuCli002_fp_*` |
+
+`ModificarPerfilCliente`, `usuariosJpa`, `personasJpa`, `validarEnLaGui`, `ValidarDatosControlador`, `ServicioPerfiles` y
+`ModificarPerfilClienteControlador` se ejemplifican en DS-ACC-001; `GestionClientePanel` (con su tarjeta) y
+`ModificarPerfilClientePanel` (con su `FormularioPerfil` en modo EDICION_CLIENTE) en DS-ACC-002, al iniciar sesión un
+Cliente.
 
 ## Diferencias DA / modelo ↔ código
 

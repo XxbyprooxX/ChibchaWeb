@@ -7,7 +7,7 @@
 - **Paquete:** Model / Casos de Uso / Acceso y Seguridad
 - **Actores:** _(ninguno directo)_ · por relación: Cliente (vía CU-ACC-001), Usuario (vía CU-ACC-001)
 - **Diagrama de actividades:** DA-ACC-006
-- **Diagrama de secuencia:** DS-ACC-006, DS-ACC-006.1, DS-ACC-006.2
+- **Diagrama de secuencia:** DS-ACC-006
 
 ## Descripción
 

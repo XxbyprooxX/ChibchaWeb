@@ -7,7 +7,7 @@
 - **Paquete:** Model / Casos de Uso / Clientes
 - **Actores:** _(ninguno directo)_ · por relación: Cliente (vía CU-CLI-001), Usuario (vía CU-CLI-001)
 - **Diagrama de actividades:** DA-CLI-002
-- **Diagrama de secuencia:** _(no hay)_
+- **Diagrama de secuencia:** DS-CLI-002
 
 ## Descripción
 

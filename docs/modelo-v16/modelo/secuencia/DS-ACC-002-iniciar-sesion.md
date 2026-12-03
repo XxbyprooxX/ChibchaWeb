@@ -51,19 +51,124 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 37 | panelAplicacion | Sequence |  | PanelAplicacion | Campo panelAplicacion de VentanaPrincipal. |
 | 38 |  | Sequence |  | Persona | Sesion.persona(): la persona de la cuenta de la GUI (usuarioActual.getPersona()). |
 | 39 |  | Sequence |  | Rol | Sesion.rol(): enum Rol de la GUI (usuarioActual.getRol()). |
-
-## Referencias (ref)
-
-- ACC-002.1 Ejemplificar PanelAplicacion
+| 40 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
+| 41 | nav | Sequence |  | Navegador | Campo nav de PanelAplicacion. |
+| 42 | contenedor | Sequence |  | JPanel | Campo contenedor de Navegador (CardLayout tarjetas). |
+| 43 |  | Sequence |  | BarraLateral | new BarraLateral(nav, this::cerrarSesion) (sin variable). |
+| 44 | centro | Sequence |  | JPanel | Variable local del constructor de PanelAplicacion. |
+| 45 |  | Sequence |  | BarraSuperior | new BarraSuperior(nav) (sin variable). Solo tiene JLabel e Insignia: sus etiquetas no se dibujan. |
+| 46 |  | Sequence |  | PanelInicio | new PanelInicio(nav) (sin variable). |
+| 47 |  | Sequence |  | GestionClientePanel | new GestionClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 48 |  | Sequence |  | ModificarPerfilClientePanel | new ModificarPerfilClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 49 |  | Sequence |  | OrdenarEliminacionPanel | new OrdenarEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 50 |  | Sequence |  | SolicitudesEliminacionPanel | new SolicitudesEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 51 |  | Sequence |  | GestionEmpleadosPanel | new GestionEmpleadosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 52 |  | Sequence |  | CrearEmpleadoPanel | new CrearEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 53 |  | Sequence |  | ModificarEmpleadoPanel | new ModificarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 54 |  | Sequence |  | EliminarEmpleadoPanel | new EliminarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 55 |  | Sequence |  | GestionDistribuidoresPanel | new GestionDistribuidoresPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 56 |  | Sequence |  | CrearDistribuidorPanel | new CrearDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 57 |  | Sequence |  | ModificarDistribuidorPanel | new ModificarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 58 |  | Sequence |  | EliminarDistribuidorPanel | new EliminarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 59 |  | Sequence |  | GenerarChequePanel | new GenerarChequePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 60 |  | Sequence |  | GestionConsultasPanel | new GestionConsultasPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 61 |  | Sequence |  | ConsultarClientePanel | new ConsultarClientePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 62 |  | Sequence |  | ConsultarDistribuidorPanel | new ConsultarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 63 |  | Sequence |  | ConsultarEmpleadoPanel | new ConsultarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 64 |  | Sequence |  | GestionPagosPanel | new GestionPagosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 65 |  | Sequence |  | CargarPagoPanel | new CargarPagoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 66 |  | Sequence |  | HistorialCobrosPanel | new HistorialCobrosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 67 |  | Sequence |  | GestionDominiosPanel | new GestionDominiosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 68 |  | Sequence |  | SolicitarRegistroDominioPanel | new SolicitarRegistroDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 69 |  | Sequence |  | TransferirDominioPanel | new TransferirDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 70 |  | Sequence |  | SolicitudesDominioPanel | new SolicitudesDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 71 |  | Sequence |  | GestionSoportePanel | new GestionSoportePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 72 |  | Sequence |  | GenerarTicketPanel | new GenerarTicketPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 73 |  | Sequence |  | MisTicketsPanel | new MisTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 74 |  | Sequence |  | ConsultarTicketsPanel | new ConsultarTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 75 |  | Sequence |  | GestionMigracionPanel | new GestionMigracionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 76 |  | Sequence |  | MigrarDatosPanel | new MigrarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 77 |  | Sequence |  | VerificarDatosPanel | new VerificarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 78 | contenido | Sequence |  | JPanel | Campo contenido de Vista (BorderLayout). |
+| 79 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. rutaPadre == null: sin botón «Volver». |
+| 80 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
+| 81 | simulados | Sequence |  | ServiciosSimulados | new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso. |
+| 82 | almacen | Sequence |  | AlmacenSimulado | Campo almacen (PuertoResumen) de PanelInicio: ServiciosSimulados.resumen() devuelve new AlmacenSimulado(). |
+| 83 | cuerpo | Sequence |  | JPanel | Variable local del constructor. |
+| 84 | accesos | Sequence |  | JPanel | Variable local del constructor. |
+| 85 | menu | Sequence |  | MenuOpciones | Variable local del constructor (3 columnas). |
+| 86 |  | Sequence |  | Tile | new Tile(…) en MenuOpciones.agregar: uno por módulo. |
+| 87 |  | Sequence |  | Componentes | Clase con métodos estáticos. |
+| 88 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 89 | s | Sequence |  | JScrollPane | Variable s de Componentes.desplazable. |
+| 90 | cuerpo | Sequence |  | JPanel | Variable local del constructor de GestionClientePanel. |
+| 91 | menu | Sequence |  | MenuOpciones | Variable local del constructor de GestionClientePanel. |
+| 92 |  | Sequence |  | Tile | Tarjeta «Modificar Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 93 |  | Sequence |  | Tile | Tarjeta «Ordenar Eliminación de Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 94 |  | Sequence |  | Tile | Tarjeta «Solicitudes de Eliminación» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 95 | contenido | Sequence |  | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
+| 96 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. |
+| 97 | textos | Sequence |  | JPanel | Variable local del constructor de EncabezadoVista. |
+| 98 | volver | Sequence |  | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
+| 99 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 100 | desplazamientoMenu | Sequence |  | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamientoMenu. |
+| 101 | catalogos | Sequence |  | AlmacenSimulado | PuertoCatalogos que recibe FormularioPerfil (ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()). |
+| 102 | formulario | Sequence |  | FormularioPerfil | Campo formulario de ModificarPerfilClientePanel. |
+| 103 | identificacion | Sequence |  | CampoTexto | Campo identificacion de FormularioPerfil. |
+| 104 | nombre | Sequence |  | CampoTexto | Campo nombre de FormularioPerfil. |
+| 105 | telefono | Sequence |  | CampoTexto | Campo telefono de FormularioPerfil. |
+| 106 | correo | Sequence |  | CampoTexto | Campo correo de FormularioPerfil. |
+| 107 | direccion | Sequence |  | CampoTexto | Campo direccion de FormularioPerfil. |
+| 108 | ciudad | Sequence |  | CampoTexto | Campo ciudad de FormularioPerfil. |
+| 109 | departamento | Sequence |  | CampoTexto | Campo departamento de FormularioPerfil. |
+| 110 | pais | Sequence |  | CampoTexto | Campo pais de FormularioPerfil. |
+| 111 | codigoPostal | Sequence |  | CampoTexto | Campo codigoPostal de FormularioPerfil. |
+| 112 | usuario | Sequence |  | CampoTexto | Campo usuario de FormularioPerfil. |
+| 113 | codigoEmpleado | Sequence |  | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
+| 114 | codigoDistribuidor | Sequence |  | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
+| 115 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
+| 116 | numeroTarjeta | Sequence |  | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
+| 117 | titular | Sequence |  | CampoTexto | Campo titular de FormularioPerfil. |
+| 118 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
+| 119 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 120 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 121 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 122 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 123 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 124 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 125 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 126 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 127 | clave | Sequence |  | CampoClave | Campo clave de FormularioPerfil. |
+| 128 | confirmacion | Sequence |  | CampoClave | Campo confirmacion de FormularioPerfil. |
+| 129 | f | Sequence |  | FormularioBuilder | Variable local de FormularioPerfil.construir. |
+| 130 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
+| 131 | venc | Sequence |  | JPanel | Variable local de FormularioPerfil.construir (mes y año). |
+| 132 | tarjeta | Sequence |  | PanelTarjeta | Variable local del constructor de ModificarPerfilClientePanel. |
+| 133 |  | Sequence |  | Boton | new Boton("Cancelar", …) del constructor (sin variable). |
+| 134 |  | Sequence |  | Boton | new Boton("Guardar", …) del constructor (sin variable). |
+| 135 | p | Sequence |  | JPanel | Fila de botones de Componentes.barraAcciones (filaBotones). |
+| 136 | contenido | Sequence |  | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
+| 137 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. |
+| 138 | textos | Sequence |  | JPanel | Variable local del constructor de EncabezadoVista. |
+| 139 | volver | Sequence |  | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
+| 140 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 141 | desplazamiento | Sequence |  | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamiento. |
+| 142 | arriba | Sequence |  | JPanel | Variable local del constructor (BoxLayout vertical). |
+| 143 | e | Sequence |  | ElementoMenu | Una opción por módulo permitido (variable local del loop). |
+| 144 | abajo | Sequence |  | JPanel | Variable local del constructor. |
+| 145 | salir | Sequence |  | JButton | Botón «Cerrar sesión» (variable local). |
 
 ## Fragmentos combinados
 
 - **break** [faltaUsuario || faltaClave] — DA-ACC-002: faltan datos.
-- **alt** [try] | [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2 — IniciarSesion.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e). ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos.
+- **seq** [try] — IniciarSesionPanel.ingresar(): try { servicio.iniciarSesion(usuario.valor(), clave.getPassword()); acceso.getVentana().alIniciarSesion(); } catch (ExcepcionNegocio ex) { … } catch (ExcepcionBaseDatos ex) { … }
+- **seq** [try] — IniciarSesion.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e). ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos.
 - **break** [encontrada.isEmpty()]  FE-1 — 
-- **break** [estado == BLOQUEADA]  FE-1 | [estado == INACTIVA]  FE-1 | [estado == PENDIENTE_VERIFICACION]  FE-1 — Ramas del switch de rechazoPorEstado; ACTIVA no rechaza.
+- **alt** [estado == BLOQUEADA] | [estado == INACTIVA] | [estado == PENDIENTE_VERIFICACION] | [estado == ACTIVA] — switch de rechazoPorEstado(estado): ACTIVA devuelve Optional.empty().
+- **break** [rechazoPorEstado.isPresent()]  FE-1 — La cuenta no está ACTIVA: no suma intentos.
 - **break** [!cuenta.verificarCredencial(credencial)]  FE-1 — Suma un intento y bloquea al llegar al máximo parametrizado.
 - **alt** [Optional vacío] | [else] — 
+- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
 - **opt** [catch (NumberFormatException e)] — 
 - **opt** [llegoAlMaximo] — 
 - **alt** [llegoAlMaximo] | [else] — 
@@ -71,12 +176,43 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 - **alt** [persona presente] | [else] — 
 - **loop** [a : asignaciones] — Rol (Client del Composite) recorre sus permisos de forma uniforme, sin repetir módulos y en el orden del menú.
 - **loop** [m : rol.obtenerModulosHabilitados()] — 
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2 — 
 - **alt** [r.exitoso()] | [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD]  FE-2 | [else]  FE-1 — 
 - **loop** [ModuloHabilitado::codigo] — 
 - **loop** [u : almacen.usuarios, hasta el primero que coincide] — 
 - **break** [ninguna cuenta coincide] — 
-- **alt** [sin excepción]  FP | [catch (ExcepcionNegocio ex)]  FE-1 | [catch (ExcepcionBaseDatos ex)]  FE-2 — DA-ACC-002: «Mostrar ventana principal con los módulos habilitados».
 - **opt** [panelAplicacion != null] — 
+- **loop** [m : Modulo.values()] — 
+- **opt** [m != Modulo.INICIO && Sesion.permite(m)] — 
+- **opt** [permite(Modulo.CLIENTES)] — 
+- **opt** [alVolver != null] — 
+- **opt** [Sesion.rol() == Rol.CLIENTE] — 
+- **opt** [Sesion.rol() == Rol.ADMINISTRADOR] — 
+- **opt** [rol == Rol.CLIENTE] — 
+- **opt** [alVolver != null] — 
+- **opt** [modo.esDistribuidor()] — 
+- **opt** [modo.esEmpleado()] — 
+- **opt** [modo.esDistribuidor()] — 
+- **opt** [modo.esCliente()] — 
+- **alt** [temporal] | [else] — fila : JPanel y el Boton «Generar» se ejemplifican solo en CREAR_EMPLEADO y CREAR_DISTRIBUIDOR (EMP-002, DIST-002).
+- **opt** [modo.esCliente()] — 
+- **opt** [modo == Modo.EDICION_CLIENTE] — 
+- **loop** [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] — 
+- **loop** [b : botones] — 
+- **opt** [rol == Rol.ADMINISTRADOR] — 
+- **opt** [permite(Modulo.EMPLEADOS)] — 
+- **opt** [permite(Modulo.DISTRIBUIDORES)] — 
+- **opt** [permite(Modulo.CONSULTAS)] — 
+- **opt** [permite(Modulo.PAGOS)] — 
+- **opt** [permite(Modulo.DOMINIOS)] — 
+- **opt** [permite(Modulo.SOPORTE)] — 
+- **alt** [rol == Rol.CLIENTE] | [else] — 
+- **opt** [permite(Modulo.MIGRACION)] — 
+- **loop** [m : Modulo.values()] — 
+- **opt** [Sesion.permite(m)] — 
+- **loop** [o : oyentes] — Oyentes registrados con nav.alCambiar: el de BarraLateral y el de BarraSuperior.
+- **loop** [(m, e) : elementos] — 
+- **alt** [catch (ExcepcionNegocio ex)]  FE-1 | [catch (ExcepcionBaseDatos ex)]  FE-2 — 
 
 ## Mensajes
 
@@ -102,117 +238,574 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 18 | login : IniciarSesionPanel | usuario : CampoTexto | marcarError(faltaUsuario) | Synchronous |  |
 | 19 | login : IniciarSesionPanel | clave : CampoClave | marcarError(faltaClave) | Synchronous |  |
 | 20 | login : IniciarSesionPanel | : Mensajes | error(this, "Datos incompletos", "Ingrese el usuario y la contraseña.") | Synchronous | break [faltaUsuario \|\| faltaClave] |
-| 21 | login : IniciarSesionPanel | usuario : CampoTexto | valor() | Synchronous |  |
-| 22 | login : IniciarSesionPanel | clave : CampoClave | getPassword() | Synchronous |  |
-| 23 | login : IniciarSesionPanel | : IniciarSesionControlador | iniciarSesion(usuario.valor(), clave.getPassword()) | Synchronous |  |
-| 24 | : IniciarSesionControlador | iniciarSesion : IniciarSesion | ejecutar(nombreUsuario, new String(clave)) | Synchronous |  |
-| 25 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | autenticar(nombreUsuario == null ? "" : nombreUsuario.trim(), credencial) | Synchronous | alt [try] |
-| 26 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | buscarPorNombreUsuario(nombreUsuario) | Synchronous | alt [try] |
-| 27 | usuarios : UsuariosEnTransicion | iniciarSesion : IniciarSesion | encontrada: Optional<Usuario> | retorno | alt [try] |
-| 28 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INCORRECTAS) | Synchronous · new | alt [try] › break [encontrada.isEmpty()] FE-1 |
-| 29 | iniciarSesion : IniciarSesion | cuenta : Usuario | estadoCuenta() | Synchronous | alt [try] |
-| 30 | cuenta : Usuario | iniciarSesion : IniciarSesion | estado: EstadoCuenta | retorno | alt [try] |
-| 31 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado(cuenta.estadoCuenta()) | Synchronous | alt [try] |
-| 32 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEADA) | Synchronous · new | alt [try] › break [estado == BLOQUEADA] FE-1 |
-| 33 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_INACTIVA, MENSAJE_INACTIVA) | Synchronous · new | alt [try] › break [estado == INACTIVA] FE-1 |
-| 34 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_NO_VERIFICADA, MENSAJE_NO_VERIFICADA) | Synchronous · new | alt [try] › break [estado == PENDIENTE_VERIFICACION] FE-1 |
-| 35 | iniciarSesion : IniciarSesion | cuenta : Usuario | verificarCredencial(credencial) | Synchronous | alt [try] |
-| 36 | cuenta : Usuario | iniciarSesion : IniciarSesion | boolean | retorno | alt [try] |
-| 37 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | registrarIntentoFallido(cuenta) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 38 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | maximoIntentos() | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 39 | iniciarSesion : IniciarSesion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_SESION) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 40 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 41 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 42 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
-| 43 | : LectorParametros | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
-| 44 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 45 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
-| 46 | : ParametroSistema | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
-| 47 | : ParametroSistema | : LectorParametros | int | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 48 | : LectorParametros | iniciarSesion : IniciarSesion | entero: int | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 49 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarIntentoFallido() | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 50 | iniciarSesion : IniciarSesion | cuenta : Usuario | superaMaximoIntentos(maximo) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 51 | cuenta : Usuario | iniciarSesion : IniciarSesion | llegoAlMaximo: boolean | retorno | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 52 | iniciarSesion : IniciarSesion | cuenta : Usuario | bloquear() | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › opt [llegoAlMaximo] |
-| 53 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 54 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO) | Synchronous · new | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [llegoAlMaximo] |
-| 55 | iniciarSesion : IniciarSesion | cuenta : Usuario | intentosRestantes(maximo) | Synchronous | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 56 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)) | Synchronous · new | alt [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 57 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | abrirSesion(cuenta) | Synchronous | alt [try] |
-| 58 | iniciarSesion : IniciarSesion | reloj : RelojDelSistema | ahora() | Synchronous | alt [try] |
-| 59 | reloj : RelojDelSistema | iniciarSesion : IniciarSesion | ahora: LocalDateTime | retorno | alt [try] |
-| 60 | iniciarSesion : IniciarSesion | sesion : Sesion | «create» Sesion(cuenta, ahora) | Synchronous · new | alt [try] |
-| 61 | iniciarSesion : IniciarSesion | sesion : Sesion | usuario() | Synchronous | alt [try] |
-| 62 | sesion : Sesion | iniciarSesion : IniciarSesion | cuenta: Usuario | retorno | alt [try] |
-| 63 | iniciarSesion : IniciarSesion | cuenta : Usuario | rol() | Synchronous | alt [try] |
-| 64 | cuenta : Usuario | iniciarSesion : IniciarSesion | Optional<Rol> | retorno | alt [try] |
-| 65 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | «create» CatalogoIncompleto("La cuenta no tiene rol asignado.") | Synchronous · new | alt [try] › break [rol vacío: orElseThrow] |
-| 66 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | alt [try] › break [rol vacío: orElseThrow] |
-| 67 | iniciarSesion : IniciarSesion | personas : PersonasConEspejoGui | buscarPorCuenta(cuenta) | Synchronous | alt [try] |
-| 68 | personas : PersonasConEspejoGui | iniciarSesion : IniciarSesion | Optional<Persona> | retorno | alt [try] |
-| 69 | iniciarSesion : IniciarSesion | : Persona | nombreCompleto() | Synchronous | alt [try] › alt [persona presente] |
-| 70 | : Persona | iniciarSesion : IniciarSesion | nombrePersona: String | retorno | alt [try] › alt [persona presente] |
-| 71 | iniciarSesion : IniciarSesion | cuenta : Usuario | nombreUsuario() | Synchronous | alt [try] › alt [else] |
-| 72 | iniciarSesion : IniciarSesion | cuenta : Usuario | nombreUsuario() | Synchronous | alt [try] |
-| 73 | iniciarSesion : IniciarSesion | rol : Rol | codigo() | Synchronous | alt [try] |
-| 74 | iniciarSesion : IniciarSesion | rol : Rol | nombre() | Synchronous | alt [try] |
-| 75 | iniciarSesion : IniciarSesion | rol : Rol | obtenerModulosHabilitados() | Synchronous | alt [try] |
-| 76 | rol : Rol | a : AsignacionPermiso | permiso() | Synchronous | alt [try] › loop [a : asignaciones] |
-| 77 | a : AsignacionPermiso | rol : Rol | Permiso | retorno | alt [try] › loop [a : asignaciones] |
-| 78 | rol : Rol | : Permiso | obtenerModulos() | Synchronous | alt [try] › loop [a : asignaciones] |
-| 79 | : Permiso | rol : Rol | List<ModuloSistema> | retorno | alt [try] › loop [a : asignaciones] |
-| 80 | rol : Rol | iniciarSesion : IniciarSesion | List<ModuloSistema> | retorno | alt [try] |
-| 81 | iniciarSesion : IniciarSesion | m : ModuloSistema | codigo() | Synchronous | alt [try] › loop [m : rol.obtenerModulosHabilitados()] |
-| 82 | iniciarSesion : IniciarSesion | m : ModuloSistema | nombre() | Synchronous | alt [try] › loop [m : rol.obtenerModulosHabilitados()] |
-| 83 | iniciarSesion : IniciarSesion | m : ModuloSistema | rutaVista() | Synchronous | alt [try] › loop [m : rol.obtenerModulosHabilitados()] |
-| 84 | iniciarSesion : IniciarSesion | m : ModuloSistema | orden() | Synchronous | alt [try] › loop [m : rol.obtenerModulosHabilitados()] |
-| 85 | iniciarSesion : IniciarSesion | : ModuloHabilitado | «create» ModuloHabilitado(m.codigo(), m.nombre(), m.rutaVista(), m.orden()) | Synchronous · new | alt [try] › loop [m : rol.obtenerModulosHabilitados()] |
-| 86 | iniciarSesion : IniciarSesion | datos : DatosSesion | «create» DatosSesion(cuenta.nombreUsuario(), nombrePersona, rol.codigo(), rol.nombre(), …) | Synchronous · new | alt [try] |
-| 87 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarAcceso(ahora) | Synchronous | alt [try] |
-| 88 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | alt [try] |
-| 89 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion(CodigoInicioSesion.SESION_INICIADA, "", datos) | Synchronous · new | alt [try] |
-| 90 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | getMessage() | Synchronous | alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
-| 91 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
-| 92 | iniciarSesion : IniciarSesion | : IniciarSesionControlador | r: ResultadoInicioSesion | retorno |  |
-| 93 | : IniciarSesionControlador | r : ResultadoInicioSesion | exitoso() | Synchronous |  |
-| 94 | : IniciarSesionControlador | r : ResultadoInicioSesion | sesion() | Synchronous | alt [r.exitoso()] |
-| 95 | r : ResultadoInicioSesion | : IniciarSesionControlador | datos: DatosSesion | retorno | alt [r.exitoso()] |
-| 96 | : IniciarSesionControlador | datos : DatosSesion | nombreUsuario() | Synchronous | alt [r.exitoso()] |
-| 97 | : IniciarSesionControlador | datos : DatosSesion | modulos() | Synchronous | alt [r.exitoso()] |
-| 98 | : IniciarSesionControlador | : ModuloHabilitado | codigo() | Synchronous | alt [r.exitoso()] › loop [ModuloHabilitado::codigo] |
-| 99 | : IniciarSesionControlador | : SesionSimulada | abrir(r.sesion().nombreUsuario(), códigos de los módulos) | Synchronous | alt [r.exitoso()] |
-| 100 | : SesionSimulada | : AlmacenDatos | get() | Synchronous | alt [r.exitoso()] |
-| 101 | : AlmacenDatos | : SesionSimulada | AlmacenDatos | retorno | alt [r.exitoso()] |
-| 102 | : SesionSimulada | u : Usuario | getNombreUsuario() | Synchronous | alt [r.exitoso()] › loop [u : almacen.usuarios, hasta el primero que coincide] |
-| 103 | : SesionSimulada | : IniciarSesionControlador | throw IllegalStateException | retorno | alt [r.exitoso()] › break [ninguna cuenta coincide] |
-| 104 | : SesionSimulada | : Sesion | iniciar(usuario, modulosHabilitados) | Synchronous | alt [r.exitoso()] |
-| 105 | : SesionSimulada | : IniciarSesionControlador | usuario: Usuario | retorno | alt [r.exitoso()] |
-| 106 | : IniciarSesionControlador | login : IniciarSesionPanel | Usuario | retorno | alt [r.exitoso()] |
-| 107 | : IniciarSesionControlador | r : ResultadoInicioSesion | codigo() | Synchronous | alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 108 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 109 | : IniciarSesionControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 110 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionBaseDatos | retorno | alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 111 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | alt [else] FE-1 |
-| 112 | : IniciarSesionControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | alt [else] FE-1 |
-| 113 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionNegocio | retorno | alt [else] FE-1 |
-| 114 | login : IniciarSesionPanel | panelAcceso : PanelAcceso | getVentana() | Synchronous | alt [sin excepción] FP |
-| 115 | panelAcceso : PanelAcceso | login : IniciarSesionPanel | ventana: VentanaPrincipal | retorno | alt [sin excepción] FP |
-| 116 | login : IniciarSesionPanel | ventana : VentanaPrincipal | alIniciarSesion() | Synchronous | alt [sin excepción] FP |
-| 117 | ventana : VentanaPrincipal | contenedor : JPanel | remove(panelAplicacion) | Synchronous | alt [sin excepción] FP › opt [panelAplicacion != null] |
-| 118 | ventana : VentanaPrincipal | panelAplicacion : PanelAplicacion | «create» PanelAplicacion(this) | Synchronous · new | alt [sin excepción] FP |
-| 119 | ventana : VentanaPrincipal | contenedor : JPanel | add(panelAplicacion, TARJETA_APLICACION) | Synchronous | alt [sin excepción] FP |
-| 120 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | raiz.show(contenedor, TARJETA_APLICACION) | Synchronous | alt [sin excepción] FP |
-| 121 | ventana : VentanaPrincipal | contenedor : JPanel | revalidate() | Synchronous | alt [sin excepción] FP |
-| 122 | ventana : VentanaPrincipal | : Sesion | persona() | Synchronous | alt [sin excepción] FP |
-| 123 | : Sesion | ventana : VentanaPrincipal | Persona | retorno | alt [sin excepción] FP |
-| 124 | ventana : VentanaPrincipal | : Persona | getNombreCompleto() | Synchronous | alt [sin excepción] FP |
-| 125 | ventana : VentanaPrincipal | : Sesion | rol() | Synchronous | alt [sin excepción] FP |
-| 126 | : Sesion | ventana : VentanaPrincipal | Rol | retorno | alt [sin excepción] FP |
-| 127 | ventana : VentanaPrincipal | : Rol | getEtiqueta() | Synchronous | alt [sin excepción] FP |
-| 128 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | setTitle("ChibchaWeb · " + Sesion.persona().getNombreCompleto() + " (" + Sesion.rol().getEtiqueta() + ")") | Synchronous | alt [sin excepción] FP |
-| 129 | login : IniciarSesionPanel | clave : CampoClave | setText("") | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 130 | login : IniciarSesionPanel | clave : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 131 | login : IniciarSesionPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 132 | login : IniciarSesionPanel | : Mensajes | error(this, "Credenciales inválidas", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 133 | login : IniciarSesionPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
-| 134 | login : IniciarSesionPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
+| 21 | login : IniciarSesionPanel | usuario : CampoTexto | valor() | Synchronous | seq [try] |
+| 22 | login : IniciarSesionPanel | clave : CampoClave | getPassword() | Synchronous | seq [try] |
+| 23 | login : IniciarSesionPanel | : IniciarSesionControlador | iniciarSesion(usuario.valor(), clave.getPassword()) | Synchronous | seq [try] |
+| 24 | : IniciarSesionControlador | iniciarSesion : IniciarSesion | ejecutar(nombreUsuario, new String(clave)) | Synchronous | seq [try] |
+| 25 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | autenticar(nombreUsuario == null ? "" : nombreUsuario.trim(), credencial) | Synchronous | seq [try] › seq [try] |
+| 26 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | buscarPorNombreUsuario(nombreUsuario) | Synchronous | seq [try] › seq [try] |
+| 27 | usuarios : UsuariosEnTransicion | iniciarSesion : IniciarSesion | encontrada: Optional<Usuario> | retorno | seq [try] › seq [try] |
+| 28 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INCORRECTAS) | Synchronous · new | seq [try] › seq [try] › break [encontrada.isEmpty()] FE-1 |
+| 29 | iniciarSesion : IniciarSesion | cuenta : Usuario | estadoCuenta() | Synchronous | seq [try] › seq [try] |
+| 30 | cuenta : Usuario | iniciarSesion : IniciarSesion | estado: EstadoCuenta | retorno | seq [try] › seq [try] |
+| 31 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado(cuenta.estadoCuenta()) | Synchronous | seq [try] › seq [try] |
+| 32 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEADA) | Synchronous · new | seq [try] › seq [try] › alt [estado == BLOQUEADA] |
+| 33 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_INACTIVA, MENSAJE_INACTIVA) | Synchronous · new | seq [try] › seq [try] › alt [estado == INACTIVA] |
+| 34 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_NO_VERIFICADA, MENSAJE_NO_VERIFICADA) | Synchronous · new | seq [try] › seq [try] › alt [estado == PENDIENTE_VERIFICACION] |
+| 35 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado.get(): ResultadoInicioSesion | retorno | seq [try] › seq [try] › break [rechazoPorEstado.isPresent()] FE-1 |
+| 36 | iniciarSesion : IniciarSesion | cuenta : Usuario | verificarCredencial(credencial) | Synchronous | seq [try] › seq [try] |
+| 37 | cuenta : Usuario | iniciarSesion : IniciarSesion | boolean | retorno | seq [try] › seq [try] |
+| 38 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | registrarIntentoFallido(cuenta) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 39 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | maximoIntentos() | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 40 | iniciarSesion : IniciarSesion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_SESION) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 41 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 42 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 43 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
+| 44 | : LectorParametros | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
+| 45 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
+| 46 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › seq [try] |
+| 47 | : Integer | : ParametroSistema | int | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › seq [try] |
+| 48 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
+| 49 | : ParametroSistema | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
+| 50 | : ParametroSistema | : LectorParametros | int | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
+| 51 | : LectorParametros | iniciarSesion : IniciarSesion | entero: int | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 52 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarIntentoFallido() | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 53 | iniciarSesion : IniciarSesion | cuenta : Usuario | superaMaximoIntentos(maximo) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 54 | cuenta : Usuario | iniciarSesion : IniciarSesion | llegoAlMaximo: boolean | retorno | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 55 | iniciarSesion : IniciarSesion | cuenta : Usuario | bloquear() | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › opt [llegoAlMaximo] |
+| 56 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 |
+| 57 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO) | Synchronous · new | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [llegoAlMaximo] |
+| 58 | iniciarSesion : IniciarSesion | cuenta : Usuario | intentosRestantes(maximo) | Synchronous | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
+| 59 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)) | Synchronous · new | seq [try] › seq [try] › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
+| 60 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | abrirSesion(cuenta) | Synchronous | seq [try] › seq [try] |
+| 61 | iniciarSesion : IniciarSesion | reloj : RelojDelSistema | ahora() | Synchronous | seq [try] › seq [try] |
+| 62 | reloj : RelojDelSistema | iniciarSesion : IniciarSesion | ahora: LocalDateTime | retorno | seq [try] › seq [try] |
+| 63 | iniciarSesion : IniciarSesion | sesion : Sesion | «create» Sesion(cuenta, ahora) | Synchronous · new | seq [try] › seq [try] |
+| 64 | iniciarSesion : IniciarSesion | sesion : Sesion | usuario() | Synchronous | seq [try] › seq [try] |
+| 65 | sesion : Sesion | iniciarSesion : IniciarSesion | cuenta: Usuario | retorno | seq [try] › seq [try] |
+| 66 | iniciarSesion : IniciarSesion | cuenta : Usuario | rol() | Synchronous | seq [try] › seq [try] |
+| 67 | cuenta : Usuario | iniciarSesion : IniciarSesion | Optional<Rol> | retorno | seq [try] › seq [try] |
+| 68 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | «create» CatalogoIncompleto("La cuenta no tiene rol asignado.") | Synchronous · new | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
+| 69 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
+| 70 | iniciarSesion : IniciarSesion | personas : PersonasConEspejoGui | buscarPorCuenta(cuenta) | Synchronous | seq [try] › seq [try] |
+| 71 | personas : PersonasConEspejoGui | iniciarSesion : IniciarSesion | Optional<Persona> | retorno | seq [try] › seq [try] |
+| 72 | iniciarSesion : IniciarSesion | : Persona | nombreCompleto() | Synchronous | seq [try] › seq [try] › alt [persona presente] |
+| 73 | : Persona | iniciarSesion : IniciarSesion | nombrePersona: String | retorno | seq [try] › seq [try] › alt [persona presente] |
+| 74 | iniciarSesion : IniciarSesion | cuenta : Usuario | nombreUsuario() | Synchronous | seq [try] › seq [try] › alt [else] |
+| 75 | iniciarSesion : IniciarSesion | cuenta : Usuario | nombreUsuario() | Synchronous | seq [try] › seq [try] |
+| 76 | iniciarSesion : IniciarSesion | rol : Rol | codigo() | Synchronous | seq [try] › seq [try] |
+| 77 | iniciarSesion : IniciarSesion | rol : Rol | nombre() | Synchronous | seq [try] › seq [try] |
+| 78 | iniciarSesion : IniciarSesion | rol : Rol | obtenerModulosHabilitados() | Synchronous | seq [try] › seq [try] |
+| 79 | rol : Rol | a : AsignacionPermiso | permiso() | Synchronous | seq [try] › seq [try] › loop [a : asignaciones] |
+| 80 | a : AsignacionPermiso | rol : Rol | Permiso | retorno | seq [try] › seq [try] › loop [a : asignaciones] |
+| 81 | rol : Rol | : Permiso | obtenerModulos() | Synchronous | seq [try] › seq [try] › loop [a : asignaciones] |
+| 82 | : Permiso | rol : Rol | List<ModuloSistema> | retorno | seq [try] › seq [try] › loop [a : asignaciones] |
+| 83 | rol : Rol | iniciarSesion : IniciarSesion | List<ModuloSistema> | retorno | seq [try] › seq [try] |
+| 84 | iniciarSesion : IniciarSesion | m : ModuloSistema | codigo() | Synchronous | seq [try] › seq [try] › loop [m : rol.obtenerModulosHabilitados()] |
+| 85 | iniciarSesion : IniciarSesion | m : ModuloSistema | nombre() | Synchronous | seq [try] › seq [try] › loop [m : rol.obtenerModulosHabilitados()] |
+| 86 | iniciarSesion : IniciarSesion | m : ModuloSistema | rutaVista() | Synchronous | seq [try] › seq [try] › loop [m : rol.obtenerModulosHabilitados()] |
+| 87 | iniciarSesion : IniciarSesion | m : ModuloSistema | orden() | Synchronous | seq [try] › seq [try] › loop [m : rol.obtenerModulosHabilitados()] |
+| 88 | iniciarSesion : IniciarSesion | : ModuloHabilitado | «create» ModuloHabilitado(m.codigo(), m.nombre(), m.rutaVista(), m.orden()) | Synchronous · new | seq [try] › seq [try] › loop [m : rol.obtenerModulosHabilitados()] |
+| 89 | iniciarSesion : IniciarSesion | datos : DatosSesion | «create» DatosSesion(cuenta.nombreUsuario(), nombrePersona, rol.codigo(), rol.nombre(), …) | Synchronous · new | seq [try] › seq [try] |
+| 90 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarAcceso(ahora) | Synchronous | seq [try] › seq [try] |
+| 91 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | seq [try] › seq [try] |
+| 92 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion(CodigoInicioSesion.SESION_INICIADA, "", datos) | Synchronous · new | seq [try] › seq [try] |
+| 93 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | getMessage() | Synchronous | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
+| 94 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
+| 95 | iniciarSesion : IniciarSesion | : IniciarSesionControlador | r: ResultadoInicioSesion | retorno | seq [try] |
+| 96 | : IniciarSesionControlador | r : ResultadoInicioSesion | exitoso() | Synchronous | seq [try] |
+| 97 | : IniciarSesionControlador | r : ResultadoInicioSesion | sesion() | Synchronous | seq [try] › alt [r.exitoso()] |
+| 98 | r : ResultadoInicioSesion | : IniciarSesionControlador | datos: DatosSesion | retorno | seq [try] › alt [r.exitoso()] |
+| 99 | : IniciarSesionControlador | datos : DatosSesion | nombreUsuario() | Synchronous | seq [try] › alt [r.exitoso()] |
+| 100 | : IniciarSesionControlador | datos : DatosSesion | modulos() | Synchronous | seq [try] › alt [r.exitoso()] |
+| 101 | : IniciarSesionControlador | : ModuloHabilitado | codigo() | Synchronous | seq [try] › alt [r.exitoso()] › loop [ModuloHabilitado::codigo] |
+| 102 | : IniciarSesionControlador | : SesionSimulada | abrir(r.sesion().nombreUsuario(), códigos de los módulos) | Synchronous | seq [try] › alt [r.exitoso()] |
+| 103 | : SesionSimulada | : AlmacenDatos | get() | Synchronous | seq [try] › alt [r.exitoso()] |
+| 104 | : AlmacenDatos | : SesionSimulada | AlmacenDatos | retorno | seq [try] › alt [r.exitoso()] |
+| 105 | : SesionSimulada | u : Usuario | getNombreUsuario() | Synchronous | seq [try] › alt [r.exitoso()] › loop [u : almacen.usuarios, hasta el primero que coincide] |
+| 106 | : SesionSimulada | : IniciarSesionControlador | throw IllegalStateException | retorno | seq [try] › alt [r.exitoso()] › break [ninguna cuenta coincide] |
+| 107 | : SesionSimulada | : Sesion | iniciar(usuario, modulosHabilitados) | Synchronous | seq [try] › alt [r.exitoso()] |
+| 108 | : SesionSimulada | : IniciarSesionControlador | usuario: Usuario | retorno | seq [try] › alt [r.exitoso()] |
+| 109 | : IniciarSesionControlador | login : IniciarSesionPanel | Usuario | retorno | seq [try] › alt [r.exitoso()] |
+| 110 | : IniciarSesionControlador | r : ResultadoInicioSesion | codigo() | Synchronous | seq [try] › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
+| 111 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
+| 112 | : IniciarSesionControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
+| 113 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionBaseDatos | retorno | seq [try] › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
+| 114 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | seq [try] › alt [else] FE-1 |
+| 115 | : IniciarSesionControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [else] FE-1 |
+| 116 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionNegocio | retorno | seq [try] › alt [else] FE-1 |
+| 117 | login : IniciarSesionPanel | panelAcceso : PanelAcceso | getVentana() | Synchronous | seq [try] |
+| 118 | panelAcceso : PanelAcceso | login : IniciarSesionPanel | ventana: VentanaPrincipal | retorno | seq [try] |
+| 119 | login : IniciarSesionPanel | ventana : VentanaPrincipal | alIniciarSesion() | Synchronous | seq [try] |
+| 120 | ventana : VentanaPrincipal | contenedor : JPanel | remove(panelAplicacion) | Synchronous | seq [try] › opt [panelAplicacion != null] |
+| 121 | ventana : VentanaPrincipal | panelAplicacion : PanelAplicacion | «create» PanelAplicacion(this) | Synchronous · new | seq [try] |
+| 122 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | super(new BorderLayout()) | Synchronous | seq [try] |
+| 123 | panelAplicacion : PanelAplicacion | ventana : VentanaPrincipal | servicios() | Synchronous | seq [try] |
+| 124 | ventana : VentanaPrincipal | panelAplicacion : PanelAplicacion | servicios: ServiciosPresentacion | retorno | seq [try] |
+| 125 | panelAplicacion : PanelAplicacion | nav : Navegador | «create» Navegador(ventana.servicios()) | Synchronous · new | seq [try] |
+| 126 | nav : Navegador | contenedor : JPanel | «create» JPanel(tarjetas) | Synchronous · new | seq [try] |
+| 127 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | registrarVistas() | Synchronous | seq [try] |
+| 128 | panelAplicacion : PanelAplicacion | : Sesion | rol() | Synchronous | seq [try] |
+| 129 | : Sesion | panelAplicacion : PanelAplicacion | rol: Rol | retorno | seq [try] |
+| 130 | panelAplicacion : PanelAplicacion | : PanelInicio | «create» PanelInicio(nav) | Synchronous · new | seq [try] |
+| 131 | : PanelInicio | : PanelInicio | Vista(nav, "Inicio", "", null) | Synchronous | seq [try] |
+| 132 | : PanelInicio | contenido : JPanel | «create» JPanel(new BorderLayout()) | Synchronous · new | seq [try] |
+| 133 | : PanelInicio | encabezado : EncabezadoVista | «create» EncabezadoVista(titulo, descripcion, rutaPadre == null ? null : e -> volver()) | Synchronous · new | seq [try] |
+| 134 | : PanelInicio | : PanelInicio | add(encabezado, BorderLayout.NORTH) | Synchronous | seq [try] |
+| 135 | : PanelInicio | : PanelInicio | add(contenido, BorderLayout.CENTER) | Synchronous | seq [try] |
+| 136 | : PanelInicio | nav : Navegador | servicios() | Synchronous | seq [try] |
+| 137 | nav : Navegador | : PanelInicio | servicios: ServiciosPresentacion | retorno | seq [try] |
+| 138 | : PanelInicio | servicios : ServiciosConCasosDeUso | resumen() | Synchronous | seq [try] |
+| 139 | servicios : ServiciosConCasosDeUso | simulados : ServiciosSimulados | resumen() | Synchronous | seq [try] |
+| 140 | simulados : ServiciosSimulados | almacen : AlmacenSimulado | «create» AlmacenSimulado() | Synchronous · new | seq [try] |
+| 141 | simulados : ServiciosSimulados | servicios : ServiciosConCasosDeUso | PuertoResumen | retorno | seq [try] |
+| 142 | servicios : ServiciosConCasosDeUso | : PanelInicio | almacen: PuertoResumen | retorno | seq [try] |
+| 143 | : PanelInicio | : PanelInicio | getEncabezado() | Synchronous | seq [try] |
+| 144 | : PanelInicio | : Sesion | persona() | Synchronous | seq [try] |
+| 145 | : PanelInicio | : Persona | getNombreCompleto() | Synchronous | seq [try] |
+| 146 | : PanelInicio | encabezado : EncabezadoVista | setDescripcion("Bienvenido(a), " + Sesion.persona().getNombreCompleto() + ". Estos son los módulos habilitados para su perfil.") | Synchronous | seq [try] |
+| 147 | : PanelInicio | cuerpo : JPanel | «create» JPanel(new BorderLayout(0, 24)) | Synchronous · new | seq [try] |
+| 148 | : PanelInicio | accesos : JPanel | «create» JPanel(new BorderLayout()) | Synchronous · new | seq [try] |
+| 149 | : PanelInicio | menu : MenuOpciones | «create» MenuOpciones(3) | Synchronous · new | seq [try] |
+| 150 | : PanelInicio | : Sesion | permite(m) | Synchronous | seq [try] › loop [m : Modulo.values()] |
+| 151 | : PanelInicio | menu : MenuOpciones | agregar(m.getSigla(), m.getTitulo(), m.getDescripcion(), "MÓDULO", () -> nav.ir(Rutas.rutaDe(m))) | Synchronous | seq [try] › loop [m : Modulo.values()] › opt [m != Modulo.INICIO && Sesion.permite(m)] |
+| 152 | menu : MenuOpciones | : Tile | «create» Tile(sigla, titulo, descripcion, codigoCasoUso, color, accion) | Synchronous · new | seq [try] › loop [m : Modulo.values()] › opt [m != Modulo.INICIO && Sesion.permite(m)] |
+| 153 | menu : MenuOpciones | menu : MenuOpciones | add(new Tile(…)) | Synchronous | seq [try] › loop [m : Modulo.values()] › opt [m != Modulo.INICIO && Sesion.permite(m)] |
+| 154 | : PanelInicio | accesos : JPanel | add(menu, BorderLayout.CENTER) | Synchronous | seq [try] |
+| 155 | : PanelInicio | cuerpo : JPanel | add(accesos, BorderLayout.CENTER) | Synchronous | seq [try] |
+| 156 | : PanelInicio | : Componentes | desplazable(cuerpo) | Synchronous | seq [try] |
+| 157 | : Componentes | : PanelDesplazable | «create» PanelDesplazable(contenido) | Synchronous · new | seq [try] |
+| 158 | : PanelDesplazable | : PanelDesplazable | add(contenido, BorderLayout.NORTH) | Synchronous | seq [try] |
+| 159 | : Componentes | s : JScrollPane | «create» JScrollPane(new PanelDesplazable(contenido)) | Synchronous · new | seq [try] |
+| 160 | : Componentes | : PanelInicio | s: JScrollPane | retorno | seq [try] |
+| 161 | : PanelInicio | : PanelInicio | getContenido() | Synchronous | seq [try] |
+| 162 | : PanelInicio | contenido : JPanel | add(Componentes.desplazable(cuerpo), BorderLayout.CENTER) | Synchronous | seq [try] |
+| 163 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.INICIO, new PanelInicio(nav)) | Synchronous | seq [try] |
+| 164 | nav : Navegador | : PanelInicio | setRuta(ruta) | Synchronous | seq [try] |
+| 165 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] |
+| 166 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.CLIENTES) | Synchronous | seq [try] |
+| 167 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 168 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 169 | panelAplicacion : PanelAplicacion | : GestionClientePanel | «create» GestionClientePanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 170 | : GestionClientePanel | : GestionClientePanel | Vista(nav, "Gestión del Cliente", "CLI-001 · Seleccione la operación que desea realizar sobre el perfil.", Rutas.INICIO) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 171 | : GestionClientePanel | contenido : JPanel | «create» JPanel(new BorderLayout()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 172 | : GestionClientePanel | encabezado : EncabezadoVista | «create» EncabezadoVista(titulo, descripcion, rutaPadre == null ? null : e -> volver()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 173 | encabezado : EncabezadoVista | textos : JPanel | «create» JPanel() | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 174 | encabezado : EncabezadoVista | volver : Boton | «create» Boton("← Volver", Boton.Variante.FANTASMA, alVolver) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [alVolver != null] |
+| 175 | encabezado : EncabezadoVista | textos : JPanel | add(volver) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [alVolver != null] |
+| 176 | encabezado : EncabezadoVista | encabezado : EncabezadoVista | add(textos, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 177 | : GestionClientePanel | : GestionClientePanel | add(encabezado, BorderLayout.NORTH) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 178 | : GestionClientePanel | : GestionClientePanel | add(contenido, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 179 | : GestionClientePanel | cuerpo : JPanel | «create» JPanel(new BorderLayout(0, 20)) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 180 | : GestionClientePanel | menu : MenuOpciones | «create» MenuOpciones(3) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 181 | menu : MenuOpciones | menu : MenuOpciones | JPanel(new GridLayout(0, columnas, 16, 16)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 182 | : GestionClientePanel | : Sesion | rol() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 183 | : Sesion | : GestionClientePanel | Rol | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 184 | : GestionClientePanel | menu : MenuOpciones | agregar("MP", "Modificar Perfil", "…", "CLI-002", () -> nav.ir(Rutas.CLI_MODIFICAR)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 185 | menu : MenuOpciones | : Tile | «create» Tile(sigla, titulo, descripcion, codigoCasoUso, color, accion) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 186 | menu : MenuOpciones | menu : MenuOpciones | add(new Tile(…)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 187 | : GestionClientePanel | menu : MenuOpciones | agregar("OE", "Ordenar Eliminación de Perfil", "…", "CLI-004", () -> nav.ir(Rutas.CLI_ORDENAR_ELIMINACION)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 188 | menu : MenuOpciones | : Tile | «create» Tile(sigla, titulo, descripcion, codigoCasoUso, color, accion) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 189 | menu : MenuOpciones | menu : MenuOpciones | add(new Tile(…)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.CLIENTE] |
+| 190 | : GestionClientePanel | : Sesion | rol() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 191 | : Sesion | : GestionClientePanel | Rol | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 192 | : GestionClientePanel | menu : MenuOpciones | agregar("SE", "Solicitudes de Eliminación", "…", "CLI-003", () -> nav.ir(Rutas.CLI_SOLICITUDES)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.ADMINISTRADOR] |
+| 193 | menu : MenuOpciones | : Tile | «create» Tile(sigla, titulo, descripcion, codigoCasoUso, color, accion) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.ADMINISTRADOR] |
+| 194 | menu : MenuOpciones | menu : MenuOpciones | add(new Tile(…)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [Sesion.rol() == Rol.ADMINISTRADOR] |
+| 195 | : GestionClientePanel | cuerpo : JPanel | add(menu, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 196 | : GestionClientePanel | : Componentes | desplazable(cuerpo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 197 | : Componentes | : PanelDesplazable | «create» PanelDesplazable(contenido) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 198 | : PanelDesplazable | : PanelDesplazable | add(contenido, BorderLayout.NORTH) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 199 | : Componentes | desplazamientoMenu : JScrollPane | «create» JScrollPane(new PanelDesplazable(contenido)) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 200 | : Componentes | : GestionClientePanel | desplazamientoMenu: JScrollPane | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 201 | : GestionClientePanel | : GestionClientePanel | getContenido() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 202 | : GestionClientePanel | contenido : JPanel | add(Componentes.desplazable(cuerpo), BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 203 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CLIENTES, new GestionClientePanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 204 | nav : Navegador | : GestionClientePanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 205 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] |
+| 206 | panelAplicacion : PanelAplicacion | : ModificarPerfilClientePanel | «create» ModificarPerfilClientePanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 207 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | Vista(nav, "Modificar Perfil", "CLI-002 · Edite sus datos personales y su modo de pago.", Rutas.CLIENTES) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 208 | : ModificarPerfilClientePanel | contenido : JPanel | «create» JPanel(new BorderLayout()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 209 | : ModificarPerfilClientePanel | encabezado : EncabezadoVista | «create» EncabezadoVista(titulo, descripcion, rutaPadre == null ? null : e -> volver()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 210 | encabezado : EncabezadoVista | textos : JPanel | «create» JPanel() | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 211 | encabezado : EncabezadoVista | volver : Boton | «create» Boton("← Volver", Boton.Variante.FANTASMA, alVolver) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [alVolver != null] |
+| 212 | encabezado : EncabezadoVista | textos : JPanel | add(volver) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [alVolver != null] |
+| 213 | encabezado : EncabezadoVista | encabezado : EncabezadoVista | add(textos, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 214 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | add(encabezado, BorderLayout.NORTH) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 215 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | add(contenido, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 216 | : ModificarPerfilClientePanel | nav : Navegador | servicios() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 217 | nav : Navegador | : ModificarPerfilClientePanel | servicios: ServiciosPresentacion | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 218 | : ModificarPerfilClientePanel | servicios : ServiciosConCasosDeUso | modificarPerfilCliente() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 219 | servicios : ServiciosConCasosDeUso | : ModificarPerfilClientePanel | servicio: PuertoModificarPerfilCliente | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 220 | : ModificarPerfilClientePanel | nav : Navegador | servicios() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 221 | nav : Navegador | : ModificarPerfilClientePanel | servicios: ServiciosPresentacion | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 222 | : ModificarPerfilClientePanel | servicios : ServiciosConCasosDeUso | catalogos() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 223 | servicios : ServiciosConCasosDeUso | simulados : ServiciosSimulados | catalogos() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 224 | simulados : ServiciosSimulados | catalogos : AlmacenSimulado | «create» AlmacenSimulado() | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 225 | simulados : ServiciosSimulados | servicios : ServiciosConCasosDeUso | PuertoCatalogos | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 226 | servicios : ServiciosConCasosDeUso | : ModificarPerfilClientePanel | catalogos: PuertoCatalogos | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 227 | : ModificarPerfilClientePanel | formulario : FormularioPerfil | «create» FormularioPerfil(FormularioPerfil.Modo.EDICION_CLIENTE, nav.servicios().catalogos()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 228 | formulario : FormularioPerfil | identificacion : CampoTexto | «create» CampoTexto("Ej. 1020304050") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 229 | formulario : FormularioPerfil | nombre : CampoTexto | «create» CampoTexto("Nombres y apellidos / razón social") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 230 | formulario : FormularioPerfil | telefono : CampoTexto | «create» CampoTexto("Ej. 3104567890") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 231 | formulario : FormularioPerfil | correo : CampoTexto | «create» CampoTexto("nombre@dominio.com") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 232 | formulario : FormularioPerfil | direccion : CampoTexto | «create» CampoTexto("Calle / Carrera, número") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 233 | formulario : FormularioPerfil | ciudad : CampoTexto | «create» CampoTexto("Ciudad") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 234 | formulario : FormularioPerfil | departamento : CampoTexto | «create» CampoTexto("Departamento") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 235 | formulario : FormularioPerfil | pais : CampoTexto | «create» CampoTexto("País") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 236 | formulario : FormularioPerfil | codigoPostal : CampoTexto | «create» CampoTexto("Código postal") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 237 | formulario : FormularioPerfil | usuario : CampoTexto | «create» CampoTexto("Usuario o nickname") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 238 | formulario : FormularioPerfil | codigoEmpleado : CampoTexto | «create» CampoTexto("EMP-000") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 239 | formulario : FormularioPerfil | codigoDistribuidor : CampoTexto | «create» CampoTexto("DIS-000") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 240 | formulario : FormularioPerfil | actualizarTarjeta : JCheckBox | «create» JCheckBox("Registrar una nueva tarjeta de crédito como modo de pago") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 241 | formulario : FormularioPerfil | numeroTarjeta : CampoTexto | «create» CampoTexto("Número de la tarjeta") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 242 | formulario : FormularioPerfil | titular : CampoTexto | «create» CampoTexto("Como aparece en la tarjeta") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 243 | formulario : FormularioPerfil | cvv : CampoClave | «create» CampoClave("CVV") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 244 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | tiposIdentificacion() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 245 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<TipoIdentificacion> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 246 | formulario : FormularioPerfil | : Componentes | combo(almacen.tiposIdentificacion().toArray(new TipoIdentificacion[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 247 | : Componentes | tipoId : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 248 | : Componentes | formulario : FormularioPerfil | tipoId: JComboBox<TipoIdentificacion> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 249 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | areas() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 250 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<AreaEmpleado> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 251 | formulario : FormularioPerfil | : Componentes | combo(almacen.areas().toArray(new AreaEmpleado[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 252 | : Componentes | area : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 253 | : Componentes | formulario : FormularioPerfil | area: JComboBox<AreaEmpleado> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 254 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | niveles() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 255 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<NivelSoporte> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 256 | formulario : FormularioPerfil | : Componentes | combo(almacen.niveles().toArray(new NivelSoporte[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 257 | : Componentes | nivel : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 258 | : Componentes | formulario : FormularioPerfil | nivel: JComboBox<NivelSoporte> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 259 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | planes() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 260 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<PlanHosting> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 261 | formulario : FormularioPerfil | : Componentes | combo(almacen.planes().toArray(new PlanHosting[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 262 | : Componentes | plan : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 263 | : Componentes | formulario : FormularioPerfil | plan: JComboBox<PlanHosting> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 264 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | periodos() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 265 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<PeriodoPago> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 266 | formulario : FormularioPerfil | : Componentes | combo(almacen.periodos().toArray(new PeriodoPago[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 267 | : Componentes | periodo : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 268 | : Componentes | formulario : FormularioPerfil | periodo: JComboBox<PeriodoPago> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 269 | formulario : FormularioPerfil | catalogos : AlmacenSimulado | franquicias() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 270 | catalogos : AlmacenSimulado | formulario : FormularioPerfil | List<FranquiciaTarjeta> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 271 | formulario : FormularioPerfil | : Componentes | combo(almacen.franquicias().toArray(new FranquiciaTarjeta[0])) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 272 | : Componentes | franquicia : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 273 | : Componentes | formulario : FormularioPerfil | franquicia: JComboBox<FranquiciaTarjeta> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 274 | formulario : FormularioPerfil | : Componentes | combo(meses) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 275 | : Componentes | mes : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 276 | : Componentes | formulario : FormularioPerfil | mes: JComboBox<Integer> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 277 | formulario : FormularioPerfil | : Componentes | combo(anios) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 278 | : Componentes | anio : JComboBox | «create» JComboBox(valores) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 279 | : Componentes | formulario : FormularioPerfil | anio: JComboBox<Integer> | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 280 | formulario : FormularioPerfil | clave : CampoClave | «create» CampoClave(claveOpcional ? "Dejar vacío para conservar" : temporal ? "Contraseña temporal" : "Mínimo 8 caracteres") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 281 | formulario : FormularioPerfil | confirmacion : CampoClave | «create» CampoClave("Repita la contraseña") | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 282 | formulario : FormularioPerfil | tipoId : JComboBox | setSelectedItem(almacen.tiposIdentificacion().get(1)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esDistribuidor()] |
+| 283 | formulario : FormularioPerfil | formulario : FormularioPerfil | construir(claveOpcional, temporal) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 284 | formulario : FormularioPerfil | f : FormularioBuilder | «create» FormularioBuilder(2) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 285 | f : FormularioBuilder | panel : JPanel | «create» JPanel(new GridBagLayout()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 286 | formulario : FormularioPerfil | f : FormularioBuilder | seccion("Datos personales", modo.esDistribuidor() ? "Información de la empresa distribuidora" : null) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 287 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Tipo de identificación", tipoId) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 288 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 289 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 290 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio(modo.esDistribuidor() \|\| modo.esCliente() ? "Cédula / NIT" : "Cédula", identificacion) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 291 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 292 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 293 | formulario : FormularioPerfil | f : FormularioBuilder | campoAncho("Nombre completo", nombre, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 294 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, columnas, requerido) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 295 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 296 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("ID empleado", codigoEmpleado) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 297 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Rol dentro de la empresa", area) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 298 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Nivel de soporte (solo área de soporte)", nivel) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 299 | formulario : FormularioPerfil | f : FormularioBuilder | espacioVacio() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 300 | formulario : FormularioPerfil | area : JComboBox | addActionListener(e -> actualizarNivel()) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 301 | formulario : FormularioPerfil | formulario : FormularioPerfil | actualizarNivel() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esEmpleado()] |
+| 302 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("ID distribuidor", codigoDistribuidor) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esDistribuidor()] |
+| 303 | formulario : FormularioPerfil | f : FormularioBuilder | espacioVacio() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esDistribuidor()] |
+| 304 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Correo electrónico", correo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 305 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 306 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 307 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Número de teléfono", telefono) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 308 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 309 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 310 | formulario : FormularioPerfil | f : FormularioBuilder | seccion("Ubicación", "Dirección de facturación del cliente") | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 311 | formulario : FormularioPerfil | f : FormularioBuilder | campoAncho("Dirección", direccion, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 312 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, columnas, requerido) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 313 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 314 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Ciudad", ciudad) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 315 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 316 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 317 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Departamento", departamento) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 318 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 319 | formulario : FormularioPerfil | f : FormularioBuilder | campo("País", pais) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 320 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 321 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Código postal", codigoPostal) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 322 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 323 | formulario : FormularioPerfil | pais : CampoTexto | setText("Colombia") | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 324 | formulario : FormularioPerfil | f : FormularioBuilder | seccion("Credenciales de acceso", temporal ? "…" : claveOpcional ? "…" : null) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 325 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Usuario / Nickname", usuario) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 326 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 327 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 328 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Contraseña temporal", fila, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › alt [temporal] |
+| 329 | formulario : FormularioPerfil | f : FormularioBuilder | campo(claveOpcional ? "Nueva contraseña" : "Contraseña", clave, 1, !claveOpcional) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › alt [else] |
+| 330 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › alt [else] |
+| 331 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Confirmar contraseña", confirmacion, 1, !claveOpcional) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 332 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 333 | formulario : FormularioPerfil | f : FormularioBuilder | seccion("Servicio de hosting", "Tipo de paquete a comprar y plan de pago") | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 334 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Tipo de paquete", plan) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 335 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 336 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 337 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Plan de pago", periodo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 338 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 339 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 340 | formulario : FormularioPerfil | plan : JComboBox | addActionListener(e -> actualizarCosto()) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 341 | formulario : FormularioPerfil | periodo : JComboBox | addActionListener(e -> actualizarCosto()) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 342 | formulario : FormularioPerfil | formulario : FormularioPerfil | actualizarCosto() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 343 | formulario : FormularioPerfil | plan : JComboBox | getSelectedItem() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 344 | formulario : FormularioPerfil | periodo : JComboBox | getSelectedItem() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 345 | formulario : FormularioPerfil | f : FormularioBuilder | seccion("Modo de pago", "Tarjeta de crédito VISA, MASTERCARD o DINERS") | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 346 | formulario : FormularioPerfil | actualizarTarjeta : JCheckBox | addActionListener(e -> habilitarTarjeta(actualizarTarjeta.isSelected())) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › opt [modo == Modo.EDICION_CLIENTE] |
+| 347 | formulario : FormularioPerfil | f : FormularioBuilder | componente(actualizarTarjeta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › opt [modo == Modo.EDICION_CLIENTE] |
+| 348 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Franquicia", franquicia) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 349 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 350 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 351 | formulario : FormularioPerfil | f : FormularioBuilder | obligatorio("Número de tarjeta", numeroTarjeta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 352 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 353 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 354 | formulario : FormularioPerfil | f : FormularioBuilder | campoAncho("Nombre del titular", titular, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 355 | f : FormularioBuilder | f : FormularioBuilder | campo(etiqueta, componente, columnas, requerido) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 356 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 357 | formulario : FormularioPerfil | venc : JPanel | «create» JPanel(new java.awt.GridLayout(1, 2, 8, 0)) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 358 | formulario : FormularioPerfil | venc : JPanel | add(mes) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 359 | formulario : FormularioPerfil | venc : JPanel | add(anio) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 360 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Vencimiento (mes / año)", venc, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 361 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 362 | formulario : FormularioPerfil | f : FormularioBuilder | campo("Código de seguridad", cvv, 1, true) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 363 | f : FormularioBuilder | panel : JPanel | add(componente, c) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 364 | formulario : FormularioPerfil | formulario : FormularioPerfil | habilitarTarjeta(modo == Modo.REGISTRO_CLIENTE) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] |
+| 365 | formulario : FormularioPerfil | franquicia : JComboBox | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 366 | formulario : FormularioPerfil | numeroTarjeta : CampoTexto | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 367 | formulario : FormularioPerfil | titular : CampoTexto | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 368 | formulario : FormularioPerfil | mes : JComboBox | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 369 | formulario : FormularioPerfil | anio : JComboBox | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 370 | formulario : FormularioPerfil | cvv : CampoClave | setEnabled(activo) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › opt [modo.esCliente()] › loop [c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}] |
+| 371 | formulario : FormularioPerfil | f : FormularioBuilder | construir() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 372 | f : FormularioBuilder | formulario : FormularioPerfil | panel: JPanel | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 373 | formulario : FormularioPerfil | formulario : FormularioPerfil | add(f.construir(), BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 374 | : ModificarPerfilClientePanel | tarjeta : PanelTarjeta | «create» PanelTarjeta(new BorderLayout()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 375 | : ModificarPerfilClientePanel | tarjeta : PanelTarjeta | add(formulario, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 376 | : ModificarPerfilClientePanel | : Componentes | desplazable(tarjeta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 377 | : Componentes | : PanelDesplazable | «create» PanelDesplazable(contenido) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 378 | : PanelDesplazable | : PanelDesplazable | add(contenido, BorderLayout.NORTH) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 379 | : Componentes | desplazamiento : JScrollPane | «create» JScrollPane(new PanelDesplazable(contenido)) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 380 | : Componentes | : ModificarPerfilClientePanel | desplazamiento: JScrollPane | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 381 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | getContenido() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 382 | : ModificarPerfilClientePanel | contenido : JPanel | add(desplazamiento, BorderLayout.CENTER) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 383 | : ModificarPerfilClientePanel | : Boton | «create» Boton("Cancelar", Boton.Variante.SECUNDARIO, e -> volver()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 384 | : ModificarPerfilClientePanel | : Boton | «create» Boton("Guardar", Boton.Variante.PRIMARIO, e -> guardar()) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 385 | : ModificarPerfilClientePanel | : Componentes | barraAcciones(new Boton("Cancelar", …), new Boton("Guardar", …)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 386 | : Componentes | : Componentes | filaBotones(FlowLayout.RIGHT, botones) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 387 | : Componentes | p : JPanel | «create» JPanel(new FlowLayout(alineacion, 10, 0)) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 388 | : Componentes | p : JPanel | add(b) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › loop [b : botones] |
+| 389 | : Componentes | p : JPanel | add(b) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] › loop [b : botones] |
+| 390 | : Componentes | : Componentes | p: JPanel | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 391 | : Componentes | : ModificarPerfilClientePanel | JPanel | retorno | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 392 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | getContenido() | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 393 | : ModificarPerfilClientePanel | contenido : JPanel | add(Componentes.barraAcciones(…), BorderLayout.SOUTH) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 394 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CLI_MODIFICAR, new ModificarPerfilClientePanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 395 | nav : Navegador | : ModificarPerfilClientePanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 396 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 397 | panelAplicacion : PanelAplicacion | : OrdenarEliminacionPanel | «create» OrdenarEliminacionPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 398 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CLI_ORDENAR_ELIMINACION, new OrdenarEliminacionPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 399 | nav : Navegador | : OrdenarEliminacionPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 400 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.CLIENTE] |
+| 401 | panelAplicacion : PanelAplicacion | : SolicitudesEliminacionPanel | «create» SolicitudesEliminacionPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.ADMINISTRADOR] |
+| 402 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CLI_SOLICITUDES, new SolicitudesEliminacionPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.ADMINISTRADOR] |
+| 403 | nav : Navegador | : SolicitudesEliminacionPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.ADMINISTRADOR] |
+| 404 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CLIENTES)] › opt [rol == Rol.ADMINISTRADOR] |
+| 405 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.EMPLEADOS) | Synchronous | seq [try] |
+| 406 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 407 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 408 | panelAplicacion : PanelAplicacion | : GestionEmpleadosPanel | «create» GestionEmpleadosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 409 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.EMPLEADOS, new GestionEmpleadosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 410 | nav : Navegador | : GestionEmpleadosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 411 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 412 | panelAplicacion : PanelAplicacion | : CrearEmpleadoPanel | «create» CrearEmpleadoPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 413 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.EMP_CREAR, new CrearEmpleadoPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 414 | nav : Navegador | : CrearEmpleadoPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 415 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 416 | panelAplicacion : PanelAplicacion | : ModificarEmpleadoPanel | «create» ModificarEmpleadoPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 417 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.EMP_MODIFICAR, new ModificarEmpleadoPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 418 | nav : Navegador | : ModificarEmpleadoPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 419 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 420 | panelAplicacion : PanelAplicacion | : EliminarEmpleadoPanel | «create» EliminarEmpleadoPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 421 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.EMP_ELIMINAR, new EliminarEmpleadoPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 422 | nav : Navegador | : EliminarEmpleadoPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 423 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.EMPLEADOS)] |
+| 424 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.DISTRIBUIDORES) | Synchronous | seq [try] |
+| 425 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 426 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 427 | panelAplicacion : PanelAplicacion | : GestionDistribuidoresPanel | «create» GestionDistribuidoresPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 428 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DISTRIBUIDORES, new GestionDistribuidoresPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 429 | nav : Navegador | : GestionDistribuidoresPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 430 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 431 | panelAplicacion : PanelAplicacion | : CrearDistribuidorPanel | «create» CrearDistribuidorPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 432 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DIST_CREAR, new CrearDistribuidorPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 433 | nav : Navegador | : CrearDistribuidorPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 434 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 435 | panelAplicacion : PanelAplicacion | : ModificarDistribuidorPanel | «create» ModificarDistribuidorPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 436 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DIST_MODIFICAR, new ModificarDistribuidorPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 437 | nav : Navegador | : ModificarDistribuidorPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 438 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 439 | panelAplicacion : PanelAplicacion | : EliminarDistribuidorPanel | «create» EliminarDistribuidorPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 440 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DIST_ELIMINAR, new EliminarDistribuidorPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 441 | nav : Navegador | : EliminarDistribuidorPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 442 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 443 | panelAplicacion : PanelAplicacion | : GenerarChequePanel | «create» GenerarChequePanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 444 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DIST_CHEQUES, new GenerarChequePanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 445 | nav : Navegador | : GenerarChequePanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 446 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DISTRIBUIDORES)] |
+| 447 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.CONSULTAS) | Synchronous | seq [try] |
+| 448 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 449 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 450 | panelAplicacion : PanelAplicacion | : GestionConsultasPanel | «create» GestionConsultasPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 451 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CONSULTAS, new GestionConsultasPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 452 | nav : Navegador | : GestionConsultasPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 453 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 454 | panelAplicacion : PanelAplicacion | : ConsultarClientePanel | «create» ConsultarClientePanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 455 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CONS_CLIENTES, new ConsultarClientePanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 456 | nav : Navegador | : ConsultarClientePanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 457 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 458 | panelAplicacion : PanelAplicacion | : ConsultarDistribuidorPanel | «create» ConsultarDistribuidorPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 459 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CONS_DISTRIBUIDORES, new ConsultarDistribuidorPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 460 | nav : Navegador | : ConsultarDistribuidorPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 461 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 462 | panelAplicacion : PanelAplicacion | : ConsultarEmpleadoPanel | «create» ConsultarEmpleadoPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 463 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.CONS_EMPLEADOS, new ConsultarEmpleadoPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 464 | nav : Navegador | : ConsultarEmpleadoPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 465 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.CONSULTAS)] |
+| 466 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.PAGOS) | Synchronous | seq [try] |
+| 467 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 468 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 469 | panelAplicacion : PanelAplicacion | : GestionPagosPanel | «create» GestionPagosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 470 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.PAGOS, new GestionPagosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 471 | nav : Navegador | : GestionPagosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 472 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 473 | panelAplicacion : PanelAplicacion | : CargarPagoPanel | «create» CargarPagoPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 474 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.PAG_CARGAR, new CargarPagoPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 475 | nav : Navegador | : CargarPagoPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 476 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 477 | panelAplicacion : PanelAplicacion | : HistorialCobrosPanel | «create» HistorialCobrosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 478 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.PAG_HISTORIAL, new HistorialCobrosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 479 | nav : Navegador | : HistorialCobrosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 480 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.PAGOS)] |
+| 481 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.DOMINIOS) | Synchronous | seq [try] |
+| 482 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 483 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 484 | panelAplicacion : PanelAplicacion | : GestionDominiosPanel | «create» GestionDominiosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 485 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DOMINIOS, new GestionDominiosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 486 | nav : Navegador | : GestionDominiosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 487 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 488 | panelAplicacion : PanelAplicacion | : SolicitarRegistroDominioPanel | «create» SolicitarRegistroDominioPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 489 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DOM_REGISTRO, new SolicitarRegistroDominioPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 490 | nav : Navegador | : SolicitarRegistroDominioPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 491 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 492 | panelAplicacion : PanelAplicacion | : TransferirDominioPanel | «create» TransferirDominioPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 493 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DOM_TRANSFERIR, new TransferirDominioPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 494 | nav : Navegador | : TransferirDominioPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 495 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 496 | panelAplicacion : PanelAplicacion | : SolicitudesDominioPanel | «create» SolicitudesDominioPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 497 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.DOM_SOLICITUDES, new SolicitudesDominioPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 498 | nav : Navegador | : SolicitudesDominioPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 499 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.DOMINIOS)] |
+| 500 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.SOPORTE) | Synchronous | seq [try] |
+| 501 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 502 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 503 | panelAplicacion : PanelAplicacion | : GestionSoportePanel | «create» GestionSoportePanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.SOPORTE)] |
+| 504 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.SOPORTE, new GestionSoportePanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] |
+| 505 | nav : Navegador | : GestionSoportePanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] |
+| 506 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] |
+| 507 | panelAplicacion : PanelAplicacion | : GenerarTicketPanel | «create» GenerarTicketPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 508 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.TCK_GENERAR, new GenerarTicketPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 509 | nav : Navegador | : GenerarTicketPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 510 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 511 | panelAplicacion : PanelAplicacion | : MisTicketsPanel | «create» MisTicketsPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 512 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.TCK_MIS_TICKETS, new MisTicketsPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 513 | nav : Navegador | : MisTicketsPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 514 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [rol == Rol.CLIENTE] |
+| 515 | panelAplicacion : PanelAplicacion | : ConsultarTicketsPanel | «create» ConsultarTicketsPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [else] |
+| 516 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.TCK_CONSULTAR, new ConsultarTicketsPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [else] |
+| 517 | nav : Navegador | : ConsultarTicketsPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [else] |
+| 518 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.SOPORTE)] › alt [else] |
+| 519 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | permite(Modulo.MIGRACION) | Synchronous | seq [try] |
+| 520 | panelAplicacion : PanelAplicacion | : Sesion | permite(m) | Synchronous | seq [try] |
+| 521 | : Sesion | panelAplicacion : PanelAplicacion | boolean | retorno | seq [try] |
+| 522 | panelAplicacion : PanelAplicacion | : GestionMigracionPanel | «create» GestionMigracionPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 523 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.MIGRACION, new GestionMigracionPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 524 | nav : Navegador | : GestionMigracionPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 525 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 526 | panelAplicacion : PanelAplicacion | : MigrarDatosPanel | «create» MigrarDatosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 527 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.MIG_MIGRAR, new MigrarDatosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 528 | nav : Navegador | : MigrarDatosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 529 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 530 | panelAplicacion : PanelAplicacion | : VerificarDatosPanel | «create» VerificarDatosPanel(nav) | Synchronous · new | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 531 | panelAplicacion : PanelAplicacion | nav : Navegador | registrar(Rutas.MIG_VERIFICAR, new VerificarDatosPanel(nav)) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 532 | nav : Navegador | : VerificarDatosPanel | setRuta(ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 533 | nav : Navegador | contenedor : JPanel | add(vista, ruta) | Synchronous | seq [try] › opt [permite(Modulo.MIGRACION)] |
+| 534 | panelAplicacion : PanelAplicacion | : BarraLateral | «create» BarraLateral(nav, this::cerrarSesion) | Synchronous · new | seq [try] |
+| 535 | : BarraLateral | : BarraLateral | super(new BorderLayout()) | Synchronous | seq [try] |
+| 536 | : BarraLateral | arriba : JPanel | «create» JPanel() | Synchronous · new | seq [try] |
+| 537 | : BarraLateral | : Sesion | permite(m) | Synchronous | seq [try] › loop [m : Modulo.values()] |
+| 538 | : Sesion | : BarraLateral | boolean | retorno | seq [try] › loop [m : Modulo.values()] |
+| 539 | : BarraLateral | e : ElementoMenu | «create» ElementoMenu(m, () -> nav.ir(Rutas.rutaDe(m))) | Synchronous · new | seq [try] › loop [m : Modulo.values()] › opt [Sesion.permite(m)] |
+| 540 | : BarraLateral | arriba : JPanel | add(e) | Synchronous | seq [try] › loop [m : Modulo.values()] › opt [Sesion.permite(m)] |
+| 541 | : BarraLateral | : BarraLateral | add(arriba, BorderLayout.NORTH) | Synchronous | seq [try] |
+| 542 | : BarraLateral | abajo : JPanel | «create» JPanel(new BorderLayout(0, 10)) | Synchronous · new | seq [try] |
+| 543 | : BarraLateral | : Sesion | persona() | Synchronous | seq [try] |
+| 544 | : BarraLateral | : Persona | getNombreCompleto() | Synchronous | seq [try] |
+| 545 | : BarraLateral | : Sesion | usuario() | Synchronous | seq [try] |
+| 546 | : BarraLateral | u : Usuario | getNombreUsuario() | Synchronous | seq [try] |
+| 547 | : BarraLateral | : Sesion | rol() | Synchronous | seq [try] |
+| 548 | : BarraLateral | : Rol | getEtiqueta() | Synchronous | seq [try] |
+| 549 | : BarraLateral | salir : JButton | «create» JButton("Cerrar sesión") | Synchronous · new | seq [try] |
+| 550 | : BarraLateral | salir : JButton | addActionListener(e -> alCerrarSesion.run()) | Synchronous | seq [try] |
+| 551 | : BarraLateral | abajo : JPanel | add(salir, BorderLayout.SOUTH) | Synchronous | seq [try] |
+| 552 | : BarraLateral | : BarraLateral | add(abajo, BorderLayout.SOUTH) | Synchronous | seq [try] |
+| 553 | : BarraLateral | nav : Navegador | alCambiar(v -> marcar(Rutas.moduloDe(v.getRuta()))) | Synchronous | seq [try] |
+| 554 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | add(new BarraLateral(nav, this::cerrarSesion), BorderLayout.WEST) | Synchronous | seq [try] |
+| 555 | panelAplicacion : PanelAplicacion | centro : JPanel | «create» JPanel(new BorderLayout()) | Synchronous · new | seq [try] |
+| 556 | panelAplicacion : PanelAplicacion | : BarraSuperior | «create» BarraSuperior(nav) | Synchronous · new | seq [try] |
+| 557 | : BarraSuperior | : BarraSuperior | super(new BorderLayout()) | Synchronous | seq [try] |
+| 558 | : BarraSuperior | : Sesion | rol() | Synchronous | seq [try] |
+| 559 | : BarraSuperior | : Rol | getEtiqueta() | Synchronous | seq [try] |
+| 560 | : BarraSuperior | : Sesion | persona() | Synchronous | seq [try] |
+| 561 | : BarraSuperior | : Persona | getNombreCompleto() | Synchronous | seq [try] |
+| 562 | : BarraSuperior | nav : Navegador | alCambiar(v -> { … migas.setText(…) }) | Synchronous | seq [try] |
+| 563 | panelAplicacion : PanelAplicacion | centro : JPanel | add(new BarraSuperior(nav), BorderLayout.NORTH) | Synchronous | seq [try] |
+| 564 | panelAplicacion : PanelAplicacion | nav : Navegador | getContenedor() | Synchronous | seq [try] |
+| 565 | nav : Navegador | panelAplicacion : PanelAplicacion | contenedor: JPanel | retorno | seq [try] |
+| 566 | panelAplicacion : PanelAplicacion | centro : JPanel | add(nav.getContenedor(), BorderLayout.CENTER) | Synchronous | seq [try] |
+| 567 | panelAplicacion : PanelAplicacion | panelAplicacion : PanelAplicacion | add(centro, BorderLayout.CENTER) | Synchronous | seq [try] |
+| 568 | panelAplicacion : PanelAplicacion | nav : Navegador | ir(Rutas.INICIO) | Synchronous | seq [try] |
+| 569 | nav : Navegador | : PanelInicio | alMostrar() | Synchronous | seq [try] |
+| 570 | : PanelInicio | : Sesion | rol() | Synchronous | seq [try] |
+| 571 | : PanelInicio | : Sesion | persona() | Synchronous | seq [try] |
+| 572 | nav : Navegador | nav : Navegador | tarjetas.show(contenedor, ruta) | Synchronous | seq [try] |
+| 573 | nav : Navegador | : BarraLateral | marcar(Rutas.moduloDe(v.getRuta())) | Synchronous | seq [try] › loop [o : oyentes] |
+| 574 | : BarraLateral | e : ElementoMenu | setActivo(m == activo) | Synchronous | seq [try] › loop [o : oyentes] › loop [(m, e) : elementos] |
+| 575 | nav : Navegador | : BarraSuperior | migas.setText(…) | Synchronous | seq [try] › loop [o : oyentes] |
+| 576 | ventana : VentanaPrincipal | contenedor : JPanel | add(panelAplicacion, TARJETA_APLICACION) | Synchronous | seq [try] |
+| 577 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | raiz.show(contenedor, TARJETA_APLICACION) | Synchronous | seq [try] |
+| 578 | ventana : VentanaPrincipal | contenedor : JPanel | revalidate() | Synchronous | seq [try] |
+| 579 | ventana : VentanaPrincipal | : Sesion | persona() | Synchronous | seq [try] |
+| 580 | : Sesion | ventana : VentanaPrincipal | Persona | retorno | seq [try] |
+| 581 | ventana : VentanaPrincipal | : Persona | getNombreCompleto() | Synchronous | seq [try] |
+| 582 | ventana : VentanaPrincipal | : Sesion | rol() | Synchronous | seq [try] |
+| 583 | : Sesion | ventana : VentanaPrincipal | Rol | retorno | seq [try] |
+| 584 | ventana : VentanaPrincipal | : Rol | getEtiqueta() | Synchronous | seq [try] |
+| 585 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | setTitle("ChibchaWeb · " + Sesion.persona().getNombreCompleto() + " (" + Sesion.rol().getEtiqueta() + ")") | Synchronous | seq [try] |
+| 586 | login : IniciarSesionPanel | clave : CampoClave | setText("") | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
+| 587 | login : IniciarSesionPanel | clave : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
+| 588 | login : IniciarSesionPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
+| 589 | login : IniciarSesionPanel | : Mensajes | error(this, "Credenciales inválidas", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
+| 590 | login : IniciarSesionPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
+| 591 | login : IniciarSesionPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |

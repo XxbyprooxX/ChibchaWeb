@@ -176,8 +176,26 @@ CLASES_CODIGO = [
     ("modelo/integracion/PasarelaPagoSimulada.java", "integracion"),
     ("modelo/integracion/GeneradorCodigoAleatorio.java", "integracion"),
     ("modelo/integracion/GeneradorSalAleatoria.java", "integracion"),
+    # DS-ACC-003 Recuperar Contraseña
+    ("modelo/servicios/usecases/SolicitarRecuperacion.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/RestablecerCredencial.java", "casos_de_uso"),
+    ("modelo/servicios/dto/ResultadoRecuperacion.java", "dto"),
+    ("modelo/servicios/dto/CodigoRecuperacion.java", "dto"),
+    ("modelo/integracion/GeneradorEnlaceAleatorio.java", "integracion"),
+    # DS-CLI-002 Modificar Perfil Cliente
+    ("controlador/puertos/PuertoValidarDatos.java", "controlador"),
+    ("controlador/ValidarDatosControlador.java", "controlador"),
+    ("controlador/puertos/PuertoModificarPerfilCliente.java", "controlador"),
+    ("controlador/ModificarPerfilClienteControlador.java", "controlador"),
+    ("controlador/simulado/servicio/ServicioPerfiles.java", "controlador"),
+    ("controlador/simulado/modelo/Pagador.java", "controlador", "gui:Pagador"),
+    ("controlador/simulado/modelo/Cliente.java", "controlador", "gui:Cliente"),
+    ("controlador/simulado/modelo/TarjetaCredito.java", "controlador", "gui:TarjetaCredito"),
+    ("modelo/servicios/usecases/ModificarPerfilCliente.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/AplicadorDatosPerfil.java", "casos_de_uso"),
+    ("modelo/servicios/dto/ResultadoModificacionPerfil.java", "dto"),
 ] + [(ruta, "vista") for ruta in (
-    # Pantallas de los módulos que PanelAplicacion.registrarVistas ejemplifica (DS-ACC-002.2).
+    # Pantallas de los módulos que PanelAplicacion.registrarVistas ejemplifica (DS-ACC-002).
     "vista/vistas/clientes/GestionClientePanel.java", "vista/vistas/clientes/ModificarPerfilClientePanel.java",
     "vista/vistas/clientes/OrdenarEliminacionPanel.java", "vista/vistas/clientes/SolicitudesEliminacionPanel.java",
     "vista/vistas/empleados/GestionEmpleadosPanel.java", "vista/vistas/empleados/CrearEmpleadoPanel.java",
@@ -225,6 +243,7 @@ BIBLIOTECA = [
     ("Exception", None, "java.lang.Exception"),
     ("RuntimeException", "Exception", "java.lang.RuntimeException"),
     ("System", None, "java.lang.System"),
+    ("Integer", None, "java.lang.Integer"),
     ("JComponent", None, "javax.swing.JComponent"),
     ("JFrame", None, "javax.swing.JFrame"),
     ("JDialog", None, "javax.swing.JDialog"),
@@ -243,6 +262,7 @@ BIBLIOTECA = [
 OPERACIONES_BIBLIOTECA = {
     "Exception": [("getMessage", "String", [])],
     "System": [("exit", "void", [("status", "int")], True)],
+    "Integer": [("parseInt", "int", [("s", "String")], True)],
     "JComponent": [("setEnabled", "void", [("enabled", "boolean")]), ("revalidate", "void", []),
                    ("isEnabled", "boolean", []),
                    ("requestFocusInWindow", "boolean", [])],
@@ -260,7 +280,7 @@ OPERACIONES_BIBLIOTECA = {
                    ("setText", "void", [("t", "String")])],
     "JPasswordField": [("JPasswordField", "", []), ("getPassword", "char[]", [])],
     "JCheckBox": [("JCheckBox", "", [("text", "String")]), ("addActionListener", "void", [("l", "ActionListener")]),
-                  ("setSelected", "void", [("b", "boolean")])],
+                  ("setSelected", "void", [("b", "boolean")]), ("isSelected", "boolean", [])],
     "JComboBox": [("JComboBox", "", [("items", "E[]")]), ("setSelectedItem", "void", [("anObject", "Object")]),
                   ("addActionListener", "void", [("l", "ActionListener")]), ("getSelectedItem", "Object", [])],
     "JScrollPane": [("JScrollPane", "", [("view", "Component")])],
@@ -526,6 +546,9 @@ class Lifeline:
         self.izquierda = 0
         self.arriba = -50
         self.creada = False
+        self.clase_modelo = clase
+        self.es_ref = False
+        self.declarada = 0
 
     @property
     def centro(self):
@@ -566,8 +589,19 @@ class Secuencia:
     def _ancho(self, texto: str) -> int:
         return max(110, 8 * len(texto) + 30)
 
-    def nueva(self, nombre: str, clase: str, nota: str | None = None, actor=False) -> Lifeline:
-        """Línea de vida nueva (elemento nuevo en el paquete del DS)."""
+    def nueva(self, nombre: str, clase: str, nota: str | None = None, actor=False, reutilizar=None) -> Lifeline:
+        """Línea de vida nueva (elemento nuevo en el paquete del DS).
+
+        Un solo diagrama por CU: si el detalle de un método se dibuja dos veces, el participante que ya está en el
+        diagrama y no se ejemplificó (clase con métodos estáticos, objeto que llega de un Repository) se reutiliza;
+        un objeto que ya tiene «create» es otro objeto en ejecución y recibe su propia línea de vida. Por omisión solo
+        se reutilizan las líneas de vida anónimas (``reutilizar`` lo cambia)."""
+        if reutilizar is None:
+            reutilizar = nombre == ""
+        for ll in self.lifelines:
+            if reutilizar and not actor and not ll.creada and (ll.nombre, ll.clase_modelo) == (nombre, clase) \
+                    and ll.declarada < len(self.mensajes):  # de un detalle anterior, no de la misma lista de participantes
+                return ll
         if actor:
             oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3187,), dict(
                 Name="Usuario", Package_ID=self.paquete, ParentID=self.interaccion, Note=nota,
@@ -580,10 +614,15 @@ class Secuencia:
                 CreatedDate=FECHA, ModifiedDate=FECHA, Stereotype=None))
             ll = Lifeline(oid, nombre, clase.split(":")[-1], clasificador,
                           self._ancho(f"{nombre} : {clase.split(':')[-1]}"))
+        ll.clase_modelo = clase
+        ll.declarada = len(self.mensajes)
         return self._colocar(ll)
 
     def existente(self, ll: Lifeline) -> Lifeline:
         """Línea de vida que ya existe (ejemplificada en otro diagrama): mismo elemento de EA."""
+        for puesta in self.lifelines:
+            if puesta.oid == ll.oid:
+                return puesta
         copia = Lifeline(ll.oid, ll.nombre, ll.clase, ll.clasificador, ll.ancho)
         return self._colocar(copia)
 
@@ -638,11 +677,17 @@ class Secuencia:
         return self._conector(3330, a, b, f"throw {excepcion}", "retval=void;", retorno=True)
 
     # ----------------------------------------------------------------------------- fragmentos
+    OPERADORES = {"alt": 0, "opt": 1, "break": 2, "par": 3, "loop": 4, "critical": 5, "neg": 6, "assert": 7,
+                  "strict": 8, "seq": 9, "ignore": 10, "consider": 11}
+
     @contextmanager
     def frag(self, tipo: str, guarda: str, nota: str | None = None):
-        ntype = {"alt": 0, "opt": 1, "break": 2, "loop": 4}[tipo]
-        f = dict(tipo=ntype, nota=nota, arriba=self.y + 16, operandos=[[guarda, self.y + 16]],
-                 desde=len(self.mensajes), nivel=len(self.pila))
+        """Fragmento combinado. ``try``: el bloque try va en su propio marco (seq) y los catch que se abren con
+        ``operando`` forman otro marco a continuación: opt si hay un solo catch, alt si hay dos o más."""
+        es_try = tipo == "try"
+        f = dict(tipo=self.OPERADORES["seq" if es_try else tipo], nota=nota, arriba=self.y + 16,
+                 operandos=[[guarda, self.y + 16, len(self.mensajes)]], desde=len(self.mensajes),
+                 nivel=len(self.pila), es_try=es_try)
         self.pila.append(f)
         self.y -= 30
         yield self
@@ -650,28 +695,53 @@ class Secuencia:
         f["abajo"] = self.y + 10
         f["hasta"] = len(self.mensajes)
         self.y -= 16
-        self.fragmentos.append(f)
+        if not es_try:
+            self.fragmentos.append(f)
+            return
+        ops = f["operandos"]
+        if len(ops) < 2 or not all(g.startswith("[catch") for g, _, _ in ops[1:]):
+            raise SystemExit(f"{self.nombre}: try sin catch o con un operando que no es catch: {ops}")
+        corte, indice = f["corte"], ops[1][2]
+        self.fragmentos.append(dict(tipo=self.OPERADORES["seq"], nota=f["nota"], arriba=f["arriba"],
+                                    operandos=[ops[0][:2]], desde=f["desde"], hasta=indice, nivel=f["nivel"],
+                                    abajo=corte + 8))
+        self.fragmentos.append(dict(tipo=self.OPERADORES["opt" if len(ops) == 2 else "alt"], nota=None,
+                                    arriba=corte, operandos=[o[:2] for o in ops[1:]], desde=indice,
+                                    hasta=f["hasta"], nivel=f["nivel"], abajo=f["abajo"],
+                                    respaldo=(f["desde"], indice)))
 
     def operando(self, guarda: str):
         f = self.pila[-1]
-        f["operandos"].append([guarda, self.y + 6])
+        if f["es_try"] and len(f["operandos"]) == 1:
+            self.y -= 14
+            f["corte"] = self.y
+            f["operandos"].append([guarda, self.y, len(self.mensajes)])
+            self.y -= 30
+            return
+        f["operandos"].append([guarda, self.y + 6, len(self.mensajes)])
         self.y -= 22
 
     # ----------------------------------------------------------------------------- ref y notas
-    def ref(self, sub: "Secuencia", sobre: list[Lifeline], nota: str | None = None):
+    def ref(self, sub: "Secuencia", sobre: list[Lifeline], llamador: Lifeline, operacion: str, args: str = "",
+            ret: str = "void", retorno: str = "", nota: str | None = None):
+        """Ocurrencia de interacción (ref) hacia otro DS principal, con gates: el mensaje de entrada sale del
+        llamador y termina en el borde del marco; el de retorno sale del borde y vuelve al llamador."""
         oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3104,), dict(
             Name=sub.nombre, Package_ID=self.paquete, ParentID=self.interaccion, Classifier=sub.interaccion,
-            Note=nota or f"ref: el detalle está en el diagrama «{sub.nombre}».", CreatedDate=FECHA,
-            ModifiedDate=FECHA))
-        self.refs.append((oid, sobre, self.y))
-        self.y -= 70
-
-    def ref_externa(self, interaccion: int, nombre: str, sobre: list[Lifeline], nota: str):
-        oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3104,), dict(
-            Name=nombre, Package_ID=self.paquete, ParentID=self.interaccion, Classifier=interaccion, Note=nota,
-            CreatedDate=FECHA, ModifiedDate=FECHA))
-        self.refs.append((oid, sobre, self.y))
-        self.y -= 70
+            Note=nota or f"ref: «{sub.nombre}».", CreatedDate=FECHA, ModifiedDate=FECHA))
+        izq = min(l.izquierda for l in sobre) - 20
+        der = max(max(l.izquierda + l.ancho for l in sobre) + 20, izq + 320)
+        if izq <= llamador.centro <= der:
+            raise SystemExit(f"{self.nombre}: el llamador {llamador} queda dentro del ref «{sub.nombre}»")
+        gate = Lifeline(oid, sub.nombre, "ref", 0, 0)
+        gate.izquierda = izq if llamador.centro < izq else der
+        gate.es_ref = True
+        arriba = self.y + 6
+        self.y -= 28
+        self.m(llamador, gate, operacion, args, ret)
+        self.r(gate, llamador, retorno)
+        self.refs.append((oid, izq, der, arriba, self.y + 10))
+        self.y -= 24
 
     def nota(self, texto: str, ancho=520, alto=None):
         self.notas.append((texto, ancho, alto or 30 + 15 * (len(texto) // 70 + texto.count("\n") + 1)))
@@ -693,6 +763,8 @@ class Secuencia:
             por_oid[b.oid] = b
         for f in self.fragmentos:
             usados = [x for cid, a, b, y in self.mensajes[f["desde"]:f["hasta"]] for x in (a, b)]
+            if not usados and "respaldo" in f:  # catch vacío: mismo ancho que su try
+                usados = [x for cid, a, b, y in self.mensajes[slice(*f["respaldo"])] for x in (a, b)]
             if not usados:
                 raise SystemExit(f"Fragmento vacío en {self.nombre}: {f['operandos']}")
             izq = min(l.izquierda for l in usados) - 30 + 8 * f["nivel"]
@@ -703,7 +775,7 @@ class Secuencia:
             g = self.q.uno("select ea_guid from t_object where Object_ID=?", oid)
             partes = []
             ops = f["operandos"]
-            for i, (guarda, arriba) in enumerate(ops):
+            for i, (guarda, arriba, *_) in enumerate(ops):
                 fondo = ops[i + 1][1] if i + 1 < len(ops) else f["abajo"]
                 partes.append(f"@PAR;Name={guarda};Size={arriba - fondo};GUID={guid()};@ENDPAR;")
             self.q.con.execute("insert into t_xref (XrefID, Name, Type, Visibility, Partition, Description, Client, "
@@ -713,12 +785,10 @@ class Secuencia:
                                "RectBottom, Sequence, ObjectStyle) values (?,?,?,?,?,?,?,?)",
                                (self.diagrama, oid, f["arriba"], izq, der, f["abajo"], 20 + f["nivel"],
                                 f"InteractionFragmentDUID={duid()};"))
-        for oid, sobre, y in self.refs:
-            izq = min(l.izquierda for l in sobre) - 20
-            der = max(l.izquierda + l.ancho for l in sobre) + 20
+        for oid, izq, der, arriba, fondo in self.refs:
             self.q.con.execute("insert into t_diagramobjects (Diagram_ID, Object_ID, RectTop, RectLeft, RectRight, "
                                "RectBottom, Sequence, ObjectStyle) values (?,?,?,?,?,?,?,?)",
-                               (self.diagrama, oid, y + 6, izq, max(der, izq + 300), y - 50, 60, f"DUID={duid()};"))
+                               (self.diagrama, oid, arriba, izq, der, fondo, 60, f"DUID={duid()};"))
         arriba = -50
         for texto, ancho, alto in self.notas:
             oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3222,), dict(
@@ -732,12 +802,28 @@ class Secuencia:
                                                                                     self.diagrama))
 
     # ----------------------------------------------------------------------------- validación
-    def validar(self) -> list[str]:
+    def auditar(self) -> list[str]:
+        """Cada mensaje (llamada, «create» y retorno) une dos elementos que están en el diagrama: una línea de vida, el
+        actor o el marco de un ref (gate). Ninguna flecha queda suelta."""
+        en_diagrama = {r[0]: r[1] for r in self.q.filas(
+            "select d.Object_ID, o.Object_Type from t_diagramobjects d join t_object o on o.Object_ID=d.Object_ID "
+            "where d.Diagram_ID=?", self.diagrama)}
         errores = []
+        for cid, inicio, fin, nombre in self.q.filas("select Connector_ID, Start_Object_ID, End_Object_ID, Name from "
+                                                    "t_connector where DiagramID=? and Connector_Type='Sequence'",
+                                                    self.diagrama):
+            for extremo in (inicio, fin):
+                if en_diagrama.get(extremo) not in ("Sequence", "Actor", "InteractionOccurrence"):
+                    errores.append(f"{self.nombre}: el mensaje «{nombre}» ({cid}) no termina en una línea de vida, "
+                                   f"el actor o un gate")
+        return errores
+
+    def validar(self) -> list[str]:
+        errores = self.auditar()
         for cid, a, b, y in self.mensajes:
             nombre, sub, ret = self.q.con.execute("select Name, SubType, PDATA4 from t_connector where Connector_ID=?",
                                                   (cid,)).fetchone()
-            if ret == "1" or ACTOR_USUARIO in (a.clasificador, b.clasificador):
+            if ret == "1" or ACTOR_USUARIO in (a.clasificador, b.clasificador) or b.es_ref:
                 continue
             if sub == "New":
                 op = getattr(b, "constructor", "").split(".")[-1]
@@ -801,6 +887,36 @@ def reemplazar(q: Qea, viejo: int, nuevo: Secuencia):
     q.con.execute("update t_diagram set ea_guid=? where Diagram_ID=?", (guid_diagrama, nuevo.diagrama))
 
 
+# ------------------------------------------------------------------------------------------------ dominio
+PAQ_DOMINIO = 165
+
+
+def tipar_enumeraciones(q: Qea) -> list[str]:
+    """Modelo de Dominio (UML 2.x, regla del usuario 2026-12-02): ningún atributo se tipa con una Enumeration. Se
+    tipa con el tipo concreto con que se guarda (String: el nombre del literal; PostgreSQL lo guarda como texto) y la
+    «enumeration» queda aparte, con su dependencia, como catálogo de valores permitidos."""
+    paquetes, pendientes = [], [PAQ_DOMINIO]
+    while pendientes:
+        p = pendientes.pop()
+        paquetes.append(p)
+        pendientes += [r[0] for r in q.filas("select Package_ID from t_package where Parent_ID=?", p)]
+    marcas = ",".join("?" * len(paquetes))
+    enumeraciones = {str(r[0]): r[1] for r in q.filas(
+        f"select Object_ID, Name from t_object where Object_Type='Enumeration' and Package_ID in ({marcas})", *paquetes)}
+    cambios = []
+    for aid, clase, nombre, tipo, clasificador, notas in q.filas(
+            f"select a.ID, o.Name, a.Name, a.Type, a.Classifier, a.Notes from t_attribute a join t_object o on "
+            f"o.Object_ID=a.Object_ID where o.Object_Type='Class' and o.Package_ID in ({marcas})", *paquetes):
+        if clasificador not in enumeraciones and tipo not in enumeraciones.values():
+            continue
+        nota = (f"Valores permitidos: los literales de la «enumeration» {tipo} (se guarda el nombre del literal "
+                f"como texto).")
+        q.con.execute("update t_attribute set Type='String', Classifier='0', Notes=? where ID=?",
+                      ((notas + "\n" if notas else "") + nota, aid))
+        cambios.append(f"{clase}.{nombre}: {tipo} → String")
+    return cambios
+
+
 # ------------------------------------------------------------------------------------------------ main
 # Interacciones de la v15 que se reemplazan (sus ea_guid pasan a los DS nuevos).
 INTERACCION_V15 = {"ACC-002": 3081, "ACC-004": 3078, "ACC-005": 3079, "ACC-006": 3080}
@@ -810,6 +926,10 @@ NOTAS_PAQUETE = {
                                "de secuencia reutilizan estas líneas de vida (from «ACC-001 Cargar Interfaz»).",
     "ACC-002 Iniciar Sesion": "DS-ACC-002 Iniciar Sesion tomado del código: del clic en «Iniciar sesión» hasta la "
                               "ventana principal con los módulos del rol.",
+    "ACC-003 Recuperar Contraseña": "DS-ACC-003 Recuperar Contraseña tomado del código: del clic en «¿Olvidó su "
+                                    "contraseña? Recuperarla» hasta la nueva contraseña guardada.",
+    "CLI-002 Modificar Perfil Cliente": "DS-CLI-002 Modificar Perfil Cliente tomado del código: de la tarjeta "
+                                        "«Modificar Perfil» hasta los cambios guardados; incluye ACC-005 con ref.",
     "ACC-005 Validar Datos": "DS-ACC-005 Validar Datos tomado del código (ValidarDatos, incluido por ACC-004).",
     "ACC-006 Realizar Autenticacion en Dos Pasos": "DS-ACC-006 tomado del código: verificación del correo con un "
                                                    "código (VerificacionCorreoDialog, incluido por ACC-004).",
@@ -834,13 +954,26 @@ def main(argv=None) -> int:
     paquetes = {n: gen.paquete(n, PAQ_SECUENCIA, nota) for n, nota in NOTAS_PAQUETE.items()}
     import ds_acc_001
     import ds_acc_002
+    import ds_acc_003
     import ds_acc_004
+    import ds_cli_002
     acc_002 = Secuencia(gen, paquetes["ACC-002 Iniciar Sesion"], "ACC-002 Iniciar Sesion",
                         "DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: "
                         "IniciarSesionPanel, IniciarSesionControlador, IniciarSesion, VentanaPrincipal.")
     diagramas = ds_acc_001.construir(gen, paquetes["ACC-001 Cargar Interfaz"], Secuencia, acc_002)
     diagramas.update(ds_acc_002.construir(gen, paquetes["ACC-002 Iniciar Sesion"], Secuencia, acc_002))
+    acc_003 = Secuencia(gen, paquetes["ACC-003 Recuperar Contraseña"], "ACC-003 Recuperar Contraseña",
+                        "DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva contraseña "
+                        "guardada. Fuente: RecuperarContrasenaPanel, RecuperarContrasenaControlador, "
+                        "SolicitarRecuperacion, RestablecerCredencial.")
+    diagramas.update(ds_acc_003.construir(gen, paquetes["ACC-003 Recuperar Contraseña"], Secuencia, acc_003))
     diagramas.update(ds_acc_004.construir(gen, paquetes, Secuencia))
+    cli_002 = Secuencia(gen, paquetes["CLI-002 Modificar Perfil Cliente"], "CLI-002 Modificar Perfil Cliente",
+                        "DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuente: "
+                        "ModificarPerfilClientePanel, ModificarPerfilClienteControlador, ValidarDatosControlador, "
+                        "ModificarPerfilCliente, AplicadorDatosPerfil; ACC-005 por ref.")
+    diagramas.update(ds_cli_002.construir(gen, paquetes["CLI-002 Modificar Perfil Cliente"], Secuencia, cli_002,
+                                          diagramas["ACC-005 Validar Datos"]))
     errores = []
     for s in diagramas.values():
         s.cerrar()
@@ -855,11 +988,13 @@ def main(argv=None) -> int:
         if nuevo is None:
             raise SystemExit(f"Falta el DS nuevo de {codigo}")
         reemplazar(q, viejo, nuevo)
+    tipados = tipar_enumeraciones(q)
     q.con.commit()
     q.con.execute("vacuum")
     for s in diagramas.values():
         print(f"{s.nombre}: {len(s.lifelines)} líneas de vida, {len(s.mensajes)} mensajes, "
               f"{len(s.fragmentos)} fragmentos, {len(s.refs)} ref")
+    print("Atributos del dominio tipados con String en lugar de una Enumeration: " + ", ".join(tipados))
     if gen.log:
         print("Operaciones agregadas a clases de la v16 porque las usa un DS: " + ", ".join(sorted(set(gen.log))))
     return 0

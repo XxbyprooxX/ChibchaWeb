@@ -1,6 +1,6 @@
 # Trazabilidad CU-ACC-005 Validar Datos
 
-Estado: **implementado**. Las diferencias D1–D11 están decididas (D6 con (a): código ajustado; el resto (b)) y el código coincide con la especificación v16 [`DS-ACC-005-Validar-Datos.md`](../modelo-v16/DS-ACC-005-Validar-Datos.md), Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-005`](../modelo-v16/modelo/secuencia/DS-ACC-005-validar-datos.md); detalle con `ref`), pendiente de la revisión del usuario en EA.
+Estado: **implementado**. Las diferencias D1–D11 están decididas (D6 con (a): código ajustado; el resto (b)) y el código coincide con la especificación v16 [`DS-ACC-005-Validar-Datos.md`](../modelo-v16/DS-ACC-005-Validar-Datos.md), Dibujado en el .qea v16 el 2026-12-02 desde el código ([`DS-ACC-005`](../modelo-v16/modelo/secuencia/DS-ACC-005-validar-datos.md); desde el 2026-12-03 un solo diagrama en UML 2.x, con try/catch en marcos y `ref` con gates), pendiente de la revisión del usuario en EA.
 
 Cadena CU → DA → DS → código → test (ADR-006). DS-ACC-005 salió por ingeniería inversa de la GUI heredada
 (`ValidadorDatos`); el código nuevo sigue el orden de capas de ADR-005. La columna **Estado** indica si el mensaje

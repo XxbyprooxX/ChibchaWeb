@@ -10,7 +10,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 | Casos de uso | 38 |
 | Actores | 7 |
 | Clasificadores del dominio | 57 |
-| Diagramas de secuencia | 21 |
+| Diagramas de secuencia | 7 |
 | Diagramas de actividades | 35 |
 | Requisitos | 30 |
 
@@ -28,14 +28,14 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 
 | ID | Nombre | Paquete | Actores | DA | DS | Requisitos |
 |---|---|---|---|---|---|---|
-| [CU-ACC-001](casos-de-uso/CU-ACC-001-cargar-interfaz.md) | Cargar Interfaz | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) | [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) [DS-ACC-001.1](secuencia/DS-ACC-001.1-ejemplificar-panelacceso.md) [DS-ACC-001.2](secuencia/DS-ACC-001.2-ejemplificar-inicioaccesopanel.md) [DS-ACC-001.3](secuencia/DS-ACC-001.3-ejemplificar-iniciarsesionpanel.md) [DS-ACC-001.4](secuencia/DS-ACC-001.4-ejemplificar-crearperfilpanel.md) [DS-ACC-001.5](secuencia/DS-ACC-001.5-ejemplificar-recuperarcontrasenapanel.md) [DS-ACC-001.6](secuencia/DS-ACC-001.6-componer-servicios.md) | RF-31 |
-| [CU-ACC-002](casos-de-uso/CU-ACC-002-iniciar-sesion.md) | Iniciar Sesion | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-002](actividades/DA-ACC-002-iniciar-sesion.md) | [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) [DS-ACC-002.1](secuencia/DS-ACC-002.1-ejemplificar-panelaplicacion.md) [DS-ACC-002.2](secuencia/DS-ACC-002.2-registrar-vistas.md) [DS-ACC-002.3](secuencia/DS-ACC-002.3-ejemplificar-barralateral.md) [DS-ACC-002.4](secuencia/DS-ACC-002.4-ejemplificar-panelinicio.md) | RF-29, RF-31 |
-| [CU-ACC-003](casos-de-uso/CU-ACC-003-recuperar-contrasena.md) | Recuperar Contraseña | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-003](actividades/DA-ACC-003-recuperar-contrasena.md) |  | RF-31 |
-| [CU-ACC-004](casos-de-uso/CU-ACC-004-crear-perfil.md) | Crear Perfil | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-004](actividades/DA-ACC-004-crear-perfil.md) | [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) [DS-ACC-004.1](secuencia/DS-ACC-004.1-obtener-datos-del-formulario.md) [DS-ACC-004.2](secuencia/DS-ACC-004.2-armar-la-solicitud-de-validacion.md) | RF-01 |
-| [CU-ACC-005](casos-de-uso/CU-ACC-005-validar-datos.md) | Validar Datos | Acceso y Seguridad | Administrador, Cliente, Personal RR.HH., Usuario | [DA-ACC-005](actividades/DA-ACC-005-validar-datos.md) | [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) [DS-ACC-005.1](secuencia/DS-ACC-005.1-ensamblar-persona.md) [DS-ACC-005.2](secuencia/DS-ACC-005.2-verificar-tarjeta.md) | RF-04 |
-| [CU-ACC-006](casos-de-uso/CU-ACC-006-realizar-autenticacion-en-dos-pasos.md) | Realizar Autenticacion en Dos Pasos | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-006](actividades/DA-ACC-006-realizar-autenticacion-en-dos-pasos.md) | [DS-ACC-006](secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md) [DS-ACC-006.1](secuencia/DS-ACC-006.1-ejemplificar-verificacioncorreodialog.md) [DS-ACC-006.2](secuencia/DS-ACC-006.2-enviar-codigo.md) |  |
+| [CU-ACC-001](casos-de-uso/CU-ACC-001-cargar-interfaz.md) | Cargar Interfaz | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) | [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) | RF-31 |
+| [CU-ACC-002](casos-de-uso/CU-ACC-002-iniciar-sesion.md) | Iniciar Sesion | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-002](actividades/DA-ACC-002-iniciar-sesion.md) | [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) | RF-29, RF-31 |
+| [CU-ACC-003](casos-de-uso/CU-ACC-003-recuperar-contrasena.md) | Recuperar Contraseña | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-003](actividades/DA-ACC-003-recuperar-contrasena.md) | [DS-ACC-003](secuencia/DS-ACC-003-recuperar-contrasena.md) | RF-31 |
+| [CU-ACC-004](casos-de-uso/CU-ACC-004-crear-perfil.md) | Crear Perfil | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-004](actividades/DA-ACC-004-crear-perfil.md) | [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) | RF-01 |
+| [CU-ACC-005](casos-de-uso/CU-ACC-005-validar-datos.md) | Validar Datos | Acceso y Seguridad | Administrador, Cliente, Personal RR.HH., Usuario | [DA-ACC-005](actividades/DA-ACC-005-validar-datos.md) | [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) | RF-04 |
+| [CU-ACC-006](casos-de-uso/CU-ACC-006-realizar-autenticacion-en-dos-pasos.md) | Realizar Autenticacion en Dos Pasos | Acceso y Seguridad | Cliente, Usuario | [DA-ACC-006](actividades/DA-ACC-006-realizar-autenticacion-en-dos-pasos.md) | [DS-ACC-006](secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md) |  |
 | [CU-CLI-001](casos-de-uso/CU-CLI-001-gestionar-perfil-cliente.md) | Gestionar Perfil Cliente | Clientes | Cliente, Usuario | [DA-CLI-001](actividades/DA-CLI-001-gestionar-perfil-cliente.md) |  | RF-01, RF-02, RF-03 |
-| [CU-CLI-002](casos-de-uso/CU-CLI-002-modificar-perfil-cliente.md) | Modificar Perfil Cliente | Clientes | Cliente, Usuario | [DA-CLI-002](actividades/DA-CLI-002-modificar-perfil-cliente.md) |  | RF-02 |
+| [CU-CLI-002](casos-de-uso/CU-CLI-002-modificar-perfil-cliente.md) | Modificar Perfil Cliente | Clientes | Cliente, Usuario | [DA-CLI-002](actividades/DA-CLI-002-modificar-perfil-cliente.md) | [DS-CLI-002](secuencia/DS-CLI-002-modificar-perfil-cliente.md) | RF-02 |
 | [CU-CLI-003](casos-de-uso/CU-CLI-003-eliminar-perfil-cliente.md) | Eliminar Perfil Cliente | Clientes | Cliente, Usuario | [DA-CLI-003](actividades/DA-CLI-003-eliminar-perfil-cliente.md) |  | RF-03 |
 | [CU-CLI-004](casos-de-uso/CU-CLI-004-ordenar-eliminacion-perfil-cliente.md) | Ordenar Eliminacion Perfil Cliente | Clientes | Cliente, Usuario | [DA-CLI-004](actividades/DA-CLI-004-ordenar-eliminacion-perfil-cliente.md) |  |  |
 | [CU-CONS-001](casos-de-uso/CU-CONS-001-gestionar-consultas.md) | Gestionar Consultas | Consultas | Administrador, Distribuidor, Empleado, Usuario | [DA-CONS-001](actividades/DA-CONS-001-gestionar-consultas.md) |  | RF-12, RF-13, RF-14, RF-15 |
@@ -69,27 +69,13 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 
 ## Diagramas de secuencia
 
-- [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) Cargar Interfaz — 23 lifelines, 80 mensajes
-- [DS-ACC-001.1](secuencia/DS-ACC-001.1-ejemplificar-panelacceso.md) Ejemplificar PanelAcceso — 6 lifelines, 10 mensajes
-- [DS-ACC-001.2](secuencia/DS-ACC-001.2-ejemplificar-inicioaccesopanel.md) Ejemplificar InicioAccesoPanel — 6 lifelines, 12 mensajes
-- [DS-ACC-001.3](secuencia/DS-ACC-001.3-ejemplificar-iniciarsesionpanel.md) Ejemplificar IniciarSesionPanel — 16 lifelines, 42 mensajes
-- [DS-ACC-001.4](secuencia/DS-ACC-001.4-ejemplificar-crearperfilpanel.md) Ejemplificar CrearPerfilPanel — 47 lifelines, 185 mensajes
-- [DS-ACC-001.5](secuencia/DS-ACC-001.5-ejemplificar-recuperarcontrasenapanel.md) Ejemplificar RecuperarContrasenaPanel — 28 lifelines, 74 mensajes
-- [DS-ACC-001.6](secuencia/DS-ACC-001.6-componer-servicios.md) Componer servicios — 34 lifelines, 36 mensajes
-- [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) Iniciar Sesion — 39 lifelines, 134 mensajes
-- [DS-ACC-002.1](secuencia/DS-ACC-002.1-ejemplificar-panelaplicacion.md) Ejemplificar PanelAplicacion — 12 lifelines, 29 mensajes
-- [DS-ACC-002.2](secuencia/DS-ACC-002.2-registrar-vistas.md) Registrar vistas — 36 lifelines, 154 mensajes
-- [DS-ACC-002.3](secuencia/DS-ACC-002.3-ejemplificar-barralateral.md) Ejemplificar BarraLateral — 10 lifelines, 19 mensajes
-- [DS-ACC-002.4](secuencia/DS-ACC-002.4-ejemplificar-panelinicio.md) Ejemplificar PanelInicio — 16 lifelines, 32 mensajes
-- [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) Crear Perfil — 59 lifelines, 146 mensajes
-- [DS-ACC-004.1](secuencia/DS-ACC-004.1-obtener-datos-del-formulario.md) Obtener datos del formulario — 28 lifelines, 40 mensajes
-- [DS-ACC-004.2](secuencia/DS-ACC-004.2-armar-la-solicitud-de-validacion.md) Armar la solicitud de validacion — 12 lifelines, 18 mensajes
-- [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) Validar Datos — 16 lifelines, 63 mensajes
-- [DS-ACC-005.1](secuencia/DS-ACC-005.1-ensamblar-persona.md) Ensamblar persona — 15 lifelines, 38 mensajes
-- [DS-ACC-005.2](secuencia/DS-ACC-005.2-verificar-tarjeta.md) Verificar tarjeta — 6 lifelines, 35 mensajes
-- [DS-ACC-006](secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md) Realizar Autenticacion en Dos Pasos — 22 lifelines, 73 mensajes
-- [DS-ACC-006.1](secuencia/DS-ACC-006.1-ejemplificar-verificacioncorreodialog.md) Ejemplificar VerificacionCorreoDialog — 9 lifelines, 19 mensajes
-- [DS-ACC-006.2](secuencia/DS-ACC-006.2-enviar-codigo.md) Enviar codigo — 23 lifelines, 97 mensajes
+- [DS-ACC-001](secuencia/DS-ACC-001-cargar-interfaz.md) Cargar Interfaz — 151 lifelines, 455 mensajes
+- [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) Iniciar Sesion — 145 lifelines, 591 mensajes
+- [DS-ACC-003](secuencia/DS-ACC-003-recuperar-contrasena.md) Recuperar Contraseña — 45 lifelines, 177 mensajes
+- [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) Crear Perfil — 85 lifelines, 253 mensajes
+- [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) Validar Datos — 27 lifelines, 132 mensajes
+- [DS-ACC-006](secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md) Realizar Autenticacion en Dos Pasos — 46 lifelines, 298 mensajes
+- [DS-CLI-002](secuencia/DS-CLI-002-modificar-perfil-cliente.md) Modificar Perfil Cliente — 82 lifelines, 287 mensajes
 
 ## Diagramas de actividades
 
