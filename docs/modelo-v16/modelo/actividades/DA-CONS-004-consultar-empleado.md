@@ -9,8 +9,8 @@
 
 ## Carriles
 
-- **Actor:** nodos 1, 2, 4, 11, 12, 13, 16, 17, 23, 25
-- **Sistema:** nodos 3, 5, 6, 7, 8, 9, 10, 14, 15, 18, 19, 20, 21, 22, 24, 26, 27, 28, 29, 30, 31, 32, 33
+- **Actor:** nodos 1, 2, 4, 11, 12, 16, 17, 22, 24
+- **Sistema:** nodos 3, 5, 6, 7, 8, 9, 10, 13, 14, 15, 18, 19, 20, 21, 23, 25, 26, 27, 28, 29, 30, 31, 32
 
 ## Nodos
 
@@ -28,7 +28,7 @@
 | 10 | Action | Mostrar lista de empleados con opción Seleccionar | Sistema |
 | 11 | Action | Seleccionar "Finalizar" | Actor |
 | 12 | Action | Seleccionar Empleado de la lista | Actor |
-| 13 | StateNode | Final de actividad (Final) | Actor |
+| 13 | StateNode | Final de actividad (Final) | Sistema |
 | 14 | Action | Mostrar Datos Basicos del Empleado | Sistema |
 | 15 | Action | Mostrar opciones: Mas Detalles, Salir | Sistema |
 | 16 | Action | Seleccionar Opciones | Actor |
@@ -37,18 +37,17 @@
 | 19 | Action | Consultar datos detallados del empleado | Sistema |
 | 20 | Action | Cerrar consulta y mostrar menú de consultas | Sistema |
 | 21 | Action | Mostrar vista detallada del empleado con opción Cerrar | Sistema |
-| 22 | StateNode | Final de actividad (Final) | Sistema |
-| 23 | Action | Seleccionar "Cerrar" | Actor |
-| 24 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
-| 25 | Action | Seleccionar "Aceptar" | Actor |
-| 26 | Action | Cerrar mensaje y mostrar menú de consultas | Sistema |
+| 22 | Action | Seleccionar "Cerrar" | Actor |
+| 23 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 24 | Action | Seleccionar "Aceptar" | Actor |
+| 25 | Action | Cerrar mensaje y mostrar menú de consultas | Sistema |
+| 26 | ActionPin | Empleado | Sistema |
 | 27 | ActionPin | Empleado | Sistema |
-| 28 | ActionPin | Empleado | Sistema |
+| 28 | ActionPin | listaResultados | Sistema |
 | 29 | ActionPin | listaResultados | Sistema |
-| 30 | ActionPin | listaResultados | Sistema |
-| 31 | Event | Error al conectar a la base de datos | Sistema |
-| 32 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
-| 33 | Object «datastore» | Empleado | Sistema |
+| 30 | Event | Error al conectar a la base de datos | Sistema |
+| 31 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
+| 32 | Object «datastore» | Empleado | Sistema |
 
 ## Decisiones
 
@@ -87,16 +86,16 @@ _No hay nodos fork/join._
 | 17 | 19 | ControlFlow | Mas Detalles |
 | 18 | 20 | ControlFlow |  |
 | 19 | 21 | ControlFlow |  |
-| 20 | 22 | ControlFlow |  |
-| 21 | 23 | ControlFlow |  |
-| 23 | 18 | ControlFlow |  |
+| 20 | 13 | ControlFlow |  |
+| 21 | 22 | ControlFlow |  |
+| 22 | 18 | ControlFlow |  |
+| 23 | 24 | ControlFlow |  |
 | 24 | 25 | ControlFlow |  |
-| 25 | 26 | ControlFlow |  |
-| 26 | 22 | ControlFlow |  |
-| 29 | 30 | ObjectFlow |  |
-| 31 | 24 | InterruptFlow |  |
-| 33 | 27 | ObjectFlow |  |
-| 33 | 28 | ObjectFlow |  |
+| 25 | 13 | ControlFlow |  |
+| 28 | 29 | ObjectFlow |  |
+| 30 | 23 | InterruptFlow |  |
+| 32 | 26 | ObjectFlow |  |
+| 32 | 27 | ObjectFlow |  |
 
 ## Diagrama
 
@@ -114,7 +113,7 @@ flowchart TD
     n1949["10. Mostrar lista de empleados con opción Seleccionar"]
     n1959["11. Seleccionar #quot;Finalizar#quot;"]
     n1952["12. Seleccionar Empleado de la lista"]
-    n1960(["13. Final de actividad (Final)"])
+    n1943(["13. Final de actividad (Final)"])
     n1961["14. Mostrar Datos Basicos del Empleado"]
     n1953["15. Mostrar opciones: Mas Detalles, Salir"]
     n1962["16. Seleccionar Opciones"]
@@ -123,18 +122,17 @@ flowchart TD
     n1965["19. Consultar datos detallados del empleado"]
     n1964["20. Cerrar consulta y mostrar menú de consultas"]
     n2394["21. Mostrar vista detallada del empleado con opción Cerrar"]
-    n1943(["22. Final de actividad (Final)"])
-    n2395["23. Seleccionar #quot;Cerrar#quot;"]
-    n1955["24. Mostrar mensaje de error de base de datos con opción Aceptar"]
-    n2396["25. Seleccionar #quot;Aceptar#quot;"]
-    n2397["26. Cerrar mensaje y mostrar menú de consultas"]
-    n1947["27. Empleado"]
-    n1966["28. Empleado"]
-    n2392["29. listaResultados"]
-    n2393["30. listaResultados"]
-    n1954["31. Error al conectar a la base de datos"]
-    n1939["32. Region Interrumpible"]
-    n1950["33. Empleado"]
+    n2395["22. Seleccionar #quot;Cerrar#quot;"]
+    n1955["23. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n2396["24. Seleccionar #quot;Aceptar#quot;"]
+    n2397["25. Cerrar mensaje y mostrar menú de consultas"]
+    n1947["26. Empleado"]
+    n1966["27. Empleado"]
+    n2392["28. listaResultados"]
+    n2393["29. listaResultados"]
+    n1954["30. Error al conectar a la base de datos"]
+    n1939["31. Region Interrumpible"]
+    n1950["32. Empleado"]
     n1941 --> n1942
     n1942 --> n1944
     n1944 --> n1945
@@ -151,7 +149,6 @@ flowchart TD
     n1957 -->|"No"| n1958
     n1957 -->|"Si"| n1949
     n1958 --> n1959
-    n1959 --> n1960
     n1961 --> n1953
     n1962 --> n1963
     n1963 -->|"Salir"| n2468
@@ -165,4 +162,5 @@ flowchart TD
     n2396 --> n2397
     n2397 --> n1943
     n2468 --> n1964
+    n1959 --> n1943
 ```

@@ -10,7 +10,7 @@
 ## Carriles
 
 - **Actor:** nodos 1, 2
-- **Sistema:** nodos 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+- **Sistema:** nodos 3, 4, 5, 6, 7, 8, 9, 10, 11
 
 ## Nodos
 
@@ -24,10 +24,9 @@
 | 6 | Action | Mostrar opciones de acceso: Iniciar Sesión, Crear Perfil y Recuperar Contraseña | Sistema |
 | 7 | Action | Mostrar mensaje de datos iniciales incompletos y cerrar la aplicación | Sistema |
 | 8 | StateNode | Final de actividad (FInal) | Sistema |
-| 9 | StateNode | Final de actividad (Final de actividad (cierre)) | Sistema |
-| 10 | Action | Mostrar mensaje de error de base de datos y cerrar la aplicación | Sistema |
-| 11 | Event | Error al conectar a la base de datos | Sistema |
-| 12 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
+| 9 | Action | Mostrar mensaje de error de base de datos y cerrar la aplicación | Sistema |
+| 10 | Event | Error al conectar a la base de datos | Sistema |
+| 11 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
 
 ## Decisiones
 
@@ -50,9 +49,9 @@ _No hay nodos fork/join._
 | 5 | 6 | ControlFlow | Sí |
 | 5 | 7 | ControlFlow | No |
 | 6 | 8 | ControlFlow |  |
-| 7 | 9 | ControlFlow |  |
-| 10 | 9 | ControlFlow |  |
-| 11 | 10 | InterruptFlow |  |
+| 7 | 8 | ControlFlow |  |
+| 9 | 8 | ControlFlow |  |
+| 10 | 9 | InterruptFlow |  |
 
 ## Diagrama
 
@@ -66,10 +65,9 @@ flowchart TD
     n1836["6. Mostrar opciones de acceso: Iniciar Sesión, Crear Perfil y Recuperar Contraseña"]
     n3230["7. Mostrar mensaje de datos iniciales incompletos y cerrar la aplicación"]
     n1834(["8. Final de actividad (FInal)"])
-    n3234(["9. Final de actividad (Final de actividad (cierre))"])
-    n3233["10. Mostrar mensaje de error de base de datos y cerrar la aplicación"]
-    n3232["11. Error al conectar a la base de datos"]
-    n3231["12. Region Interrumpible"]
+    n3233["9. Mostrar mensaje de error de base de datos y cerrar la aplicación"]
+    n3232["10. Error al conectar a la base de datos"]
+    n3231["11. Region Interrumpible"]
     n1831 --> n1835
     n1835 --> n1837
     n1836 --> n1834
@@ -78,6 +76,6 @@ flowchart TD
     n3229 -->|"Sí"| n1836
     n3229 -->|"No"| n3230
     n3232 -.-> n3233
-    n3230 --> n3234
-    n3233 --> n3234
+    n3230 --> n1834
+    n3233 --> n1834
 ```
