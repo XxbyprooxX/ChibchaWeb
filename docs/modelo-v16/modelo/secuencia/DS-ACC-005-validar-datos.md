@@ -12,31 +12,31 @@ DS-ACC-005: ValidarDatos.ejecutar(solicitud). Lo incluyen ACC-004 (ValidarRegist
 
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
-| 1 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
-| 2 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
-| 3 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarRegistro). |
-| 4 | solicitud | Sequence |  | SolicitudValidacion | Parámetro de ejecutar(solicitud): record que arma ValidacionMapper.aSolicitud en DS-ACC-004. |
-| 5 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios (solicitud.datos()). |
-| 6 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
-| 7 | informe | Sequence |  | InformeEstructura | Value Object que junta los errores de estructura. |
-| 8 | tipoIdentificacion | Sequence |  | TipoIdentificacion | Lo devuelve el Repository de tipos de identificación (EnsambladorPersona.ensamblar); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 9 |  | Sequence |  | Usuario | Clase Usuario del dominio: métodos estáticos esNombreUsuarioValido y esCredencialSegura. |
+| 1 | validarRegistroCliente | Sequence | control | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
+| 2 | validarRegistro | Sequence | control | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
+| 3 | ensamblador | Sequence | control | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarRegistro). |
+| 4 | solicitud | Sequence | control | SolicitudValidacion | Parámetro de ejecutar(solicitud): record que arma ValidacionMapper.aSolicitud en DS-ACC-004. |
+| 5 | d | Sequence | control | DatosPerfil | DatosPerfil de la Capa de Servicios (solicitud.datos()). |
+| 6 | r | Sequence | control | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
+| 7 | informe | Sequence | entity | InformeEstructura | Value Object que junta los errores de estructura. |
+| 8 | tipoIdentificacion | Sequence | entity | TipoIdentificacion | Lo devuelve el Repository de tipos de identificación (EnsambladorPersona.ensamblar); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 9 |  | Sequence | entity | Usuario | Clase Usuario del dominio: métodos estáticos esNombreUsuarioValido y esCredencialSegura. |
 | 10 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
 | 11 | usuarios | Sequence |  | UsuariosEnTransicion | UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen). |
-| 12 | verificarTarjeta | Sequence |  | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
-| 13 | e | Sequence |  | CatalogoIncompleto | ErrorAccesoDatos o CatalogoIncompleto que atrapa ValidarDatos.ejecutar. |
-| 14 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 12 | verificarTarjeta | Sequence | control | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
+| 13 | e | Sequence | entity | CatalogoIncompleto | ErrorAccesoDatos o CatalogoIncompleto que atrapa ValidarDatos.ejecutar. |
+| 14 | catalogos | Sequence | control | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
 | 15 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
-| 16 | cuenta | Sequence |  | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
-| 17 | direccion | Sequence |  | Direccion | Value Object Direccion de la persona candidata. |
-| 18 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
+| 16 | cuenta | Sequence | entity | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
+| 17 | direccion | Sequence | entity | Direccion | Value Object Direccion de la persona candidata. |
+| 18 | cliente | Sequence | entity | Cliente | Persona candidata (rama CLIENTE). |
 | 19 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
 | 20 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 21 |  | Sequence |  | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
+| 21 |  | Sequence | entity | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
 | 22 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 23 | nueva | Sequence |  | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
-| 24 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
-| 25 |  | Sequence |  | FranquiciaTarjeta | Lo devuelve el Repository de franquicias (tarjeta.franquicia()); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 23 | nueva | Sequence | entity | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
+| 24 | candidata | Sequence | control | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
+| 25 |  | Sequence | entity | FranquiciaTarjeta | Lo devuelve el Repository de franquicias (tarjeta.franquicia()); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
 | 26 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
 | 27 | franquicia | Sequence |  | PasarelaPagoSimulada | PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada(). |
 

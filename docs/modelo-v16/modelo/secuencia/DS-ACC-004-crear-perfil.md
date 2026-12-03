@@ -13,90 +13,90 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
-| 2 | crear | Sequence |  | Boton | Botón «Crear perfil de cliente» de InicioAccesoPanel (variable local). |
-| 3 | panelAcceso | Sequence |  | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
-| 4 | registro | Sequence |  | CrearPerfilPanel | Campo registro de PanelAcceso. |
-| 5 | servicio | Sequence |  | CrearPerfilControlador | Campo servicio (PuertoCrearPerfil) de CrearPerfilPanel; lo ejemplifica el Supplier crearPerfil de App.componerServicios al llamar ServiciosConCasosDeUso.crearPe |
-| 6 | registro | Sequence |  | RegistroEnCurso | Campo registro de CrearPerfilControlador (RegistroEnCurso.nuevo()). |
-| 7 | formulario | Sequence |  | FormularioPerfil | Campo formulario de CrearPerfilPanel. |
-| 8 | identificacion | Sequence |  | CampoTexto | Campo identificacion de FormularioPerfil. |
-| 9 | nombre | Sequence |  | CampoTexto | Campo nombre de FormularioPerfil. |
-| 10 | telefono | Sequence |  | CampoTexto | Campo telefono de FormularioPerfil. |
-| 11 | correo | Sequence |  | CampoTexto | Campo correo de FormularioPerfil. |
-| 12 | direccion | Sequence |  | CampoTexto | Campo direccion de FormularioPerfil. |
-| 13 | ciudad | Sequence |  | CampoTexto | Campo ciudad de FormularioPerfil. |
-| 14 | departamento | Sequence |  | CampoTexto | Campo departamento de FormularioPerfil. |
-| 15 | codigoPostal | Sequence |  | CampoTexto | Campo codigoPostal de FormularioPerfil. |
-| 16 | usuario | Sequence |  | CampoTexto | Campo usuario de FormularioPerfil. |
-| 17 | codigoEmpleado | Sequence |  | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
-| 18 | codigoDistribuidor | Sequence |  | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
-| 19 | numeroTarjeta | Sequence |  | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
-| 20 | titular | Sequence |  | CampoTexto | Campo titular de FormularioPerfil. |
-| 21 | pais | Sequence |  | CampoTexto | Campo pais de FormularioPerfil. |
-| 22 | clave | Sequence |  | CampoClave | Campo clave de FormularioPerfil. |
-| 23 | confirmacion | Sequence |  | CampoClave | Campo confirmacion de FormularioPerfil. |
-| 24 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
-| 25 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
-| 26 | confirmar | Sequence |  | Boton | Botón «Confirmar» de CrearPerfilPanel (variable local). |
-| 27 |  | Sequence |  | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
-| 28 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
-| 29 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
-| 30 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
-| 31 | r | Sequence |  | ResultadoValidacion | ResultadoValidacion de la GUI que devuelve ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
-| 32 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 33 | ventana | Sequence |  | VentanaPrincipal | JFrame principal de la aplicación. |
-| 34 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
-| 35 | servicio | Sequence |  | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
-| 36 | verificacion | Sequence |  | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
-| 37 | cuenta | Sequence |  | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
-| 38 | verificaciones | Sequence |  | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
-| 39 |  | Sequence |  | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
-| 40 | crearPerfil | Sequence |  | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
-| 41 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
-| 42 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 2 | crear | Sequence | boundary | Boton | Botón «Crear perfil de cliente» de InicioAccesoPanel (variable local). |
+| 3 | panelAcceso | Sequence | boundary | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
+| 4 | registro | Sequence | boundary | CrearPerfilPanel | Campo registro de PanelAcceso. |
+| 5 | servicio | Sequence | boundary | CrearPerfilControlador | Campo servicio (PuertoCrearPerfil) de CrearPerfilPanel; lo ejemplifica el Supplier crearPerfil de App.componerServicios al llamar ServiciosConCasosDeUso.crearPe |
+| 6 | registro | Sequence | control | RegistroEnCurso | Campo registro de CrearPerfilControlador (RegistroEnCurso.nuevo()). |
+| 7 | formulario | Sequence | boundary | FormularioPerfil | Campo formulario de CrearPerfilPanel. |
+| 8 | identificacion | Sequence | boundary | CampoTexto | Campo identificacion de FormularioPerfil. |
+| 9 | nombre | Sequence | boundary | CampoTexto | Campo nombre de FormularioPerfil. |
+| 10 | telefono | Sequence | boundary | CampoTexto | Campo telefono de FormularioPerfil. |
+| 11 | correo | Sequence | boundary | CampoTexto | Campo correo de FormularioPerfil. |
+| 12 | direccion | Sequence | boundary | CampoTexto | Campo direccion de FormularioPerfil. |
+| 13 | ciudad | Sequence | boundary | CampoTexto | Campo ciudad de FormularioPerfil. |
+| 14 | departamento | Sequence | boundary | CampoTexto | Campo departamento de FormularioPerfil. |
+| 15 | codigoPostal | Sequence | boundary | CampoTexto | Campo codigoPostal de FormularioPerfil. |
+| 16 | usuario | Sequence | boundary | CampoTexto | Campo usuario de FormularioPerfil. |
+| 17 | codigoEmpleado | Sequence | boundary | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
+| 18 | codigoDistribuidor | Sequence | boundary | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
+| 19 | numeroTarjeta | Sequence | boundary | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
+| 20 | titular | Sequence | boundary | CampoTexto | Campo titular de FormularioPerfil. |
+| 21 | pais | Sequence | boundary | CampoTexto | Campo pais de FormularioPerfil. |
+| 22 | clave | Sequence | boundary | CampoClave | Campo clave de FormularioPerfil. |
+| 23 | confirmacion | Sequence | boundary | CampoClave | Campo confirmacion de FormularioPerfil. |
+| 24 | cvv | Sequence | boundary | CampoClave | Campo cvv de FormularioPerfil. |
+| 25 | actualizarTarjeta | Sequence | boundary | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
+| 26 | confirmar | Sequence | boundary | Boton | Botón «Confirmar» de CrearPerfilPanel (variable local). |
+| 27 |  | Sequence | boundary | ValidacionMapper | Clase con métodos estáticos (controlador.mappers). |
+| 28 | validarRegistroCliente | Sequence | control | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
+| 29 | validarRegistro | Sequence | control | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
+| 30 | r | Sequence | control | ResultadoValidacion | ResultadoValidacion de la Capa de Servicios; cada «create» está en una rama excluyente. |
+| 31 | r | Sequence | boundary | ResultadoValidacion | ResultadoValidacion de la GUI que devuelve ValidacionMapper.aPantalla; cada «create» está en una rama excluyente. |
+| 32 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
+| 33 | ventana | Sequence | boundary | VentanaPrincipal | JFrame principal de la aplicación. |
+| 34 | servicios | Sequence | boundary | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
+| 35 | servicio | Sequence | boundary | VerificacionCorreoControlador | Campo servicio (PuertoVerificacionCorreo) del diálogo; lo ejemplificó servicios.verificacionCorreo (DS-ACC-004). |
+| 36 | verificacion | Sequence | control | VerificacionEnCurso | Campo verificacion de VerificacionCorreoControlador (VerificacionEnCurso.para(correo), DS-ACC-004). |
+| 37 | cuenta | Sequence | entity | Usuario | Cuenta provisional de la verificación: new Usuario(null, "") en VerificacionEnCurso.para (DS-ACC-004). |
+| 38 | verificaciones | Sequence | boundary | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
+| 39 |  | Sequence | boundary | VerificacionCorreoDialog | Clase VerificacionCorreoDialog: método estático verificar. |
+| 40 | crearPerfil | Sequence | control | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
+| 41 | ensamblador | Sequence | control | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
+| 42 |  | Sequence | control | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
 | 43 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 44 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 44 |  | Sequence | entity | ParametroSistema | Lo devuelve parametros.buscarPorCodigo; no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
 | 45 |  | Sequence |  | RepositorioRolesJpa | new RepositorioRolesJpa(fabrica), argumento roles de CrearPerfilCliente. |
-| 46 | e | Sequence |  | CatalogoIncompleto | Cada «create» está en una rama excluyente; CrearPerfilCliente.ejecutar la atrapa como e. |
-| 47 | rolCliente | Sequence |  | Rol | Lo devuelve roles.buscarPorCodigo(rolCliente); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 46 | e | Sequence | entity | CatalogoIncompleto | Cada «create» está en una rama excluyente; CrearPerfilCliente.ejecutar la atrapa como e. |
+| 47 | rolCliente | Sequence | entity | Rol | Lo devuelve roles.buscarPorCodigo(rolCliente); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
 | 48 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento generadorSal de CrearPerfilCliente. |
 | 49 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
-| 50 | r | Sequence |  | ResultadoCrearPerfil | Record; cada «create» está en una rama excluyente. |
-| 51 | ex | Sequence |  | ExcepcionBaseDatos | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
-| 52 | ex | Sequence |  | ExcepcionNegocio | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
-| 53 | almacen | Sequence |  | AlmacenDatos | Almacén en memoria de la GUI (AlmacenDatos.get() en App.componerServicios); lo usa la lambda clientePorUsuario. |
-| 54 |  | Sequence |  | Usuario | Cuenta de la GUI que devuelve almacen.buscarUsuario(nombre). |
-| 55 | d | Sequence |  | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
-| 56 |  | Sequence |  | Direccion | new Direccion(…) de la GUI, asignada a d.direccion. |
-| 57 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
-| 58 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
-| 59 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
-| 60 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
-| 61 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
-| 62 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
-| 63 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
-| 64 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
-| 65 |  | Sequence |  | TipoIdentificacion | f.tipoIdentificacion (ítem del combo tipoId). |
-| 66 |  | Sequence |  | AreaEmpleado | f.area (ítem del combo area). |
-| 67 |  | Sequence |  | NivelSoporte | f.nivelSoporte (ítem del combo nivel). |
-| 68 |  | Sequence |  | PlanHosting | f.plan (ítem del combo plan). |
-| 69 |  | Sequence |  | PeriodoPago | f.periodoPago (ítem del combo periodo). |
-| 70 |  | Sequence |  | FranquiciaTarjeta | f.franquicia (ítem del combo franquicia). |
-| 71 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
-| 72 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
-| 73 | d | Sequence |  | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
-| 74 | solicitud | Sequence |  | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
-| 75 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 50 | r | Sequence | control | ResultadoCrearPerfil | Record; cada «create» está en una rama excluyente. |
+| 51 | ex | Sequence | boundary | ExcepcionBaseDatos | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
+| 52 | ex | Sequence | boundary | ExcepcionNegocio | La lanza CrearPerfilControlador; CrearPerfilPanel la atrapa como ex. |
+| 53 | almacen | Sequence | boundary | AlmacenDatos | Almacén en memoria de la GUI (AlmacenDatos.get() en App.componerServicios); lo usa la lambda clientePorUsuario. |
+| 54 |  | Sequence | boundary | Usuario | Cuenta de la GUI que devuelve almacen.buscarUsuario(nombre). |
+| 55 | d | Sequence | boundary | DatosPerfil | DatosPerfil de la GUI (controlador.simulado.modelo), variable local. |
+| 56 |  | Sequence | boundary | Direccion | new Direccion(…) de la GUI, asignada a d.direccion. |
+| 57 | tipoId | Sequence | boundary | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 58 | area | Sequence | boundary | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 59 | nivel | Sequence | boundary | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 60 | plan | Sequence | boundary | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 61 | periodo | Sequence | boundary | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 62 | franquicia | Sequence | boundary | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 63 | mes | Sequence | boundary | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 64 | anio | Sequence | boundary | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 65 |  | Sequence | boundary | TipoIdentificacion | f.tipoIdentificacion (ítem del combo tipoId). |
+| 66 |  | Sequence | boundary | AreaEmpleado | f.area (ítem del combo area). |
+| 67 |  | Sequence | boundary | NivelSoporte | f.nivelSoporte (ítem del combo nivel). |
+| 68 |  | Sequence | boundary | PlanHosting | f.plan (ítem del combo plan). |
+| 69 |  | Sequence | boundary | PeriodoPago | f.periodoPago (ítem del combo periodo). |
+| 70 |  | Sequence | boundary | FranquiciaTarjeta | f.franquicia (ítem del combo franquicia). |
+| 71 | d | Sequence | control | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 72 | solicitud | Sequence | control | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
+| 73 | d | Sequence | control | DatosPerfil | DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos. |
+| 74 | solicitud | Sequence | control | SolicitudValidacion | Record que arma ValidacionMapper.aSolicitud; cada «create» está en una rama excluyente. |
+| 75 | catalogos | Sequence | control | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
 | 76 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
-| 77 | cuenta | Sequence |  | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
-| 78 | direccion | Sequence |  | Direccion | Value Object Direccion de la persona candidata. |
-| 79 | cliente | Sequence |  | Cliente | Persona candidata (rama CLIENTE). |
+| 77 | cuenta | Sequence | entity | Usuario | Cuenta candidata: new Usuario(null, nombreUsuario). |
+| 78 | direccion | Sequence | entity | Direccion | Value Object Direccion de la persona candidata. |
+| 79 | cliente | Sequence | entity | Cliente | Persona candidata (rama CLIENTE). |
 | 80 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
 | 81 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 82 |  | Sequence |  | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
+| 82 |  | Sequence | entity | SitioWeb | new SitioWeb(null, "", plan.get(), periodo.get(), true). |
 | 83 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 84 | nueva | Sequence |  | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
-| 85 | candidata | Sequence |  | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
+| 84 | nueva | Sequence | entity | TarjetaCredito | Tarjeta nueva (tarjetaNueva(d)). |
+| 85 | candidata | Sequence | control | Candidata | Record EnsambladorPersona.Candidata; cada «create» está en una rama excluyente. |
 
 ## Referencias (ref)
 

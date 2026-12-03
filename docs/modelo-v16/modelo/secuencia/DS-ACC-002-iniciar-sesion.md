@@ -13,150 +13,150 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | # | Lifeline | Tipo | Estereotipo | Clasificador | Nota |
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
-| 2 | ingresar | Sequence |  | Boton | Botón «Iniciar sesión» de InicioAccesoPanel (variable local). |
-| 3 | panelAcceso | Sequence |  | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
-| 4 | login | Sequence |  | IniciarSesionPanel | Campo login de PanelAcceso. |
-| 5 | usuario | Sequence |  | CampoTexto | Campo usuario de IniciarSesionPanel. |
-| 6 | clave | Sequence |  | CampoClave | Campo clave de IniciarSesionPanel. |
-| 7 | mostrar | Sequence |  | JCheckBox | Campo mostrar de IniciarSesionPanel. |
-| 8 | ingresar | Sequence |  | Boton | Botón «Ingresar» de IniciarSesionPanel (variable local). |
-| 9 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 10 |  | Sequence |  | IniciarSesionControlador | new IniciarSesionControlador(iniciarSesion, new SesionSimulada()), argumento de ServiciosConCasosDeUso; IniciarSesionPanel lo guarda en su campo servicio. |
-| 11 | iniciarSesion | Sequence |  | IniciarSesion | IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj). |
+| 2 | ingresar | Sequence | boundary | Boton | Botón «Iniciar sesión» de InicioAccesoPanel (variable local). |
+| 3 | panelAcceso | Sequence | boundary | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
+| 4 | login | Sequence | boundary | IniciarSesionPanel | Campo login de PanelAcceso. |
+| 5 | usuario | Sequence | boundary | CampoTexto | Campo usuario de IniciarSesionPanel. |
+| 6 | clave | Sequence | boundary | CampoClave | Campo clave de IniciarSesionPanel. |
+| 7 | mostrar | Sequence | boundary | JCheckBox | Campo mostrar de IniciarSesionPanel. |
+| 8 | ingresar | Sequence | boundary | Boton | Botón «Ingresar» de IniciarSesionPanel (variable local). |
+| 9 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
+| 10 |  | Sequence | boundary | IniciarSesionControlador | new IniciarSesionControlador(iniciarSesion, new SesionSimulada()), argumento de ServiciosConCasosDeUso; IniciarSesionPanel lo guarda en su campo servicio. |
+| 11 | iniciarSesion | Sequence | control | IniciarSesion | IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj). |
 | 12 | usuarios | Sequence |  | UsuariosEnTransicion | UsuariosEnTransicion usuarios = new UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen). |
-| 13 | cuenta | Sequence |  | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario (Optional<Usuario> encontrada; cuenta = encontrada.get()); no tiene «create» en este diagrama porque lo ejemplifica |
-| 14 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 13 | cuenta | Sequence | entity | Usuario | Lo devuelve usuarios.buscarPorNombreUsuario (Optional<Usuario> encontrada; cuenta = encontrada.get()); no tiene «create» en este diagrama porque lo ejemplifica |
+| 14 |  | Sequence | control | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
 | 15 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
-| 16 |  | Sequence |  | ParametroSistema | Lo devuelve parametros.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del dominio); no tiene «create» en este diagram |
-| 17 | e | Sequence |  | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); IniciarSesion.ejecutar la atrapa como e. |
-| 18 | r | Sequence |  | ResultadoInicioSesion | Record que devuelve IniciarSesion.ejecutar(); cada «create» está en una rama excluyente. |
+| 16 |  | Sequence | entity | ParametroSistema | Lo devuelve parametros.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del dominio); no tiene «create» en este diagram |
+| 17 | e | Sequence | entity | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); IniciarSesion.ejecutar la atrapa como e. |
+| 18 | r | Sequence | control | ResultadoInicioSesion | Record que devuelve IniciarSesion.ejecutar(); cada «create» está en una rama excluyente. |
 | 19 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
-| 20 | sesion | Sequence |  | Sesion | Sesion del Modelo de Dominio (no se persiste). |
-| 21 | rol | Sequence |  | Rol | Rol de la cuenta: sesion.usuario().rol().orElseThrow(…). Lo ejemplificó el Repository al reconstruir la cuenta. |
+| 20 | sesion | Sequence | control | Sesion | Sesion del Modelo de Dominio (no se persiste). |
+| 21 | rol | Sequence | entity | Rol | Rol de la cuenta: sesion.usuario().rol().orElseThrow(…). Lo ejemplificó el Repository al reconstruir la cuenta. |
 | 22 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
-| 23 |  | Sequence |  | Persona | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona>); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
-| 24 | a | Sequence |  | AsignacionPermiso | Elemento de la lista asignaciones del Rol (lo ejemplificó el Repository al reconstruir el Rol). |
-| 25 |  | Sequence |  | Permiso | a.permiso(): PermisoSimple o GrupoPermisos (Composite); GrupoPermisos.obtenerModulos recorre sus hijos de la misma forma. |
-| 26 | m | Sequence |  | ModuloSistema | Módulo que devuelve rol.obtenerModulosHabilitados() (lo ejemplificó el Repository). |
-| 27 |  | Sequence |  | ModuloHabilitado | Uno por módulo habilitado (record). |
-| 28 | datos | Sequence |  | DatosSesion | Record con los datos de la sesión para la interfaz. |
-| 29 |  | Sequence |  | SesionSimulada | new SesionSimulada(), argumento de IniciarSesionControlador (campo sesionGui). |
-| 30 |  | Sequence |  | AlmacenDatos | Clase de la GUI simulada: AlmacenDatos.get() devuelve el almacén en memoria (singleton). |
-| 31 | u | Sequence |  | Usuario | Cuenta de la GUI simulada (almacen.usuarios); la que coincide es la que abre la sesión de la GUI. |
-| 32 |  | Sequence |  | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
-| 33 | ex | Sequence |  | ExcepcionBaseDatos | La lanza IniciarSesionControlador; IniciarSesionPanel la atrapa como ex. |
-| 34 | ex | Sequence |  | ExcepcionNegocio | La lanza IniciarSesionControlador; IniciarSesionPanel la atrapa como ex. |
-| 35 | ventana | Sequence |  | VentanaPrincipal | JFrame principal de la aplicación. |
-| 36 | contenedor | Sequence |  | JPanel | Campo contenedor de VentanaPrincipal (CardLayout raiz). |
-| 37 | panelAplicacion | Sequence |  | PanelAplicacion | Campo panelAplicacion de VentanaPrincipal. |
-| 38 |  | Sequence |  | Persona | Sesion.persona(): la persona de la cuenta de la GUI (usuarioActual.getPersona()). |
-| 39 |  | Sequence |  | Rol | Sesion.rol(): enum Rol de la GUI (usuarioActual.getRol()). |
+| 23 |  | Sequence | entity | Persona | Lo devuelve personas.buscarPorCuenta(cuenta) (Optional<Persona>); no tiene «create» en este diagrama porque lo ejemplifica el Repository. |
+| 24 | a | Sequence | entity | AsignacionPermiso | Elemento de la lista asignaciones del Rol (lo ejemplificó el Repository al reconstruir el Rol). |
+| 25 |  | Sequence | entity | Permiso | a.permiso(): PermisoSimple o GrupoPermisos (Composite); GrupoPermisos.obtenerModulos recorre sus hijos de la misma forma. |
+| 26 | m | Sequence | entity | ModuloSistema | Módulo que devuelve rol.obtenerModulosHabilitados() (lo ejemplificó el Repository). |
+| 27 |  | Sequence | control | ModuloHabilitado | Uno por módulo habilitado (record). |
+| 28 | datos | Sequence | control | DatosSesion | Record con los datos de la sesión para la interfaz. |
+| 29 |  | Sequence | boundary | SesionSimulada | new SesionSimulada(), argumento de IniciarSesionControlador (campo sesionGui). |
+| 30 |  | Sequence | boundary | AlmacenDatos | Clase de la GUI simulada: AlmacenDatos.get() devuelve el almacén en memoria (singleton). |
+| 31 | u | Sequence | boundary | Usuario | Cuenta de la GUI simulada (almacen.usuarios); la que coincide es la que abre la sesión de la GUI. |
+| 32 |  | Sequence | boundary | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
+| 33 | ex | Sequence | boundary | ExcepcionBaseDatos | La lanza IniciarSesionControlador; IniciarSesionPanel la atrapa como ex. |
+| 34 | ex | Sequence | boundary | ExcepcionNegocio | La lanza IniciarSesionControlador; IniciarSesionPanel la atrapa como ex. |
+| 35 | ventana | Sequence | boundary | VentanaPrincipal | JFrame principal de la aplicación. |
+| 36 | contenedor | Sequence | boundary | JPanel | Campo contenedor de VentanaPrincipal (CardLayout raiz). |
+| 37 | panelAplicacion | Sequence | boundary | PanelAplicacion | Campo panelAplicacion de VentanaPrincipal. |
+| 38 |  | Sequence | boundary | Persona | Sesion.persona(): la persona de la cuenta de la GUI (usuarioActual.getPersona()). |
+| 39 |  | Sequence | boundary | Rol | Sesion.rol(): enum Rol de la GUI (usuarioActual.getRol()). |
 | 40 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
-| 41 | nav | Sequence |  | Navegador | Campo nav de PanelAplicacion. |
-| 42 | contenedor | Sequence |  | JPanel | Campo contenedor de Navegador (CardLayout tarjetas). |
-| 43 |  | Sequence |  | BarraLateral | new BarraLateral(nav, this::cerrarSesion) (sin variable). |
-| 44 | centro | Sequence |  | JPanel | Variable local del constructor de PanelAplicacion. |
-| 45 |  | Sequence |  | BarraSuperior | new BarraSuperior(nav) (sin variable). Solo tiene JLabel e Insignia: sus etiquetas no se dibujan. |
-| 46 |  | Sequence |  | PanelInicio | new PanelInicio(nav) (sin variable). |
-| 47 |  | Sequence |  | GestionClientePanel | new GestionClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
-| 48 |  | Sequence |  | ModificarPerfilClientePanel | new ModificarPerfilClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
-| 49 |  | Sequence |  | OrdenarEliminacionPanel | new OrdenarEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 50 |  | Sequence |  | SolicitudesEliminacionPanel | new SolicitudesEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 51 |  | Sequence |  | GestionEmpleadosPanel | new GestionEmpleadosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 52 |  | Sequence |  | CrearEmpleadoPanel | new CrearEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 53 |  | Sequence |  | ModificarEmpleadoPanel | new ModificarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 54 |  | Sequence |  | EliminarEmpleadoPanel | new EliminarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 55 |  | Sequence |  | GestionDistribuidoresPanel | new GestionDistribuidoresPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 56 |  | Sequence |  | CrearDistribuidorPanel | new CrearDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 57 |  | Sequence |  | ModificarDistribuidorPanel | new ModificarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 58 |  | Sequence |  | EliminarDistribuidorPanel | new EliminarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 59 |  | Sequence |  | GenerarChequePanel | new GenerarChequePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 60 |  | Sequence |  | GestionConsultasPanel | new GestionConsultasPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 61 |  | Sequence |  | ConsultarClientePanel | new ConsultarClientePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 62 |  | Sequence |  | ConsultarDistribuidorPanel | new ConsultarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 63 |  | Sequence |  | ConsultarEmpleadoPanel | new ConsultarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 64 |  | Sequence |  | GestionPagosPanel | new GestionPagosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 65 |  | Sequence |  | CargarPagoPanel | new CargarPagoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 66 |  | Sequence |  | HistorialCobrosPanel | new HistorialCobrosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 67 |  | Sequence |  | GestionDominiosPanel | new GestionDominiosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 68 |  | Sequence |  | SolicitarRegistroDominioPanel | new SolicitarRegistroDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 69 |  | Sequence |  | TransferirDominioPanel | new TransferirDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 70 |  | Sequence |  | SolicitudesDominioPanel | new SolicitudesDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 71 |  | Sequence |  | GestionSoportePanel | new GestionSoportePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 72 |  | Sequence |  | GenerarTicketPanel | new GenerarTicketPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 73 |  | Sequence |  | MisTicketsPanel | new MisTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 74 |  | Sequence |  | ConsultarTicketsPanel | new ConsultarTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 75 |  | Sequence |  | GestionMigracionPanel | new GestionMigracionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 76 |  | Sequence |  | MigrarDatosPanel | new MigrarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 77 |  | Sequence |  | VerificarDatosPanel | new VerificarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
-| 78 | contenido | Sequence |  | JPanel | Campo contenido de Vista (BorderLayout). |
-| 79 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. rutaPadre == null: sin botón «Volver». |
-| 80 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
-| 81 | simulados | Sequence |  | ServiciosSimulados | new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso. |
-| 82 | almacen | Sequence |  | AlmacenSimulado | Campo almacen (PuertoResumen) de PanelInicio: ServiciosSimulados.resumen() devuelve new AlmacenSimulado(). |
-| 83 | cuerpo | Sequence |  | JPanel | Variable local del constructor. |
-| 84 | accesos | Sequence |  | JPanel | Variable local del constructor. |
-| 85 | menu | Sequence |  | MenuOpciones | Variable local del constructor (3 columnas). |
-| 86 |  | Sequence |  | Tile | new Tile(…) en MenuOpciones.agregar: uno por módulo. |
-| 87 |  | Sequence |  | Componentes | Clase con métodos estáticos. |
-| 88 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
-| 89 | s | Sequence |  | JScrollPane | Variable s de Componentes.desplazable. |
-| 90 | cuerpo | Sequence |  | JPanel | Variable local del constructor de GestionClientePanel. |
-| 91 | menu | Sequence |  | MenuOpciones | Variable local del constructor de GestionClientePanel. |
-| 92 |  | Sequence |  | Tile | Tarjeta «Modificar Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
-| 93 |  | Sequence |  | Tile | Tarjeta «Ordenar Eliminación de Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
-| 94 |  | Sequence |  | Tile | Tarjeta «Solicitudes de Eliminación» de MenuOpciones.agregar (new Tile(…), sin variable). |
-| 95 | contenido | Sequence |  | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
-| 96 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. |
-| 97 | textos | Sequence |  | JPanel | Variable local del constructor de EncabezadoVista. |
-| 98 | volver | Sequence |  | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
-| 99 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
-| 100 | desplazamientoMenu | Sequence |  | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamientoMenu. |
-| 101 | catalogos | Sequence |  | AlmacenSimulado | PuertoCatalogos que recibe FormularioPerfil (ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()). |
-| 102 | formulario | Sequence |  | FormularioPerfil | Campo formulario de ModificarPerfilClientePanel. |
-| 103 | identificacion | Sequence |  | CampoTexto | Campo identificacion de FormularioPerfil. |
-| 104 | nombre | Sequence |  | CampoTexto | Campo nombre de FormularioPerfil. |
-| 105 | telefono | Sequence |  | CampoTexto | Campo telefono de FormularioPerfil. |
-| 106 | correo | Sequence |  | CampoTexto | Campo correo de FormularioPerfil. |
-| 107 | direccion | Sequence |  | CampoTexto | Campo direccion de FormularioPerfil. |
-| 108 | ciudad | Sequence |  | CampoTexto | Campo ciudad de FormularioPerfil. |
-| 109 | departamento | Sequence |  | CampoTexto | Campo departamento de FormularioPerfil. |
-| 110 | pais | Sequence |  | CampoTexto | Campo pais de FormularioPerfil. |
-| 111 | codigoPostal | Sequence |  | CampoTexto | Campo codigoPostal de FormularioPerfil. |
-| 112 | usuario | Sequence |  | CampoTexto | Campo usuario de FormularioPerfil. |
-| 113 | codigoEmpleado | Sequence |  | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
-| 114 | codigoDistribuidor | Sequence |  | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
-| 115 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
-| 116 | numeroTarjeta | Sequence |  | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
-| 117 | titular | Sequence |  | CampoTexto | Campo titular de FormularioPerfil. |
-| 118 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
-| 119 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
-| 120 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
-| 121 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
-| 122 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
-| 123 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
-| 124 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
-| 125 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
-| 126 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
-| 127 | clave | Sequence |  | CampoClave | Campo clave de FormularioPerfil. |
-| 128 | confirmacion | Sequence |  | CampoClave | Campo confirmacion de FormularioPerfil. |
-| 129 | f | Sequence |  | FormularioBuilder | Variable local de FormularioPerfil.construir. |
-| 130 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
-| 131 | venc | Sequence |  | JPanel | Variable local de FormularioPerfil.construir (mes y año). |
-| 132 | tarjeta | Sequence |  | PanelTarjeta | Variable local del constructor de ModificarPerfilClientePanel. |
-| 133 |  | Sequence |  | Boton | new Boton("Cancelar", …) del constructor (sin variable). |
-| 134 |  | Sequence |  | Boton | new Boton("Guardar", …) del constructor (sin variable). |
-| 135 | p | Sequence |  | JPanel | Fila de botones de Componentes.barraAcciones (filaBotones). |
-| 136 | contenido | Sequence |  | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
-| 137 | encabezado | Sequence |  | EncabezadoVista | Campo encabezado de Vista. |
-| 138 | textos | Sequence |  | JPanel | Variable local del constructor de EncabezadoVista. |
-| 139 | volver | Sequence |  | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
-| 140 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
-| 141 | desplazamiento | Sequence |  | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamiento. |
-| 142 | arriba | Sequence |  | JPanel | Variable local del constructor (BoxLayout vertical). |
-| 143 | e | Sequence |  | ElementoMenu | Una opción por módulo permitido (variable local del loop). |
-| 144 | abajo | Sequence |  | JPanel | Variable local del constructor. |
-| 145 | salir | Sequence |  | JButton | Botón «Cerrar sesión» (variable local). |
+| 41 | nav | Sequence | boundary | Navegador | Campo nav de PanelAplicacion. |
+| 42 | contenedor | Sequence | boundary | JPanel | Campo contenedor de Navegador (CardLayout tarjetas). |
+| 43 |  | Sequence | boundary | BarraLateral | new BarraLateral(nav, this::cerrarSesion) (sin variable). |
+| 44 | centro | Sequence | boundary | JPanel | Variable local del constructor de PanelAplicacion. |
+| 45 |  | Sequence | boundary | BarraSuperior | new BarraSuperior(nav) (sin variable). Solo tiene JLabel e Insignia: sus etiquetas no se dibujan. |
+| 46 |  | Sequence | boundary | PanelInicio | new PanelInicio(nav) (sin variable). |
+| 47 |  | Sequence | boundary | GestionClientePanel | new GestionClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 48 |  | Sequence | boundary | ModificarPerfilClientePanel | new ModificarPerfilClientePanel(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets. |
+| 49 |  | Sequence | boundary | OrdenarEliminacionPanel | new OrdenarEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 50 |  | Sequence | boundary | SolicitudesEliminacionPanel | new SolicitudesEliminacionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 51 |  | Sequence | boundary | GestionEmpleadosPanel | new GestionEmpleadosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 52 |  | Sequence | boundary | CrearEmpleadoPanel | new CrearEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 53 |  | Sequence | boundary | ModificarEmpleadoPanel | new ModificarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 54 |  | Sequence | boundary | EliminarEmpleadoPanel | new EliminarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 55 |  | Sequence | boundary | GestionDistribuidoresPanel | new GestionDistribuidoresPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 56 |  | Sequence | boundary | CrearDistribuidorPanel | new CrearDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 57 |  | Sequence | boundary | ModificarDistribuidorPanel | new ModificarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 58 |  | Sequence | boundary | EliminarDistribuidorPanel | new EliminarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 59 |  | Sequence | boundary | GenerarChequePanel | new GenerarChequePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 60 |  | Sequence | boundary | GestionConsultasPanel | new GestionConsultasPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 61 |  | Sequence | boundary | ConsultarClientePanel | new ConsultarClientePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 62 |  | Sequence | boundary | ConsultarDistribuidorPanel | new ConsultarDistribuidorPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 63 |  | Sequence | boundary | ConsultarEmpleadoPanel | new ConsultarEmpleadoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 64 |  | Sequence | boundary | GestionPagosPanel | new GestionPagosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 65 |  | Sequence | boundary | CargarPagoPanel | new CargarPagoPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 66 |  | Sequence | boundary | HistorialCobrosPanel | new HistorialCobrosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 67 |  | Sequence | boundary | GestionDominiosPanel | new GestionDominiosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 68 |  | Sequence | boundary | SolicitarRegistroDominioPanel | new SolicitarRegistroDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 69 |  | Sequence | boundary | TransferirDominioPanel | new TransferirDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 70 |  | Sequence | boundary | SolicitudesDominioPanel | new SolicitudesDominioPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 71 |  | Sequence | boundary | GestionSoportePanel | new GestionSoportePanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 72 |  | Sequence | boundary | GenerarTicketPanel | new GenerarTicketPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 73 |  | Sequence | boundary | MisTicketsPanel | new MisTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 74 |  | Sequence | boundary | ConsultarTicketsPanel | new ConsultarTicketsPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 75 |  | Sequence | boundary | GestionMigracionPanel | new GestionMigracionPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 76 |  | Sequence | boundary | MigrarDatosPanel | new MigrarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 77 |  | Sequence | boundary | VerificarDatosPanel | new VerificarDatosPanel(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso (decisión D3). |
+| 78 | contenido | Sequence | boundary | JPanel | Campo contenido de Vista (BorderLayout). |
+| 79 | encabezado | Sequence | boundary | EncabezadoVista | Campo encabezado de Vista. rutaPadre == null: sin botón «Volver». |
+| 80 | servicios | Sequence | boundary | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
+| 81 | simulados | Sequence | boundary | ServiciosSimulados | new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso. |
+| 82 | almacen | Sequence | boundary | AlmacenSimulado | Campo almacen (PuertoResumen) de PanelInicio: ServiciosSimulados.resumen() devuelve new AlmacenSimulado(). |
+| 83 | cuerpo | Sequence | boundary | JPanel | Variable local del constructor. |
+| 84 | accesos | Sequence | boundary | JPanel | Variable local del constructor. |
+| 85 | menu | Sequence | boundary | MenuOpciones | Variable local del constructor (3 columnas). |
+| 86 |  | Sequence | boundary | Tile | new Tile(…) en MenuOpciones.agregar: uno por módulo. |
+| 87 |  | Sequence | boundary | Componentes | Clase con métodos estáticos. |
+| 88 |  | Sequence | boundary | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 89 | s | Sequence | boundary | JScrollPane | Variable s de Componentes.desplazable. |
+| 90 | cuerpo | Sequence | boundary | JPanel | Variable local del constructor de GestionClientePanel. |
+| 91 | menu | Sequence | boundary | MenuOpciones | Variable local del constructor de GestionClientePanel. |
+| 92 |  | Sequence | boundary | Tile | Tarjeta «Modificar Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 93 |  | Sequence | boundary | Tile | Tarjeta «Ordenar Eliminación de Perfil» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 94 |  | Sequence | boundary | Tile | Tarjeta «Solicitudes de Eliminación» de MenuOpciones.agregar (new Tile(…), sin variable). |
+| 95 | contenido | Sequence | boundary | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
+| 96 | encabezado | Sequence | boundary | EncabezadoVista | Campo encabezado de Vista. |
+| 97 | textos | Sequence | boundary | JPanel | Variable local del constructor de EncabezadoVista. |
+| 98 | volver | Sequence | boundary | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
+| 99 |  | Sequence | boundary | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 100 | desplazamientoMenu | Sequence | boundary | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamientoMenu. |
+| 101 | catalogos | Sequence | boundary | AlmacenSimulado | PuertoCatalogos que recibe FormularioPerfil (ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()). |
+| 102 | formulario | Sequence | boundary | FormularioPerfil | Campo formulario de ModificarPerfilClientePanel. |
+| 103 | identificacion | Sequence | boundary | CampoTexto | Campo identificacion de FormularioPerfil. |
+| 104 | nombre | Sequence | boundary | CampoTexto | Campo nombre de FormularioPerfil. |
+| 105 | telefono | Sequence | boundary | CampoTexto | Campo telefono de FormularioPerfil. |
+| 106 | correo | Sequence | boundary | CampoTexto | Campo correo de FormularioPerfil. |
+| 107 | direccion | Sequence | boundary | CampoTexto | Campo direccion de FormularioPerfil. |
+| 108 | ciudad | Sequence | boundary | CampoTexto | Campo ciudad de FormularioPerfil. |
+| 109 | departamento | Sequence | boundary | CampoTexto | Campo departamento de FormularioPerfil. |
+| 110 | pais | Sequence | boundary | CampoTexto | Campo pais de FormularioPerfil. |
+| 111 | codigoPostal | Sequence | boundary | CampoTexto | Campo codigoPostal de FormularioPerfil. |
+| 112 | usuario | Sequence | boundary | CampoTexto | Campo usuario de FormularioPerfil. |
+| 113 | codigoEmpleado | Sequence | boundary | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
+| 114 | codigoDistribuidor | Sequence | boundary | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
+| 115 | actualizarTarjeta | Sequence | boundary | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
+| 116 | numeroTarjeta | Sequence | boundary | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
+| 117 | titular | Sequence | boundary | CampoTexto | Campo titular de FormularioPerfil. |
+| 118 | cvv | Sequence | boundary | CampoClave | Campo cvv de FormularioPerfil. |
+| 119 | tipoId | Sequence | boundary | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 120 | area | Sequence | boundary | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 121 | nivel | Sequence | boundary | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 122 | plan | Sequence | boundary | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 123 | periodo | Sequence | boundary | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 124 | franquicia | Sequence | boundary | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 125 | mes | Sequence | boundary | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 126 | anio | Sequence | boundary | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 127 | clave | Sequence | boundary | CampoClave | Campo clave de FormularioPerfil. |
+| 128 | confirmacion | Sequence | boundary | CampoClave | Campo confirmacion de FormularioPerfil. |
+| 129 | f | Sequence | boundary | FormularioBuilder | Variable local de FormularioPerfil.construir. |
+| 130 | panel | Sequence | boundary | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
+| 131 | venc | Sequence | boundary | JPanel | Variable local de FormularioPerfil.construir (mes y año). |
+| 132 | tarjeta | Sequence | boundary | PanelTarjeta | Variable local del constructor de ModificarPerfilClientePanel. |
+| 133 |  | Sequence | boundary | Boton | new Boton("Cancelar", …) del constructor (sin variable). |
+| 134 |  | Sequence | boundary | Boton | new Boton("Guardar", …) del constructor (sin variable). |
+| 135 | p | Sequence | boundary | JPanel | Fila de botones de Componentes.barraAcciones (filaBotones). |
+| 136 | contenido | Sequence | boundary | JPanel | Campo contenido de Vista (new JPanel(new BorderLayout())). |
+| 137 | encabezado | Sequence | boundary | EncabezadoVista | Campo encabezado de Vista. |
+| 138 | textos | Sequence | boundary | JPanel | Variable local del constructor de EncabezadoVista. |
+| 139 | volver | Sequence | boundary | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
+| 140 |  | Sequence | boundary | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 141 | desplazamiento | Sequence | boundary | JScrollPane | JScrollPane de Componentes.desplazable (variable s); desplazamiento. |
+| 142 | arriba | Sequence | boundary | JPanel | Variable local del constructor (BoxLayout vertical). |
+| 143 | e | Sequence | boundary | ElementoMenu | Una opción por módulo permitido (variable local del loop). |
+| 144 | abajo | Sequence | boundary | JPanel | Variable local del constructor. |
+| 145 | salir | Sequence | boundary | JButton | Botón «Cerrar sesión» (variable local). |
 
 ## Fragmentos combinados
 

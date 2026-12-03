@@ -891,6 +891,56 @@ def reemplazar(q: Qea, viejo: int, nuevo: Secuencia):
 PAQ_DOMINIO = 165
 
 
+def subarbol(q: Qea, raiz: int) -> set[int]:
+    paquetes, pendientes = set(), [raiz]
+    while pendientes:
+        p = pendientes.pop()
+        paquetes.add(p)
+        pendientes += [r[0] for r in q.filas("select Package_ID from t_package where Parent_ID=?", p)]
+    return paquetes
+
+
+JAVA_LANG = {"Exception", "RuntimeException", "System", "Integer"}
+
+
+def aplicar_bce(q: Qea, gen: "Generador", diagramas: dict) -> dict[str, int]:
+    """Estereotipos BCE de las líneas de vida (CLAUDE.md §4.3, elementos Boundary, Control y Entity de la caja de
+    herramientas de secuencia de EA): «boundary» para la vista y el controlador (pantallas, widgets Swing y
+    adaptadores de entrada), «control» para la Capa de Servicios (interactores, DTO y puertos) y «entity» para el
+    Modelo de Dominio. Las clases de App, la transición, la persistencia, la integración y java.lang no son de esas
+    tres capas y quedan sin estereotipo."""
+    boundary = subarbol(q, gen.paquetes["vyc"]) - subarbol(q, gen.paquetes["aplicacion"]) - \
+        subarbol(q, gen.paquetes["transicion"])
+    boundary |= {gen.paquetes["biblioteca"]}
+    control = subarbol(q, PAQ_CAPA_SERVICIOS) | {PAQ_DTO, PAQ_PUERTOS} | subarbol(q, gen.paquetes["casos_de_uso"])
+    entity = subarbol(q, PAQ_DOMINIO)
+    cuenta = {"boundary": 0, "control": 0, "entity": 0}
+    vistos = set()
+    for s in diagramas.values():
+        for ll in s.lifelines:
+            if ll.oid in vistos or getattr(ll, "es_ref", False):
+                continue
+            vistos.add(ll.oid)
+            fila = q.filas("select o.Object_Type, c.Package_ID, c.Name from t_object o join t_object c on "
+                           "c.Object_ID=o.Classifier where o.Object_ID=?", ll.oid)
+            if not fila or fila[0][0] != "Sequence":
+                continue
+            _, paquete, nombre = fila[0]
+            estereotipo = ("boundary" if paquete in boundary and nombre not in JAVA_LANG else
+                           "control" if paquete in control else "entity" if paquete in entity else None)
+            if not estereotipo:
+                continue
+            cuenta[estereotipo] += 1
+            g = q.uno("select ea_guid from t_object where Object_ID=?", ll.oid)
+            guid_nuevo = guid()
+            q.con.execute("update t_object set Stereotype=? where Object_ID=?", (estereotipo, ll.oid))
+            q.con.execute("delete from t_xref where Client=? and Name='Stereotypes'", (g,))
+            q.con.execute("insert into t_xref (XrefID, Name, Type, Visibility, Partition, Client, Supplier, Description) values "
+                          "(?, 'Stereotypes', 'element property', 'Public', '0', ?, '<none>', ?)",
+                          (guid_nuevo, g, f"@STEREO;Name={estereotipo};@ENDSTEREO;"))
+    return cuenta
+
+
 def tipar_enumeraciones(q: Qea) -> list[str]:
     """Modelo de Dominio (UML 2.x, regla del usuario 2026-12-02): ningún atributo se tipa con una Enumeration. Se
     tipa con el tipo concreto con que se guarda (String: el nombre del literal; PostgreSQL lo guarda como texto) y la
@@ -988,12 +1038,14 @@ def main(argv=None) -> int:
         if nuevo is None:
             raise SystemExit(f"Falta el DS nuevo de {codigo}")
         reemplazar(q, viejo, nuevo)
+    bce = aplicar_bce(q, gen, diagramas)
     tipados = tipar_enumeraciones(q)
     q.con.commit()
     q.con.execute("vacuum")
     for s in diagramas.values():
         print(f"{s.nombre}: {len(s.lifelines)} líneas de vida, {len(s.mensajes)} mensajes, "
               f"{len(s.fragmentos)} fragmentos, {len(s.refs)} ref")
+    print("Estereotipos BCE de las líneas de vida: " + ", ".join(f"«{k}» {v}" for k, v in bce.items()))
     print("Atributos del dominio tipados con String en lugar de una Enumeration: " + ", ".join(tipados))
     if gen.log:
         print("Operaciones agregadas a clases de la v16 porque las usa un DS: " + ", ".join(sorted(set(gen.log))))

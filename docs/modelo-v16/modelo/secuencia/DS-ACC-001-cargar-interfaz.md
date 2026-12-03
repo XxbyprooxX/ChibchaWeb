@@ -14,15 +14,15 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 |---|---|---|---|---|---|
 | 1 | Usuario | Actor |  | Usuario | Persona que abre la aplicación. |
 | 2 |  | Sequence |  | App | Clase App (composition root): métodos estáticos main y componerServicios. |
-| 3 |  | Sequence |  | ManejadorErroresInesperados | Clase con métodos estáticos. |
-| 4 |  | Sequence |  | JOptionPane | Clase de Swing (métodos estáticos). |
+| 3 |  | Sequence | boundary | ManejadorErroresInesperados | Clase con métodos estáticos. |
+| 4 |  | Sequence | boundary | JOptionPane | Clase de Swing (métodos estáticos). |
 | 5 |  | Sequence |  | System | java.lang.System (métodos estáticos). |
 | 6 | catalogosJpa | Sequence |  | RepositoriosCatalogoJpa | RepositoriosCatalogoJpa catalogosJpa = new RepositoriosCatalogoJpa(fabrica). |
 | 7 |  | Sequence |  | IRepositorioTiposIdentificacion | Objeto lambda que devuelve catalogosJpa.tiposIdentificacion() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de r |
 | 8 |  | Sequence |  | IRepositorioFranquicias | Objeto lambda que devuelve catalogosJpa.franquicias() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
 | 9 |  | Sequence |  | IRepositorioPlanesHosting | Objeto lambda que devuelve catalogosJpa.planes() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
 | 10 |  | Sequence |  | IRepositorioPeriodosPago | Objeto lambda que devuelve catalogosJpa.periodos() (RepositoriosCatalogoJpa); no tiene clase propia, por eso no tiene «create»: llega como valor de retorno. |
-| 11 | catalogos | Sequence |  | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
+| 11 | catalogos | Sequence | control | CatalogosPerfil | CatalogosPerfil catalogos (record con los Repository de los catálogos). |
 | 12 | personasJpa | Sequence |  | RepositorioPersonasJpa | IRepositorioPersonas personasJpa = new RepositorioPersonasJpa(fabrica). |
 | 13 | usuariosJpa | Sequence |  | RepositorioUsuariosJpa | IRepositorioUsuarios usuariosJpa = new RepositorioUsuariosJpa(fabrica). |
 | 14 | personas | Sequence |  | PersonasConEspejoGui | IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()). |
@@ -30,138 +30,138 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 16 | parametros | Sequence |  | RepositorioParametrosJpa | IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica). |
 | 17 | reloj | Sequence |  | RelojDelSistema | RelojDelSistema reloj = new RelojDelSistema(). |
 | 18 | franquicia | Sequence |  | PasarelaPagoSimulada | PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada(). |
-| 19 | verificarTarjeta | Sequence |  | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
-| 20 | validarEnLaGui | Sequence |  | ValidarDatos | ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta): ACC-005 desde las pantallas aún simuladas y d |
-| 21 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarEnLaGui): otro objeto, distinto del de validarRegistro. |
-| 22 | validarRegistro | Sequence |  | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
-| 23 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarRegistro). |
-| 24 | iniciarSesion | Sequence |  | IniciarSesion | IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj). |
+| 19 | verificarTarjeta | Sequence | control | VerificarTarjeta | VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj). |
+| 20 | validarEnLaGui | Sequence | control | ValidarDatos | ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta): ACC-005 desde las pantallas aún simuladas y d |
+| 21 | ensamblador | Sequence | control | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarEnLaGui): otro objeto, distinto del de validarRegistro. |
+| 22 | validarRegistro | Sequence | control | ValidarDatos | ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): ACC-005 incluido por ACC-004 (valida contra PostgreSQL). |
+| 23 | ensamblador | Sequence | control | EnsambladorPersona | Campo ensamblador de ValidarDatos (validarRegistro). |
+| 24 | iniciarSesion | Sequence | control | IniciarSesion | IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj). |
 | 25 | correo | Sequence |  | BandejaCorreoSimulada | BandejaCorreoSimulada correo = new BandejaCorreoSimulada(). |
 | 26 |  | Sequence |  | GeneradorCodigoAleatorio | new GeneradorCodigoAleatorio(), argumento de EnviarCodigoVerificacion (campo generador). |
-| 27 | enviarCodigo | Sequence |  | EnviarCodigoVerificacion | EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo). |
-| 28 | verificarCodigo | Sequence |  | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
-| 29 | bandeja | Sequence |  | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
-| 30 | verificaciones | Sequence |  | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
+| 27 | enviarCodigo | Sequence | control | EnviarCodigoVerificacion | EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo). |
+| 28 | verificarCodigo | Sequence | control | VerificarCodigo | VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj). |
+| 29 | bandeja | Sequence | boundary | PuertoBandejaCorreo | PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario).map(…): lambda de App.componerServicios; no tiene clase propia, por eso no tiene « |
+| 30 | verificaciones | Sequence | boundary | VerificacionesRecientes | VerificacionesRecientes verificaciones = new VerificacionesRecientes(). |
 | 31 |  | Sequence |  | RepositorioRolesJpa | new RepositorioRolesJpa(fabrica), argumento roles de CrearPerfilCliente. |
 | 32 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento generadorSal de CrearPerfilCliente. |
-| 33 | crearPerfil | Sequence |  | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
-| 34 | ensamblador | Sequence |  | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
-| 35 | validarRegistroCliente | Sequence |  | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
+| 33 | crearPerfil | Sequence | control | CrearPerfilCliente | CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAlea |
+| 34 | ensamblador | Sequence | control | EnsambladorPersona | Campo ensamblador de CrearPerfilCliente (crearPerfil): otro objeto, distinto del de ValidarDatos. |
+| 35 | validarRegistroCliente | Sequence | control | ValidarRegistroCliente | ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro). |
 | 36 |  | Sequence |  | GeneradorEnlaceAleatorio | new GeneradorEnlaceAleatorio(), argumento de SolicitarRecuperacion (campo generador). |
-| 37 | solicitarRecuperacion | Sequence |  | SolicitarRecuperacion | SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo): ACC-003. |
+| 37 | solicitarRecuperacion | Sequence | control | SolicitarRecuperacion | SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo): ACC-003. |
 | 38 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento de ModificarPerfilCliente (campo generadorSal). |
-| 39 | modificarPerfil | Sequence |  | ModificarPerfilCliente | ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()): CLI-002. |
+| 39 | modificarPerfil | Sequence | control | ModificarPerfilCliente | ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()): CLI-002. |
 | 40 |  | Sequence |  | GeneradorSalAleatoria | new GeneradorSalAleatoria(), argumento de RestablecerCredencial (campo generadorSal): otro objeto, distinto del de CrearPerfilCliente. |
-| 41 | restablecerCredencial | Sequence |  | RestablecerCredencial | RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()): ACC-003. |
-| 42 | simulados | Sequence |  | ServiciosSimulados | new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso. |
-| 43 |  | Sequence |  | ValidarDatosControlador | new ValidarDatosControlador(validarEnLaGui), argumento validarDatos de ServiciosConCasosDeUso. |
-| 44 |  | Sequence |  | ServicioPerfiles | new ServicioPerfiles() de la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(…) (campo espejoGui). |
-| 45 |  | Sequence |  | ModificarPerfilClienteControlador | Lo ejemplifica la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) cuando el constr |
-| 46 |  | Sequence |  | SesionSimulada | new SesionSimulada(), argumento de IniciarSesionControlador (campo sesionGui). |
-| 47 |  | Sequence |  | IniciarSesionControlador | new IniciarSesionControlador(iniciarSesion, new SesionSimulada()), argumento de ServiciosConCasosDeUso; IniciarSesionPanel lo guarda en su campo servicio. |
+| 41 | restablecerCredencial | Sequence | control | RestablecerCredencial | RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()): ACC-003. |
+| 42 | simulados | Sequence | boundary | ServiciosSimulados | new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso. |
+| 43 |  | Sequence | boundary | ValidarDatosControlador | new ValidarDatosControlador(validarEnLaGui), argumento validarDatos de ServiciosConCasosDeUso. |
+| 44 |  | Sequence | boundary | ServicioPerfiles | new ServicioPerfiles() de la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(…) (campo espejoGui). |
+| 45 |  | Sequence | boundary | ModificarPerfilClienteControlador | Lo ejemplifica la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) cuando el constr |
+| 46 |  | Sequence | boundary | SesionSimulada | new SesionSimulada(), argumento de IniciarSesionControlador (campo sesionGui). |
+| 47 |  | Sequence | boundary | IniciarSesionControlador | new IniciarSesionControlador(iniciarSesion, new SesionSimulada()), argumento de ServiciosConCasosDeUso; IniciarSesionPanel lo guarda en su campo servicio. |
 | 48 | roles | Sequence |  | RepositorioRolesJpa | new RepositorioRolesJpa(fabrica), argumento de CargarInterfaz. |
-| 49 | cargarInterfaz | Sequence |  | CargarInterfaz | Interactor de CU-ACC-001. |
-| 50 | cargarInterfazControlador | Sequence |  | CargarInterfazControlador | Implementa PuertoCargarInterfaz; ServiciosConCasosDeUso lo guarda en su campo cargarInterfaz. |
-| 51 | servicios | Sequence |  | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
-| 52 |  | Sequence |  | SwingUtilities | Clase de Swing (métodos estáticos). |
-| 53 |  | Sequence |  | Tema | Clase con métodos estáticos. |
-| 54 | ventana | Sequence |  | VentanaPrincipal | JFrame principal de la aplicación. |
-| 55 | contenedor | Sequence |  | JPanel | Campo contenedor de VentanaPrincipal (CardLayout raiz). |
-| 56 | panelAcceso | Sequence |  | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
-| 57 |  | Sequence |  | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
-| 58 |  | Sequence |  | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
-| 59 |  | Sequence |  | ParametroSistema | Cada ParametroSistema lo ejemplifica RepositorioParametrosJpa.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del domi |
-| 60 | e | Sequence |  | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); CargarInterfaz.ejecutar la atrapa como e. |
-| 61 | r | Sequence |  | ResultadoCargaInterfaz | Record que devuelve CargarInterfaz.ejecutar(); cada «create» está en una rama excluyente. |
-| 62 | e | Sequence |  | ExcepcionBaseDatos | La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e. |
-| 63 | e | Sequence |  | ExcepcionNegocio | La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e. |
-| 64 |  | Sequence |  | Mensajes | Clase con métodos estáticos (diálogos). |
-| 65 | contenido | Sequence |  | JPanel | Campo contenido de PanelAcceso (CardLayout tarjetas). |
-| 66 | login | Sequence |  | IniciarSesionPanel | Campo login de PanelAcceso. |
-| 67 | registro | Sequence |  | CrearPerfilPanel | Campo registro de PanelAcceso. |
-| 68 | recuperar | Sequence |  | RecuperarContrasenaPanel | Campo recuperar de PanelAcceso. |
-| 69 |  | Sequence |  | InicioAccesoPanel | new InicioAccesoPanel(this): pantalla de opciones de acceso (sin variable en el código). |
-| 70 | tarjeta | Sequence |  | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
-| 71 | usuario | Sequence |  | CampoTexto | Campo usuario de IniciarSesionPanel. |
-| 72 | clave | Sequence |  | CampoClave | Campo clave de IniciarSesionPanel. |
-| 73 | mostrar | Sequence |  | JCheckBox | Campo mostrar de IniciarSesionPanel. |
-| 74 | f | Sequence |  | FormularioBuilder | Variable local del constructor de IniciarSesionPanel. |
-| 75 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
-| 76 | ingresar | Sequence |  | Boton | Botón «Ingresar» de IniciarSesionPanel (variable local). |
-| 77 | cancelar | Sequence |  | Boton | Botón «Cancelar» de IniciarSesionPanel (variable local). |
-| 78 | olvido | Sequence |  | Boton | Botón «¿Olvidó su contraseña?» de IniciarSesionPanel (variable local). |
-| 79 | pie | Sequence |  | JPanel | Variable local del constructor. |
-| 80 |  | Sequence |  | Componentes | Clase con métodos estáticos. |
-| 81 | p | Sequence |  | JPanel | Fila de botones que devuelve Componentes.filaBotones (cancelar, ingresar). |
-| 82 | servicio | Sequence |  | CrearPerfilControlador | Campo servicio (PuertoCrearPerfil) de CrearPerfilPanel; lo ejemplifica el Supplier crearPerfil de App.componerServicios al llamar ServiciosConCasosDeUso.crearPe |
-| 83 | catalogos | Sequence |  | AlmacenSimulado | PuertoCatalogos que recibe FormularioPerfil (ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()). |
-| 84 | formulario | Sequence |  | FormularioPerfil | Campo formulario de CrearPerfilPanel. |
-| 85 | identificacion | Sequence |  | CampoTexto | Campo identificacion de FormularioPerfil. |
-| 86 | nombre | Sequence |  | CampoTexto | Campo nombre de FormularioPerfil. |
-| 87 | telefono | Sequence |  | CampoTexto | Campo telefono de FormularioPerfil. |
-| 88 | correo | Sequence |  | CampoTexto | Campo correo de FormularioPerfil. |
-| 89 | direccion | Sequence |  | CampoTexto | Campo direccion de FormularioPerfil. |
-| 90 | ciudad | Sequence |  | CampoTexto | Campo ciudad de FormularioPerfil. |
-| 91 | departamento | Sequence |  | CampoTexto | Campo departamento de FormularioPerfil. |
-| 92 | pais | Sequence |  | CampoTexto | Campo pais de FormularioPerfil. |
-| 93 | codigoPostal | Sequence |  | CampoTexto | Campo codigoPostal de FormularioPerfil. |
-| 94 | usuario | Sequence |  | CampoTexto | Campo usuario de FormularioPerfil. |
-| 95 | codigoEmpleado | Sequence |  | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
-| 96 | codigoDistribuidor | Sequence |  | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
-| 97 | actualizarTarjeta | Sequence |  | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
-| 98 | numeroTarjeta | Sequence |  | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
-| 99 | titular | Sequence |  | CampoTexto | Campo titular de FormularioPerfil. |
-| 100 | cvv | Sequence |  | CampoClave | Campo cvv de FormularioPerfil. |
-| 101 | tipoId | Sequence |  | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
-| 102 | area | Sequence |  | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
-| 103 | nivel | Sequence |  | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
-| 104 | plan | Sequence |  | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
-| 105 | periodo | Sequence |  | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
-| 106 | franquicia | Sequence |  | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
-| 107 | mes | Sequence |  | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
-| 108 | anio | Sequence |  | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
-| 109 | clave | Sequence |  | CampoClave | Campo clave de FormularioPerfil. |
-| 110 | confirmacion | Sequence |  | CampoClave | Campo confirmacion de FormularioPerfil. |
-| 111 | f | Sequence |  | FormularioBuilder | Variable local de FormularioPerfil.construir. |
-| 112 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
-| 113 | venc | Sequence |  | JPanel | Variable local de FormularioPerfil.construir (mes y año). |
-| 114 |  | Sequence |  | EncabezadoVista | new EncabezadoVista(...) en CrearPerfilPanel (sin variable). |
-| 115 | textos | Sequence |  | JPanel | Variable local del constructor de EncabezadoVista. |
-| 116 | volver | Sequence |  | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
-| 117 | tarjeta | Sequence |  | PanelTarjeta | Variable local del constructor de CrearPerfilPanel. |
-| 118 |  | Sequence |  | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
-| 119 | desplazamiento | Sequence |  | JScrollPane | Campo desplazamiento de CrearPerfilPanel (variable s en Componentes.desplazable). |
-| 120 | confirmar | Sequence |  | Boton | Botón «Confirmar» de CrearPerfilPanel (variable local). |
-| 121 | cancelar | Sequence |  | Boton | Botón «Cancelar» de CrearPerfilPanel (variable local). |
-| 122 | p | Sequence |  | JPanel | Fila de botones que devuelve Componentes.filaBotones (cancelar, confirmar). |
-| 123 | tarjeta | Sequence |  | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
-| 124 | contenedor | Sequence |  | JPanel | Campo contenedor de RecuperarContrasenaPanel (CardLayout pasos). |
-| 125 | cuenta | Sequence |  | CampoTexto | Campo cuenta de RecuperarContrasenaPanel. |
-| 126 | nueva | Sequence |  | CampoClave | Campo nueva de RecuperarContrasenaPanel. |
-| 127 | confirmar | Sequence |  | CampoClave | Campo confirmar de RecuperarContrasenaPanel. |
-| 128 | servicio | Sequence |  | RecuperarContrasenaControlador | Campo servicio (PuertoRecuperarContrasena); lo ejemplifica el Supplier recuperarContrasena de App.componerServicios. |
-| 129 | p | Sequence |  | JPanel | Variable local de pasoSolicitar(). |
-| 130 | f | Sequence |  | FormularioBuilder | Variable local de pasoSolicitar(). |
-| 131 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder. |
-| 132 |  | Sequence |  | Boton | new Boton("Cancelar", …) en pasoSolicitar() (sin variable). |
-| 133 |  | Sequence |  | Boton | new Boton("Enviar", …) en pasoSolicitar() (sin variable). |
-| 134 | p | Sequence |  | JPanel | Fila de botones de Componentes.filaBotones en pasoSolicitar(). |
-| 135 | p | Sequence |  | JPanel | Variable local de pasoEnlace(). |
-| 136 |  | Sequence |  | Boton | new Boton("Cancelar", …) en pasoEnlace() (sin variable). |
-| 137 |  | Sequence |  | Boton | new Boton("Abrir enlace de recuperación", …) en pasoEnlace() (sin variable). |
-| 138 | p | Sequence |  | JPanel | Fila de botones de Componentes.filaBotones en pasoEnlace(). |
-| 139 | p | Sequence |  | JPanel | Variable local de pasoNueva(). |
-| 140 | f | Sequence |  | FormularioBuilder | Variable local de pasoNueva(). |
-| 141 | panel | Sequence |  | JPanel | Campo panel de FormularioBuilder. |
-| 142 |  | Sequence |  | Boton | new Boton("Cancelar", …) en pasoNueva() (sin variable). |
-| 143 |  | Sequence |  | Boton | new Boton("Guardar", …) en pasoNueva() (sin variable). |
-| 144 | p | Sequence |  | JPanel | Fila de botones de Componentes.filaBotones en pasoNueva(). |
-| 145 | cuerpo | Sequence |  | JPanel | Variable local del constructor. |
-| 146 | tarjeta | Sequence |  | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
-| 147 | cuerpo | Sequence |  | JPanel | Variable local del constructor. |
-| 148 | ingresar | Sequence |  | Boton | Botón «Iniciar sesión» de InicioAccesoPanel (variable local). |
-| 149 | crear | Sequence |  | Boton | Botón «Crear perfil de cliente» de InicioAccesoPanel (variable local). |
-| 150 | recuperar | Sequence |  | Boton | Botón «¿Olvidó su contraseña? Recuperarla» de InicioAccesoPanel (variable local). |
+| 49 | cargarInterfaz | Sequence | control | CargarInterfaz | Interactor de CU-ACC-001. |
+| 50 | cargarInterfazControlador | Sequence | boundary | CargarInterfazControlador | Implementa PuertoCargarInterfaz; ServiciosConCasosDeUso lo guarda en su campo cargarInterfaz. |
+| 51 | servicios | Sequence | boundary | ServiciosConCasosDeUso | ServiciosPresentacion servicios: lo devuelve App.componerServicios(). |
+| 52 |  | Sequence | boundary | SwingUtilities | Clase de Swing (métodos estáticos). |
+| 53 |  | Sequence | boundary | Tema | Clase con métodos estáticos. |
+| 54 | ventana | Sequence | boundary | VentanaPrincipal | JFrame principal de la aplicación. |
+| 55 | contenedor | Sequence | boundary | JPanel | Campo contenedor de VentanaPrincipal (CardLayout raiz). |
+| 56 | panelAcceso | Sequence | boundary | PanelAcceso | Campo panelAcceso de VentanaPrincipal. |
+| 57 |  | Sequence | boundary | Sesion | controlador.simulado.servicio.Sesion: sesión de la GUI (métodos estáticos). |
+| 58 |  | Sequence | control | LectorParametros | Clase con métodos estáticos (paquete de los casos de uso). |
+| 59 |  | Sequence | entity | ParametroSistema | Cada ParametroSistema lo ejemplifica RepositorioParametrosJpa.buscarPorCodigo (Hibernate lee ParametroSistemaJpa y MapeadorJpa.parametro crea el objeto del domi |
+| 60 | e | Sequence | entity | CatalogoIncompleto | Se lanza en una sola de sus ramas (cada «create» está en una rama excluyente); CargarInterfaz.ejecutar la atrapa como e. |
+| 61 | r | Sequence | control | ResultadoCargaInterfaz | Record que devuelve CargarInterfaz.ejecutar(); cada «create» está en una rama excluyente. |
+| 62 | e | Sequence | boundary | ExcepcionBaseDatos | La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e. |
+| 63 | e | Sequence | boundary | ExcepcionNegocio | La lanza CargarInterfazControlador; VentanaPrincipal la atrapa como e. |
+| 64 |  | Sequence | boundary | Mensajes | Clase con métodos estáticos (diálogos). |
+| 65 | contenido | Sequence | boundary | JPanel | Campo contenido de PanelAcceso (CardLayout tarjetas). |
+| 66 | login | Sequence | boundary | IniciarSesionPanel | Campo login de PanelAcceso. |
+| 67 | registro | Sequence | boundary | CrearPerfilPanel | Campo registro de PanelAcceso. |
+| 68 | recuperar | Sequence | boundary | RecuperarContrasenaPanel | Campo recuperar de PanelAcceso. |
+| 69 |  | Sequence | boundary | InicioAccesoPanel | new InicioAccesoPanel(this): pantalla de opciones de acceso (sin variable en el código). |
+| 70 | tarjeta | Sequence | boundary | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
+| 71 | usuario | Sequence | boundary | CampoTexto | Campo usuario de IniciarSesionPanel. |
+| 72 | clave | Sequence | boundary | CampoClave | Campo clave de IniciarSesionPanel. |
+| 73 | mostrar | Sequence | boundary | JCheckBox | Campo mostrar de IniciarSesionPanel. |
+| 74 | f | Sequence | boundary | FormularioBuilder | Variable local del constructor de IniciarSesionPanel. |
+| 75 | panel | Sequence | boundary | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
+| 76 | ingresar | Sequence | boundary | Boton | Botón «Ingresar» de IniciarSesionPanel (variable local). |
+| 77 | cancelar | Sequence | boundary | Boton | Botón «Cancelar» de IniciarSesionPanel (variable local). |
+| 78 | olvido | Sequence | boundary | Boton | Botón «¿Olvidó su contraseña?» de IniciarSesionPanel (variable local). |
+| 79 | pie | Sequence | boundary | JPanel | Variable local del constructor. |
+| 80 |  | Sequence | boundary | Componentes | Clase con métodos estáticos. |
+| 81 | p | Sequence | boundary | JPanel | Fila de botones que devuelve Componentes.filaBotones (cancelar, ingresar). |
+| 82 | servicio | Sequence | boundary | CrearPerfilControlador | Campo servicio (PuertoCrearPerfil) de CrearPerfilPanel; lo ejemplifica el Supplier crearPerfil de App.componerServicios al llamar ServiciosConCasosDeUso.crearPe |
+| 83 | catalogos | Sequence | boundary | AlmacenSimulado | PuertoCatalogos que recibe FormularioPerfil (ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()). |
+| 84 | formulario | Sequence | boundary | FormularioPerfil | Campo formulario de CrearPerfilPanel. |
+| 85 | identificacion | Sequence | boundary | CampoTexto | Campo identificacion de FormularioPerfil. |
+| 86 | nombre | Sequence | boundary | CampoTexto | Campo nombre de FormularioPerfil. |
+| 87 | telefono | Sequence | boundary | CampoTexto | Campo telefono de FormularioPerfil. |
+| 88 | correo | Sequence | boundary | CampoTexto | Campo correo de FormularioPerfil. |
+| 89 | direccion | Sequence | boundary | CampoTexto | Campo direccion de FormularioPerfil. |
+| 90 | ciudad | Sequence | boundary | CampoTexto | Campo ciudad de FormularioPerfil. |
+| 91 | departamento | Sequence | boundary | CampoTexto | Campo departamento de FormularioPerfil. |
+| 92 | pais | Sequence | boundary | CampoTexto | Campo pais de FormularioPerfil. |
+| 93 | codigoPostal | Sequence | boundary | CampoTexto | Campo codigoPostal de FormularioPerfil. |
+| 94 | usuario | Sequence | boundary | CampoTexto | Campo usuario de FormularioPerfil. |
+| 95 | codigoEmpleado | Sequence | boundary | CampoTexto | Campo codigoEmpleado de FormularioPerfil. |
+| 96 | codigoDistribuidor | Sequence | boundary | CampoTexto | Campo codigoDistribuidor de FormularioPerfil. |
+| 97 | actualizarTarjeta | Sequence | boundary | JCheckBox | Campo actualizarTarjeta de FormularioPerfil. |
+| 98 | numeroTarjeta | Sequence | boundary | CampoTexto | Campo numeroTarjeta de FormularioPerfil. |
+| 99 | titular | Sequence | boundary | CampoTexto | Campo titular de FormularioPerfil. |
+| 100 | cvv | Sequence | boundary | CampoClave | Campo cvv de FormularioPerfil. |
+| 101 | tipoId | Sequence | boundary | JComboBox | Campo tipoId de FormularioPerfil (Componentes.combo). |
+| 102 | area | Sequence | boundary | JComboBox | Campo area de FormularioPerfil (Componentes.combo). |
+| 103 | nivel | Sequence | boundary | JComboBox | Campo nivel de FormularioPerfil (Componentes.combo). |
+| 104 | plan | Sequence | boundary | JComboBox | Campo plan de FormularioPerfil (Componentes.combo). |
+| 105 | periodo | Sequence | boundary | JComboBox | Campo periodo de FormularioPerfil (Componentes.combo). |
+| 106 | franquicia | Sequence | boundary | JComboBox | Campo franquicia de FormularioPerfil (Componentes.combo). |
+| 107 | mes | Sequence | boundary | JComboBox | Campo mes de FormularioPerfil (Componentes.combo). |
+| 108 | anio | Sequence | boundary | JComboBox | Campo anio de FormularioPerfil (Componentes.combo). |
+| 109 | clave | Sequence | boundary | CampoClave | Campo clave de FormularioPerfil. |
+| 110 | confirmacion | Sequence | boundary | CampoClave | Campo confirmacion de FormularioPerfil. |
+| 111 | f | Sequence | boundary | FormularioBuilder | Variable local de FormularioPerfil.construir. |
+| 112 | panel | Sequence | boundary | JPanel | Campo panel de FormularioBuilder (GridBagLayout). |
+| 113 | venc | Sequence | boundary | JPanel | Variable local de FormularioPerfil.construir (mes y año). |
+| 114 |  | Sequence | boundary | EncabezadoVista | new EncabezadoVista(...) en CrearPerfilPanel (sin variable). |
+| 115 | textos | Sequence | boundary | JPanel | Variable local del constructor de EncabezadoVista. |
+| 116 | volver | Sequence | boundary | Boton | Botón «← Volver» de EncabezadoVista (variable local). |
+| 117 | tarjeta | Sequence | boundary | PanelTarjeta | Variable local del constructor de CrearPerfilPanel. |
+| 118 |  | Sequence | boundary | PanelDesplazable | new PanelDesplazable(contenido) en Componentes.desplazable. |
+| 119 | desplazamiento | Sequence | boundary | JScrollPane | Campo desplazamiento de CrearPerfilPanel (variable s en Componentes.desplazable). |
+| 120 | confirmar | Sequence | boundary | Boton | Botón «Confirmar» de CrearPerfilPanel (variable local). |
+| 121 | cancelar | Sequence | boundary | Boton | Botón «Cancelar» de CrearPerfilPanel (variable local). |
+| 122 | p | Sequence | boundary | JPanel | Fila de botones que devuelve Componentes.filaBotones (cancelar, confirmar). |
+| 123 | tarjeta | Sequence | boundary | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
+| 124 | contenedor | Sequence | boundary | JPanel | Campo contenedor de RecuperarContrasenaPanel (CardLayout pasos). |
+| 125 | cuenta | Sequence | boundary | CampoTexto | Campo cuenta de RecuperarContrasenaPanel. |
+| 126 | nueva | Sequence | boundary | CampoClave | Campo nueva de RecuperarContrasenaPanel. |
+| 127 | confirmar | Sequence | boundary | CampoClave | Campo confirmar de RecuperarContrasenaPanel. |
+| 128 | servicio | Sequence | boundary | RecuperarContrasenaControlador | Campo servicio (PuertoRecuperarContrasena); lo ejemplifica el Supplier recuperarContrasena de App.componerServicios. |
+| 129 | p | Sequence | boundary | JPanel | Variable local de pasoSolicitar(). |
+| 130 | f | Sequence | boundary | FormularioBuilder | Variable local de pasoSolicitar(). |
+| 131 | panel | Sequence | boundary | JPanel | Campo panel de FormularioBuilder. |
+| 132 |  | Sequence | boundary | Boton | new Boton("Cancelar", …) en pasoSolicitar() (sin variable). |
+| 133 |  | Sequence | boundary | Boton | new Boton("Enviar", …) en pasoSolicitar() (sin variable). |
+| 134 | p | Sequence | boundary | JPanel | Fila de botones de Componentes.filaBotones en pasoSolicitar(). |
+| 135 | p | Sequence | boundary | JPanel | Variable local de pasoEnlace(). |
+| 136 |  | Sequence | boundary | Boton | new Boton("Cancelar", …) en pasoEnlace() (sin variable). |
+| 137 |  | Sequence | boundary | Boton | new Boton("Abrir enlace de recuperación", …) en pasoEnlace() (sin variable). |
+| 138 | p | Sequence | boundary | JPanel | Fila de botones de Componentes.filaBotones en pasoEnlace(). |
+| 139 | p | Sequence | boundary | JPanel | Variable local de pasoNueva(). |
+| 140 | f | Sequence | boundary | FormularioBuilder | Variable local de pasoNueva(). |
+| 141 | panel | Sequence | boundary | JPanel | Campo panel de FormularioBuilder. |
+| 142 |  | Sequence | boundary | Boton | new Boton("Cancelar", …) en pasoNueva() (sin variable). |
+| 143 |  | Sequence | boundary | Boton | new Boton("Guardar", …) en pasoNueva() (sin variable). |
+| 144 | p | Sequence | boundary | JPanel | Fila de botones de Componentes.filaBotones en pasoNueva(). |
+| 145 | cuerpo | Sequence | boundary | JPanel | Variable local del constructor. |
+| 146 | tarjeta | Sequence | boundary | PanelTarjeta | Campo tarjeta de MarcoAcceso (clase anónima de PanelTarjeta). |
+| 147 | cuerpo | Sequence | boundary | JPanel | Variable local del constructor. |
+| 148 | ingresar | Sequence | boundary | Boton | Botón «Iniciar sesión» de InicioAccesoPanel (variable local). |
+| 149 | crear | Sequence | boundary | Boton | Botón «Crear perfil de cliente» de InicioAccesoPanel (variable local). |
+| 150 | recuperar | Sequence | boundary | Boton | Botón «¿Olvidó su contraseña? Recuperarla» de InicioAccesoPanel (variable local). |
 | 151 |  | Sequence |  | Integer | java.lang.Integer (métodos estáticos). |
 
 ## Referencias (ref)
