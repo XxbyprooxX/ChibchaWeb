@@ -365,10 +365,16 @@ def diagrama_registrar_vistas(s, L):
     inicio = s.nueva("", "PanelInicio", "new PanelInicio(nav) (sin variable).")
     L["panelInicio"] = inicio
     paneles = {}
+    import ds_cli_002
+    detalle = {"GestionClientePanel": ds_cli_002.constructor_gestion_cliente,
+               "ModificarPerfilClientePanel": ds_cli_002.constructor_modificar_cliente}
     for _, vistas in MODULOS:
         for _, clase, _ in vistas:
-            paneles[clase] = s.nueva("", clase, f"new {clase}(nav) (sin variable). Sus widgets no se dibujan: no hay DS "
-                                                "de su caso de uso (decisión D3).")
+            nota = (f"new {clase}(nav) (sin variable). Su constructor se dibuja aquí porque DS-CLI-002 usa sus widgets."
+                    if clase in detalle else
+                    f"new {clase}(nav) (sin variable). Sus widgets no se dibujan: no hay DS de su caso de uso "
+                    "(decisión D3).")
+            paneles[clase] = s.nueva("", clase, nota)
     s.nota("Navegador.registrar(ruta, vista): vistas.put(ruta, vista); vista.setRuta(ruta); contenedor.add(vista, ruta).")
 
     def registrar(ruta, clase, panel):
@@ -391,6 +397,8 @@ def diagrama_registrar_vistas(s, L):
                 ruta, clase, condicion = pendientes.pop(0)
                 if condicion is None:
                     s.c(panel_app, paneles[clase], clase, "nav")
+                    if clase in detalle:
+                        detalle[clase](s, L, paneles[clase])
                     registrar(ruta, clase, paneles[clase])
                     continue
                 grupo = [(ruta, clase)] + [(r, c) for r, c, k in pendientes if k == condicion]
@@ -400,6 +408,8 @@ def diagrama_registrar_vistas(s, L):
                 with s.frag("alt" if otro else "opt", f"[rol == Rol.{condicion}]"):
                     for r, c in grupo:
                         s.c(panel_app, paneles[c], c, "nav")
+                        if c in detalle:
+                            detalle[c](s, L, paneles[c])
                         registrar(r, c, paneles[c])
                     if otro:
                         s.operando("[else]")

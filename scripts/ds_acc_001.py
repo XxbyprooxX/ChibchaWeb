@@ -208,8 +208,8 @@ def diagrama_componer(s, app_principal):
     app = s.existente(app_principal)
     L = {}
 
-    def nueva(clave, nombre, clase, nota):
-        L[clave] = s.nueva(nombre, clase, nota)
+    def nueva(clave, nombre, clase, nota, reutilizar=False):
+        L[clave] = s.nueva(nombre, clase, nota, reutilizar=reutilizar)
         return L[clave]
 
     catalogos_jpa = nueva("catalogosJpa", "catalogosJpa", "RepositoriosCatalogoJpa",
@@ -223,6 +223,10 @@ def diagrama_componer(s, app_principal):
                                 "tiene clase propia, por eso no tiene «create»: llega como valor de retorno.")
     catalogos = nueva("catalogos", "catalogos", "CatalogosPerfil", "CatalogosPerfil catalogos (record con los "
                       "Repository de los catálogos).")
+    personas_jpa = nueva("personasJpa", "personasJpa", "RepositorioPersonasJpa",
+                         "IRepositorioPersonas personasJpa = new RepositorioPersonasJpa(fabrica).")
+    usuarios_jpa = nueva("usuariosJpa", "usuariosJpa", "RepositorioUsuariosJpa",
+                         "IRepositorioUsuarios usuariosJpa = new RepositorioUsuariosJpa(fabrica).")
     personas = nueva("personas", "personas", "PersonasConEspejoGui",
                      "IRepositorioPersonas personas = new PersonasConEspejoGui(personasJpa, gui.personas()).")
     usuarios = nueva("usuarios", "usuarios", "UsuariosEnTransicion",
@@ -234,6 +238,13 @@ def diagrama_componer(s, app_principal):
                        "PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada().")
     verificar_tarjeta = nueva("verificarTarjeta", "verificarTarjeta", "VerificarTarjeta",
                               "VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj).")
+    validar_gui = nueva("validarEnLaGui", "validarEnLaGui", "ValidarDatos",
+                        "ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), "
+                        "verificarTarjeta): ACC-005 desde las pantallas aún simuladas y desde la pantalla de CLI-002 "
+                        "(valida contra la memoria de la GUI).")
+    ensamblador_gui = nueva("ensambladorGui", "ensamblador", "EnsambladorPersona",
+                            "Campo ensamblador de ValidarDatos (validarEnLaGui): otro objeto, distinto del de "
+                            "validarRegistro.")
     validar = nueva("validarRegistro", "validarRegistro", "ValidarDatos",
                     "ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta): "
                     "ACC-005 incluido por ACC-004 (valida contra PostgreSQL).")
@@ -267,8 +278,33 @@ def diagrama_componer(s, app_principal):
                               "ValidarDatos.")
     validar_cliente = nueva("validarRegistroCliente", "validarRegistroCliente", "ValidarRegistroCliente",
                             "ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro).")
+    generador_enlace = nueva("generadorEnlace", "", "GeneradorEnlaceAleatorio",
+                             "new GeneradorEnlaceAleatorio(), argumento de SolicitarRecuperacion (campo generador).")
+    solicitar_rec = nueva("solicitarRecuperacion", "solicitarRecuperacion", "SolicitarRecuperacion",
+                          "SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, "
+                          "parametros, reloj, new GeneradorEnlaceAleatorio(), correo): ACC-003.")
+    generador_sal_mod = nueva("generadorSalModificar", "", "GeneradorSalAleatoria",
+                              "new GeneradorSalAleatoria(), argumento de ModificarPerfilCliente (campo generadorSal).")
+    modificar_perfil = nueva("modificarPerfil", "modificarPerfil", "ModificarPerfilCliente",
+                             "ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, "
+                             "personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()): CLI-002.")
+    generador_sal_rest = nueva("generadorSalRestablecer", "", "GeneradorSalAleatoria",
+                               "new GeneradorSalAleatoria(), argumento de RestablecerCredencial (campo generadorSal): "
+                               "otro objeto, distinto del de CrearPerfilCliente.")
+    restablecer = nueva("restablecerCredencial", "restablecerCredencial", "RestablecerCredencial",
+                        "RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, "
+                        "new GeneradorSalAleatoria()): ACC-003.")
     simulados = nueva("simulados", "simulados", "ServiciosSimulados",
                       "new ServiciosSimulados(), primer argumento de ServiciosConCasosDeUso.")
+    validar_ctrl = nueva("validarDatosControlador", "", "ValidarDatosControlador",
+                         "new ValidarDatosControlador(validarEnLaGui), argumento validarDatos de ServiciosConCasosDeUso.")
+    espejo = nueva("espejoGui", "", "ServicioPerfiles",
+                   "new ServicioPerfiles() de la lambda validarEnPantalla -> new ModificarPerfilClienteControlador(…) "
+                   "(campo espejoGui).")
+    modificar_ctrl = nueva("modificarPerfilControlador", "", "ModificarPerfilClienteControlador",
+                           "Lo ejemplifica la lambda validarEnPantalla -> new ModificarPerfilClienteControlador("
+                           "modificarPerfil, validarEnPantalla, new ServicioPerfiles()) cuando el constructor de "
+                           "ServiciosConCasosDeUso la aplica (campo modificarPerfil).")
     sesion_gui = nueva("sesionGui", "", "SesionSimulada", "new SesionSimulada(), argumento de IniciarSesionControlador "
                        "(campo sesionGui).")
     iniciar_ctrl = nueva("iniciarSesionControlador", "", "IniciarSesionControlador",
@@ -291,12 +327,16 @@ def diagrama_componer(s, app_principal):
         s.r(catalogos_jpa, app, f"{metodo}: {interfaz}")
     s.c(app, catalogos, "CatalogosPerfil", "catalogosJpa.tiposIdentificacion(), catalogosJpa.franquicias(), …, "
                                            "catalogosJpa.periodos()")
+    s.c(app, personas_jpa, "RepositorioPersonasJpa", "fabrica")
+    s.c(app, usuarios_jpa, "RepositorioUsuariosJpa", "fabrica")
     s.c(app, personas, "PersonasConEspejoGui", "personasJpa, gui.personas()")
     s.c(app, usuarios, "UsuariosEnTransicion", "usuariosJpa, gui.usuarios(), almacen")
     s.c(app, parametros, "RepositorioParametrosJpa", "fabrica")
     s.c(app, reloj, "RelojDelSistema")
     s.c(app, franquicia, "PasarelaPagoSimulada")
     s.c(app, verificar_tarjeta, "VerificarTarjeta", "franquicia, reloj")
+    s.c(app, validar_gui, "ValidarDatos", "gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta")
+    s.c(validar_gui, ensamblador_gui, "EnsambladorPersona", "Objects.requireNonNull(catalogos, \"catalogos\"), personas")
     s.c(app, validar, "ValidarDatos", "catalogos, personas, usuarios, verificarTarjeta")
     s.c(validar, ensamblador, "EnsambladorPersona", "Objects.requireNonNull(catalogos, \"catalogos\"), personas")
     s.c(app, iniciar, "IniciarSesion", "usuarios, personas, parametros, reloj")
@@ -311,7 +351,16 @@ def diagrama_componer(s, app_principal):
                                           "parametros, new GeneradorSalAleatoria()")
     s.c(crear, ensamblador_crear, "EnsambladorPersona", "Objects.requireNonNull(catalogos, \"catalogos\"), personas")
     s.c(app, validar_cliente, "ValidarRegistroCliente", "validarRegistro")
+    s.c(app, generador_enlace, "GeneradorEnlaceAleatorio")
+    s.c(app, solicitar_rec, "SolicitarRecuperacion", "usuarios, personas, parametros, reloj, "
+                                                     "new GeneradorEnlaceAleatorio(), correo")
+    s.c(app, generador_sal_mod, "GeneradorSalAleatoria")
+    s.c(app, modificar_perfil, "ModificarPerfilCliente", "usuariosJpa, personasJpa, catalogos, validarRegistro, "
+                                                         "new GeneradorSalAleatoria()")
+    s.c(app, generador_sal_rest, "GeneradorSalAleatoria")
+    s.c(app, restablecer, "RestablecerCredencial", "usuarios, reloj, new GeneradorSalAleatoria()")
     s.c(app, simulados, "ServiciosSimulados")
+    s.c(app, validar_ctrl, "ValidarDatosControlador", "validarEnLaGui")
     s.c(app, sesion_gui, "SesionSimulada")
     s.c(app, iniciar_ctrl, "IniciarSesionControlador", "iniciarSesion, new SesionSimulada()")
     s.c(app, roles, "RepositorioRolesJpa", "fabrica")
@@ -320,6 +369,12 @@ def diagrama_componer(s, app_principal):
     s.c(app, servicios, "ServiciosConCasosDeUso",
         "new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui), new IniciarSesionControlador(…), "
         "destino -> { … }, () -> new CrearPerfilControlador(…), …, new CargarInterfazControlador(…), …, soporte")
+    s.nota("El constructor de ServiciosConCasosDeUso aplica la lambda modificarPerfil a su validarDatos "
+           "(modificarPerfil.apply(validarDatos)): la lambda de App ejemplifica ServicioPerfiles y "
+           "ModificarPerfilClienteControlador.")
+    s.c(servicios, espejo, "ServicioPerfiles")
+    s.c(servicios, modificar_ctrl, "ModificarPerfilClienteControlador", "modificarPerfil, validarEnPantalla, "
+                                                                        "new ServicioPerfiles()")
     return L
 
 
@@ -481,22 +536,7 @@ def diagrama_registro(s, L, P):
     catalogos = s.nueva("catalogos", "AlmacenSimulado", "PuertoCatalogos que recibe FormularioPerfil "
                         "(ServiciosSimulados.catalogos() devuelve new AlmacenSimulado()).")
     formulario = s.nueva("formulario", "FormularioPerfil", "Campo formulario de CrearPerfilPanel.")
-    W = {}
-    for nombre in ("identificacion", "nombre", "telefono", "correo", "direccion", "ciudad", "departamento", "pais",
-                   "codigoPostal", "usuario", "codigoEmpleado", "codigoDistribuidor"):
-        W[nombre] = s.nueva(nombre, "CampoTexto", f"Campo {nombre} de FormularioPerfil.")
-    W["actualizarTarjeta"] = s.nueva("actualizarTarjeta", "JCheckBox", "Campo actualizarTarjeta de FormularioPerfil.")
-    for nombre in ("numeroTarjeta", "titular"):
-        W[nombre] = s.nueva(nombre, "CampoTexto", f"Campo {nombre} de FormularioPerfil.")
-    W["cvv"] = s.nueva("cvv", "CampoClave", "Campo cvv de FormularioPerfil.")
-    componentes = s.nueva("", "Componentes", "Clase con métodos estáticos.")
-    for nombre in ("tipoId", "area", "nivel", "plan", "periodo", "franquicia", "mes", "anio"):
-        W[nombre] = s.nueva(nombre, "JComboBox", f"Campo {nombre} de FormularioPerfil (Componentes.combo).")
-    for nombre in ("clave", "confirmacion"):
-        W[nombre] = s.nueva(nombre, "CampoClave", f"Campo {nombre} de FormularioPerfil.")
-    f = s.nueva("f", "FormularioBuilder", "Variable local de FormularioPerfil.construir.")
-    panel_f = s.nueva("panel", "JPanel", "Campo panel de FormularioBuilder (GridBagLayout).")
-    venc = s.nueva("venc", "JPanel", "Variable local de FormularioPerfil.construir (mes y año).")
+    W, componentes, f, panel_f, venc = declarar_formulario(s)
     encabezado = s.nueva("", "EncabezadoVista", "new EncabezadoVista(...) en CrearPerfilPanel (sin variable).")
     textos = s.nueva("textos", "JPanel", "Variable local del constructor de EncabezadoVista.")
     volver = s.nueva("volver", "Boton", "Botón «←  Volver» de EncabezadoVista (variable local).")
@@ -522,6 +562,59 @@ def diagrama_registro(s, L, P):
     s.r(simulados, servicios, "PuertoCatalogos")
     s.r(servicios, registro, "catalogos: PuertoCatalogos")
     s.c(registro, formulario, "FormularioPerfil", "FormularioPerfil.Modo.REGISTRO_CLIENTE, acceso.servicios().catalogos()")
+    construir_formulario(s, formulario, catalogos, W, componentes, f, panel_f, venc)
+    # Encabezado, tarjeta con desplazamiento y botones
+    s.c(registro, encabezado, "EncabezadoVista", '"Crear perfil de cliente", "ACC-004 · Complete sus datos '
+                                                 'personales, el paquete de hosting y la tarjeta de crédito.", '
+                                                 'e -> cancelar()')
+    s.c(encabezado, textos, "JPanel")
+    with s.frag("opt", "[alVolver != null]"):
+        s.c(encabezado, volver, "Boton", '"←  Volver", Boton.Variante.FANTASMA, alVolver')
+        s.m(encabezado, textos, "add", "volver")
+    s.m(encabezado, encabezado, "add", "textos, BorderLayout.CENTER")
+    s.m(registro, registro, "add", "new EncabezadoVista(…), BorderLayout.NORTH")
+    s.c(registro, tarjeta, "PanelTarjeta", "new BorderLayout()")
+    s.m(registro, tarjeta, "add", "formulario, BorderLayout.CENTER")
+    s.m(registro, componentes, "desplazable", "tarjeta", "JScrollPane")
+    s.c(componentes, desplazable, "PanelDesplazable", "contenido")
+    s.m(desplazable, desplazable, "add", "contenido, BorderLayout.NORTH")
+    s.c(componentes, desplazamiento, "JScrollPane", "new PanelDesplazable(contenido)")
+    s.r(componentes, registro, "desplazamiento: JScrollPane")
+    s.m(registro, registro, "add", "desplazamiento, BorderLayout.CENTER")
+    s.c(registro, confirmar, "Boton", '"Confirmar", Boton.Variante.PRIMARIO, e -> confirmar()')
+    s.c(registro, cancelar, "Boton", '"Cancelar", Boton.Variante.SECUNDARIO, e -> cancelar()')
+    fila_botones(s, registro, componentes, fila, [cancelar, confirmar], "FlowLayout.RIGHT, cancelar, confirmar")
+    s.m(registro, registro, "add", "Componentes.filaBotones(FlowLayout.RIGHT, cancelar, confirmar), BorderLayout.SOUTH")
+    P.update({f"registro_{k}": v for k, v in W.items()})
+    P.update(registro_confirmar=confirmar, registro_cancelar=cancelar, registro_volver=volver,
+             registro_formulario=formulario, registro_servicio=ctrl)
+
+
+# ------------------------------------------------------------------------------------------------ FormularioPerfil
+def declarar_formulario(s):
+    """Líneas de vida de FormularioPerfil (sus campos), en el orden de los campos del código."""
+    W = {}
+    for nombre in ("identificacion", "nombre", "telefono", "correo", "direccion", "ciudad", "departamento", "pais",
+                   "codigoPostal", "usuario", "codigoEmpleado", "codigoDistribuidor"):
+        W[nombre] = s.nueva(nombre, "CampoTexto", f"Campo {nombre} de FormularioPerfil.")
+    W["actualizarTarjeta"] = s.nueva("actualizarTarjeta", "JCheckBox", "Campo actualizarTarjeta de FormularioPerfil.")
+    for nombre in ("numeroTarjeta", "titular"):
+        W[nombre] = s.nueva(nombre, "CampoTexto", f"Campo {nombre} de FormularioPerfil.")
+    W["cvv"] = s.nueva("cvv", "CampoClave", "Campo cvv de FormularioPerfil.")
+    componentes = s.nueva("", "Componentes", "Clase con métodos estáticos.")
+    for nombre in ("tipoId", "area", "nivel", "plan", "periodo", "franquicia", "mes", "anio"):
+        W[nombre] = s.nueva(nombre, "JComboBox", f"Campo {nombre} de FormularioPerfil (Componentes.combo).")
+    for nombre in ("clave", "confirmacion"):
+        W[nombre] = s.nueva(nombre, "CampoClave", f"Campo {nombre} de FormularioPerfil.")
+    f = s.nueva("f", "FormularioBuilder", "Variable local de FormularioPerfil.construir.")
+    panel_f = s.nueva("panel", "JPanel", "Campo panel de FormularioBuilder (GridBagLayout).")
+    venc = s.nueva("venc", "JPanel", "Variable local de FormularioPerfil.construir (mes y año).")
+    return W, componentes, f, panel_f, venc
+
+
+def construir_formulario(s, formulario, catalogos, W, componentes, f, panel_f, venc):
+    """Constructor de FormularioPerfil(modo, catalogos) y construir(claveOpcional, temporal). Los fragmentos con guarda
+    sobre el modo se dibujan siempre; la nota de cada DS dice cuáles se ejecutan."""
     textos_campo = {"identificacion": "Ej. 1020304050", "nombre": "Nombres y apellidos / razón social",
                     "telefono": "Ej. 3104567890", "correo": "nombre@dominio.com", "direccion": "Calle / Carrera, número",
                     "ciudad": "Ciudad", "departamento": "Departamento", "pais": "País", "codigoPostal": "Código postal",
@@ -624,31 +717,6 @@ def diagrama_registro(s, L, P):
     s.m(formulario, f, "construir", "", "JPanel")
     s.r(f, formulario, "panel: JPanel")
     s.m(formulario, formulario, "add", "f.construir(), BorderLayout.CENTER")
-    # Encabezado, tarjeta con desplazamiento y botones
-    s.c(registro, encabezado, "EncabezadoVista", '"Crear perfil de cliente", "ACC-004 · Complete sus datos '
-                                                 'personales, el paquete de hosting y la tarjeta de crédito.", '
-                                                 'e -> cancelar()')
-    s.c(encabezado, textos, "JPanel")
-    with s.frag("opt", "[alVolver != null]"):
-        s.c(encabezado, volver, "Boton", '"←  Volver", Boton.Variante.FANTASMA, alVolver')
-        s.m(encabezado, textos, "add", "volver")
-    s.m(encabezado, encabezado, "add", "textos, BorderLayout.CENTER")
-    s.m(registro, registro, "add", "new EncabezadoVista(…), BorderLayout.NORTH")
-    s.c(registro, tarjeta, "PanelTarjeta", "new BorderLayout()")
-    s.m(registro, tarjeta, "add", "formulario, BorderLayout.CENTER")
-    s.m(registro, componentes, "desplazable", "tarjeta", "JScrollPane")
-    s.c(componentes, desplazable, "PanelDesplazable", "contenido")
-    s.m(desplazable, desplazable, "add", "contenido, BorderLayout.NORTH")
-    s.c(componentes, desplazamiento, "JScrollPane", "new PanelDesplazable(contenido)")
-    s.r(componentes, registro, "desplazamiento: JScrollPane")
-    s.m(registro, registro, "add", "desplazamiento, BorderLayout.CENTER")
-    s.c(registro, confirmar, "Boton", '"Confirmar", Boton.Variante.PRIMARIO, e -> confirmar()')
-    s.c(registro, cancelar, "Boton", '"Cancelar", Boton.Variante.SECUNDARIO, e -> cancelar()')
-    fila_botones(s, registro, componentes, fila, [cancelar, confirmar], "FlowLayout.RIGHT, cancelar, confirmar")
-    s.m(registro, registro, "add", "Componentes.filaBotones(FlowLayout.RIGHT, cancelar, confirmar), BorderLayout.SOUTH")
-    P.update({f"registro_{k}": v for k, v in W.items()})
-    P.update(registro_confirmar=confirmar, registro_cancelar=cancelar, registro_volver=volver,
-             registro_formulario=formulario, registro_servicio=ctrl)
 
 
 # ------------------------------------------------------------------------------------------------ RecuperarContrasenaPanel
@@ -725,4 +793,5 @@ def diagrama_recuperar(s, L, P):
     s.m(recuperar, recuperar, "setCuerpo", "cuerpo")
     s.m(recuperar, tarjeta, "add", "cuerpo, BorderLayout.CENTER")
     P.update(recuperar_cuenta=cuenta, recuperar_nueva=nueva, recuperar_confirmar=confirmar,
+             recuperar_contenedor=contenedor, recuperar_servicio=ctrl,
              recuperar_botones=[b for _, _, _, _, bs, _, _ in pasos for b in bs])

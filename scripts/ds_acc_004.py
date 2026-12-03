@@ -590,16 +590,40 @@ def diagrama_acc_006(s, L):
 
 
 # ================================================================================================ ACC-004
-def diagrama_obtener_datos(s, L):
-    formulario = s.existente(L["registro_formulario"])
+def dibujar_limpiar(s, formulario, W, habilitar=None):
+    """FormularioPerfil.limpiar(). ``habilitar``: los campos de la tarjeta, si el modo es EDICION_CLIENTE."""
+    with s.frag("loop", "[c : identificacion, nombre, telefono, correo, direccion, ciudad, departamento, codigoPostal, "
+                        "usuario, codigoEmpleado, codigoDistribuidor, numeroTarjeta, titular]"):
+        for campo in CAMPOS_TEXTO:
+            s.m(formulario, W[campo], "setText", '""')
+    s.m(formulario, W["pais"], "setText", '"Colombia"')
+    for campo in ("clave", "confirmacion", "cvv"):
+        s.m(formulario, W[campo], "setText", '""')
+    s.m(formulario, W["actualizarTarjeta"], "setSelected", "false")
+    with s.frag("opt", "[modo == Modo.EDICION_CLIENTE]"):
+        s.m(formulario, formulario, "habilitarTarjeta", "false")
+        if habilitar:
+            with s.frag("loop", "[c : new JComponent[]{franquicia, numeroTarjeta, titular, mes, anio, cvv}]"):
+                for nombre in ("franquicia", "numeroTarjeta", "titular", "mes", "anio", "cvv"):
+                    s.m(formulario, habilitar[nombre], "setEnabled", "activo")
+
+
+def diagrama_obtener_datos(s, L, prefijo="registro", edicion=False):
+    formulario = s.existente(L[f"{prefijo}_formulario"])
     d = s.nueva("d", "gui:DatosPerfil", "DatosPerfil de la GUI (controlador.simulado.modelo), variable local.")
     direccion = s.nueva("", "gui:Direccion", "new Direccion(…) de la GUI, asignada a d.direccion.")
-    W = {k: s.existente(L[f"registro_{k}"]) for k in (
+    W = {k: s.existente(L[f"{prefijo}_{k}"]) for k in (
         "tipoId", "identificacion", "nombre", "correo", "telefono", "direccion", "ciudad", "departamento", "pais",
         "codigoPostal", "usuario", "clave", "confirmacion", "codigoEmpleado", "area", "nivel", "codigoDistribuidor",
-        "plan", "periodo", "franquicia", "numeroTarjeta", "titular", "mes", "anio", "cvv")}
-    s.nota("Modo REGISTRO_CLIENTE: d.incluyeCredencial = modo.esCreacion() || …  y  d.incluyeTarjeta = modo == "
-           "Modo.REGISTRO_CLIENTE || …: las partes de la derecha no se evalúan.")
+        "plan", "periodo", "actualizarTarjeta", "franquicia", "numeroTarjeta", "titular", "mes", "anio", "cvv")
+          if k != "actualizarTarjeta" or edicion}
+    if edicion:
+        s.nota("Modo EDICION_CLIENTE: d.incluyeCredencial = modo.esCreacion() || !d.credencial.isEmpty() (solo si "
+               "escribió una contraseña nueva) y d.incluyeTarjeta = … || (modo == Modo.EDICION_CLIENTE && "
+               "actualizarTarjeta.isSelected()).")
+    else:
+        s.nota("Modo REGISTRO_CLIENTE: d.incluyeCredencial = modo.esCreacion() || …  y  d.incluyeTarjeta = modo == "
+               "Modo.REGISTRO_CLIENTE || …: las partes de la derecha no se evalúan.")
     s.c(formulario, d, "DatosPerfil")
 
     def valor(campo):
@@ -625,6 +649,9 @@ def diagrama_obtener_datos(s, L):
     valor("codigoDistribuidor")
     seleccion("plan", "PlanHosting")
     seleccion("periodo", "PeriodoPago")
+    if edicion:
+        s.m(formulario, W["actualizarTarjeta"], "isSelected", "", "boolean")
+        s.r(W["actualizarTarjeta"], formulario, "boolean")
     seleccion("franquicia", "FranquiciaTarjeta")
     valor("numeroTarjeta")
     valor("titular")
@@ -636,9 +663,22 @@ def diagrama_obtener_datos(s, L):
     L.update(gui_datos=d, gui_direccion=direccion)
 
 
-def diagrama_mapper(s, L):
-    ctrl = s.existente(L["registro_servicio"])
+def diagrama_mapper(s, L, nota_alt="En ACC-004 siempre existente == null (TipoPerfil.CLIENTE)."):
+    """ValidacionMapper.aSolicitud(f, rol, existente): aDatos(f) y luego alCrear o alModificar."""
     mapper = s.nueva("", "ValidacionMapper", "Clase con métodos estáticos (controlador.mappers).")
+    mapear_a_datos(s, L, mapper, mapper)
+    solicitud = s.nueva("solicitud", "SolicitudValidacion", "Record que arma ValidacionMapper.aSolicitud; cada «create» "
+                                                            "está en una rama excluyente.")
+    L.update(map_solicitud=solicitud)
+    d = L["map_datos"]
+    with s.frag("alt", "[existente == null]", nota_alt):
+        s.c(mapper, solicitud, "SolicitudValidacion.alCrear", "tipo, d")
+        s.operando("[else]")
+        s.c(mapper, solicitud, "SolicitudValidacion.alModificar", "tipo, d, existente.getId()", otra_rama=True)
+
+
+def mapear_a_datos(s, L, mapper, llamador):
+    """ValidacionMapper.aDatos(f): DatosPerfil de la Capa de Servicios con los códigos de los ítems de la GUI."""
     f = s.existente(L["gui_datos"])
     tipo = s.nueva("", "gui:TipoIdentificacion", "f.tipoIdentificacion (ítem del combo tipoId).")
     direccion = s.existente(L["gui_direccion"])
@@ -648,10 +688,8 @@ def diagrama_mapper(s, L):
     periodo = s.nueva("", "gui:PeriodoPago", "f.periodoPago (ítem del combo periodo).")
     franquicia = s.nueva("", "gui:FranquiciaTarjeta", "f.franquicia (ítem del combo franquicia).")
     d = s.nueva("d", "DatosPerfil", "DatosPerfil de la Capa de Servicios que arma ValidacionMapper.aDatos.")
-    solicitud = s.nueva("solicitud", "SolicitudValidacion", "Record que arma ValidacionMapper.aSolicitud; cada «create» "
-                                                            "está en una rama excluyente.")
-    L.update(map_datos=d, map_solicitud=solicitud)
-    s.m(mapper, mapper, "aDatos", "f", "DatosPerfil")
+    L.update(map_datos=d)
+    s.m(llamador, mapper, "aDatos", "f", "DatosPerfil")
     s.c(mapper, d, "DatosPerfil")
     for obj, cond, metodo, tipo_ret in ((tipo, "f.tipoIdentificacion != null", "getCodigo", "String"),
                                         (None, None, None, None),
@@ -667,11 +705,7 @@ def diagrama_mapper(s, L):
             continue
         with s.frag("opt", f"[{cond}]"):
             s.m(mapper, obj, metodo, "", tipo_ret)
-    s.r(mapper, mapper, "d: DatosPerfil")
-    with s.frag("alt", "[existente == null]", "En ACC-004 siempre existente == null (TipoPerfil.CLIENTE)."):
-        s.c(mapper, solicitud, "SolicitudValidacion.alCrear", "tipo, d")
-        s.operando("[else]")
-        s.c(mapper, solicitud, "SolicitudValidacion.alModificar", "tipo, d, existente.getId()", otra_rama=True)
+    s.r(mapper, llamador, "d: DatosPerfil")
 
 
 def diagrama_acc_004(s, L, acc_005, acc_006):
@@ -727,16 +761,7 @@ def diagrama_acc_004(s, L, acc_005, acc_006):
     s.m(registro, ctrl, "nuevoRegistro")
     s.c(ctrl, en_curso, "RegistroEnCurso.nuevo")
     s.m(registro, formulario, "limpiar")
-    with s.frag("loop", "[c : identificacion, nombre, telefono, correo, direccion, ciudad, departamento, codigoPostal, "
-                        "usuario, codigoEmpleado, codigoDistribuidor, numeroTarjeta, titular]"):
-        for campo in CAMPOS_TEXTO:
-            s.m(formulario, W[campo], "setText", '""')
-    s.m(formulario, W["pais"], "setText", '"Colombia"')
-    for campo in ("clave", "confirmacion", "cvv"):
-        s.m(formulario, W[campo], "setText", '""')
-    s.m(formulario, W["actualizarTarjeta"], "setSelected", "false")
-    with s.frag("opt", "[modo == Modo.EDICION_CLIENTE]"):
-        s.m(formulario, formulario, "habilitarTarjeta", "false")
+    dibujar_limpiar(s, formulario, W)
     s.m(panel_acceso, panel_acceso, "tarjetas.show", "contenido, tarjeta")
     # confirmar
     s.m(usuario, formulario, "diligencia datos personales, credenciales, paquete y tarjeta")

@@ -176,6 +176,24 @@ CLASES_CODIGO = [
     ("modelo/integracion/PasarelaPagoSimulada.java", "integracion"),
     ("modelo/integracion/GeneradorCodigoAleatorio.java", "integracion"),
     ("modelo/integracion/GeneradorSalAleatoria.java", "integracion"),
+    # DS-ACC-003 Recuperar Contraseña
+    ("modelo/servicios/usecases/SolicitarRecuperacion.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/RestablecerCredencial.java", "casos_de_uso"),
+    ("modelo/servicios/dto/ResultadoRecuperacion.java", "dto"),
+    ("modelo/servicios/dto/CodigoRecuperacion.java", "dto"),
+    ("modelo/integracion/GeneradorEnlaceAleatorio.java", "integracion"),
+    # DS-CLI-002 Modificar Perfil Cliente
+    ("controlador/puertos/PuertoValidarDatos.java", "controlador"),
+    ("controlador/ValidarDatosControlador.java", "controlador"),
+    ("controlador/puertos/PuertoModificarPerfilCliente.java", "controlador"),
+    ("controlador/ModificarPerfilClienteControlador.java", "controlador"),
+    ("controlador/simulado/servicio/ServicioPerfiles.java", "controlador"),
+    ("controlador/simulado/modelo/Pagador.java", "controlador", "gui:Pagador"),
+    ("controlador/simulado/modelo/Cliente.java", "controlador", "gui:Cliente"),
+    ("controlador/simulado/modelo/TarjetaCredito.java", "controlador", "gui:TarjetaCredito"),
+    ("modelo/servicios/usecases/ModificarPerfilCliente.java", "casos_de_uso"),
+    ("modelo/servicios/usecases/AplicadorDatosPerfil.java", "casos_de_uso"),
+    ("modelo/servicios/dto/ResultadoModificacionPerfil.java", "dto"),
 ] + [(ruta, "vista") for ruta in (
     # Pantallas de los módulos que PanelAplicacion.registrarVistas ejemplifica (DS-ACC-002).
     "vista/vistas/clientes/GestionClientePanel.java", "vista/vistas/clientes/ModificarPerfilClientePanel.java",
@@ -262,7 +280,7 @@ OPERACIONES_BIBLIOTECA = {
                    ("setText", "void", [("t", "String")])],
     "JPasswordField": [("JPasswordField", "", []), ("getPassword", "char[]", [])],
     "JCheckBox": [("JCheckBox", "", [("text", "String")]), ("addActionListener", "void", [("l", "ActionListener")]),
-                  ("setSelected", "void", [("b", "boolean")])],
+                  ("setSelected", "void", [("b", "boolean")]), ("isSelected", "boolean", [])],
     "JComboBox": [("JComboBox", "", [("items", "E[]")]), ("setSelectedItem", "void", [("anObject", "Object")]),
                   ("addActionListener", "void", [("l", "ActionListener")]), ("getSelectedItem", "Object", [])],
     "JScrollPane": [("JScrollPane", "", [("view", "Component")])],
@@ -908,6 +926,10 @@ NOTAS_PAQUETE = {
                                "de secuencia reutilizan estas líneas de vida (from «ACC-001 Cargar Interfaz»).",
     "ACC-002 Iniciar Sesion": "DS-ACC-002 Iniciar Sesion tomado del código: del clic en «Iniciar sesión» hasta la "
                               "ventana principal con los módulos del rol.",
+    "ACC-003 Recuperar Contraseña": "DS-ACC-003 Recuperar Contraseña tomado del código: del clic en «¿Olvidó su "
+                                    "contraseña? Recuperarla» hasta la nueva contraseña guardada.",
+    "CLI-002 Modificar Perfil Cliente": "DS-CLI-002 Modificar Perfil Cliente tomado del código: de la tarjeta "
+                                        "«Modificar Perfil» hasta los cambios guardados; incluye ACC-005 con ref.",
     "ACC-005 Validar Datos": "DS-ACC-005 Validar Datos tomado del código (ValidarDatos, incluido por ACC-004).",
     "ACC-006 Realizar Autenticacion en Dos Pasos": "DS-ACC-006 tomado del código: verificación del correo con un "
                                                    "código (VerificacionCorreoDialog, incluido por ACC-004).",
@@ -932,13 +954,26 @@ def main(argv=None) -> int:
     paquetes = {n: gen.paquete(n, PAQ_SECUENCIA, nota) for n, nota in NOTAS_PAQUETE.items()}
     import ds_acc_001
     import ds_acc_002
+    import ds_acc_003
     import ds_acc_004
+    import ds_cli_002
     acc_002 = Secuencia(gen, paquetes["ACC-002 Iniciar Sesion"], "ACC-002 Iniciar Sesion",
                         "DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: "
                         "IniciarSesionPanel, IniciarSesionControlador, IniciarSesion, VentanaPrincipal.")
     diagramas = ds_acc_001.construir(gen, paquetes["ACC-001 Cargar Interfaz"], Secuencia, acc_002)
     diagramas.update(ds_acc_002.construir(gen, paquetes["ACC-002 Iniciar Sesion"], Secuencia, acc_002))
+    acc_003 = Secuencia(gen, paquetes["ACC-003 Recuperar Contraseña"], "ACC-003 Recuperar Contraseña",
+                        "DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva contraseña "
+                        "guardada. Fuente: RecuperarContrasenaPanel, RecuperarContrasenaControlador, "
+                        "SolicitarRecuperacion, RestablecerCredencial.")
+    diagramas.update(ds_acc_003.construir(gen, paquetes["ACC-003 Recuperar Contraseña"], Secuencia, acc_003))
     diagramas.update(ds_acc_004.construir(gen, paquetes, Secuencia))
+    cli_002 = Secuencia(gen, paquetes["CLI-002 Modificar Perfil Cliente"], "CLI-002 Modificar Perfil Cliente",
+                        "DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuente: "
+                        "ModificarPerfilClientePanel, ModificarPerfilClienteControlador, ValidarDatosControlador, "
+                        "ModificarPerfilCliente, AplicadorDatosPerfil; ACC-005 por ref.")
+    diagramas.update(ds_cli_002.construir(gen, paquetes["CLI-002 Modificar Perfil Cliente"], Secuencia, cli_002,
+                                          diagramas["ACC-005 Validar Datos"]))
     errores = []
     for s in diagramas.values():
         s.cerrar()
