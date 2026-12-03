@@ -9,8 +9,8 @@
 
 ## Carriles
 
-- **Actor:** nodos 1, 2, 4, 11, 12, 13, 16, 17, 23, 25
-- **Sistema:** nodos 3, 5, 6, 7, 8, 9, 10, 14, 15, 18, 19, 20, 21, 22, 24, 26, 27, 28, 29, 30, 31, 32, 33
+- **Actor:** nodos 1, 2, 4, 11, 12, 16, 17, 22, 24
+- **Sistema:** nodos 3, 5, 6, 7, 8, 9, 10, 13, 14, 15, 18, 19, 20, 21, 23, 25, 26, 27, 28, 29, 30, 31, 32
 
 ## Nodos
 
@@ -28,7 +28,7 @@
 | 10 | Action | Mostrar lista de distribuidores con opción Seleccionar | Sistema |
 | 11 | Action | Seleccionar "Finalizar" | Actor |
 | 12 | Action | Seleccionar Distribuidor de la lista | Actor |
-| 13 | StateNode | Final de actividad (Final) | Actor |
+| 13 | StateNode | Final de actividad (Final) | Sistema |
 | 14 | Action | Mostrar Datos Basicos del Distribuidor | Sistema |
 | 15 | Action | Mostrar opciones: Mas Detalles, Salir | Sistema |
 | 16 | Action | Seleccionar Opciones | Actor |
@@ -37,18 +37,17 @@
 | 19 | Action | Consultar datos detallados del distribuidor | Sistema |
 | 20 | Action | Cerrar consulta y mostrar menú de consultas | Sistema |
 | 21 | Action | Mostrar vista detallada del distribuidor con opción Cerrar | Sistema |
-| 22 | StateNode | Final de actividad (Final) | Sistema |
-| 23 | Action | Seleccionar "Cerrar" | Actor |
-| 24 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
-| 25 | Action | Seleccionar "Aceptar" | Actor |
-| 26 | Action | Cerrar mensaje y mostrar menú de consultas | Sistema |
+| 22 | Action | Seleccionar "Cerrar" | Actor |
+| 23 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 24 | Action | Seleccionar "Aceptar" | Actor |
+| 25 | Action | Cerrar mensaje y mostrar menú de consultas | Sistema |
+| 26 | ActionPin | Distribuidor | Sistema |
 | 27 | ActionPin | Distribuidor | Sistema |
-| 28 | ActionPin | Distribuidor | Sistema |
+| 28 | ActionPin | listaResultados | Sistema |
 | 29 | ActionPin | listaResultados | Sistema |
-| 30 | ActionPin | listaResultados | Sistema |
-| 31 | Event | Error al conectar a la base de datos | Sistema |
-| 32 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
-| 33 | Object «datastore» | Distribuidor | Sistema |
+| 30 | Event | Error al conectar a la base de datos | Sistema |
+| 31 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
+| 32 | Object «datastore» | Distribuidor | Sistema |
 
 ## Decisiones
 
@@ -87,16 +86,16 @@ _No hay nodos fork/join._
 | 17 | 19 | ControlFlow | Mas Detalles |
 | 18 | 20 | ControlFlow |  |
 | 19 | 21 | ControlFlow |  |
-| 20 | 22 | ControlFlow |  |
-| 21 | 23 | ControlFlow |  |
-| 23 | 18 | ControlFlow |  |
+| 20 | 13 | ControlFlow |  |
+| 21 | 22 | ControlFlow |  |
+| 22 | 18 | ControlFlow |  |
+| 23 | 24 | ControlFlow |  |
 | 24 | 25 | ControlFlow |  |
-| 25 | 26 | ControlFlow |  |
-| 26 | 22 | ControlFlow |  |
-| 29 | 30 | ObjectFlow |  |
-| 31 | 24 | InterruptFlow |  |
-| 33 | 27 | ObjectFlow |  |
-| 33 | 28 | ObjectFlow |  |
+| 25 | 13 | ControlFlow |  |
+| 28 | 29 | ObjectFlow |  |
+| 30 | 23 | InterruptFlow |  |
+| 32 | 26 | ObjectFlow |  |
+| 32 | 27 | ObjectFlow |  |
 
 ## Diagrama
 
@@ -114,7 +113,7 @@ flowchart TD
     n1978["10. Mostrar lista de distribuidores con opción Seleccionar"]
     n1988["11. Seleccionar #quot;Finalizar#quot;"]
     n1981["12. Seleccionar Distribuidor de la lista"]
-    n1989(["13. Final de actividad (Final)"])
+    n1972(["13. Final de actividad (Final)"])
     n1990["14. Mostrar Datos Basicos del Distribuidor"]
     n1982["15. Mostrar opciones: Mas Detalles, Salir"]
     n1991["16. Seleccionar Opciones"]
@@ -123,18 +122,17 @@ flowchart TD
     n1994["19. Consultar datos detallados del distribuidor"]
     n1993["20. Cerrar consulta y mostrar menú de consultas"]
     n2388["21. Mostrar vista detallada del distribuidor con opción Cerrar"]
-    n1972(["22. Final de actividad (Final)"])
-    n2389["23. Seleccionar #quot;Cerrar#quot;"]
-    n1984["24. Mostrar mensaje de error de base de datos con opción Aceptar"]
-    n2390["25. Seleccionar #quot;Aceptar#quot;"]
-    n2391["26. Cerrar mensaje y mostrar menú de consultas"]
-    n1976["27. Distribuidor"]
-    n1995["28. Distribuidor"]
-    n2386["29. listaResultados"]
-    n2387["30. listaResultados"]
-    n1983["31. Error al conectar a la base de datos"]
-    n1968["32. Region Interrumpible"]
-    n1979["33. Distribuidor"]
+    n2389["22. Seleccionar #quot;Cerrar#quot;"]
+    n1984["23. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n2390["24. Seleccionar #quot;Aceptar#quot;"]
+    n2391["25. Cerrar mensaje y mostrar menú de consultas"]
+    n1976["26. Distribuidor"]
+    n1995["27. Distribuidor"]
+    n2386["28. listaResultados"]
+    n2387["29. listaResultados"]
+    n1983["30. Error al conectar a la base de datos"]
+    n1968["31. Region Interrumpible"]
+    n1979["32. Distribuidor"]
     n1970 --> n1971
     n1971 --> n1973
     n1973 --> n1974
@@ -151,7 +149,6 @@ flowchart TD
     n1986 -->|"No"| n1987
     n1986 -->|"Si"| n1978
     n1987 --> n1988
-    n1988 --> n1989
     n1990 --> n1982
     n1991 --> n1992
     n1992 -->|"Salir"| n2469
@@ -165,4 +162,5 @@ flowchart TD
     n2390 --> n2391
     n2391 --> n1972
     n2469 --> n1993
+    n1988 --> n1972
 ```

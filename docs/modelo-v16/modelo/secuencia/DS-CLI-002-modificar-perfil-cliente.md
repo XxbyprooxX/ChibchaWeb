@@ -123,7 +123,7 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 - **alt** [r.valido()] | [else] — 
 - **break** [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD]  FE-2 — 
 - **break** [!r.isValido()]  FE-1 — DA-CLI-002: ¿Datos Válidos? = No → mensaje de error en los datos.
-- **seq** [try] — ModificarPerfilClientePanel.guardar(): try { servicio.actualizarCliente(cliente, datos); Mensajes.exito(…); volver(); } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
+- **Boundary try**  — ModificarPerfilClientePanel.guardar(): try { servicio.actualizarCliente(cliente, datos); Mensajes.exito(…); volver(); } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
 - **opt** [f.tipoIdentificacion != null] — 
 - **opt** [f.direccion != null] — 
 - **opt** [f.area != null] — 
@@ -131,7 +131,7 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 - **opt** [f.plan != null] — 
 - **opt** [f.periodoPago != null] — 
 - **opt** [f.franquicia != null] — 
-- **seq** [try] — ModificarPerfilCliente.ejecutar(): try { return modificar(…); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }. ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos.
+- **Boundary try**  — ModificarPerfilCliente.ejecutar(): try { return modificar(…); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }. ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos.
 - **opt** [cuenta presente] — .flatMap(personas::buscarPorCuenta).filter(Cliente.class::isInstance)
 - **break** [encontrado.isEmpty()]  FE-3 — La sesión no es de un cliente.
 - **break** [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD]  FE-2 — 
@@ -149,7 +149,7 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 - **loop** [t : tarjetas] — tarjetas.removeIf(t -> t.tieneMismoNumeroQue(nueva)) y tarjetas.forEach(TarjetaCredito::desmarcarPredeterminada).
 - **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2 — 
 - **alt** [r.codigo() == CAMBIOS_GUARDADOS] | [r.codigo() == ERROR_CONEXION_BD]  FE-2 | [else]  FE-1 / FE-3 — switch (r.codigo()).
-- **seq** [try] — reflejarEnLaGui: try { … espejoGui.actualizarCliente(c, d); } catch (ExcepcionBaseDatos | RuntimeException e) { LOG.warning(…); } finally { d.incluyeCredencial = incluyeCredencial; }. Ya guardado en PostgreSQL: un fallo aquí no se informa como «no se guardó».
+- **Boundary try**  — reflejarEnLaGui: try { … espejoGui.actualizarCliente(c, d); } catch (ExcepcionBaseDatos | RuntimeException e) { LOG.warning(…); } finally { d.incluyeCredencial = incluyeCredencial; }. Ya guardado en PostgreSQL: un fallo aquí no se informa como «no se guardó».
 - **opt** [d.incluyeTarjeta] — 
 - **opt** [catch (ExcepcionBaseDatos | RuntimeException e)] — 
 - **opt** [rutaPadre != null] — 
@@ -338,112 +338,112 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 | 175 | : ModificarPerfilClientePanel | r : ResultadoValidacion | getCodigo() | Synchronous | break [!r.isValido()] FE-1 |
 | 176 | : ModificarPerfilClientePanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [!r.isValido()] FE-1 |
 | 177 | : ModificarPerfilClientePanel | : Mensajes | error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje()) | Synchronous | break [!r.isValido()] FE-1 |
-| 178 | : ModificarPerfilClientePanel | : ModificarPerfilClienteControlador | actualizarCliente(cliente, datos) | Synchronous | seq [try] |
-| 179 | : ModificarPerfilClienteControlador | c : Cliente | getNombreUsuario() | Synchronous | seq [try] |
-| 180 | c : Cliente | : ModificarPerfilClienteControlador | String | retorno | seq [try] |
-| 181 | : ModificarPerfilClienteControlador | : ValidacionMapper | aDatos(f) | Synchronous | seq [try] |
-| 182 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new | seq [try] |
-| 183 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | seq [try] › opt [f.tipoIdentificacion != null] |
-| 184 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 185 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 186 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 187 | : ValidacionMapper | : Direccion | getPais() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 188 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 189 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | seq [try] › opt [f.area != null] |
-| 190 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | seq [try] › opt [f.nivelSoporte != null] |
-| 191 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | seq [try] › opt [f.plan != null] |
-| 192 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | seq [try] › opt [f.periodoPago != null] |
-| 193 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | seq [try] › opt [f.franquicia != null] |
-| 194 | : ValidacionMapper | : ModificarPerfilClienteControlador | d: DatosPerfil | retorno | seq [try] |
-| 195 | : ModificarPerfilClienteControlador | modificarPerfil : ModificarPerfilCliente | ejecutar(c.getNombreUsuario(), ValidacionMapper.aDatos(d)) | Synchronous | seq [try] |
-| 196 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | modificar(Objects.requireNonNullElse(nombreUsuario, ""), Objects.requireNonNull(datos, "datos")) | Synchronous | seq [try] › seq [try] |
-| 197 | modificarPerfil : ModificarPerfilCliente | usuariosJpa : RepositorioUsuariosJpa | buscarPorNombreUsuario(nombreUsuario) | Synchronous | seq [try] › seq [try] |
-| 198 | usuariosJpa : RepositorioUsuariosJpa | modificarPerfil : ModificarPerfilCliente | Optional<Usuario> | retorno | seq [try] › seq [try] |
-| 199 | modificarPerfil : ModificarPerfilCliente | personasJpa : RepositorioPersonasJpa | buscarPorCuenta(cuenta) | Synchronous | seq [try] › seq [try] › opt [cuenta presente] |
-| 200 | personasJpa : RepositorioPersonasJpa | modificarPerfil : ModificarPerfilCliente | encontrado: Optional<Cliente> | retorno | seq [try] › seq [try] › opt [cuenta presente] |
-| 201 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.PERFIL_NO_ENCONTRADO, MENSAJE_SIN_CLIENTE) | Synchronous · new | seq [try] › seq [try] › break [encontrado.isEmpty()] FE-3 |
-| 202 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | id() | Synchronous | seq [try] › seq [try] |
-| 203 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | Optional<Long> | retorno | seq [try] › seq [try] |
-| 204 | modificarPerfil : ModificarPerfilCliente | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, datos, cliente.id().orElse(null)) | Synchronous · new | seq [try] › seq [try] |
-| 205 | modificarPerfil : ModificarPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(SolicitudValidacion.alModificar(…)) | Synchronous | seq [try] › seq [try] |
-| 206 | ACC-005 Validar Datos : ACC-005 Validar Datos | modificarPerfil : ModificarPerfilCliente | validacion: ResultadoValidacion | retorno | seq [try] › seq [try] |
-| 207 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | codigo() | Synchronous | seq [try] › seq [try] |
-| 208 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |
-| 209 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |
-| 210 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | valido() | Synchronous | seq [try] › seq [try] |
-| 211 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
-| 212 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
-| 213 | modificarPerfil : ModificarPerfilCliente | : AplicadorDatosPerfil | aplicarDatosPersonales(cliente, datos, catalogos) | Synchronous | seq [try] › seq [try] |
-| 214 | : AplicadorDatosPerfil | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | seq [try] › seq [try] |
-| 215 | catalogos : CatalogosPerfil | : AplicadorDatosPerfil | IRepositorioTiposIdentificacion | retorno | seq [try] › seq [try] |
-| 216 | : AplicadorDatosPerfil | : IRepositorioTiposIdentificacion | buscarPorCodigo(d.codigoTipoIdentificacion) | Synchronous | seq [try] › seq [try] |
-| 217 | : IRepositorioTiposIdentificacion | : AplicadorDatosPerfil | Optional<TipoIdentificacion> | retorno | seq [try] › seq [try] |
-| 218 | : AplicadorDatosPerfil | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el tipo de identificación " + d.codigoTipoIdentificacion + ".") | Synchronous · new | seq [try] › seq [try] › break [Optional vacío: orElseThrow] |
-| 219 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [Optional vacío: orElseThrow] |
-| 220 | : AplicadorDatosPerfil | : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | seq [try] › seq [try] |
-| 221 | : AplicadorDatosPerfil | cliente : Cliente | actualizarDatosPersonales(tipo, d.identificacion, d.nombreCompleto, d.correo, d.telefono, new Direccion(…)) | Synchronous | seq [try] › seq [try] |
-| 222 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | cuenta() | Synchronous | seq [try] › seq [try] |
-| 223 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | cuenta: Usuario | retorno | seq [try] › seq [try] |
-| 224 | modificarPerfil : ModificarPerfilCliente | : AplicadorDatosPerfil | aplicarCuenta(cliente.cuenta(), datos, generadorSal) | Synchronous | seq [try] › seq [try] |
-| 225 | : AplicadorDatosPerfil | cuenta : Usuario | nombreUsuario() | Synchronous | seq [try] › seq [try] |
-| 226 | cuenta : Usuario | : AplicadorDatosPerfil | String | retorno | seq [try] › seq [try] |
-| 227 | : AplicadorDatosPerfil | cuenta : Usuario | cambiarNombreUsuario(d.nombreUsuario) | Synchronous | seq [try] › seq [try] › opt [d.nombreUsuario no vacío && distinto de cuenta.nombreUsuario()] FA-1 |
-| 228 | : AplicadorDatosPerfil | : GeneradorSalAleatoria | generar() | Synchronous | seq [try] › seq [try] › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
-| 229 | : GeneradorSalAleatoria | : AplicadorDatosPerfil | sal: String | retorno | seq [try] › seq [try] › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
-| 230 | : AplicadorDatosPerfil | cuenta : Usuario | cambiarCredencial(d.credencial, generadorSal.generar()) | Synchronous | seq [try] › seq [try] › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
-| 231 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | true | retorno | seq [try] › seq [try] › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
-| 232 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | false | retorno | seq [try] › seq [try] › alt [else] |
-| 233 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | aplicarModoDePago(cliente, datos) | Synchronous | seq [try] › seq [try] |
-| 234 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | planes() | Synchronous | seq [try] › seq [try] |
-| 235 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] |
-| 236 | modificarPerfil : ModificarPerfilCliente | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 237 | : IRepositorioPlanesHosting | modificarPerfil : ModificarPerfilCliente | Optional<PlanHosting> | retorno | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 238 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | periodos() | Synchronous | seq [try] › seq [try] |
-| 239 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] |
-| 240 | modificarPerfil : ModificarPerfilCliente | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 241 | : IRepositorioPeriodosPago | modificarPerfil : ModificarPerfilCliente | Optional<PeriodoPago> | retorno | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 242 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | sitiosWeb() | Synchronous | seq [try] › seq [try] › opt [plan.isPresent() && periodo.isPresent()] |
-| 243 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | List<SitioWeb> | retorno | seq [try] › seq [try] › opt [plan.isPresent() && periodo.isPresent()] |
-| 244 | modificarPerfil : ModificarPerfilCliente | s : SitioWeb | cambiarPlan(plan.get(), periodo.get()) | Synchronous | seq [try] › seq [try] › opt [plan.isPresent() && periodo.isPresent()] › loop [s : cliente.sitiosWeb()] |
-| 245 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | franquicias() | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 |
-| 246 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 |
-| 247 | modificarPerfil : ModificarPerfilCliente | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › opt [codigo != null && !codigo.isBlank()] |
-| 248 | : IRepositorioFranquicias | modificarPerfil : ModificarPerfilCliente | Optional<FranquiciaTarjeta> | retorno | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › opt [codigo != null && !codigo.isBlank()] |
-| 249 | modificarPerfil : ModificarPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta la franquicia " + d.codigoFranquicia + ".") | Synchronous · new | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › break [Optional vacío: orElseThrow] |
-| 250 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › break [Optional vacío: orElseThrow] |
-| 251 | modificarPerfil : ModificarPerfilCliente | : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, franquicia) | Synchronous · new | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 |
-| 252 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | establecerTarjetaPredeterminada(new TarjetaCredito(…)) | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 |
-| 253 | cliente : Cliente | t : TarjetaCredito | tieneMismoNumeroQue(nueva) | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › loop [t : tarjetas] |
-| 254 | cliente : Cliente | t : TarjetaCredito | desmarcarPredeterminada() | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 › loop [t : tarjetas] |
-| 255 | cliente : Cliente | : TarjetaCredito | marcarPredeterminada() | Synchronous | seq [try] › seq [try] › opt [d.incluyeTarjeta] FA-2 |
-| 256 | modificarPerfil : ModificarPerfilCliente | personasJpa : RepositorioPersonasJpa | guardar(cliente) | Synchronous | seq [try] › seq [try] |
-| 257 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.CAMBIOS_GUARDADOS, "") | Synchronous · new | seq [try] › seq [try] |
-| 258 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
-| 259 | modificarPerfil : ModificarPerfilCliente | : ModificarPerfilClienteControlador | r: ResultadoModificacionPerfil | retorno | seq [try] |
-| 260 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | codigo() | Synchronous | seq [try] |
-| 261 | r : ResultadoModificacionPerfil | : ModificarPerfilClienteControlador | Codigo | retorno | seq [try] |
-| 262 | : ModificarPerfilClienteControlador | : ModificarPerfilClienteControlador | reflejarEnLaGui(c, d) | Synchronous | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] |
-| 263 | : ModificarPerfilClienteControlador | c : Cliente | getTarjetas() | Synchronous | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] › seq [try] › opt [d.incluyeTarjeta] |
-| 264 | c : Cliente | : ModificarPerfilClienteControlador | List<TarjetaCredito> | retorno | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] › seq [try] › opt [d.incluyeTarjeta] |
-| 265 | : ModificarPerfilClienteControlador | : ServicioPerfiles | actualizarCliente(c, d) | Synchronous | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] › seq [try] |
-| 266 | : ModificarPerfilClienteControlador | : ModificarPerfilClienteControlador | LOG.warning("CLI-002 guardó en PostgreSQL pero no se pudo reflejar en la GUI: " + e.getMessage()) | Synchronous | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] › opt [catch (ExcepcionBaseDatos \| RuntimeException e)] |
-| 267 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | void | retorno | seq [try] › alt [r.codigo() == CAMBIOS_GUARDADOS] |
-| 268 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | mensaje() | Synchronous | seq [try] › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
-| 269 | : ModificarPerfilClienteControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
-| 270 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | throw ExcepcionBaseDatos | retorno | seq [try] › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
-| 271 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | mensaje() | Synchronous | seq [try] › alt [else] FE-1 / FE-3 |
-| 272 | : ModificarPerfilClienteControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [else] FE-1 / FE-3 |
-| 273 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | throw ExcepcionNegocio | retorno | seq [try] › alt [else] FE-1 / FE-3 |
-| 274 | : ModificarPerfilClientePanel | : Mensajes | exito(this, "Cambios guardados", "Los datos de su perfil fueron actualizados correctamente.") | Synchronous | seq [try] |
-| 275 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | volver() | Synchronous | seq [try] |
-| 276 | : ModificarPerfilClientePanel | nav : Navegador | ir(rutaPadre) | Synchronous | seq [try] › opt [rutaPadre != null] |
-| 277 | nav : Navegador | : GestionClientePanel | alMostrar() | Synchronous | seq [try] › opt [rutaPadre != null] |
-| 278 | : GestionClientePanel | : Sesion | persona() | Synchronous | seq [try] › opt [rutaPadre != null] |
-| 279 | : Sesion | : GestionClientePanel | Persona | retorno | seq [try] › opt [rutaPadre != null] |
-| 280 | nav : Navegador | nav : Navegador | tarjetas.show(contenedor, ruta) | Synchronous | seq [try] › opt [rutaPadre != null] |
-| 281 | nav : Navegador | : BarraLateral | marcar(Rutas.moduloDe(v.getRuta())) | Synchronous | seq [try] › opt [rutaPadre != null] › loop [o : oyentes] |
-| 282 | : BarraLateral | e : ElementoMenu | setActivo(m == activo) | Synchronous | seq [try] › opt [rutaPadre != null] › loop [o : oyentes] › loop [(m, e) : elementos] |
-| 283 | nav : Navegador | : BarraSuperior | migas.setText(…) | Synchronous | seq [try] › opt [rutaPadre != null] › loop [o : oyentes] |
+| 178 | : ModificarPerfilClientePanel | : ModificarPerfilClienteControlador | actualizarCliente(cliente, datos) | Synchronous | Boundary try |
+| 179 | : ModificarPerfilClienteControlador | c : Cliente | getNombreUsuario() | Synchronous | Boundary try |
+| 180 | c : Cliente | : ModificarPerfilClienteControlador | String | retorno | Boundary try |
+| 181 | : ModificarPerfilClienteControlador | : ValidacionMapper | aDatos(f) | Synchronous | Boundary try |
+| 182 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new | Boundary try |
+| 183 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | Boundary try › opt [f.tipoIdentificacion != null] |
+| 184 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 185 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 186 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 187 | : ValidacionMapper | : Direccion | getPais() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 188 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 189 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | Boundary try › opt [f.area != null] |
+| 190 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | Boundary try › opt [f.nivelSoporte != null] |
+| 191 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | Boundary try › opt [f.plan != null] |
+| 192 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | Boundary try › opt [f.periodoPago != null] |
+| 193 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | Boundary try › opt [f.franquicia != null] |
+| 194 | : ValidacionMapper | : ModificarPerfilClienteControlador | d: DatosPerfil | retorno | Boundary try |
+| 195 | : ModificarPerfilClienteControlador | modificarPerfil : ModificarPerfilCliente | ejecutar(c.getNombreUsuario(), ValidacionMapper.aDatos(d)) | Synchronous | Boundary try |
+| 196 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | modificar(Objects.requireNonNullElse(nombreUsuario, ""), Objects.requireNonNull(datos, "datos")) | Synchronous | Boundary try › Boundary try |
+| 197 | modificarPerfil : ModificarPerfilCliente | usuariosJpa : RepositorioUsuariosJpa | buscarPorNombreUsuario(nombreUsuario) | Synchronous | Boundary try › Boundary try |
+| 198 | usuariosJpa : RepositorioUsuariosJpa | modificarPerfil : ModificarPerfilCliente | Optional<Usuario> | retorno | Boundary try › Boundary try |
+| 199 | modificarPerfil : ModificarPerfilCliente | personasJpa : RepositorioPersonasJpa | buscarPorCuenta(cuenta) | Synchronous | Boundary try › Boundary try › opt [cuenta presente] |
+| 200 | personasJpa : RepositorioPersonasJpa | modificarPerfil : ModificarPerfilCliente | encontrado: Optional<Cliente> | retorno | Boundary try › Boundary try › opt [cuenta presente] |
+| 201 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.PERFIL_NO_ENCONTRADO, MENSAJE_SIN_CLIENTE) | Synchronous · new | Boundary try › Boundary try › break [encontrado.isEmpty()] FE-3 |
+| 202 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | id() | Synchronous | Boundary try › Boundary try |
+| 203 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | Optional<Long> | retorno | Boundary try › Boundary try |
+| 204 | modificarPerfil : ModificarPerfilCliente | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, datos, cliente.id().orElse(null)) | Synchronous · new | Boundary try › Boundary try |
+| 205 | modificarPerfil : ModificarPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(SolicitudValidacion.alModificar(…)) | Synchronous | Boundary try › Boundary try |
+| 206 | ACC-005 Validar Datos : ACC-005 Validar Datos | modificarPerfil : ModificarPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
+| 207 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | codigo() | Synchronous | Boundary try › Boundary try |
+| 208 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |
+| 209 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |
+| 210 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | valido() | Synchronous | Boundary try › Boundary try |
+| 211 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
+| 212 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
+| 213 | modificarPerfil : ModificarPerfilCliente | : AplicadorDatosPerfil | aplicarDatosPersonales(cliente, datos, catalogos) | Synchronous | Boundary try › Boundary try |
+| 214 | : AplicadorDatosPerfil | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | Boundary try › Boundary try |
+| 215 | catalogos : CatalogosPerfil | : AplicadorDatosPerfil | IRepositorioTiposIdentificacion | retorno | Boundary try › Boundary try |
+| 216 | : AplicadorDatosPerfil | : IRepositorioTiposIdentificacion | buscarPorCodigo(d.codigoTipoIdentificacion) | Synchronous | Boundary try › Boundary try |
+| 217 | : IRepositorioTiposIdentificacion | : AplicadorDatosPerfil | Optional<TipoIdentificacion> | retorno | Boundary try › Boundary try |
+| 218 | : AplicadorDatosPerfil | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el tipo de identificación " + d.codigoTipoIdentificacion + ".") | Synchronous · new | Boundary try › Boundary try › break [Optional vacío: orElseThrow] |
+| 219 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [Optional vacío: orElseThrow] |
+| 220 | : AplicadorDatosPerfil | : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | Boundary try › Boundary try |
+| 221 | : AplicadorDatosPerfil | cliente : Cliente | actualizarDatosPersonales(tipo, d.identificacion, d.nombreCompleto, d.correo, d.telefono, new Direccion(…)) | Synchronous | Boundary try › Boundary try |
+| 222 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | cuenta() | Synchronous | Boundary try › Boundary try |
+| 223 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | cuenta: Usuario | retorno | Boundary try › Boundary try |
+| 224 | modificarPerfil : ModificarPerfilCliente | : AplicadorDatosPerfil | aplicarCuenta(cliente.cuenta(), datos, generadorSal) | Synchronous | Boundary try › Boundary try |
+| 225 | : AplicadorDatosPerfil | cuenta : Usuario | nombreUsuario() | Synchronous | Boundary try › Boundary try |
+| 226 | cuenta : Usuario | : AplicadorDatosPerfil | String | retorno | Boundary try › Boundary try |
+| 227 | : AplicadorDatosPerfil | cuenta : Usuario | cambiarNombreUsuario(d.nombreUsuario) | Synchronous | Boundary try › Boundary try › opt [d.nombreUsuario no vacío && distinto de cuenta.nombreUsuario()] FA-1 |
+| 228 | : AplicadorDatosPerfil | : GeneradorSalAleatoria | generar() | Synchronous | Boundary try › Boundary try › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
+| 229 | : GeneradorSalAleatoria | : AplicadorDatosPerfil | sal: String | retorno | Boundary try › Boundary try › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
+| 230 | : AplicadorDatosPerfil | cuenta : Usuario | cambiarCredencial(d.credencial, generadorSal.generar()) | Synchronous | Boundary try › Boundary try › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
+| 231 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | true | retorno | Boundary try › Boundary try › alt [d.incluyeCredencial && credencial no vacía] FA-1 |
+| 232 | : AplicadorDatosPerfil | modificarPerfil : ModificarPerfilCliente | false | retorno | Boundary try › Boundary try › alt [else] |
+| 233 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | aplicarModoDePago(cliente, datos) | Synchronous | Boundary try › Boundary try |
+| 234 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | planes() | Synchronous | Boundary try › Boundary try |
+| 235 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try |
+| 236 | modificarPerfil : ModificarPerfilCliente | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 237 | : IRepositorioPlanesHosting | modificarPerfil : ModificarPerfilCliente | Optional<PlanHosting> | retorno | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 238 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | periodos() | Synchronous | Boundary try › Boundary try |
+| 239 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try |
+| 240 | modificarPerfil : ModificarPerfilCliente | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 241 | : IRepositorioPeriodosPago | modificarPerfil : ModificarPerfilCliente | Optional<PeriodoPago> | retorno | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 242 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | sitiosWeb() | Synchronous | Boundary try › Boundary try › opt [plan.isPresent() && periodo.isPresent()] |
+| 243 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | List<SitioWeb> | retorno | Boundary try › Boundary try › opt [plan.isPresent() && periodo.isPresent()] |
+| 244 | modificarPerfil : ModificarPerfilCliente | s : SitioWeb | cambiarPlan(plan.get(), periodo.get()) | Synchronous | Boundary try › Boundary try › opt [plan.isPresent() && periodo.isPresent()] › loop [s : cliente.sitiosWeb()] |
+| 245 | modificarPerfil : ModificarPerfilCliente | catalogos : CatalogosPerfil | franquicias() | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 |
+| 246 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 |
+| 247 | modificarPerfil : ModificarPerfilCliente | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › opt [codigo != null && !codigo.isBlank()] |
+| 248 | : IRepositorioFranquicias | modificarPerfil : ModificarPerfilCliente | Optional<FranquiciaTarjeta> | retorno | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › opt [codigo != null && !codigo.isBlank()] |
+| 249 | modificarPerfil : ModificarPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta la franquicia " + d.codigoFranquicia + ".") | Synchronous · new | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › break [Optional vacío: orElseThrow] |
+| 250 | modificarPerfil : ModificarPerfilCliente | modificarPerfil : ModificarPerfilCliente | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › break [Optional vacío: orElseThrow] |
+| 251 | modificarPerfil : ModificarPerfilCliente | : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, franquicia) | Synchronous · new | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 |
+| 252 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | establecerTarjetaPredeterminada(new TarjetaCredito(…)) | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 |
+| 253 | cliente : Cliente | t : TarjetaCredito | tieneMismoNumeroQue(nueva) | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › loop [t : tarjetas] |
+| 254 | cliente : Cliente | t : TarjetaCredito | desmarcarPredeterminada() | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 › loop [t : tarjetas] |
+| 255 | cliente : Cliente | : TarjetaCredito | marcarPredeterminada() | Synchronous | Boundary try › Boundary try › opt [d.incluyeTarjeta] FA-2 |
+| 256 | modificarPerfil : ModificarPerfilCliente | personasJpa : RepositorioPersonasJpa | guardar(cliente) | Synchronous | Boundary try › Boundary try |
+| 257 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.CAMBIOS_GUARDADOS, "") | Synchronous · new | Boundary try › Boundary try |
+| 258 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
+| 259 | modificarPerfil : ModificarPerfilCliente | : ModificarPerfilClienteControlador | r: ResultadoModificacionPerfil | retorno | Boundary try |
+| 260 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | codigo() | Synchronous | Boundary try |
+| 261 | r : ResultadoModificacionPerfil | : ModificarPerfilClienteControlador | Codigo | retorno | Boundary try |
+| 262 | : ModificarPerfilClienteControlador | : ModificarPerfilClienteControlador | reflejarEnLaGui(c, d) | Synchronous | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] |
+| 263 | : ModificarPerfilClienteControlador | c : Cliente | getTarjetas() | Synchronous | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] › Boundary try › opt [d.incluyeTarjeta] |
+| 264 | c : Cliente | : ModificarPerfilClienteControlador | List<TarjetaCredito> | retorno | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] › Boundary try › opt [d.incluyeTarjeta] |
+| 265 | : ModificarPerfilClienteControlador | : ServicioPerfiles | actualizarCliente(c, d) | Synchronous | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] › Boundary try |
+| 266 | : ModificarPerfilClienteControlador | : ModificarPerfilClienteControlador | LOG.warning("CLI-002 guardó en PostgreSQL pero no se pudo reflejar en la GUI: " + e.getMessage()) | Synchronous | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] › opt [catch (ExcepcionBaseDatos \| RuntimeException e)] |
+| 267 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | void | retorno | Boundary try › alt [r.codigo() == CAMBIOS_GUARDADOS] |
+| 268 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | mensaje() | Synchronous | Boundary try › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
+| 269 | : ModificarPerfilClienteControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
+| 270 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | throw ExcepcionBaseDatos | retorno | Boundary try › alt [r.codigo() == ERROR_CONEXION_BD] FE-2 |
+| 271 | : ModificarPerfilClienteControlador | r : ResultadoModificacionPerfil | mensaje() | Synchronous | Boundary try › alt [else] FE-1 / FE-3 |
+| 272 | : ModificarPerfilClienteControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [else] FE-1 / FE-3 |
+| 273 | : ModificarPerfilClienteControlador | : ModificarPerfilClientePanel | throw ExcepcionNegocio | retorno | Boundary try › alt [else] FE-1 / FE-3 |
+| 274 | : ModificarPerfilClientePanel | : Mensajes | exito(this, "Cambios guardados", "Los datos de su perfil fueron actualizados correctamente.") | Synchronous | Boundary try |
+| 275 | : ModificarPerfilClientePanel | : ModificarPerfilClientePanel | volver() | Synchronous | Boundary try |
+| 276 | : ModificarPerfilClientePanel | nav : Navegador | ir(rutaPadre) | Synchronous | Boundary try › opt [rutaPadre != null] |
+| 277 | nav : Navegador | : GestionClientePanel | alMostrar() | Synchronous | Boundary try › opt [rutaPadre != null] |
+| 278 | : GestionClientePanel | : Sesion | persona() | Synchronous | Boundary try › opt [rutaPadre != null] |
+| 279 | : Sesion | : GestionClientePanel | Persona | retorno | Boundary try › opt [rutaPadre != null] |
+| 280 | nav : Navegador | nav : Navegador | tarjetas.show(contenedor, ruta) | Synchronous | Boundary try › opt [rutaPadre != null] |
+| 281 | nav : Navegador | : BarraLateral | marcar(Rutas.moduloDe(v.getRuta())) | Synchronous | Boundary try › opt [rutaPadre != null] › loop [o : oyentes] |
+| 282 | : BarraLateral | e : ElementoMenu | setActivo(m == activo) | Synchronous | Boundary try › opt [rutaPadre != null] › loop [o : oyentes] › loop [(m, e) : elementos] |
+| 283 | nav : Navegador | : BarraSuperior | migas.setText(…) | Synchronous | Boundary try › opt [rutaPadre != null] › loop [o : oyentes] |
 | 284 | : ModificarPerfilClientePanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
 | 285 | : ModificarPerfilClientePanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
 | 286 | : ModificarPerfilClientePanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 / FE-3 |

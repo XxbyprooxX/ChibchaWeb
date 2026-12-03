@@ -79,7 +79,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 
 ## Diagramas de actividades
 
-- [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) Cargar Interfaz — 12 nodos, 1 decisiones
+- [DA-ACC-001](actividades/DA-ACC-001-cargar-interfaz.md) Cargar Interfaz — 11 nodos, 1 decisiones
 - [DA-ACC-002](actividades/DA-ACC-002-iniciar-sesion.md) Iniciar Sesion — 20 nodos, 1 decisiones
 - [DA-ACC-003](actividades/DA-ACC-003-recuperar-contrasena.md) Recuperar Contraseña — 38 nodos, 3 decisiones
 - [DA-ACC-004](actividades/DA-ACC-004-crear-perfil.md) Crear Perfil — 33 nodos, 3 decisiones
@@ -90,9 +90,9 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 - [DA-CLI-003](actividades/DA-CLI-003-eliminar-perfil-cliente.md) Eliminar Perfil Cliente — 23 nodos, 1 decisiones
 - [DA-CLI-004](actividades/DA-CLI-004-ordenar-eliminacion-perfil-cliente.md) Ordenar Eliminacion Perfil Cliente — 20 nodos, 2 decisiones
 - [DA-CONS-001](actividades/DA-CONS-001-gestionar-consultas.md) Gestionar Consultas — 4 nodos, 0 decisiones
-- [DA-CONS-002](actividades/DA-CONS-002-consultar-cliente.md) Consultar Cliente — 33 nodos, 2 decisiones
-- [DA-CONS-003](actividades/DA-CONS-003-consultar-distribuidor.md) Consultar Distribuidor — 33 nodos, 2 decisiones
-- [DA-CONS-004](actividades/DA-CONS-004-consultar-empleado.md) Consultar Empleado — 33 nodos, 2 decisiones
+- [DA-CONS-002](actividades/DA-CONS-002-consultar-cliente.md) Consultar Cliente — 32 nodos, 2 decisiones
+- [DA-CONS-003](actividades/DA-CONS-003-consultar-distribuidor.md) Consultar Distribuidor — 32 nodos, 2 decisiones
+- [DA-CONS-004](actividades/DA-CONS-004-consultar-empleado.md) Consultar Empleado — 32 nodos, 2 decisiones
 - [DA-DIST-001](actividades/DA-DIST-001-gestionar-distribuidores-y-comisiones.md) Gestionar Distribuidores y Comisiones — 4 nodos, 0 decisiones
 - [DA-DIST-002](actividades/DA-DIST-002-crear-perfil-distribuidor.md) Crear Perfil Distribuidor — 28 nodos, 2 decisiones
 - [DA-DIST-003](actividades/DA-DIST-003-modificar-perfil-distribuidor.md) Modificar Perfil Distribuidor — 30 nodos, 2 decisiones

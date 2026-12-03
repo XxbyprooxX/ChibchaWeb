@@ -170,7 +170,7 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 
 ## Fragmentos combinados
 
-- **seq** [try] — App.main(): try { servicios = componerServicios(); } catch (PersistenceException | ErrorAccesoDatos e) { … } catch (RuntimeException e) { … }
+- **Boundary try**  — App.main(): try { servicios = componerServicios(); } catch (PersistenceException | ErrorAccesoDatos e) { … } catch (RuntimeException e) { … }
 - **alt** [catch (PersistenceException | ErrorAccesoDatos e)] | [catch (RuntimeException e)] — 
 - **loop** [b : botones] — 
 - **opt** [modo.esDistribuidor()] — 
@@ -188,11 +188,11 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 - **loop** [b : botones] — 
 - **loop** [b : new Boton[]{ingresar, crear, recuperar}] — 
 - **alt** [Sesion.activa()] | [else] — 
-- **seq** [try] — VentanaPrincipal.cargarInterfaz(): try { servicios.cargarInterfaz().cargarInterfaz(); return true; } catch (ExcepcionBaseDatos e) … catch (ExcepcionNegocio e) … catch (RuntimeException e) …; return false.
-- **seq** [try] — CargarInterfaz.ejecutar(): try / catch (CatalogoIncompleto) / catch (ErrorAccesoDatos). ErrorAccesoDatos la lanza AccesoJpa dentro de buscarPorCodigo cuando falla la base de datos.
+- **Boundary try**  — VentanaPrincipal.cargarInterfaz(): try { servicios.cargarInterfaz().cargarInterfaz(); return true; } catch (ExcepcionBaseDatos e) … catch (ExcepcionNegocio e) … catch (RuntimeException e) …; return false.
+- **Boundary try**  — CargarInterfaz.ejecutar(): try / catch (CatalogoIncompleto) / catch (ErrorAccesoDatos). ErrorAccesoDatos la lanza AccesoJpa dentro de buscarPorCodigo cuando falla la base de datos.
 - **loop** [codigo : PARAMETROS_NUMERICOS] — MAX_INTENTOS_SESION, MAX_ENVIOS_CODIGO, MAX_INTENTOS_CODIGO, VIGENCIA_TOKEN_MINUTOS.
 - **alt** [Optional vacío] | [else] — 
-- **seq** [try] — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
+- **Boundary try**  — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
 - **opt** [catch (NumberFormatException e)] — 
 - **opt** [LectorParametros.entero(parametros, codigo) <= 0] — 
 - **alt** [Optional vacío] | [else] — 
@@ -208,58 +208,58 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 |---|---|---|---|---|---|
 | 1 | Usuario | : App | main(args) | Synchronous |  |
 | 2 | : App | : ManejadorErroresInesperados | instalar() | Synchronous |  |
-| 3 | : App | : App | componerServicios() | Synchronous | seq [try] |
-| 4 | : App | : App | componerServicios(UnidadPersistencia.crear(ESQUEMA, GENERACION_ESQUEMA)) | Synchronous | seq [try] |
-| 5 | : App | catalogosJpa : RepositoriosCatalogoJpa | «create» RepositoriosCatalogoJpa(fabrica) | Synchronous · new | seq [try] |
-| 6 | : App | catalogosJpa : RepositoriosCatalogoJpa | tiposIdentificacion() | Synchronous | seq [try] |
-| 7 | catalogosJpa : RepositoriosCatalogoJpa | : App | tiposIdentificacion: IRepositorioTiposIdentificacion | retorno | seq [try] |
-| 8 | : App | catalogosJpa : RepositoriosCatalogoJpa | franquicias() | Synchronous | seq [try] |
-| 9 | catalogosJpa : RepositoriosCatalogoJpa | : App | franquicias: IRepositorioFranquicias | retorno | seq [try] |
-| 10 | : App | catalogosJpa : RepositoriosCatalogoJpa | planes() | Synchronous | seq [try] |
-| 11 | catalogosJpa : RepositoriosCatalogoJpa | : App | planes: IRepositorioPlanesHosting | retorno | seq [try] |
-| 12 | : App | catalogosJpa : RepositoriosCatalogoJpa | periodos() | Synchronous | seq [try] |
-| 13 | catalogosJpa : RepositoriosCatalogoJpa | : App | periodos: IRepositorioPeriodosPago | retorno | seq [try] |
-| 14 | : App | catalogos : CatalogosPerfil | «create» CatalogosPerfil(catalogosJpa.tiposIdentificacion(), catalogosJpa.franquicias(), …, catalogosJpa.periodos()) | Synchronous · new | seq [try] |
-| 15 | : App | personasJpa : RepositorioPersonasJpa | «create» RepositorioPersonasJpa(fabrica) | Synchronous · new | seq [try] |
-| 16 | : App | usuariosJpa : RepositorioUsuariosJpa | «create» RepositorioUsuariosJpa(fabrica) | Synchronous · new | seq [try] |
-| 17 | : App | personas : PersonasConEspejoGui | «create» PersonasConEspejoGui(personasJpa, gui.personas()) | Synchronous · new | seq [try] |
-| 18 | : App | usuarios : UsuariosEnTransicion | «create» UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen) | Synchronous · new | seq [try] |
-| 19 | : App | parametros : RepositorioParametrosJpa | «create» RepositorioParametrosJpa(fabrica) | Synchronous · new | seq [try] |
-| 20 | : App | reloj : RelojDelSistema | «create» RelojDelSistema() | Synchronous · new | seq [try] |
-| 21 | : App | franquicia : PasarelaPagoSimulada | «create» PasarelaPagoSimulada() | Synchronous · new | seq [try] |
-| 22 | : App | verificarTarjeta : VerificarTarjeta | «create» VerificarTarjeta(franquicia, reloj) | Synchronous · new | seq [try] |
-| 23 | : App | validarEnLaGui : ValidarDatos | «create» ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta) | Synchronous · new | seq [try] |
-| 24 | validarEnLaGui : ValidarDatos | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | seq [try] |
-| 25 | : App | validarRegistro : ValidarDatos | «create» ValidarDatos(catalogos, personas, usuarios, verificarTarjeta) | Synchronous · new | seq [try] |
-| 26 | validarRegistro : ValidarDatos | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | seq [try] |
-| 27 | : App | iniciarSesion : IniciarSesion | «create» IniciarSesion(usuarios, personas, parametros, reloj) | Synchronous · new | seq [try] |
-| 28 | : App | correo : BandejaCorreoSimulada | «create» BandejaCorreoSimulada() | Synchronous · new | seq [try] |
-| 29 | : App | : GeneradorCodigoAleatorio | «create» GeneradorCodigoAleatorio() | Synchronous · new | seq [try] |
-| 30 | : App | enviarCodigo : EnviarCodigoVerificacion | «create» EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo) | Synchronous · new | seq [try] |
-| 31 | : App | verificarCodigo : VerificarCodigo | «create» VerificarCodigo(parametros, reloj) | Synchronous · new | seq [try] |
-| 32 | : App | verificaciones : VerificacionesRecientes | «create» VerificacionesRecientes() | Synchronous · new | seq [try] |
-| 33 | : App | : RepositorioRolesJpa | «create» RepositorioRolesJpa(fabrica) | Synchronous · new | seq [try] |
-| 34 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | seq [try] |
-| 35 | : App | crearPerfil : CrearPerfilCliente | «create» CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria()) | Synchronous · new | seq [try] |
-| 36 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | seq [try] |
-| 37 | : App | validarRegistroCliente : ValidarRegistroCliente | «create» ValidarRegistroCliente(validarRegistro) | Synchronous · new | seq [try] |
-| 38 | : App | : GeneradorEnlaceAleatorio | «create» GeneradorEnlaceAleatorio() | Synchronous · new | seq [try] |
-| 39 | : App | solicitarRecuperacion : SolicitarRecuperacion | «create» SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo) | Synchronous · new | seq [try] |
-| 40 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | seq [try] |
-| 41 | : App | modificarPerfil : ModificarPerfilCliente | «create» ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()) | Synchronous · new | seq [try] |
-| 42 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | seq [try] |
-| 43 | : App | restablecerCredencial : RestablecerCredencial | «create» RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()) | Synchronous · new | seq [try] |
-| 44 | : App | simulados : ServiciosSimulados | «create» ServiciosSimulados() | Synchronous · new | seq [try] |
-| 45 | : App | : ValidarDatosControlador | «create» ValidarDatosControlador(validarEnLaGui) | Synchronous · new | seq [try] |
-| 46 | : App | : SesionSimulada | «create» SesionSimulada() | Synchronous · new | seq [try] |
-| 47 | : App | : IniciarSesionControlador | «create» IniciarSesionControlador(iniciarSesion, new SesionSimulada()) | Synchronous · new | seq [try] |
-| 48 | : App | roles : RepositorioRolesJpa | «create» RepositorioRolesJpa(fabrica) | Synchronous · new | seq [try] |
-| 49 | : App | cargarInterfaz : CargarInterfaz | «create» CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica)) | Synchronous · new | seq [try] |
-| 50 | : App | cargarInterfazControlador : CargarInterfazControlador | «create» CargarInterfazControlador(new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))) | Synchronous · new | seq [try] |
-| 51 | : App | servicios : ServiciosConCasosDeUso | «create» ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui), new IniciarSesionControlador(…), destino -> { … }, () -> new CrearPerfilControlador(…), …, new CargarInterfazControlador(…), …, soporte) | Synchronous · new | seq [try] |
-| 52 | servicios : ServiciosConCasosDeUso | : ServicioPerfiles | «create» ServicioPerfiles() | Synchronous · new | seq [try] |
-| 53 | servicios : ServiciosConCasosDeUso | : ModificarPerfilClienteControlador | «create» ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) | Synchronous · new | seq [try] |
-| 54 | : App | : App | servicios: ServiciosPresentacion | retorno | seq [try] |
+| 3 | : App | : App | componerServicios() | Synchronous | Boundary try |
+| 4 | : App | : App | componerServicios(UnidadPersistencia.crear(ESQUEMA, GENERACION_ESQUEMA)) | Synchronous | Boundary try |
+| 5 | : App | catalogosJpa : RepositoriosCatalogoJpa | «create» RepositoriosCatalogoJpa(fabrica) | Synchronous · new | Boundary try |
+| 6 | : App | catalogosJpa : RepositoriosCatalogoJpa | tiposIdentificacion() | Synchronous | Boundary try |
+| 7 | catalogosJpa : RepositoriosCatalogoJpa | : App | tiposIdentificacion: IRepositorioTiposIdentificacion | retorno | Boundary try |
+| 8 | : App | catalogosJpa : RepositoriosCatalogoJpa | franquicias() | Synchronous | Boundary try |
+| 9 | catalogosJpa : RepositoriosCatalogoJpa | : App | franquicias: IRepositorioFranquicias | retorno | Boundary try |
+| 10 | : App | catalogosJpa : RepositoriosCatalogoJpa | planes() | Synchronous | Boundary try |
+| 11 | catalogosJpa : RepositoriosCatalogoJpa | : App | planes: IRepositorioPlanesHosting | retorno | Boundary try |
+| 12 | : App | catalogosJpa : RepositoriosCatalogoJpa | periodos() | Synchronous | Boundary try |
+| 13 | catalogosJpa : RepositoriosCatalogoJpa | : App | periodos: IRepositorioPeriodosPago | retorno | Boundary try |
+| 14 | : App | catalogos : CatalogosPerfil | «create» CatalogosPerfil(catalogosJpa.tiposIdentificacion(), catalogosJpa.franquicias(), …, catalogosJpa.periodos()) | Synchronous · new | Boundary try |
+| 15 | : App | personasJpa : RepositorioPersonasJpa | «create» RepositorioPersonasJpa(fabrica) | Synchronous · new | Boundary try |
+| 16 | : App | usuariosJpa : RepositorioUsuariosJpa | «create» RepositorioUsuariosJpa(fabrica) | Synchronous · new | Boundary try |
+| 17 | : App | personas : PersonasConEspejoGui | «create» PersonasConEspejoGui(personasJpa, gui.personas()) | Synchronous · new | Boundary try |
+| 18 | : App | usuarios : UsuariosEnTransicion | «create» UsuariosEnTransicion(usuariosJpa, gui.usuarios(), almacen) | Synchronous · new | Boundary try |
+| 19 | : App | parametros : RepositorioParametrosJpa | «create» RepositorioParametrosJpa(fabrica) | Synchronous · new | Boundary try |
+| 20 | : App | reloj : RelojDelSistema | «create» RelojDelSistema() | Synchronous · new | Boundary try |
+| 21 | : App | franquicia : PasarelaPagoSimulada | «create» PasarelaPagoSimulada() | Synchronous · new | Boundary try |
+| 22 | : App | verificarTarjeta : VerificarTarjeta | «create» VerificarTarjeta(franquicia, reloj) | Synchronous · new | Boundary try |
+| 23 | : App | validarEnLaGui : ValidarDatos | «create» ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta) | Synchronous · new | Boundary try |
+| 24 | validarEnLaGui : ValidarDatos | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | Boundary try |
+| 25 | : App | validarRegistro : ValidarDatos | «create» ValidarDatos(catalogos, personas, usuarios, verificarTarjeta) | Synchronous · new | Boundary try |
+| 26 | validarRegistro : ValidarDatos | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | Boundary try |
+| 27 | : App | iniciarSesion : IniciarSesion | «create» IniciarSesion(usuarios, personas, parametros, reloj) | Synchronous · new | Boundary try |
+| 28 | : App | correo : BandejaCorreoSimulada | «create» BandejaCorreoSimulada() | Synchronous · new | Boundary try |
+| 29 | : App | : GeneradorCodigoAleatorio | «create» GeneradorCodigoAleatorio() | Synchronous · new | Boundary try |
+| 30 | : App | enviarCodigo : EnviarCodigoVerificacion | «create» EnviarCodigoVerificacion(parametros, reloj, new GeneradorCodigoAleatorio(), correo) | Synchronous · new | Boundary try |
+| 31 | : App | verificarCodigo : VerificarCodigo | «create» VerificarCodigo(parametros, reloj) | Synchronous · new | Boundary try |
+| 32 | : App | verificaciones : VerificacionesRecientes | «create» VerificacionesRecientes() | Synchronous · new | Boundary try |
+| 33 | : App | : RepositorioRolesJpa | «create» RepositorioRolesJpa(fabrica) | Synchronous · new | Boundary try |
+| 34 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | Boundary try |
+| 35 | : App | crearPerfil : CrearPerfilCliente | «create» CrearPerfilCliente(validarRegistro, catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria()) | Synchronous · new | Boundary try |
+| 36 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | «create» EnsambladorPersona(Objects.requireNonNull(catalogos, "catalogos"), personas) | Synchronous · new | Boundary try |
+| 37 | : App | validarRegistroCliente : ValidarRegistroCliente | «create» ValidarRegistroCliente(validarRegistro) | Synchronous · new | Boundary try |
+| 38 | : App | : GeneradorEnlaceAleatorio | «create» GeneradorEnlaceAleatorio() | Synchronous · new | Boundary try |
+| 39 | : App | solicitarRecuperacion : SolicitarRecuperacion | «create» SolicitarRecuperacion(usuarios, personas, parametros, reloj, new GeneradorEnlaceAleatorio(), correo) | Synchronous · new | Boundary try |
+| 40 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | Boundary try |
+| 41 | : App | modificarPerfil : ModificarPerfilCliente | «create» ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria()) | Synchronous · new | Boundary try |
+| 42 | : App | : GeneradorSalAleatoria | «create» GeneradorSalAleatoria() | Synchronous · new | Boundary try |
+| 43 | : App | restablecerCredencial : RestablecerCredencial | «create» RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria()) | Synchronous · new | Boundary try |
+| 44 | : App | simulados : ServiciosSimulados | «create» ServiciosSimulados() | Synchronous · new | Boundary try |
+| 45 | : App | : ValidarDatosControlador | «create» ValidarDatosControlador(validarEnLaGui) | Synchronous · new | Boundary try |
+| 46 | : App | : SesionSimulada | «create» SesionSimulada() | Synchronous · new | Boundary try |
+| 47 | : App | : IniciarSesionControlador | «create» IniciarSesionControlador(iniciarSesion, new SesionSimulada()) | Synchronous · new | Boundary try |
+| 48 | : App | roles : RepositorioRolesJpa | «create» RepositorioRolesJpa(fabrica) | Synchronous · new | Boundary try |
+| 49 | : App | cargarInterfaz : CargarInterfaz | «create» CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica)) | Synchronous · new | Boundary try |
+| 50 | : App | cargarInterfazControlador : CargarInterfazControlador | «create» CargarInterfazControlador(new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))) | Synchronous · new | Boundary try |
+| 51 | : App | servicios : ServiciosConCasosDeUso | «create» ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui), new IniciarSesionControlador(…), destino -> { … }, () -> new CrearPerfilControlador(…), …, new CargarInterfazControlador(…), …, soporte) | Synchronous · new | Boundary try |
+| 52 | servicios : ServiciosConCasosDeUso | : ServicioPerfiles | «create» ServicioPerfiles() | Synchronous · new | Boundary try |
+| 53 | servicios : ServiciosConCasosDeUso | : ModificarPerfilClienteControlador | «create» ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla, new ServicioPerfiles()) | Synchronous · new | Boundary try |
+| 54 | : App | : App | servicios: ServiciosPresentacion | retorno | Boundary try |
 | 55 | : App | : JOptionPane | showMessageDialog(null, MENSAJE_SIN_BASE, "Error de base de datos", JOptionPane.ERROR_MESSAGE) | Synchronous | alt [catch (PersistenceException \| ErrorAccesoDatos e)] |
 | 56 | : App | : System | exit(1) | Synchronous | alt [catch (PersistenceException \| ErrorAccesoDatos e)] |
 | 57 | : App | : App | REGISTRO_APP.log(Level.SEVERE, "No se pudo iniciar ChibchaWeb", e) | Synchronous | alt [catch (RuntimeException e)] |
@@ -607,50 +607,50 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 399 | panelAcceso : PanelAcceso | panelAcceso : PanelAcceso | tarjetas.show(contenido, tarjeta) | Synchronous | alt [else] |
 | 400 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | raiz.show(contenedor, TARJETA_ACCESO) | Synchronous | alt [else] |
 | 401 | : App | ventana : VentanaPrincipal | cargarInterfaz() | Synchronous |  |
-| 402 | ventana : VentanaPrincipal | servicios : ServiciosConCasosDeUso | cargarInterfaz() | Synchronous | seq [try] |
-| 403 | servicios : ServiciosConCasosDeUso | ventana : VentanaPrincipal | cargarInterfaz: PuertoCargarInterfaz | retorno | seq [try] |
-| 404 | ventana : VentanaPrincipal | cargarInterfazControlador : CargarInterfazControlador | cargarInterfaz() | Synchronous | seq [try] |
-| 405 | cargarInterfazControlador : CargarInterfazControlador | cargarInterfaz : CargarInterfaz | ejecutar() | Synchronous | seq [try] |
-| 406 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | cargarDatosInicialesDeEmpresa() | Synchronous | seq [try] › seq [try] |
-| 407 | cargarInterfaz : CargarInterfaz | : LectorParametros | entero(parametros, codigo) | Synchronous | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] |
-| 408 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] |
-| 409 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] |
-| 410 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [Optional vacío] |
-| 411 | : LectorParametros | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [Optional vacío] |
-| 412 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] |
-| 413 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › seq [try] |
-| 414 | : Integer | : ParametroSistema | int | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › seq [try] |
-| 415 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › opt [catch (NumberFormatException e)] |
-| 416 | : ParametroSistema | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › opt [catch (NumberFormatException e)] |
-| 417 | : ParametroSistema | : LectorParametros | int | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] |
-| 418 | : LectorParametros | cargarInterfaz : CargarInterfaz | entero: int | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] |
-| 419 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo + " debe ser un número mayor que cero.") | Synchronous · new | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › opt [LectorParametros.entero(parametros, codigo) <= 0] |
-| 420 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › loop [codigo : PARAMETROS_NUMERICOS] › opt [LectorParametros.entero(parametros, codigo) <= 0] |
-| 421 | cargarInterfaz : CargarInterfaz | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | seq [try] › seq [try] |
-| 422 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
-| 423 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
-| 424 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
-| 425 | : LectorParametros | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
-| 426 | : LectorParametros | : ParametroSistema | valor() | Synchronous | seq [try] › seq [try] › alt [else] |
-| 427 | : ParametroSistema | : LectorParametros | String | retorno | seq [try] › seq [try] › alt [else] |
-| 428 | : LectorParametros | cargarInterfaz : CargarInterfaz | rolCliente: String | retorno | seq [try] › seq [try] |
-| 429 | cargarInterfaz : CargarInterfaz | roles : RepositorioRolesJpa | buscarPorCodigo(rolCliente) | Synchronous | seq [try] › seq [try] |
-| 430 | roles : RepositorioRolesJpa | cargarInterfaz : CargarInterfaz | Optional<Rol> | retorno | seq [try] › seq [try] |
-| 431 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | «create» CatalogoIncompleto("El rol " + rolCliente + " del parámetro " + ParametroSistema.ROL_CLIENTE + " no existe.") | Synchronous · new | seq [try] › seq [try] › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
-| 432 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
-| 433 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.cargada() | Synchronous · new | seq [try] › seq [try] |
-| 434 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | getMessage() | Synchronous | seq [try] › alt [catch (CatalogoIncompleto e)] FE-1 |
-| 435 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()) | Synchronous · new | seq [try] › alt [catch (CatalogoIncompleto e)] FE-1 |
-| 436 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | seq [try] › alt [catch (ErrorAccesoDatos e)] FE-2 |
-| 437 | cargarInterfaz : CargarInterfaz | cargarInterfazControlador : CargarInterfazControlador | r: ResultadoCargaInterfaz | retorno | seq [try] |
-| 438 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | codigo() | Synchronous | seq [try] |
-| 439 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
-| 440 | cargarInterfazControlador : CargarInterfazControlador | e : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
-| 441 | cargarInterfazControlador : CargarInterfazControlador | ventana : VentanaPrincipal | throw ExcepcionBaseDatos | retorno | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
-| 442 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
-| 443 | cargarInterfazControlador : CargarInterfazControlador | e : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
-| 444 | cargarInterfazControlador : CargarInterfazControlador | ventana : VentanaPrincipal | throw ExcepcionNegocio | retorno | seq [try] › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
-| 445 | ventana : VentanaPrincipal | : App | true | retorno | seq [try] |
+| 402 | ventana : VentanaPrincipal | servicios : ServiciosConCasosDeUso | cargarInterfaz() | Synchronous | Boundary try |
+| 403 | servicios : ServiciosConCasosDeUso | ventana : VentanaPrincipal | cargarInterfaz: PuertoCargarInterfaz | retorno | Boundary try |
+| 404 | ventana : VentanaPrincipal | cargarInterfazControlador : CargarInterfazControlador | cargarInterfaz() | Synchronous | Boundary try |
+| 405 | cargarInterfazControlador : CargarInterfazControlador | cargarInterfaz : CargarInterfaz | ejecutar() | Synchronous | Boundary try |
+| 406 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | cargarDatosInicialesDeEmpresa() | Synchronous | Boundary try › Boundary try |
+| 407 | cargarInterfaz : CargarInterfaz | : LectorParametros | entero(parametros, codigo) | Synchronous | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] |
+| 408 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] |
+| 409 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] |
+| 410 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [Optional vacío] |
+| 411 | : LectorParametros | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [Optional vacío] |
+| 412 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] |
+| 413 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › Boundary try |
+| 414 | : Integer | : ParametroSistema | int | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › Boundary try |
+| 415 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › opt [catch (NumberFormatException e)] |
+| 416 | : ParametroSistema | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] › opt [catch (NumberFormatException e)] |
+| 417 | : ParametroSistema | : LectorParametros | int | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › alt [else] |
+| 418 | : LectorParametros | cargarInterfaz : CargarInterfaz | entero: int | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] |
+| 419 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo + " debe ser un número mayor que cero.") | Synchronous · new | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › opt [LectorParametros.entero(parametros, codigo) <= 0] |
+| 420 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › loop [codigo : PARAMETROS_NUMERICOS] › opt [LectorParametros.entero(parametros, codigo) <= 0] |
+| 421 | cargarInterfaz : CargarInterfaz | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | Boundary try › Boundary try |
+| 422 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try |
+| 423 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | Boundary try › Boundary try |
+| 424 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | Boundary try › Boundary try › alt [Optional vacío] |
+| 425 | : LectorParametros | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › alt [Optional vacío] |
+| 426 | : LectorParametros | : ParametroSistema | valor() | Synchronous | Boundary try › Boundary try › alt [else] |
+| 427 | : ParametroSistema | : LectorParametros | String | retorno | Boundary try › Boundary try › alt [else] |
+| 428 | : LectorParametros | cargarInterfaz : CargarInterfaz | rolCliente: String | retorno | Boundary try › Boundary try |
+| 429 | cargarInterfaz : CargarInterfaz | roles : RepositorioRolesJpa | buscarPorCodigo(rolCliente) | Synchronous | Boundary try › Boundary try |
+| 430 | roles : RepositorioRolesJpa | cargarInterfaz : CargarInterfaz | Optional<Rol> | retorno | Boundary try › Boundary try |
+| 431 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | «create» CatalogoIncompleto("El rol " + rolCliente + " del parámetro " + ParametroSistema.ROL_CLIENTE + " no existe.") | Synchronous · new | Boundary try › Boundary try › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
+| 432 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
+| 433 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.cargada() | Synchronous · new | Boundary try › Boundary try |
+| 434 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › alt [catch (CatalogoIncompleto e)] FE-1 |
+| 435 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (CatalogoIncompleto e)] FE-1 |
+| 436 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorAccesoDatos e)] FE-2 |
+| 437 | cargarInterfaz : CargarInterfaz | cargarInterfazControlador : CargarInterfazControlador | r: ResultadoCargaInterfaz | retorno | Boundary try |
+| 438 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | codigo() | Synchronous | Boundary try |
+| 439 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
+| 440 | cargarInterfazControlador : CargarInterfazControlador | e : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
+| 441 | cargarInterfazControlador : CargarInterfazControlador | ventana : VentanaPrincipal | throw ExcepcionBaseDatos | retorno | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
+| 442 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
+| 443 | cargarInterfazControlador : CargarInterfazControlador | e : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
+| 444 | cargarInterfazControlador : CargarInterfazControlador | ventana : VentanaPrincipal | throw ExcepcionNegocio | retorno | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
+| 445 | ventana : VentanaPrincipal | : App | true | retorno | Boundary try |
 | 446 | ventana : VentanaPrincipal | e : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos e)] FE-2 |
 | 447 | ventana : VentanaPrincipal | : Mensajes | errorBaseDatos(this, e.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos e)] FE-2 |
 | 448 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (ExcepcionBaseDatos e)] FE-2 |

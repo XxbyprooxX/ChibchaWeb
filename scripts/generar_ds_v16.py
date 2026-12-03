@@ -61,6 +61,7 @@ PAQ_PERSISTENCIA = 182
 PAQ_PUERTOS = 180  # Capa de Servicios / Integracion Externa (IPasarelaPago, INotificador...)
 PAQ_SECUENCIA = 189
 ACTOR_USUARIO = 2
+PLANTILLA_BOUNDARY = 21  # Boundary «Acceso y Seguridad» de la v15: plantilla del rectángulo de cada región «try»
 
 # Clases del código que se agregan al modelo: (ruta relativa, paquete destino lógico).
 CLASES_CODIGO = [
@@ -682,8 +683,9 @@ class Secuencia:
 
     @contextmanager
     def frag(self, tipo: str, guarda: str, nota: str | None = None):
-        """Fragmento combinado. ``try``: el bloque try va en su propio marco (seq) y los catch que se abren con
-        ``operando`` forman otro marco a continuación: opt si hay un solo catch, alt si hay dos o más."""
+        """Fragmento combinado. ``try``: el bloque try va en un Boundary de EA llamado «try» (la región
+        interrumpible, convención del profesor) y los catch que se abren con ``operando`` forman un marco a
+        continuación: opt si hay un solo catch, alt si hay dos o más."""
         es_try = tipo == "try"
         f = dict(tipo=self.OPERADORES["seq" if es_try else tipo], nota=nota, arriba=self.y + 16,
                  operandos=[[guarda, self.y + 16, len(self.mensajes)]], desde=len(self.mensajes),
@@ -702,9 +704,9 @@ class Secuencia:
         if len(ops) < 2 or not all(g.startswith("[catch") for g, _, _ in ops[1:]):
             raise SystemExit(f"{self.nombre}: try sin catch o con un operando que no es catch: {ops}")
         corte, indice = f["corte"], ops[1][2]
-        self.fragmentos.append(dict(tipo=self.OPERADORES["seq"], nota=f["nota"], arriba=f["arriba"],
-                                    operandos=[ops[0][:2]], desde=f["desde"], hasta=indice, nivel=f["nivel"],
-                                    abajo=corte + 8))
+        self.fragmentos.append(dict(tipo=None, nota=f["nota"], arriba=f["arriba"], operandos=[ops[0][:2]],
+                                    desde=f["desde"], hasta=indice, nivel=f["nivel"], abajo=corte + 8,
+                                    region_try=True))
         self.fragmentos.append(dict(tipo=self.OPERADORES["opt" if len(ops) == 2 else "alt"], nota=None,
                                     arriba=corte, operandos=[o[:2] for o in ops[1:]], desde=indice,
                                     hasta=f["hasta"], nivel=f["nivel"], abajo=f["abajo"],
@@ -769,6 +771,16 @@ class Secuencia:
                 raise SystemExit(f"Fragmento vacío en {self.nombre}: {f['operandos']}")
             izq = min(l.izquierda for l in usados) - 30 + 8 * f["nivel"]
             der = max(l.izquierda + l.ancho for l in usados) + 30 - 8 * f["nivel"]
+            if f.get("region_try"):  # región interrumpible: Boundary de EA (rectángulo) con el nombre «try»
+                autor = self.q.uno("select Author from t_object where Object_ID=3214")
+                oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (PLANTILLA_BOUNDARY,), dict(
+                    Name="try", Note=f["nota"] or "", Author=autor, Package_ID=self.paquete,
+                    ParentID=self.interaccion, CreatedDate=FECHA, ModifiedDate=FECHA))
+                self.q.con.execute("insert into t_diagramobjects (Diagram_ID, Object_ID, RectTop, RectLeft, "
+                                   "RectRight, RectBottom, Sequence, ObjectStyle) values (?,?,?,?,?,?,?,?)",
+                                   (self.diagrama, oid, f["arriba"], izq, der, f["abajo"], 20 + f["nivel"],
+                                    f"DUID={duid()};ImageID=0;"))
+                continue
             oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3214,), dict(
                 NType=f["tipo"], Note=f["nota"] or "", Package_ID=self.paquete, ParentID=self.interaccion,
                 CreatedDate=FECHA, ModifiedDate=FECHA))

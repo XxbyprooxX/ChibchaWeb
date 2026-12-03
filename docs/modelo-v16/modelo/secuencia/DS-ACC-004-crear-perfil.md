@@ -125,7 +125,7 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 - **break** [!r.isValido()]  FE-1 / FE-2 — DA-ACC-004: ¿Intentos fallidos < 3?
 - **opt** [servicio.registroCerrado()]  FE-2 — Tres rechazos: se cierra el registro.
 - **break** [!VerificacionCorreoDialog.verificar(…)]  FE-3 — DA-ACC-004: «¿Correo verificado?» = No.
-- **seq** [try] — CrearPerfilPanel.confirmar(): try { servicio.crearCliente(datos); … } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
+- **Boundary try**  — CrearPerfilPanel.confirmar(): try { servicio.crearCliente(datos); … } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
 - **opt** [f.tipoIdentificacion != null] — 
 - **opt** [f.direccion != null] — 
 - **opt** [f.area != null] — 
@@ -137,7 +137,7 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 - **break** [solicitud.tipo() != TipoPerfil.CLIENTE] — 
 - **opt** [verificacion != null] — 
 - **break** [!correoVerificado(solicitud, verificacion)]  FE-3 — 
-- **seq** [try] — CrearPerfilCliente.ejecutar(): try { return guardar(solicitud); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }
+- **Boundary try**  — CrearPerfilCliente.ejecutar(): try { return guardar(solicitud); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }
 - **break** [validacion.codigo() == ERROR_CONEXION_BD]  FE-4 — 
 - **break** [!validacion.valido()]  FE-1 — 
 - **opt** [solicitud.idExistente() presente] — Solo al modificar un perfil (no en ACC-004).
@@ -291,125 +291,125 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 128 | ACC-006 Realizar Autenticacion en Dos Pasos : ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
 | 129 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
 | 130 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
-| 131 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | seq [try] |
-| 132 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, Rol.CLIENTE, null) | Synchronous | seq [try] |
-| 133 | : ValidacionMapper | : ValidacionMapper | aDatos(f) | Synchronous | seq [try] |
-| 134 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new | seq [try] |
-| 135 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | seq [try] › opt [f.tipoIdentificacion != null] |
-| 136 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 137 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 138 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 139 | : ValidacionMapper | : Direccion | getPais() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 140 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | seq [try] › opt [f.direccion != null] |
-| 141 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | seq [try] › opt [f.area != null] |
-| 142 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | seq [try] › opt [f.nivelSoporte != null] |
-| 143 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | seq [try] › opt [f.plan != null] |
-| 144 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | seq [try] › opt [f.periodoPago != null] |
-| 145 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | seq [try] › opt [f.franquicia != null] |
-| 146 | : ValidacionMapper | : ValidacionMapper | d: DatosPerfil | retorno | seq [try] |
-| 147 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alCrear(tipo, d) | Synchronous · new | seq [try] › alt [existente == null] |
-| 148 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | seq [try] › alt [else] |
-| 149 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno | seq [try] |
-| 150 | servicio : CrearPerfilControlador | verificaciones : VerificacionesRecientes | ultimaPara(datos.correo) | Synchronous | seq [try] |
-| 151 | verificaciones : VerificacionesRecientes | servicio : CrearPerfilControlador | Optional<VerificacionEnCurso> | retorno | seq [try] |
-| 152 | servicio : CrearPerfilControlador | crearPerfil : CrearPerfilCliente | ejecutar(solicitud, verificaciones.ultimaPara(datos.correo).orElse(null)) | Synchronous | seq [try] |
-| 153 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] |
-| 154 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | throw IllegalArgumentException | retorno | seq [try] › break [solicitud.tipo() != TipoPerfil.CLIENTE] |
-| 155 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | correoVerificado(solicitud, verificacion) | Synchronous | seq [try] |
-| 156 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correoVerificado() | Synchronous | seq [try] › opt [verificacion != null] |
-| 157 | verificacion : VerificacionEnCurso | cuenta : Usuario | estadoCuenta() | Synchronous | seq [try] › opt [verificacion != null] |
-| 158 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correo() | Synchronous | seq [try] › opt [verificacion != null] |
-| 159 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › opt [verificacion != null] |
-| 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | seq [try] › break [!correoVerificado(solicitud, verificacion)] FE-3 |
-| 161 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | seq [try] › seq [try] |
-| 162 | crearPerfil : CrearPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | seq [try] › seq [try] |
-| 163 | ACC-005 Validar Datos : ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | seq [try] › seq [try] |
-| 164 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | seq [try] › seq [try] |
-| 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
-| 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
-| 167 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | valido() | Synchronous | seq [try] › seq [try] |
-| 168 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
-| 169 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | seq [try] › seq [try] › break [!validacion.valido()] FE-1 |
-| 170 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | seq [try] › seq [try] |
-| 171 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › seq [try] |
-| 172 | solicitud : SolicitudValidacion | ensamblador : EnsambladorPersona | d: DatosPerfil | retorno | seq [try] › seq [try] |
-| 173 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | idExistente() | Synchronous | seq [try] › seq [try] |
-| 174 | ensamblador : EnsambladorPersona | personas : PersonasConEspejoGui | buscarPorId(id) | Synchronous | seq [try] › seq [try] › opt [solicitud.idExistente() presente] |
-| 175 | personas : PersonasConEspejoGui | ensamblador : EnsambladorPersona | existente: Persona | retorno | seq [try] › seq [try] › opt [solicitud.idExistente() presente] |
-| 176 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoTipoIdentificacion, catalogos.tiposIdentificacion()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] |
-| 177 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | seq [try] › seq [try] |
-| 178 | ensamblador : EnsambladorPersona | : IRepositorioTiposIdentificacion | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 179 | : IRepositorioTiposIdentificacion | ensamblador : EnsambladorPersona | tipo: Optional<TipoIdentificacion> | retorno | seq [try] › seq [try] › opt [codigo != null && !codigo.isBlank()] |
-| 180 | ensamblador : EnsambladorPersona | cuenta : Usuario | «create» Usuario(null, Objects.requireNonNullElse(d.nombreUsuario, "")) | Synchronous · new | seq [try] › seq [try] |
-| 181 | ensamblador : EnsambladorPersona | direccion : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | seq [try] › seq [try] |
-| 182 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | tipo() | Synchronous | seq [try] › seq [try] |
-| 183 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | cliente(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] |
-| 184 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(null, existente, null, errores) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [!errores.isEmpty()] |
-| 185 | ensamblador : EnsambladorPersona | cliente : Cliente | «create» Cliente(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo, d.telefono, direccion, cuenta) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 186 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 187 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | planes() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 188 | ensamblador : EnsambladorPersona | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
-| 189 | : IRepositorioPlanesHosting | ensamblador : EnsambladorPersona | plan: Optional<PlanHosting> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
-| 190 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 191 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | periodos() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 192 | ensamblador : EnsambladorPersona | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
-| 193 | : IRepositorioPeriodosPago | ensamblador : EnsambladorPersona | periodo: Optional<PeriodoPago> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
-| 194 | ensamblador : EnsambladorPersona | : SitioWeb | «create» SitioWeb(null, "", plan.get(), periodo.get(), true) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
-| 195 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarSitio(new SitioWeb(…)) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
-| 196 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | tarjetaNueva(d) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 197 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
-| 198 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | franquicias() | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
-| 199 | ensamblador : EnsambladorPersona | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
-| 200 | : IRepositorioFranquicias | ensamblador : EnsambladorPersona | franquicia: Optional<FranquiciaTarjeta> | retorno | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
-| 201 | ensamblador : EnsambladorPersona | nueva : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, f) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [franquicia presente] |
-| 202 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | conservarTarjetas(existente, cliente, nueva) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 203 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarTarjeta(nueva) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [nueva != null] |
-| 204 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(cliente, existente, nueva, errores) | Synchronous · new | seq [try] › seq [try] › alt [solicitud.tipo() == CLIENTE] › alt [else] |
-| 205 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | empleado(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == EMPLEADO] |
-| 206 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | distribuidor(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | seq [try] › seq [try] › alt [solicitud.tipo() == DISTRIBUIDOR] |
-| 207 | ensamblador : EnsambladorPersona | crearPerfil : CrearPerfilCliente | candidata: Candidata | retorno | seq [try] › seq [try] |
-| 208 | crearPerfil : CrearPerfilCliente | candidata : Candidata | persona() | Synchronous | seq [try] › seq [try] |
-| 209 | candidata : Candidata | crearPerfil : CrearPerfilCliente | cliente: Persona | retorno | seq [try] › seq [try] |
-| 210 | crearPerfil : CrearPerfilCliente | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | seq [try] › seq [try] |
-| 211 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | seq [try] › seq [try] |
-| 212 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | seq [try] › seq [try] |
-| 213 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | seq [try] › seq [try] › alt [Optional vacío] |
-| 214 | : LectorParametros | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › alt [Optional vacío] |
-| 215 | : LectorParametros | : ParametroSistema | valor() | Synchronous | seq [try] › seq [try] › alt [else] |
-| 216 | : ParametroSistema | : LectorParametros | String | retorno | seq [try] › seq [try] › alt [else] |
-| 217 | : LectorParametros | crearPerfil : CrearPerfilCliente | rolCliente: String | retorno | seq [try] › seq [try] |
-| 218 | crearPerfil : CrearPerfilCliente | : RepositorioRolesJpa | buscarPorCodigo(LectorParametros.texto(parametros, ParametroSistema.ROL_CLIENTE)) | Synchronous | seq [try] › seq [try] |
-| 219 | : RepositorioRolesJpa | crearPerfil : CrearPerfilCliente | Optional<Rol> | retorno | seq [try] › seq [try] |
-| 220 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("No existe el rol de cliente.") | Synchronous · new | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
-| 221 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | seq [try] › seq [try] › break [rol vacío: orElseThrow] |
-| 222 | crearPerfil : CrearPerfilCliente | cliente : Cliente | cuenta() | Synchronous | seq [try] › seq [try] |
-| 223 | cliente : Cliente | crearPerfil : CrearPerfilCliente | cuenta: Usuario | retorno | seq [try] › seq [try] |
-| 224 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | seq [try] › seq [try] |
-| 225 | crearPerfil : CrearPerfilCliente | : GeneradorSalAleatoria | generar() | Synchronous | seq [try] › seq [try] |
-| 226 | : GeneradorSalAleatoria | crearPerfil : CrearPerfilCliente | sal: String | retorno | seq [try] › seq [try] |
-| 227 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | cambiarCredencial(solicitud.datos().credencial, generadorSal.generar()) | Synchronous | seq [try] › seq [try] |
-| 228 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | asignarRol(rolCliente) | Synchronous | seq [try] › seq [try] |
-| 229 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | activar() | Synchronous | seq [try] › seq [try] |
-| 230 | crearPerfil : CrearPerfilCliente | personas : PersonasConEspejoGui | guardar(cliente) | Synchronous | seq [try] › seq [try] |
-| 231 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | nombreUsuario() | Synchronous | seq [try] › seq [try] |
-| 232 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.PERFIL_CREADO, MENSAJE_CREADO.formatted(cuenta.nombreUsuario())) | Synchronous · new | seq [try] › seq [try] |
-| 233 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 234 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | seq [try] › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 235 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | r: ResultadoCrearPerfil | retorno | seq [try] |
-| 236 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | codigo() | Synchronous | seq [try] |
-| 237 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 238 | servicio : CrearPerfilControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 239 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionBaseDatos | retorno | seq [try] › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
-| 240 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | exitoso() | Synchronous | seq [try] › alt [!r.exitoso()] |
-| 241 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | seq [try] › alt [!r.exitoso()] |
-| 242 | servicio : CrearPerfilControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | seq [try] › alt [!r.exitoso()] |
-| 243 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionNegocio | retorno | seq [try] › alt [!r.exitoso()] |
-| 244 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | seq [try] › alt [else] FP |
-| 245 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | seq [try] › alt [else] FP |
-| 246 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | seq [try] › alt [else] FP |
-| 247 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | seq [try] › alt [else] FP |
-| 248 | registro : CrearPerfilPanel | : Mensajes | exito(this, "Registro exitoso", "Su perfil fue creado. Ya puede iniciar sesión con el usuario \"" + datos.nombreUsuario + "\".") | Synchronous | seq [try] |
-| 249 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | seq [try] |
+| 131 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | Boundary try |
+| 132 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, Rol.CLIENTE, null) | Synchronous | Boundary try |
+| 133 | : ValidacionMapper | : ValidacionMapper | aDatos(f) | Synchronous | Boundary try |
+| 134 | : ValidacionMapper | d : DatosPerfil | «create» DatosPerfil() | Synchronous · new | Boundary try |
+| 135 | : ValidacionMapper | : TipoIdentificacion | getCodigo() | Synchronous | Boundary try › opt [f.tipoIdentificacion != null] |
+| 136 | : ValidacionMapper | : Direccion | getLinea() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 137 | : ValidacionMapper | : Direccion | getCiudad() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 138 | : ValidacionMapper | : Direccion | getDepartamento() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 139 | : ValidacionMapper | : Direccion | getPais() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 140 | : ValidacionMapper | : Direccion | getCodigoPostal() | Synchronous | Boundary try › opt [f.direccion != null] |
+| 141 | : ValidacionMapper | : AreaEmpleado | getCodigo() | Synchronous | Boundary try › opt [f.area != null] |
+| 142 | : ValidacionMapper | : NivelSoporte | getNumero() | Synchronous | Boundary try › opt [f.nivelSoporte != null] |
+| 143 | : ValidacionMapper | : PlanHosting | getCodigo() | Synchronous | Boundary try › opt [f.plan != null] |
+| 144 | : ValidacionMapper | : PeriodoPago | getCodigo() | Synchronous | Boundary try › opt [f.periodoPago != null] |
+| 145 | : ValidacionMapper | : FranquiciaTarjeta | getCodigo() | Synchronous | Boundary try › opt [f.franquicia != null] |
+| 146 | : ValidacionMapper | : ValidacionMapper | d: DatosPerfil | retorno | Boundary try |
+| 147 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alCrear(tipo, d) | Synchronous · new | Boundary try › alt [existente == null] |
+| 148 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | Boundary try › alt [else] |
+| 149 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno | Boundary try |
+| 150 | servicio : CrearPerfilControlador | verificaciones : VerificacionesRecientes | ultimaPara(datos.correo) | Synchronous | Boundary try |
+| 151 | verificaciones : VerificacionesRecientes | servicio : CrearPerfilControlador | Optional<VerificacionEnCurso> | retorno | Boundary try |
+| 152 | servicio : CrearPerfilControlador | crearPerfil : CrearPerfilCliente | ejecutar(solicitud, verificaciones.ultimaPara(datos.correo).orElse(null)) | Synchronous | Boundary try |
+| 153 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | tipo() | Synchronous | Boundary try |
+| 154 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | throw IllegalArgumentException | retorno | Boundary try › break [solicitud.tipo() != TipoPerfil.CLIENTE] |
+| 155 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | correoVerificado(solicitud, verificacion) | Synchronous | Boundary try |
+| 156 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correoVerificado() | Synchronous | Boundary try › opt [verificacion != null] |
+| 157 | verificacion : VerificacionEnCurso | cuenta : Usuario | estadoCuenta() | Synchronous | Boundary try › opt [verificacion != null] |
+| 158 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correo() | Synchronous | Boundary try › opt [verificacion != null] |
+| 159 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › opt [verificacion != null] |
+| 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | Boundary try › break [!correoVerificado(solicitud, verificacion)] FE-3 |
+| 161 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | Boundary try › Boundary try |
+| 162 | crearPerfil : CrearPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | Boundary try › Boundary try |
+| 163 | ACC-005 Validar Datos : ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
+| 164 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | Boundary try › Boundary try |
+| 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
+| 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
+| 167 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | valido() | Synchronous | Boundary try › Boundary try |
+| 168 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
+| 169 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
+| 170 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | Boundary try › Boundary try |
+| 171 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › Boundary try |
+| 172 | solicitud : SolicitudValidacion | ensamblador : EnsambladorPersona | d: DatosPerfil | retorno | Boundary try › Boundary try |
+| 173 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | idExistente() | Synchronous | Boundary try › Boundary try |
+| 174 | ensamblador : EnsambladorPersona | personas : PersonasConEspejoGui | buscarPorId(id) | Synchronous | Boundary try › Boundary try › opt [solicitud.idExistente() presente] |
+| 175 | personas : PersonasConEspejoGui | ensamblador : EnsambladorPersona | existente: Persona | retorno | Boundary try › Boundary try › opt [solicitud.idExistente() presente] |
+| 176 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoTipoIdentificacion, catalogos.tiposIdentificacion()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try |
+| 177 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | tiposIdentificacion() | Synchronous | Boundary try › Boundary try |
+| 178 | ensamblador : EnsambladorPersona | : IRepositorioTiposIdentificacion | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 179 | : IRepositorioTiposIdentificacion | ensamblador : EnsambladorPersona | tipo: Optional<TipoIdentificacion> | retorno | Boundary try › Boundary try › opt [codigo != null && !codigo.isBlank()] |
+| 180 | ensamblador : EnsambladorPersona | cuenta : Usuario | «create» Usuario(null, Objects.requireNonNullElse(d.nombreUsuario, "")) | Synchronous · new | Boundary try › Boundary try |
+| 181 | ensamblador : EnsambladorPersona | direccion : Direccion | «create» Direccion(d.direccionLinea, d.direccionCiudad, d.direccionDepartamento, d.direccionPais, d.direccionCodigoPostal) | Synchronous · new | Boundary try › Boundary try |
+| 182 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | tipo() | Synchronous | Boundary try › Boundary try |
+| 183 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | cliente(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] |
+| 184 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(null, existente, null, errores) | Synchronous · new | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [!errores.isEmpty()] |
+| 185 | ensamblador : EnsambladorPersona | cliente : Cliente | «create» Cliente(id, tipo.get(), d.identificacion, d.nombreCompleto, d.correo, d.telefono, direccion, cuenta) | Synchronous · new | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 186 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPlan, catalogos.planes()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 187 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | planes() | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 188 | ensamblador : EnsambladorPersona | : IRepositorioPlanesHosting | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 189 | : IRepositorioPlanesHosting | ensamblador : EnsambladorPersona | plan: Optional<PlanHosting> | retorno | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 190 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoPeriodoPago, catalogos.periodos()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 191 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | periodos() | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 192 | ensamblador : EnsambladorPersona | : IRepositorioPeriodosPago | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 193 | : IRepositorioPeriodosPago | ensamblador : EnsambladorPersona | periodo: Optional<PeriodoPago> | retorno | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [codigo != null && !codigo.isBlank()] |
+| 194 | ensamblador : EnsambladorPersona | : SitioWeb | «create» SitioWeb(null, "", plan.get(), periodo.get(), true) | Synchronous · new | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 195 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarSitio(new SitioWeb(…)) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [plan.isPresent() && periodo.isPresent()] |
+| 196 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | tarjetaNueva(d) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 197 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | buscar(d.codigoFranquicia, catalogos.franquicias()::buscarPorCodigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 198 | ensamblador : EnsambladorPersona | catalogos : CatalogosPerfil | franquicias() | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] |
+| 199 | ensamblador : EnsambladorPersona | : IRepositorioFranquicias | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 200 | : IRepositorioFranquicias | ensamblador : EnsambladorPersona | franquicia: Optional<FranquiciaTarjeta> | retorno | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [codigo != null && !codigo.isBlank()] |
+| 201 | ensamblador : EnsambladorPersona | nueva : TarjetaCredito | «create» TarjetaCredito(null, d.numeroTarjeta, d.nombreTitular, d.mesVencimiento, d.anioVencimiento, f) | Synchronous · new | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [d.incluyeTarjeta] › opt [franquicia presente] |
+| 202 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | conservarTarjetas(existente, cliente, nueva) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 203 | ensamblador : EnsambladorPersona | cliente : Cliente | agregarTarjeta(nueva) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] › opt [nueva != null] |
+| 204 | ensamblador : EnsambladorPersona | candidata : Candidata | «create» Candidata(cliente, existente, nueva, errores) | Synchronous · new | Boundary try › Boundary try › alt [solicitud.tipo() == CLIENTE] › alt [else] |
+| 205 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | empleado(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == EMPLEADO] |
+| 206 | ensamblador : EnsambladorPersona | ensamblador : EnsambladorPersona | distribuidor(d, id, tipo, direccion, cuenta, existente, errores) | Synchronous | Boundary try › Boundary try › alt [solicitud.tipo() == DISTRIBUIDOR] |
+| 207 | ensamblador : EnsambladorPersona | crearPerfil : CrearPerfilCliente | candidata: Candidata | retorno | Boundary try › Boundary try |
+| 208 | crearPerfil : CrearPerfilCliente | candidata : Candidata | persona() | Synchronous | Boundary try › Boundary try |
+| 209 | candidata : Candidata | crearPerfil : CrearPerfilCliente | cliente: Persona | retorno | Boundary try › Boundary try |
+| 210 | crearPerfil : CrearPerfilCliente | : LectorParametros | texto(parametros, ParametroSistema.ROL_CLIENTE) | Synchronous | Boundary try › Boundary try |
+| 211 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try |
+| 212 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | Boundary try › Boundary try |
+| 213 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | Boundary try › Boundary try › alt [Optional vacío] |
+| 214 | : LectorParametros | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › alt [Optional vacío] |
+| 215 | : LectorParametros | : ParametroSistema | valor() | Synchronous | Boundary try › Boundary try › alt [else] |
+| 216 | : ParametroSistema | : LectorParametros | String | retorno | Boundary try › Boundary try › alt [else] |
+| 217 | : LectorParametros | crearPerfil : CrearPerfilCliente | rolCliente: String | retorno | Boundary try › Boundary try |
+| 218 | crearPerfil : CrearPerfilCliente | : RepositorioRolesJpa | buscarPorCodigo(LectorParametros.texto(parametros, ParametroSistema.ROL_CLIENTE)) | Synchronous | Boundary try › Boundary try |
+| 219 | : RepositorioRolesJpa | crearPerfil : CrearPerfilCliente | Optional<Rol> | retorno | Boundary try › Boundary try |
+| 220 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | «create» CatalogoIncompleto("No existe el rol de cliente.") | Synchronous · new | Boundary try › Boundary try › break [rol vacío: orElseThrow] |
+| 221 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [rol vacío: orElseThrow] |
+| 222 | crearPerfil : CrearPerfilCliente | cliente : Cliente | cuenta() | Synchronous | Boundary try › Boundary try |
+| 223 | cliente : Cliente | crearPerfil : CrearPerfilCliente | cuenta: Usuario | retorno | Boundary try › Boundary try |
+| 224 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › Boundary try |
+| 225 | crearPerfil : CrearPerfilCliente | : GeneradorSalAleatoria | generar() | Synchronous | Boundary try › Boundary try |
+| 226 | : GeneradorSalAleatoria | crearPerfil : CrearPerfilCliente | sal: String | retorno | Boundary try › Boundary try |
+| 227 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | cambiarCredencial(solicitud.datos().credencial, generadorSal.generar()) | Synchronous | Boundary try › Boundary try |
+| 228 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | asignarRol(rolCliente) | Synchronous | Boundary try › Boundary try |
+| 229 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | activar() | Synchronous | Boundary try › Boundary try |
+| 230 | crearPerfil : CrearPerfilCliente | personas : PersonasConEspejoGui | guardar(cliente) | Synchronous | Boundary try › Boundary try |
+| 231 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | nombreUsuario() | Synchronous | Boundary try › Boundary try |
+| 232 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.PERFIL_CREADO, MENSAJE_CREADO.formatted(cuenta.nombreUsuario())) | Synchronous · new | Boundary try › Boundary try |
+| 233 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 234 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 235 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | r: ResultadoCrearPerfil | retorno | Boundary try |
+| 236 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | codigo() | Synchronous | Boundary try |
+| 237 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 238 | servicio : CrearPerfilControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 239 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionBaseDatos | retorno | Boundary try › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
+| 240 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | exitoso() | Synchronous | Boundary try › alt [!r.exitoso()] |
+| 241 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | Boundary try › alt [!r.exitoso()] |
+| 242 | servicio : CrearPerfilControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [!r.exitoso()] |
+| 243 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionNegocio | retorno | Boundary try › alt [!r.exitoso()] |
+| 244 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | Boundary try › alt [else] FP |
+| 245 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | Boundary try › alt [else] FP |
+| 246 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | Boundary try › alt [else] FP |
+| 247 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | Boundary try › alt [else] FP |
+| 248 | registro : CrearPerfilPanel | : Mensajes | exito(this, "Registro exitoso", "Su perfil fue creado. Ya puede iniciar sesión con el usuario \"" + datos.nombreUsuario + "\".") | Synchronous | Boundary try |
+| 249 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | Boundary try |
 | 250 | registro : CrearPerfilPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
 | 251 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
 | 252 | registro : CrearPerfilPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] |

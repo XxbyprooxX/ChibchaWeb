@@ -23,11 +23,11 @@
 | 5 | Action | Completar Datos Personales | Actor |
 | 6 | Action | Seleccionar "Confirmar" | Actor |
 | 7 | Action | Capturar datos del formulario | Sistema |
-| 8 | Action | ACC-005 Validar Datos | Sistema |
-| 9 | Action | Mostrar mensaje de error en los datos con opción Aceptar | Sistema |
-| 10 | Action | Guardar credenciales en el almacén Usuario | Sistema |
-| 11 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
-| 12 | Action | Mostrar mensaje de registro exitoso con opción Aceptar | Sistema |
+| 8 | Action | Mostrar mensaje de error en los datos con opción Aceptar | Sistema |
+| 9 | Action | Guardar credenciales en el almacén Usuario | Sistema |
+| 10 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 11 | Action | Mostrar mensaje de registro exitoso con opción Aceptar | Sistema |
+| 12 | Action | ACC-005 Validar Datos | Sistema |
 | 13 | Action | ACC-006 Realizar Autenticacion en dos pasos | Sistema |
 | 14 | Action | Seleccionar "Aceptar" | Actor |
 | 15 | Action | Guardar datos del cliente en el almacén Cliente | Sistema |
@@ -53,13 +53,13 @@
 ## Decisiones
 
 - **24. ¿Resultado?**
-  - [No] → 9. Mostrar mensaje de error en los datos con opción Aceptar
+  - [No] → 8. Mostrar mensaje de error en los datos con opción Aceptar
   - [Sí] → 13. ACC-006 Realizar Autenticacion en dos pasos
 - **25. ¿Intentos fallidos < 3?**
   - [Sí] → 4. Merge
   - [No] → 30. Merge
 - **26. ¿Correo verificado?**
-  - [Sí] → 10. Guardar credenciales en el almacén Usuario
+  - [Sí] → 9. Guardar credenciales en el almacén Usuario
   - [No] → 16. Mostrar mensaje de correo no verificado con opción Aceptar
 
 ## Fork / Join
@@ -76,14 +76,13 @@ _No hay nodos fork/join._
 | 4 | 5 | ControlFlow |  |
 | 5 | 6 | ControlFlow |  |
 | 6 | 7 | ControlFlow |  |
-| 7 | 8 | ControlFlow |  |
-| 9 | 14 | ControlFlow |  |
-| 10 | 15 | ControlFlow |  |
+| 8 | 14 | ControlFlow |  |
+| 9 | 15 | ControlFlow |  |
+| 10 | 29 | ControlFlow |  |
 | 11 | 29 | ControlFlow |  |
-| 12 | 29 | ControlFlow |  |
 | 13 | 26 | ControlFlow |  |
 | 14 | 25 | ControlFlow |  |
-| 15 | 12 | ControlFlow |  |
+| 15 | 11 | ControlFlow |  |
 | 16 | 29 | ControlFlow |  |
 | 17 | 30 | ControlFlow |  |
 | 18 | 33 | ControlFlow |  |
@@ -91,13 +90,13 @@ _No hay nodos fork/join._
 | 20 | 24 | ObjectFlow |  |
 | 21 | 32 | ObjectFlow |  |
 | 22 | 23 | ObjectFlow |  |
-| 24 | 9 | ControlFlow | No |
+| 24 | 8 | ControlFlow | No |
 | 24 | 13 | ControlFlow | Sí |
 | 25 | 4 | ControlFlow | Sí |
 | 25 | 30 | ControlFlow | No |
-| 26 | 10 | ControlFlow | Sí |
+| 26 | 9 | ControlFlow | Sí |
 | 26 | 16 | ControlFlow | No |
-| 27 | 11 | InterruptFlow |  |
+| 27 | 10 | InterruptFlow |  |
 | 29 | 17 | ControlFlow |  |
 | 30 | 18 | ControlFlow |  |
 
@@ -112,11 +111,11 @@ flowchart TD
     n1805["5. Completar Datos Personales"]
     n1806["6. Seleccionar #quot;Confirmar#quot;"]
     n2328["7. Capturar datos del formulario"]
-    n1819["8. ACC-005 Validar Datos"]
-    n1807["9. Mostrar mensaje de error en los datos con opción Aceptar"]
-    n1811["10. Guardar credenciales en el almacén Usuario"]
-    n1816["11. Mostrar mensaje de error de base de datos con opción Aceptar"]
-    n1818["12. Mostrar mensaje de registro exitoso con opción Aceptar"]
+    n1807["8. Mostrar mensaje de error en los datos con opción Aceptar"]
+    n1811["9. Guardar credenciales en el almacén Usuario"]
+    n1816["10. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n1818["11. Mostrar mensaje de registro exitoso con opción Aceptar"]
+    n1819["12. ACC-005 Validar Datos"]
     n1824["13. ACC-006 Realizar Autenticacion en dos pasos"]
     n2331["14. Seleccionar #quot;Aceptar#quot;"]
     n2334["15. Guardar datos del cliente en el almacén Cliente"]
@@ -149,7 +148,6 @@ flowchart TD
     n1821 -->|"Sí"| n1824
     n1827 -.-> n1826
     n1806 --> n2328
-    n2328 --> n1819
     n2329 -.-> n2330
     n1807 --> n2331
     n2331 --> n2332

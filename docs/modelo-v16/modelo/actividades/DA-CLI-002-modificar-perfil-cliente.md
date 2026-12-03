@@ -23,11 +23,11 @@
 | 5 | Action | Editar Datos Personales y Modo de Pago | Actor |
 | 6 | Action | Seleccionar "Guardar" | Actor |
 | 7 | Action | Capturar datos modificados | Sistema |
-| 8 | Action | ACC-005 Validar Datos | Sistema |
-| 9 | Action | Guardar Datos del Cliente en la Base de Datos | Sistema |
-| 10 | Action | Mostrar mensaje de error en los datos con opción Aceptar | Sistema |
-| 11 | Action | Mostrar mensaje de cambios guardados con opción Aceptar | Sistema |
-| 12 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 8 | Action | Guardar Datos del Cliente en la Base de Datos | Sistema |
+| 9 | Action | Mostrar mensaje de error en los datos con opción Aceptar | Sistema |
+| 10 | Action | Mostrar mensaje de cambios guardados con opción Aceptar | Sistema |
+| 11 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 12 | Action | ACC-005 Validar Datos | Sistema |
 | 13 | Action | Seleccionar "Aceptar" | Actor |
 | 14 | Action | Seleccionar "Aceptar" | Actor |
 | 15 | Action | Cerrar mensaje y mostrar menú de gestión del cliente | Sistema |
@@ -46,8 +46,8 @@
 ## Decisiones
 
 - **21. ¿Datos Válidos?**
-  - [Sí] → 9. Guardar Datos del Cliente en la Base de Datos
-  - [No] → 10. Mostrar mensaje de error en los datos con opción Aceptar
+  - [Sí] → 8. Guardar Datos del Cliente en la Base de Datos
+  - [No] → 9. Mostrar mensaje de error en los datos con opción Aceptar
 
 ## Fork / Join
 
@@ -63,20 +63,19 @@ _No hay nodos fork/join._
 | 4 | 5 | ControlFlow |  |
 | 5 | 6 | ControlFlow |  |
 | 6 | 7 | ControlFlow |  |
-| 7 | 8 | ControlFlow |  |
-| 9 | 11 | ControlFlow |  |
-| 10 | 13 | ControlFlow |  |
+| 8 | 10 | ControlFlow |  |
+| 9 | 13 | ControlFlow |  |
+| 10 | 24 | ControlFlow |  |
 | 11 | 24 | ControlFlow |  |
-| 12 | 24 | ControlFlow |  |
 | 13 | 4 | ControlFlow |  |
 | 14 | 15 | ControlFlow |  |
 | 15 | 26 | ControlFlow |  |
 | 17 | 25 | ObjectFlow |  |
 | 18 | 19 | ObjectFlow |  |
 | 20 | 21 | ObjectFlow |  |
-| 21 | 9 | ControlFlow | Sí |
-| 21 | 10 | ControlFlow | No |
-| 22 | 12 | InterruptFlow |  |
+| 21 | 8 | ControlFlow | Sí |
+| 21 | 9 | ControlFlow | No |
+| 22 | 11 | InterruptFlow |  |
 | 24 | 14 | ControlFlow |  |
 | 25 | 16 | ObjectFlow |  |
 
@@ -91,11 +90,11 @@ flowchart TD
     n1910["5. Editar Datos Personales y Modo de Pago"]
     n1911["6. Seleccionar #quot;Guardar#quot;"]
     n2366["7. Capturar datos modificados"]
-    n1926["8. ACC-005 Validar Datos"]
-    n1905["9. Guardar Datos del Cliente en la Base de Datos"]
-    n1906["10. Mostrar mensaje de error en los datos con opción Aceptar"]
-    n1913["11. Mostrar mensaje de cambios guardados con opción Aceptar"]
-    n1920["12. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n1905["8. Guardar Datos del Cliente en la Base de Datos"]
+    n1906["9. Mostrar mensaje de error en los datos con opción Aceptar"]
+    n1913["10. Mostrar mensaje de cambios guardados con opción Aceptar"]
+    n1920["11. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n1926["12. ACC-005 Validar Datos"]
     n2370["13. Seleccionar #quot;Aceptar#quot;"]
     n2372["14. Seleccionar #quot;Aceptar#quot;"]
     n2373["15. Cerrar mensaje y mostrar menú de gestión del cliente"]
@@ -121,7 +120,6 @@ flowchart TD
     n1919 -.-> n1920
     n1924 -.-> n1909
     n1911 --> n2366
-    n2366 --> n1926
     n2367 -.-> n2368
     n2369 -.-> n1904
     n1906 --> n2370
