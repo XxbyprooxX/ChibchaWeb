@@ -111,7 +111,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 - [DA-PAG-002](actividades/DA-PAG-002-cargar-pago-a-tarjeta-de-credito.md) Cargar Pago a Tarjeta de Credito — 33 nodos, 1 decisiones
 - [DA-TCK-001](actividades/DA-TCK-001-gestionar-soporte-tecnico.md) Gestionar Soporte Tecnico — 14 nodos, 1 decisiones
 - [DA-TCK-002](actividades/DA-TCK-002-generar-ticket.md) Generar Ticket — 17 nodos, 0 decisiones
-- [DA-TCK-003](actividades/DA-TCK-003-consultar-tickets.md) Consultar Tickets — 24 nodos, 1 decisiones
+- [DA-TCK-003](actividades/DA-TCK-003-consultar-tickets.md) Consultar Tickets — 23 nodos, 1 decisiones
 - [DA-TCK-004](actividades/DA-TCK-004-escalar-ticket.md) Escalar Ticket — 15 nodos, 0 decisiones
 - [DA-TCK-005](actividades/DA-TCK-005-resolver-ticket.md) Resolver Ticket — 18 nodos, 0 decisiones
 

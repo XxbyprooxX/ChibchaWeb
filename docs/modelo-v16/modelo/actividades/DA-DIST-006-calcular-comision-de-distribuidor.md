@@ -21,7 +21,7 @@
 | 4 | Action | Filtrar Ventas Activas Asociadas al Distribuidor | Sistema |
 | 5 | Action | Sumar Ventas Activas Asociadas al Distribuidor | Sistema |
 | 6 | Action | Multiplicar ventas por el porcentaje asignado a la categoria del Distribuidor | Sistema |
-| 7 | StateNode | Final de actividad (ActivityFinal) | Sistema |
+| 7 | StateNode | Final de actividad (Final) | Sistema |
 | 8 | Action | Retornar error de conexión a la base de datos | Sistema |
 | 9 | ActionPin | Venta | Sistema |
 | 10 | ActionPin | Distribuidor | Sistema |
@@ -71,7 +71,7 @@ flowchart TD
     n2151["4. Filtrar Ventas Activas Asociadas al Distribuidor"]
     n2150["5. Sumar Ventas Activas Asociadas al Distribuidor"]
     n2163["6. Multiplicar ventas por el porcentaje asignado a la categoria del Distribuidor"]
-    n2162(["7. Final de actividad (ActivityFinal)"])
+    n2162(["7. Final de actividad (Final)"])
     n2160["8. Retornar error de conexión a la base de datos"]
     n2154["9. Venta"]
     n2157["10. Distribuidor"]

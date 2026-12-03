@@ -24,24 +24,24 @@
 | 6 | Action | Seleccionar "Generar cheque" | Actor |
 | 7 | Action | DIST-007 Clasificar Distribuidor | Sistema |
 | 8 | Action | DIST-006 Calcular Comision de Distribuidor | Sistema |
-| 9 | Action | Generar documento de cheque | Sistema |
-| 10 | Action | Realizar pago a cuenta del distribuidor | Sistema |
+| 9 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
+| 10 | Action | Generar documento de cheque | Sistema |
 | 11 | Action | Notificar al distribuidor del pago | Sistema |
-| 12 | Action | Mostrar mensaje de cheque generado con opción Aceptar | Sistema |
-| 13 | MergeNode | Merge | Sistema |
+| 12 | Action | Realizar pago a cuenta del distribuidor | Sistema |
+| 13 | Action | Mostrar mensaje de cheque generado con opción Aceptar | Sistema |
 | 14 | Action | Seleccionar "Aceptar" | Actor |
 | 15 | Action | Cerrar mensaje y mostrar menú de distribuidores | Sistema |
-| 16 | StateNode | Final de actividad (Final) | Sistema |
-| 17 | Action | Mostrar mensaje de error de base de datos con opción Aceptar | Sistema |
-| 18 | ActionPin | Distribuidor | Sistema |
-| 19 | ActionPin | Distribuidor | Sistema |
-| 20 | ActionPin | ComisionDistribuidor | Sistema |
-| 21 | ActionPin | ComisionDistribuidor | Sistema |
-| 22 | ActionPin | categoria | Sistema |
-| 23 | ActionPin | categoria | Sistema |
-| 24 | Event | Error al conectar a la base de datos | Sistema |
-| 25 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
-| 26 | Object «datastore» | Distribuidor | Sistema |
+| 16 | ActionPin | Distribuidor | Sistema |
+| 17 | ActionPin | Distribuidor | Sistema |
+| 18 | ActionPin | ComisionDistribuidor | Sistema |
+| 19 | ActionPin | ComisionDistribuidor | Sistema |
+| 20 | ActionPin | categoria | Sistema |
+| 21 | ActionPin | categoria | Sistema |
+| 22 | Event | Error al conectar a la base de datos | Sistema |
+| 23 | InterruptibleActivityRegion | Region Interrumpible | Sistema |
+| 24 | MergeNode | Merge | Sistema |
+| 25 | Object «datastore» | Distribuidor | Sistema |
+| 26 | StateNode | Final de actividad (Final) | Sistema |
 
 ## Decisiones
 
@@ -61,21 +61,19 @@ _No hay nodos fork/join._
 | 4 | 5 | ControlFlow |  |
 | 5 | 6 | ControlFlow |  |
 | 6 | 7 | ControlFlow |  |
-| 7 | 8 | ControlFlow |  |
-| 8 | 9 | ControlFlow |  |
-| 9 | 10 | ControlFlow |  |
-| 10 | 11 | ControlFlow |  |
-| 11 | 12 | ControlFlow |  |
-| 12 | 13 | ControlFlow |  |
-| 13 | 14 | ControlFlow |  |
+| 9 | 24 | ControlFlow |  |
+| 10 | 12 | ControlFlow |  |
+| 11 | 13 | ControlFlow |  |
+| 12 | 11 | ControlFlow |  |
+| 13 | 24 | ControlFlow |  |
 | 14 | 15 | ControlFlow |  |
-| 15 | 16 | ControlFlow |  |
-| 17 | 13 | ControlFlow |  |
+| 15 | 26 | ControlFlow |  |
+| 18 | 19 | ObjectFlow |  |
 | 20 | 21 | ObjectFlow |  |
-| 22 | 23 | ObjectFlow |  |
-| 24 | 17 | InterruptFlow |  |
-| 26 | 18 | ObjectFlow |  |
-| 26 | 19 | ObjectFlow |  |
+| 22 | 9 | InterruptFlow |  |
+| 24 | 14 | ControlFlow |  |
+| 25 | 16 | ObjectFlow |  |
+| 25 | 17 | ObjectFlow |  |
 
 ## Diagrama
 
@@ -89,24 +87,24 @@ flowchart TD
     n2132["6. Seleccionar #quot;Generar cheque#quot;"]
     n2143["7. DIST-007 Clasificar Distribuidor"]
     n2134["8. DIST-006 Calcular Comision de Distribuidor"]
-    n2138["9. Generar documento de cheque"]
-    n2140["10. Realizar pago a cuenta del distribuidor"]
+    n2136["9. Mostrar mensaje de error de base de datos con opción Aceptar"]
+    n2138["10. Generar documento de cheque"]
     n2139["11. Notificar al distribuidor del pago"]
-    n2141["12. Mostrar mensaje de cheque generado con opción Aceptar"]
-    n2411(["13. Merge"])
+    n2140["12. Realizar pago a cuenta del distribuidor"]
+    n2141["13. Mostrar mensaje de cheque generado con opción Aceptar"]
     n2412["14. Seleccionar #quot;Aceptar#quot;"]
     n2413["15. Cerrar mensaje y mostrar menú de distribuidores"]
-    n2124(["16. Final de actividad (Final)"])
-    n2136["17. Mostrar mensaje de error de base de datos con opción Aceptar"]
-    n2128["18. Distribuidor"]
-    n2131["19. Distribuidor"]
-    n2146["20. ComisionDistribuidor"]
-    n2147["21. ComisionDistribuidor"]
-    n2409["22. categoria"]
-    n2410["23. categoria"]
-    n2135["24. Error al conectar a la base de datos"]
-    n2137["25. Region Interrumpible"]
-    n2129["26. Distribuidor"]
+    n2128["16. Distribuidor"]
+    n2131["17. Distribuidor"]
+    n2146["18. ComisionDistribuidor"]
+    n2147["19. ComisionDistribuidor"]
+    n2409["20. categoria"]
+    n2410["21. categoria"]
+    n2135["22. Error al conectar a la base de datos"]
+    n2137["23. Region Interrumpible"]
+    n2411(["24. Merge"])
+    n2129["25. Distribuidor"]
+    n2124(["26. Final de actividad (Final)"])
     n2123 --> n2125
     n2125 --> n2127
     n2126 --> n2130
@@ -120,8 +118,6 @@ flowchart TD
     n2139 --> n2141
     n2140 --> n2139
     n2146 -.-> n2147
-    n2143 --> n2134
-    n2134 --> n2138
     n2409 -.-> n2410
     n2141 --> n2411
     n2136 --> n2411
