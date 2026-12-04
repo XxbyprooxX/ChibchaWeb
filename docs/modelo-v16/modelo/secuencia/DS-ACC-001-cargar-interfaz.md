@@ -601,8 +601,8 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 393 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | mostrarAcceso() | Synchronous |  |
 | 394 | ventana : VentanaPrincipal | : Sesion | activa() | Synchronous |  |
 | 395 | : Sesion | ventana : VentanaPrincipal | activa: boolean | retorno |  |
-| 396 | ventana : VentanaPrincipal | ACC-002 Iniciar Sesion : ACC-002 Iniciar Sesion | alIniciarSesion() | Synchronous | alt [Sesion.activa()] |
-| 397 | ACC-002 Iniciar Sesion : ACC-002 Iniciar Sesion | ventana : VentanaPrincipal |  | retorno | alt [Sesion.activa()] |
+| 396 | ventana : VentanaPrincipal | gate de ref ACC-002 Iniciar Sesion | alIniciarSesion() | Synchronous | alt [Sesion.activa()] |
+| 397 | gate de ref ACC-002 Iniciar Sesion | ventana : VentanaPrincipal |  | retorno | alt [Sesion.activa()] |
 | 398 | ventana : VentanaPrincipal | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | alt [else] |
 | 399 | panelAcceso : PanelAcceso | panelAcceso : PanelAcceso | tarjetas.show(contenido, tarjeta) | Synchronous | alt [else] |
 | 400 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | raiz.show(contenedor, TARJETA_ACCESO) | Synchronous | alt [else] |

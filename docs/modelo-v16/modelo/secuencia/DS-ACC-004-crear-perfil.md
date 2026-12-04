@@ -250,8 +250,8 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 87 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | alt [else] |
 | 88 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno |  |
 | 89 | servicio : CrearPerfilControlador | validarRegistroCliente : ValidarRegistroCliente | ejecutar(registro, ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
-| 90 | validarRegistroCliente : ValidarRegistroCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous |  |
-| 91 | ACC-005 Validar Datos : ACC-005 Validar Datos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
+| 90 | validarRegistroCliente : ValidarRegistroCliente | gate de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous |  |
+| 91 | gate de ref ACC-005 Validar Datos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
 | 92 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | valido() | Synchronous |  |
 | 93 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | codigo() | Synchronous |  |
 | 94 | validarRegistroCliente : ValidarRegistroCliente | registro : RegistroEnCurso | registrarRechazo() | Synchronous | opt [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] |
@@ -287,8 +287,8 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 124 | servicios : ServiciosConCasosDeUso | verificaciones : VerificacionesRecientes | registrar(controlador.verificacion()) | Synchronous |  |
 | 125 | verificaciones : VerificacionesRecientes | verificacion : VerificacionEnCurso | correo() | Synchronous |  |
 | 126 | servicios : ServiciosConCasosDeUso | registro : CrearPerfilPanel | PuertoVerificacionCorreo | retorno |  |
-| 127 | registro : CrearPerfilPanel | ACC-006 Realizar Autenticacion en Dos Pasos : ACC-006 Realizar Autenticacion en Dos Pasos | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
-| 128 | ACC-006 Realizar Autenticacion en Dos Pasos : ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
+| 127 | registro : CrearPerfilPanel | gate de ref ACC-006 Realizar Autenticacion en Dos Pasos | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
+| 128 | gate de ref ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
 | 129 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
 | 130 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
 | 131 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | Boundary try |
@@ -322,8 +322,8 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 159 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › opt [verificacion != null] |
 | 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | Boundary try › break [!correoVerificado(solicitud, verificacion)] FE-3 |
 | 161 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | Boundary try › Boundary try |
-| 162 | crearPerfil : CrearPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | Boundary try › Boundary try |
-| 163 | ACC-005 Validar Datos : ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
+| 162 | crearPerfil : CrearPerfilCliente | gate de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | Boundary try › Boundary try |
+| 163 | gate de ref ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
 | 164 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | Boundary try › Boundary try |
 | 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
 | 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
