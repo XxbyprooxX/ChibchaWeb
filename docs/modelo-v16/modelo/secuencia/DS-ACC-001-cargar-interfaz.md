@@ -197,9 +197,9 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 - **opt** [LectorParametros.entero(parametros, codigo) <= 0] — 
 - **alt** [Optional vacío] | [else] — 
 - **opt** [roles.buscarPorCodigo(rolCliente).isEmpty()] — 
-- **alt** [catch (CatalogoIncompleto e)]  FE-1 | [catch (ErrorAccesoDatos e)]  FE-2 — 
+- **alt** [catch (CatalogoIncompleto e)  FE-1] | [catch (ErrorAccesoDatos e)  FE-2] — 
 - **alt** [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] | [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] — 
-- **alt** [catch (ExcepcionBaseDatos e)]  FE-2 | [catch (ExcepcionNegocio e)]  FE-1 | [catch (RuntimeException e)] — 
+- **alt** [catch (ExcepcionBaseDatos e)  FE-2] | [catch (ExcepcionNegocio e)  FE-1] | [catch (RuntimeException e)] — 
 - **alt** [!ventana.cargarInterfaz()] | [else] — DA-ACC-001: «¿Datos iniciales completos?» No → cerrar la aplicación; Sí → «Mostrar opciones de acceso».
 
 ## Mensajes
@@ -601,8 +601,8 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 393 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | mostrarAcceso() | Synchronous |  |
 | 394 | ventana : VentanaPrincipal | : Sesion | activa() | Synchronous |  |
 | 395 | : Sesion | ventana : VentanaPrincipal | activa: boolean | retorno |  |
-| 396 | ventana : VentanaPrincipal | gate de ref ACC-002 Iniciar Sesion | alIniciarSesion() | Synchronous | alt [Sesion.activa()] |
-| 397 | gate de ref ACC-002 Iniciar Sesion | ventana : VentanaPrincipal |  | retorno | alt [Sesion.activa()] |
+| 396 | ventana : VentanaPrincipal | gate «alIniciarSesion» de ref ACC-002 Iniciar Sesion | alIniciarSesion() | Synchronous | alt [Sesion.activa()] |
+| 397 | gate «alIniciarSesion» de ref ACC-002 Iniciar Sesion | ventana : VentanaPrincipal |  | retorno | alt [Sesion.activa()] |
 | 398 | ventana : VentanaPrincipal | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | alt [else] |
 | 399 | panelAcceso : PanelAcceso | panelAcceso : PanelAcceso | tarjetas.show(contenido, tarjeta) | Synchronous | alt [else] |
 | 400 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | raiz.show(contenedor, TARJETA_ACCESO) | Synchronous | alt [else] |
@@ -639,9 +639,9 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 431 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | «create» CatalogoIncompleto("El rol " + rolCliente + " del parámetro " + ParametroSistema.ROL_CLIENTE + " no existe.") | Synchronous · new | Boundary try › Boundary try › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
 | 432 | cargarInterfaz : CargarInterfaz | cargarInterfaz : CargarInterfaz | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › opt [roles.buscarPorCodigo(rolCliente).isEmpty()] |
 | 433 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.cargada() | Synchronous · new | Boundary try › Boundary try |
-| 434 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › alt [catch (CatalogoIncompleto e)] FE-1 |
-| 435 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (CatalogoIncompleto e)] FE-1 |
-| 436 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorAccesoDatos e)] FE-2 |
+| 434 | cargarInterfaz : CargarInterfaz | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › alt [catch (CatalogoIncompleto e) FE-1] |
+| 435 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (CatalogoIncompleto e) FE-1] |
+| 436 | cargarInterfaz : CargarInterfaz | r : ResultadoCargaInterfaz | «create» ResultadoCargaInterfaz.fallo(CodigoCargaInterfaz.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorAccesoDatos e) FE-2] |
 | 437 | cargarInterfaz : CargarInterfaz | cargarInterfazControlador : CargarInterfazControlador | r: ResultadoCargaInterfaz | retorno | Boundary try |
 | 438 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | codigo() | Synchronous | Boundary try |
 | 439 | cargarInterfazControlador : CargarInterfazControlador | r : ResultadoCargaInterfaz | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD] |
@@ -651,12 +651,12 @@ DS-ACC-001 («Iniciar aplicación»): App.main hasta ventana.setVisible(true). F
 | 443 | cargarInterfazControlador : CargarInterfazControlador | e : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
 | 444 | cargarInterfazControlador : CargarInterfazControlador | ventana : VentanaPrincipal | throw ExcepcionNegocio | retorno | Boundary try › alt [r.codigo() == CodigoCargaInterfaz.DATOS_INICIALES_INCOMPLETOS] |
 | 445 | ventana : VentanaPrincipal | : App | true | retorno | Boundary try |
-| 446 | ventana : VentanaPrincipal | e : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos e)] FE-2 |
-| 447 | ventana : VentanaPrincipal | : Mensajes | errorBaseDatos(this, e.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos e)] FE-2 |
-| 448 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (ExcepcionBaseDatos e)] FE-2 |
-| 449 | ventana : VentanaPrincipal | e : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio e)] FE-1 |
-| 450 | ventana : VentanaPrincipal | : Mensajes | error(this, "Datos iniciales incompletos", e.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio e)] FE-1 |
-| 451 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (ExcepcionNegocio e)] FE-1 |
+| 446 | ventana : VentanaPrincipal | e : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos e) FE-2] |
+| 447 | ventana : VentanaPrincipal | : Mensajes | errorBaseDatos(this, e.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos e) FE-2] |
+| 448 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (ExcepcionBaseDatos e) FE-2] |
+| 449 | ventana : VentanaPrincipal | e : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio e) FE-1] |
+| 450 | ventana : VentanaPrincipal | : Mensajes | error(this, "Datos iniciales incompletos", e.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio e) FE-1] |
+| 451 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (ExcepcionNegocio e) FE-1] |
 | 452 | ventana : VentanaPrincipal | : Mensajes | error(this, "Error al cargar la interfaz", String.valueOf(e.getMessage())) | Synchronous | alt [catch (RuntimeException e)] |
 | 453 | ventana : VentanaPrincipal | : App | false | retorno | alt [catch (RuntimeException e)] |
 | 454 | : App | : System | exit(1) | Synchronous | alt [!ventana.cargarInterfaz()] |

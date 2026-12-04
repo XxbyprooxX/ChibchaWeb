@@ -163,10 +163,10 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 - **break** [faltaUsuario || faltaClave] — DA-ACC-002: faltan datos.
 - **Boundary try**  — IniciarSesionPanel.ingresar(): try { servicio.iniciarSesion(usuario.valor(), clave.getPassword()); acceso.getVentana().alIniciarSesion(); } catch (ExcepcionNegocio ex) { … } catch (ExcepcionBaseDatos ex) { … }
 - **Boundary try**  — IniciarSesion.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e). ErrorAccesoDatos la puede lanzar cualquier Repository cuando falla la base de datos.
-- **break** [encontrada.isEmpty()]  FE-1 — 
+- **break** [encontrada.isEmpty()  FE-1] — 
 - **alt** [estado == BLOQUEADA] | [estado == INACTIVA] | [estado == PENDIENTE_VERIFICACION] | [estado == ACTIVA] — switch de rechazoPorEstado(estado): ACTIVA devuelve Optional.empty().
-- **break** [rechazoPorEstado.isPresent()]  FE-1 — La cuenta no está ACTIVA: no suma intentos.
-- **break** [!cuenta.verificarCredencial(credencial)]  FE-1 — Suma un intento y bloquea al llegar al máximo parametrizado.
+- **break** [rechazoPorEstado.isPresent()  FE-1] — La cuenta no está ACTIVA: no suma intentos.
+- **break** [!cuenta.verificarCredencial(credencial)  FE-1] — Suma un intento y bloquea al llegar al máximo parametrizado.
 - **alt** [Optional vacío] | [else] — 
 - **Boundary try**  — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
 - **opt** [catch (NumberFormatException e)] — 
@@ -176,8 +176,8 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 - **alt** [persona presente] | [else] — 
 - **loop** [a : asignaciones] — Rol (Client del Composite) recorre sus permisos de forma uniforme, sin repetir módulos y en el orden del menú.
 - **loop** [m : rol.obtenerModulosHabilitados()] — 
-- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-2 — 
-- **alt** [r.exitoso()] | [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD]  FE-2 | [else]  FE-1 — 
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)  FE-2] — 
+- **alt** [r.exitoso()] | [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD  FE-2] | [else  FE-1] — 
 - **loop** [ModuloHabilitado::codigo] — 
 - **loop** [u : almacen.usuarios, hasta el primero que coincide] — 
 - **break** [ninguna cuenta coincide] — 
@@ -212,7 +212,7 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 - **opt** [Sesion.permite(m)] — 
 - **loop** [o : oyentes] — Oyentes registrados con nav.alCambiar: el de BarraLateral y el de BarraSuperior.
 - **loop** [(m, e) : elementos] — 
-- **alt** [catch (ExcepcionNegocio ex)]  FE-1 | [catch (ExcepcionBaseDatos ex)]  FE-2 — 
+- **alt** [catch (ExcepcionNegocio ex)  FE-1] | [catch (ExcepcionBaseDatos ex)  FE-2] — 
 
 ## Mensajes
 
@@ -245,38 +245,38 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 25 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | autenticar(nombreUsuario == null ? "" : nombreUsuario.trim(), credencial) | Synchronous | Boundary try › Boundary try |
 | 26 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | buscarPorNombreUsuario(nombreUsuario) | Synchronous | Boundary try › Boundary try |
 | 27 | usuarios : UsuariosEnTransicion | iniciarSesion : IniciarSesion | encontrada: Optional<Usuario> | retorno | Boundary try › Boundary try |
-| 28 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INCORRECTAS) | Synchronous · new | Boundary try › Boundary try › break [encontrada.isEmpty()] FE-1 |
+| 28 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INCORRECTAS) | Synchronous · new | Boundary try › Boundary try › break [encontrada.isEmpty() FE-1] |
 | 29 | iniciarSesion : IniciarSesion | cuenta : Usuario | estadoCuenta() | Synchronous | Boundary try › Boundary try |
 | 30 | cuenta : Usuario | iniciarSesion : IniciarSesion | estado: EstadoCuenta | retorno | Boundary try › Boundary try |
 | 31 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado(cuenta.estadoCuenta()) | Synchronous | Boundary try › Boundary try |
 | 32 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEADA) | Synchronous · new | Boundary try › Boundary try › alt [estado == BLOQUEADA] |
 | 33 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_INACTIVA, MENSAJE_INACTIVA) | Synchronous · new | Boundary try › Boundary try › alt [estado == INACTIVA] |
 | 34 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_NO_VERIFICADA, MENSAJE_NO_VERIFICADA) | Synchronous · new | Boundary try › Boundary try › alt [estado == PENDIENTE_VERIFICACION] |
-| 35 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado.get(): ResultadoInicioSesion | retorno | Boundary try › Boundary try › break [rechazoPorEstado.isPresent()] FE-1 |
+| 35 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | rechazoPorEstado.get(): ResultadoInicioSesion | retorno | Boundary try › Boundary try › break [rechazoPorEstado.isPresent() FE-1] |
 | 36 | iniciarSesion : IniciarSesion | cuenta : Usuario | verificarCredencial(credencial) | Synchronous | Boundary try › Boundary try |
 | 37 | cuenta : Usuario | iniciarSesion : IniciarSesion | boolean | retorno | Boundary try › Boundary try |
-| 38 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | registrarIntentoFallido(cuenta) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 39 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | maximoIntentos() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 40 | iniciarSesion : IniciarSesion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_SESION) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 41 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 42 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 43 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
-| 44 | : LectorParametros | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [Optional vacío] |
-| 45 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 46 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › Boundary try |
-| 47 | : Integer | : ParametroSistema | int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › Boundary try |
-| 48 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
-| 49 | : ParametroSistema | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] › opt [catch (NumberFormatException e)] |
-| 50 | : ParametroSistema | : LectorParametros | int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 51 | : LectorParametros | iniciarSesion : IniciarSesion | entero: int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 52 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarIntentoFallido() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 53 | iniciarSesion : IniciarSesion | cuenta : Usuario | superaMaximoIntentos(maximo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 54 | cuenta : Usuario | iniciarSesion : IniciarSesion | llegoAlMaximo: boolean | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 55 | iniciarSesion : IniciarSesion | cuenta : Usuario | bloquear() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › opt [llegoAlMaximo] |
-| 56 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 |
-| 57 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO) | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [llegoAlMaximo] |
-| 58 | iniciarSesion : IniciarSesion | cuenta : Usuario | intentosRestantes(maximo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
-| 59 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)) | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial)] FE-1 › alt [else] |
+| 38 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | registrarIntentoFallido(cuenta) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 39 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | maximoIntentos() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 40 | iniciarSesion : IniciarSesion | : LectorParametros | entero(parametros, ParametroSistema.MAX_INTENTOS_SESION) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 41 | : LectorParametros | parametros : RepositorioParametrosJpa | buscarPorCodigo(codigo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 42 | parametros : RepositorioParametrosJpa | : LectorParametros | Optional<ParametroSistema> | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 43 | : LectorParametros | e : CatalogoIncompleto | «create» CatalogoIncompleto("Falta el parámetro " + codigo + ".") | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [Optional vacío] |
+| 44 | : LectorParametros | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [Optional vacío] |
+| 45 | : LectorParametros | : ParametroSistema | comoEntero() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] |
+| 46 | : ParametroSistema | : Integer | parseInt(valor.trim()) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] › Boundary try |
+| 47 | : Integer | : ParametroSistema | int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] › Boundary try |
+| 48 | : ParametroSistema | e : CatalogoIncompleto | «create» CatalogoIncompleto("El parámetro " + codigo() + " no es numérico: " + valor + ".") | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] › opt [catch (NumberFormatException e)] |
+| 49 | : ParametroSistema | iniciarSesion : IniciarSesion | throw CatalogoIncompleto | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] › opt [catch (NumberFormatException e)] |
+| 50 | : ParametroSistema | : LectorParametros | int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] |
+| 51 | : LectorParametros | iniciarSesion : IniciarSesion | entero: int | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 52 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarIntentoFallido() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 53 | iniciarSesion : IniciarSesion | cuenta : Usuario | superaMaximoIntentos(maximo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 54 | cuenta : Usuario | iniciarSesion : IniciarSesion | llegoAlMaximo: boolean | retorno | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 55 | iniciarSesion : IniciarSesion | cuenta : Usuario | bloquear() | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › opt [llegoAlMaximo] |
+| 56 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] |
+| 57 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CUENTA_BLOQUEADA, MENSAJE_BLOQUEO) | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [llegoAlMaximo] |
+| 58 | iniciarSesion : IniciarSesion | cuenta : Usuario | intentosRestantes(maximo) | Synchronous | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] |
+| 59 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.CREDENCIALES_INVALIDAS, MENSAJE_INTENTOS_RESTANTES + cuenta.intentosRestantes(maximo)) | Synchronous · new | Boundary try › Boundary try › break [!cuenta.verificarCredencial(credencial) FE-1] › alt [else] |
 | 60 | iniciarSesion : IniciarSesion | iniciarSesion : IniciarSesion | abrirSesion(cuenta) | Synchronous | Boundary try › Boundary try |
 | 61 | iniciarSesion : IniciarSesion | reloj : RelojDelSistema | ahora() | Synchronous | Boundary try › Boundary try |
 | 62 | reloj : RelojDelSistema | iniciarSesion : IniciarSesion | ahora: LocalDateTime | retorno | Boundary try › Boundary try |
@@ -310,8 +310,8 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 90 | iniciarSesion : IniciarSesion | cuenta : Usuario | registrarAcceso(ahora) | Synchronous | Boundary try › Boundary try |
 | 91 | iniciarSesion : IniciarSesion | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | Boundary try › Boundary try |
 | 92 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion(CodigoInicioSesion.SESION_INICIADA, "", datos) | Synchronous · new | Boundary try › Boundary try |
-| 93 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
-| 94 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-2 |
+| 93 | iniciarSesion : IniciarSesion | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e) FE-2] |
+| 94 | iniciarSesion : IniciarSesion | r : ResultadoInicioSesion | «create» ResultadoInicioSesion.rechazo(CodigoInicioSesion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e) FE-2] |
 | 95 | iniciarSesion : IniciarSesion | : IniciarSesionControlador | r: ResultadoInicioSesion | retorno | Boundary try |
 | 96 | : IniciarSesionControlador | r : ResultadoInicioSesion | exitoso() | Synchronous | Boundary try |
 | 97 | : IniciarSesionControlador | r : ResultadoInicioSesion | sesion() | Synchronous | Boundary try › alt [r.exitoso()] |
@@ -327,13 +327,13 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 107 | : SesionSimulada | : Sesion | iniciar(usuario, modulosHabilitados) | Synchronous | Boundary try › alt [r.exitoso()] |
 | 108 | : SesionSimulada | : IniciarSesionControlador | usuario: Usuario | retorno | Boundary try › alt [r.exitoso()] |
 | 109 | : IniciarSesionControlador | login : IniciarSesionPanel | Usuario | retorno | Boundary try › alt [r.exitoso()] |
-| 110 | : IniciarSesionControlador | r : ResultadoInicioSesion | codigo() | Synchronous | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 111 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 112 | : IniciarSesionControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 113 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionBaseDatos | retorno | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD] FE-2 |
-| 114 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | Boundary try › alt [else] FE-1 |
-| 115 | : IniciarSesionControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [else] FE-1 |
-| 116 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionNegocio | retorno | Boundary try › alt [else] FE-1 |
+| 110 | : IniciarSesionControlador | r : ResultadoInicioSesion | codigo() | Synchronous | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD FE-2] |
+| 111 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD FE-2] |
+| 112 | : IniciarSesionControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD FE-2] |
+| 113 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionBaseDatos | retorno | Boundary try › alt [r.codigo() == CodigoInicioSesion.ERROR_CONEXION_BD FE-2] |
+| 114 | : IniciarSesionControlador | r : ResultadoInicioSesion | mensaje() | Synchronous | Boundary try › alt [else FE-1] |
+| 115 | : IniciarSesionControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [else FE-1] |
+| 116 | : IniciarSesionControlador | login : IniciarSesionPanel | throw ExcepcionNegocio | retorno | Boundary try › alt [else FE-1] |
 | 117 | login : IniciarSesionPanel | panelAcceso : PanelAcceso | getVentana() | Synchronous | Boundary try |
 | 118 | panelAcceso : PanelAcceso | login : IniciarSesionPanel | ventana: VentanaPrincipal | retorno | Boundary try |
 | 119 | login : IniciarSesionPanel | ventana : VentanaPrincipal | alIniciarSesion() | Synchronous | Boundary try |
@@ -803,9 +803,9 @@ DS-ACC-002: del clic en «Iniciar sesión» hasta la ventana principal. Fuente: 
 | 583 | : Sesion | ventana : VentanaPrincipal | Rol | retorno | Boundary try |
 | 584 | ventana : VentanaPrincipal | : Rol | getEtiqueta() | Synchronous | Boundary try |
 | 585 | ventana : VentanaPrincipal | ventana : VentanaPrincipal | setTitle("ChibchaWeb · " + Sesion.persona().getNombreCompleto() + " (" + Sesion.rol().getEtiqueta() + ")") | Synchronous | Boundary try |
-| 586 | login : IniciarSesionPanel | clave : CampoClave | setText("") | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 587 | login : IniciarSesionPanel | clave : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 588 | login : IniciarSesionPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 589 | login : IniciarSesionPanel | : Mensajes | error(this, "Credenciales inválidas", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 590 | login : IniciarSesionPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
-| 591 | login : IniciarSesionPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-2 |
+| 586 | login : IniciarSesionPanel | clave : CampoClave | setText("") | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 587 | login : IniciarSesionPanel | clave : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 588 | login : IniciarSesionPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 589 | login : IniciarSesionPanel | : Mensajes | error(this, "Credenciales inválidas", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 590 | login : IniciarSesionPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-2] |
+| 591 | login : IniciarSesionPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-2] |

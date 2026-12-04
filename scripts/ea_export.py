@@ -489,7 +489,11 @@ class Exportador:
         for x in self.m.xref_por_guid.get(frag["ea_guid"], []):
             if x["Name"] == "Partitions":
                 for m in re.finditer(r"@PAR;Name=(.*?);Size=(\d+);", x["Description"] or ""):
-                    partes.append((limpiar(m.group(1)), int(m.group(2))))
+                    guarda = limpiar(m.group(1))
+                    if guarda and not guarda.startswith("["):  # EA dibuja la guarda entre corchetes
+                        guarda = f"[{guarda}]"
+                    partes.append((guarda, int(m.group(2))))
+        partes.reverse()  # EA 16 guarda los operandos de abajo hacia arriba; aquí van de arriba hacia abajo
         return partes
 
     def etiqueta_lifeline(self, oid):
@@ -514,7 +518,8 @@ class Exportador:
                 for r in refs:
                     pr = pos[r["Object_ID"]]
                     if pr["RectLeft"] <= pg["RectLeft"] and pg["RectRight"] <= pr["RectRight"]                             and pr["RectBottom"] <= pg["RectBottom"] and pg["RectTop"] <= pr["RectTop"]:
-                        gate_de[g["Object_ID"]] = f"gate de ref {limpiar(r['Name'])}"
+                        gate_de[g["Object_ID"]] = f"gate «{limpiar(g['Name'])}» de ref {limpiar(r['Name'])}"
+                gate_de.setdefault(g["Object_ID"], f"gate «{limpiar(g['Name'])}» del borde del diagrama")
             extremo = lambda oid: gate_de.get(oid) or self.etiqueta_lifeline(oid)
             msgs = sorted([c for c in self.m.conectores.values() if c["DiagramID"] == did and c["Connector_Type"] == "Sequence"],
                           key=lambda c: (c["SeqNo"] or 0, c["Connector_ID"]))
