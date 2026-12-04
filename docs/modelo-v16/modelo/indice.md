@@ -73,7 +73,7 @@ Fuente: `Nuevo_Modelado_and-CL_01_12_2026_v16.qea`
 - [DS-ACC-002](secuencia/DS-ACC-002-iniciar-sesion.md) Iniciar Sesion — 145 lifelines, 591 mensajes
 - [DS-ACC-003](secuencia/DS-ACC-003-recuperar-contrasena.md) Recuperar Contraseña — 45 lifelines, 177 mensajes
 - [DS-ACC-004](secuencia/DS-ACC-004-crear-perfil.md) Crear Perfil — 85 lifelines, 253 mensajes
-- [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) Validar Datos — 27 lifelines, 132 mensajes
+- [DS-ACC-005](secuencia/DS-ACC-005-validar-datos.md) Validar Datos — 26 lifelines, 132 mensajes
 - [DS-ACC-006](secuencia/DS-ACC-006-realizar-autenticacion-en-dos-pasos.md) Realizar Autenticacion en Dos Pasos — 46 lifelines, 298 mensajes
 - [DS-CLI-002](secuencia/DS-CLI-002-modificar-perfil-cliente.md) Modificar Perfil Cliente — 82 lifelines, 287 mensajes
 

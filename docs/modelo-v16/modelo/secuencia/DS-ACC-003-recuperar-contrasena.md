@@ -68,32 +68,32 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 - **opt** [!cuenta.estaHabilitado()] — 
 - **opt** [encontrada presente] — encontrada.flatMap(personas::buscarPorCuenta).map(Persona::correo)
 - **opt** [persona presente] — 
-- **break** [correo.isEmpty()]  FE-1 — DA-ACC-003: ¿Cuenta encontrada? = No.
+- **break** [correo.isEmpty()  FE-1] — DA-ACC-003: ¿Cuenta encontrada? = No.
 - **alt** [Optional vacío] | [else] — 
 - **Boundary try**  — ParametroSistema.comoEntero(): try / catch (NumberFormatException e).
 - **opt** [catch (NumberFormatException e)] — 
 - **alt** [vigente.isPresent()] | [else] — Si ya había un enlace vigente, recibe el código nuevo: el anterior deja de valer.
 - **break** [Boolean.getBoolean("chibchaweb.simularErrorRed")] — Error de red simulado.
-- **alt** [catch (ErrorRed e)]  FE-2 | [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-3 — 
+- **alt** [catch (ErrorRed e)  FE-2] | [catch (ErrorAccesoDatos | CatalogoIncompleto e)  FE-3] — 
 - **opt** [!r.exitoso()] — if (r.exitoso()) { return; }
-- **alt** [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD]  FE-3 | [r.codigo() == CodigoRecuperacion.ERROR_RED]  FE-2 | [else] — 
+- **alt** [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD  FE-3] | [r.codigo() == CodigoRecuperacion.ERROR_RED  FE-2] | [else] — 
 - **alt** [correo presente] | [else] — 
 - **break** [cuerpo.indexOf(SolicitarRecuperacion.ENLACE) < 0] — El correo no trae el enlace: excepción no atrapada (RuntimeException).
-- **alt** [catch (ExcepcionNegocio ex)]  FE-1 | [catch (ExcepcionBaseDatos ex)]  FE-3 | [catch (ExcepcionRed ex)]  FE-2 — 
+- **alt** [catch (ExcepcionNegocio ex)  FE-1] | [catch (ExcepcionBaseDatos ex)  FE-3] | [catch (ExcepcionRed ex)  FE-2] — 
 - **Boundary try**  — RecuperarContrasenaPanel.guardar(): try { servicio.cambiarContrasena(token, nueva.getPassword(), confirmar.getPassword()); Mensajes.exito(…); acceso.mostrar(PanelAcceso.INICIO); } catch (ExcepcionNegocio ex) { … } catch (ExcepcionBaseDatos ex) { … }
-- **break** [!Objects.equals(nueva, confirmacion)]  FE-5 — R1 = a: la confirmación debe coincidir.
-- **break** [!Usuario.esCredencialSegura(nueva)]  FE-5 — R1 = a: misma regla de clave segura que ACC-005.
+- **break** [!Objects.equals(nueva, confirmacion)  FE-5] — R1 = a: la confirmación debe coincidir.
+- **break** [!Usuario.esCredencialSegura(nueva)  FE-5] — R1 = a: misma regla de clave segura que ACC-005.
 - **Boundary try**  — RestablecerCredencial.ejecutar(): try { return actualizar(…); } catch (ErrorAccesoDatos e) { … }
 - **opt** [encontrada presente] — .flatMap(c -> c.buscarTokenVigente(TipoToken.RECUPERACION_CREDENCIAL, reloj.ahora())).filter(t -> t.coincide(codigo))
 - **opt** [token vigente presente] — 
-- **break** [enlace.isEmpty()]  FE-4 — Enlace inexistente, vencido o ya usado.
-- **opt** [cuenta.estadoCuenta() == EstadoCuenta.BLOQUEADA]  FA-1 — R1 = a: la cuenta bloqueada por ACC-002 queda activa.
-- **opt** [catch (ErrorAccesoDatos e)]  FE-3 — 
+- **break** [enlace.isEmpty()  FE-4] — Enlace inexistente, vencido o ya usado.
+- **opt** [cuenta.estadoCuenta() == EstadoCuenta.BLOQUEADA  FA-1] — R1 = a: la cuenta bloqueada por ACC-002 queda activa.
+- **opt** [catch (ErrorAccesoDatos e)  FE-3] — 
 - **Boundary try**  — RecuperarContrasenaControlador.cambiarContrasena(): try { lanzarSiFalla(r); } catch (ExcepcionRed e) { throw new ExcepcionNegocio(e.getMessage()); }
 - **opt** [!r.exitoso()] — if (r.exitoso()) { return; }
-- **alt** [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD]  FE-3 | [r.codigo() == CodigoRecuperacion.ERROR_RED]  FE-2 | [else] — 
+- **alt** [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD  FE-3] | [r.codigo() == CodigoRecuperacion.ERROR_RED  FE-2] | [else] — 
 - **opt** [catch (ExcepcionRed e)] — 
-- **alt** [catch (ExcepcionNegocio ex)]  FE-4 / FE-5 | [catch (ExcepcionBaseDatos ex)]  FE-3 — 
+- **alt** [catch (ExcepcionNegocio ex)  FE-4 / FE-5] | [catch (ExcepcionBaseDatos ex)  FE-3] — 
 
 ## Mensajes
 
@@ -131,7 +131,7 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 30 | personas : PersonasConEspejoGui | solicitarRecuperacion : SolicitarRecuperacion | Optional<Persona> | retorno | Boundary try › Boundary try › opt [encontrada presente] |
 | 31 | solicitarRecuperacion : SolicitarRecuperacion | : Persona | correo() | Synchronous | Boundary try › Boundary try › opt [encontrada presente] › opt [persona presente] |
 | 32 | : Persona | solicitarRecuperacion : SolicitarRecuperacion | String | retorno | Boundary try › Boundary try › opt [encontrada presente] › opt [persona presente] |
-| 33 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.CUENTA_NO_ENCONTRADA, MENSAJE_NO_ENCONTRADA.formatted(buscado)) | Synchronous · new | Boundary try › Boundary try › break [correo.isEmpty()] FE-1 |
+| 33 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.CUENTA_NO_ENCONTRADA, MENSAJE_NO_ENCONTRADA.formatted(buscado)) | Synchronous · new | Boundary try › Boundary try › break [correo.isEmpty() FE-1] |
 | 34 | solicitarRecuperacion : SolicitarRecuperacion | reloj : RelojDelSistema | ahora() | Synchronous | Boundary try › Boundary try |
 | 35 | reloj : RelojDelSistema | solicitarRecuperacion : SolicitarRecuperacion | ahora: LocalDateTime | retorno | Boundary try › Boundary try |
 | 36 | solicitarRecuperacion : SolicitarRecuperacion | : LectorParametros | entero(parametros, ParametroSistema.VIGENCIA_TOKEN_MINUTOS) | Synchronous | Boundary try › Boundary try |
@@ -164,8 +164,8 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 63 | solicitarRecuperacion : SolicitarRecuperacion | cuenta : Usuario | nombreUsuario() | Synchronous | Boundary try › Boundary try |
 | 64 | cuenta : Usuario | solicitarRecuperacion : SolicitarRecuperacion | String | retorno | Boundary try › Boundary try |
 | 65 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion(CodigoRecuperacion.ENLACE_ENVIADO, "", cuenta.nombreUsuario(), correo.get()) | Synchronous · new | Boundary try › Boundary try |
-| 66 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_RED, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorRed e)] FE-2 |
-| 67 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-3 |
+| 66 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_RED, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorRed e) FE-2] |
+| 67 | solicitarRecuperacion : SolicitarRecuperacion | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › alt [catch (ErrorAccesoDatos \| CatalogoIncompleto e) FE-3] |
 | 68 | solicitarRecuperacion : SolicitarRecuperacion | servicio : RecuperarContrasenaControlador | r: ResultadoRecuperacion | retorno | Boundary try |
 | 69 | servicio : RecuperarContrasenaControlador | servicio : RecuperarContrasenaControlador | lanzarSiFalla(r) | Synchronous | Boundary try |
 | 70 | servicio : RecuperarContrasenaControlador | r : ResultadoRecuperacion | exitoso() | Synchronous | Boundary try |
@@ -174,10 +174,10 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 73 | r : ResultadoRecuperacion | servicio : RecuperarContrasenaControlador | CodigoRecuperacion | retorno | Boundary try › opt [!r.exitoso()] |
 | 74 | servicio : RecuperarContrasenaControlador | r : ResultadoRecuperacion | mensaje() | Synchronous | Boundary try › opt [!r.exitoso()] |
 | 75 | r : ResultadoRecuperacion | servicio : RecuperarContrasenaControlador | mensaje: String | retorno | Boundary try › opt [!r.exitoso()] |
-| 76 | servicio : RecuperarContrasenaControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD] FE-3 |
-| 77 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionBaseDatos | retorno | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD] FE-3 |
-| 78 | servicio : RecuperarContrasenaControlador | ex : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED] FE-2 |
-| 79 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionRed | retorno | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED] FE-2 |
+| 76 | servicio : RecuperarContrasenaControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD FE-3] |
+| 77 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionBaseDatos | retorno | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD FE-3] |
+| 78 | servicio : RecuperarContrasenaControlador | ex : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED FE-2] |
+| 79 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionRed | retorno | Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED FE-2] |
 | 80 | servicio : RecuperarContrasenaControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › opt [!r.exitoso()] › alt [else] |
 | 81 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionNegocio | retorno | Boundary try › opt [!r.exitoso()] › alt [else] |
 | 82 | servicio : RecuperarContrasenaControlador | r : ResultadoRecuperacion | nombreUsuario() | Synchronous | Boundary try |
@@ -200,12 +200,12 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 99 | recuperar : RecuperarContrasenaPanel | recuperar : RecuperarContrasenaPanel | correoEnlace.setText("<html>…Para: " + servicio.correoDeToken(token) + … + token + "</html>") | Synchronous | Boundary try |
 | 100 | recuperar : RecuperarContrasenaPanel | recuperar : RecuperarContrasenaPanel | irPaso(PASO_ENLACE, 1) | Synchronous | Boundary try |
 | 101 | recuperar : RecuperarContrasenaPanel | recuperar : RecuperarContrasenaPanel | pasos.show(contenedor, paso) | Synchronous | Boundary try |
-| 102 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 103 | recuperar : RecuperarContrasenaPanel | : Mensajes | error(this, "Cuenta no encontrada", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-1 |
-| 104 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-3 |
-| 105 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-3 |
-| 106 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionRed | getMessage() | Synchronous | alt [catch (ExcepcionRed ex)] FE-2 |
-| 107 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorRed(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionRed ex)] FE-2 |
+| 102 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 103 | recuperar : RecuperarContrasenaPanel | : Mensajes | error(this, "Cuenta no encontrada", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-1] |
+| 104 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-3] |
+| 105 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-3] |
+| 106 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionRed | getMessage() | Synchronous | alt [catch (ExcepcionRed ex) FE-2] |
+| 107 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorRed(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionRed ex) FE-2] |
 | 108 | Usuario | : Boton | clic en «Abrir enlace de recuperación»() | Synchronous |  |
 | 109 | : Boton | nueva : CampoClave | setText("") | Synchronous |  |
 | 110 | : Boton | confirmar : CampoClave | setText("") | Synchronous |  |
@@ -221,10 +221,10 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 120 | confirmar : CampoClave | recuperar : RecuperarContrasenaPanel | char[] | retorno | Boundary try |
 | 121 | recuperar : RecuperarContrasenaPanel | servicio : RecuperarContrasenaControlador | cambiarContrasena(token, nueva.getPassword(), confirmar.getPassword()) | Synchronous | Boundary try |
 | 122 | servicio : RecuperarContrasenaControlador | restablecerCredencial : RestablecerCredencial | ejecutar(nombreUsuario, token, new String(nueva), new String(confirmacion)) | Synchronous | Boundary try |
-| 123 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.DATOS_NO_VALIDOS, MENSAJE_CONFIRMACION) | Synchronous · new | Boundary try › break [!Objects.equals(nueva, confirmacion)] FE-5 |
+| 123 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.DATOS_NO_VALIDOS, MENSAJE_CONFIRMACION) | Synchronous · new | Boundary try › break [!Objects.equals(nueva, confirmacion) FE-5] |
 | 124 | restablecerCredencial : RestablecerCredencial | : Usuario | esCredencialSegura(nueva) | Synchronous | Boundary try |
 | 125 | : Usuario | restablecerCredencial : RestablecerCredencial | boolean | retorno | Boundary try |
-| 126 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.DATOS_NO_VALIDOS, Usuario.MENSAJE_CLAVE) | Synchronous · new | Boundary try › break [!Usuario.esCredencialSegura(nueva)] FE-5 |
+| 126 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.DATOS_NO_VALIDOS, Usuario.MENSAJE_CLAVE) | Synchronous · new | Boundary try › break [!Usuario.esCredencialSegura(nueva) FE-5] |
 | 127 | restablecerCredencial : RestablecerCredencial | restablecerCredencial : RestablecerCredencial | actualizar(nombreUsuario, codigo, nueva) | Synchronous | Boundary try › Boundary try |
 | 128 | restablecerCredencial : RestablecerCredencial | usuarios : UsuariosEnTransicion | buscarPorNombreUsuario(Objects.requireNonNullElse(nombreUsuario, "")) | Synchronous | Boundary try › Boundary try |
 | 129 | usuarios : UsuariosEnTransicion | restablecerCredencial : RestablecerCredencial | encontrada: Optional<Usuario> | retorno | Boundary try › Boundary try |
@@ -234,7 +234,7 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 133 | cuenta : Usuario | restablecerCredencial : RestablecerCredencial | Optional<TokenSeguridad> | retorno | Boundary try › Boundary try › opt [encontrada presente] |
 | 134 | restablecerCredencial : RestablecerCredencial | t : TokenSeguridad | coincide(codigo) | Synchronous | Boundary try › Boundary try › opt [encontrada presente] › opt [token vigente presente] |
 | 135 | t : TokenSeguridad | restablecerCredencial : RestablecerCredencial | boolean | retorno | Boundary try › Boundary try › opt [encontrada presente] › opt [token vigente presente] |
-| 136 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ENLACE_NO_VALIDO, MENSAJE_ENLACE) | Synchronous · new | Boundary try › Boundary try › break [enlace.isEmpty()] FE-4 |
+| 136 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ENLACE_NO_VALIDO, MENSAJE_ENLACE) | Synchronous · new | Boundary try › Boundary try › break [enlace.isEmpty() FE-4] |
 | 137 | restablecerCredencial : RestablecerCredencial | : GeneradorSalAleatoria | generar() | Synchronous | Boundary try › Boundary try |
 | 138 | : GeneradorSalAleatoria | restablecerCredencial : RestablecerCredencial | sal: String | retorno | Boundary try › Boundary try |
 | 139 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | cambiarCredencial(nueva, generadorSal.generar()) | Synchronous | Boundary try › Boundary try |
@@ -242,12 +242,12 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 141 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | reiniciarIntentos() | Synchronous | Boundary try › Boundary try |
 | 142 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | estadoCuenta() | Synchronous | Boundary try › Boundary try |
 | 143 | cuenta : Usuario | restablecerCredencial : RestablecerCredencial | EstadoCuenta | retorno | Boundary try › Boundary try |
-| 144 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | activar() | Synchronous | Boundary try › Boundary try › opt [cuenta.estadoCuenta() == EstadoCuenta.BLOQUEADA] FA-1 |
+| 144 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | activar() | Synchronous | Boundary try › Boundary try › opt [cuenta.estadoCuenta() == EstadoCuenta.BLOQUEADA FA-1] |
 | 145 | restablecerCredencial : RestablecerCredencial | usuarios : UsuariosEnTransicion | guardar(cuenta) | Synchronous | Boundary try › Boundary try |
 | 146 | restablecerCredencial : RestablecerCredencial | cuenta : Usuario | nombreUsuario() | Synchronous | Boundary try › Boundary try |
 | 147 | cuenta : Usuario | restablecerCredencial : RestablecerCredencial | String | retorno | Boundary try › Boundary try |
 | 148 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion(CodigoRecuperacion.CLAVE_ACTUALIZADA, "", cuenta.nombreUsuario(), "") | Synchronous · new | Boundary try › Boundary try |
-| 149 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos e)] FE-3 |
+| 149 | restablecerCredencial : RestablecerCredencial | r : ResultadoRecuperacion | «create» ResultadoRecuperacion.de(CodigoRecuperacion.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos e) FE-3] |
 | 150 | restablecerCredencial : RestablecerCredencial | servicio : RecuperarContrasenaControlador | r: ResultadoRecuperacion | retorno | Boundary try |
 | 151 | servicio : RecuperarContrasenaControlador | servicio : RecuperarContrasenaControlador | lanzarSiFalla(r) | Synchronous | Boundary try › Boundary try |
 | 152 | servicio : RecuperarContrasenaControlador | r : ResultadoRecuperacion | exitoso() | Synchronous | Boundary try › Boundary try |
@@ -256,10 +256,10 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 155 | r : ResultadoRecuperacion | servicio : RecuperarContrasenaControlador | CodigoRecuperacion | retorno | Boundary try › Boundary try › opt [!r.exitoso()] |
 | 156 | servicio : RecuperarContrasenaControlador | r : ResultadoRecuperacion | mensaje() | Synchronous | Boundary try › Boundary try › opt [!r.exitoso()] |
 | 157 | r : ResultadoRecuperacion | servicio : RecuperarContrasenaControlador | mensaje: String | retorno | Boundary try › Boundary try › opt [!r.exitoso()] |
-| 158 | servicio : RecuperarContrasenaControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD] FE-3 |
-| 159 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionBaseDatos | retorno | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD] FE-3 |
-| 160 | servicio : RecuperarContrasenaControlador | e : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED] FE-2 |
-| 161 | servicio : RecuperarContrasenaControlador | servicio : RecuperarContrasenaControlador | throw ExcepcionRed | retorno | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED] FE-2 |
+| 158 | servicio : RecuperarContrasenaControlador | ex : ExcepcionBaseDatos | «create» ExcepcionBaseDatos(r.mensaje()) | Synchronous · new | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD FE-3] |
+| 159 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionBaseDatos | retorno | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_CONEXION_BD FE-3] |
+| 160 | servicio : RecuperarContrasenaControlador | e : ExcepcionRed | «create» ExcepcionRed(r.mensaje()) | Synchronous · new | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED FE-2] |
+| 161 | servicio : RecuperarContrasenaControlador | servicio : RecuperarContrasenaControlador | throw ExcepcionRed | retorno | Boundary try › Boundary try › opt [!r.exitoso()] › alt [r.codigo() == CodigoRecuperacion.ERROR_RED FE-2] |
 | 162 | servicio : RecuperarContrasenaControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › Boundary try › opt [!r.exitoso()] › alt [else] |
 | 163 | servicio : RecuperarContrasenaControlador | recuperar : RecuperarContrasenaPanel | throw ExcepcionNegocio | retorno | Boundary try › Boundary try › opt [!r.exitoso()] › alt [else] |
 | 164 | servicio : RecuperarContrasenaControlador | e : ExcepcionRed | getMessage() | Synchronous | Boundary try › opt [catch (ExcepcionRed e)] |
@@ -270,9 +270,9 @@ DS-ACC-003: del clic en «¿Olvidó su contraseña? Recuperarla» hasta la nueva
 | 169 | recuperar : RecuperarContrasenaPanel | : Mensajes | exito(this, "Cambio exitoso", "Su contraseña fue actualizada. Ya puede iniciar sesión.") | Synchronous | Boundary try |
 | 170 | recuperar : RecuperarContrasenaPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | Boundary try |
 | 171 | panelAcceso : PanelAcceso | panelAcceso : PanelAcceso | tarjetas.show(contenido, tarjeta) | Synchronous | Boundary try |
-| 172 | recuperar : RecuperarContrasenaPanel | nueva : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-4 / FE-5 |
-| 173 | recuperar : RecuperarContrasenaPanel | confirmar : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-4 / FE-5 |
-| 174 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-4 / FE-5 |
-| 175 | recuperar : RecuperarContrasenaPanel | : Mensajes | error(this, "Error en los datos", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] FE-4 / FE-5 |
-| 176 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-3 |
-| 177 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-3 |
+| 172 | recuperar : RecuperarContrasenaPanel | nueva : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-4 / FE-5] |
+| 173 | recuperar : RecuperarContrasenaPanel | confirmar : CampoClave | marcarError(true) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-4 / FE-5] |
+| 174 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex) FE-4 / FE-5] |
+| 175 | recuperar : RecuperarContrasenaPanel | : Mensajes | error(this, "Error en los datos", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex) FE-4 / FE-5] |
+| 176 | recuperar : RecuperarContrasenaPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-3] |
+| 177 | recuperar : RecuperarContrasenaPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-3] |

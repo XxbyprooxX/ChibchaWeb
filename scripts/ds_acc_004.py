@@ -169,7 +169,10 @@ def diagrama_verificar_tarjeta(s, L):
 
 
 def diagrama_acc_005(s, L):
-    llamador = s.existente(L["validarRegistroCliente"])
+    # Lo llaman DS-ACC-004 (dos veces) y DS-CLI-002 (dos veces) con un ref: la llamada entra por el Gate «ejecutar»
+    # del borde del diagrama y el resultado sale por el Gate «r: ResultadoValidacion».
+    s.nombres_frontera = ("ejecutar", "r: ResultadoValidacion")
+    entrada = s.frontera("ejecutar")
     validar = s.existente(L["validarRegistro"])
     ensamblador = s.existente(L["ensamblador"])
     solicitud = s.nueva("solicitud", "SolicitudValidacion", "Parámetro de ejecutar(solicitud): record que arma "
@@ -191,7 +194,7 @@ def diagrama_acc_005(s, L):
     s.nota("También llama a ValidarDatos.ejecutar CrearPerfilCliente.guardar (DS-ACC-004) con el mismo objeto "
            "validarRegistro. Persona.verificarEstructura(informe) es el método plantilla (Template Method) y "
            "Cliente.verificarEstructuraEspecifica su paso variable.")
-    s.m(llamador, validar, "ejecutar", "solicitud", "ResultadoValidacion")
+    s.m(entrada, validar, "ejecutar", "solicitud", "ResultadoValidacion")
     with s.frag("try", "[try]", "ValidarDatos.ejecutar(): try / catch (ErrorAccesoDatos | CatalogoIncompleto e)."):
         s.m(validar, validar, "validar", "solicitud", "ResultadoValidacion")
         s.m(validar, ensamblador, "ensamblar", "solicitud", "Candidata")
@@ -288,7 +291,7 @@ def diagrama_acc_005(s, L):
         s.m(validar, e, "getMessage", "", "String")
         s.c(validar, r, "ResultadoValidacion", "CodigoResultadoValidacion.ERROR_CONEXION_BD, e.getMessage()",
             otra_rama=True)
-    s.r(validar, llamador, "r: ResultadoValidacion")
+    s.r(validar, s.frontera("r: ResultadoValidacion"), "r: ResultadoValidacion")
 
 
 # ================================================================================================ ACC-006
@@ -461,6 +464,10 @@ def diagrama_enviar(s, L, llamador):
 
 
 def diagrama_acc_006(s, L):
+    # Lo llama DS-ACC-004 con un ref: la llamada entra por el Gate «verificar» del borde del diagrama y el valor sale
+    # por el Gate «d.verificado: boolean».
+    s.nombres_frontera = ("verificar", "d.verificado: boolean")
+    entrada = s.frontera("verificar")
     usuario = s.existente(L["actor"])
     registro = s.existente(L["registro"])
     clase = s.nueva("", "VerificacionCorreoDialog", "Clase VerificacionCorreoDialog: método estático verificar.")
@@ -468,8 +475,8 @@ def diagrama_acc_006(s, L):
     s.nota("Lo llama CrearPerfilPanel.confirmar (DS-ACC-004): VerificacionCorreoDialog.verificar(this, datos.correo, "
            "acceso.servicios().verificacionCorreo(datos.correo)). El controlador servicio (VerificacionCorreoControlador), "
            "su verificación y la cuenta provisional los ejemplifica DS-ACC-004 antes de llamar a este diagrama.")
-    s.m(registro, clase, "verificar", "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)",
-        "boolean")
+    s.m(entrada, clase, "verificar",
+        "this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)", "boolean")
     s.m(clase, componentes, "ventanaDe", "padre", "Window")
     s.r(componentes, clase, "w: Window")
     diagrama_dialogo(s, L, clase)
@@ -586,7 +593,7 @@ def diagrama_acc_006(s, L):
             s.operando("[el usuario pulsa «Cancelar»]")
             s.m(usuario, b_cancelar, "clic en «Cancelar»")
             s.m(b_cancelar, d, "dispose")
-    s.r(clase, registro, "d.verificado: boolean")
+    s.r(clase, s.frontera("d.verificado: boolean"), "d.verificado: boolean")
 
 
 # ================================================================================================ ACC-004

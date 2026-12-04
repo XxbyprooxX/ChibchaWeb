@@ -121,10 +121,10 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 - **alt** [existente == null] | [else] — En ACC-004 siempre existente == null (TipoPerfil.CLIENTE).
 - **opt** [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] — DA-ACC-004: «¿Resultado?» = No → mensaje de error → «¿Intentos fallidos < 3?».
 - **alt** [r.valido()] | [else] — 
-- **break** [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD]  FE-4 — 
-- **break** [!r.isValido()]  FE-1 / FE-2 — DA-ACC-004: ¿Intentos fallidos < 3?
-- **opt** [servicio.registroCerrado()]  FE-2 — Tres rechazos: se cierra el registro.
-- **break** [!VerificacionCorreoDialog.verificar(…)]  FE-3 — DA-ACC-004: «¿Correo verificado?» = No.
+- **break** [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD  FE-4] — 
+- **break** [!r.isValido()  FE-1 / FE-2] — DA-ACC-004: ¿Intentos fallidos < 3?
+- **opt** [servicio.registroCerrado()  FE-2] — Tres rechazos: se cierra el registro.
+- **break** [!VerificacionCorreoDialog.verificar(…)  FE-3] — DA-ACC-004: «¿Correo verificado?» = No.
 - **Boundary try**  — CrearPerfilPanel.confirmar(): try { servicio.crearCliente(datos); … } catch (ExcepcionBaseDatos ex) { … } catch (ExcepcionNegocio ex) { … }
 - **opt** [f.tipoIdentificacion != null] — 
 - **opt** [f.direccion != null] — 
@@ -136,10 +136,10 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 - **alt** [existente == null] | [else] — En ACC-004 siempre existente == null (TipoPerfil.CLIENTE).
 - **break** [solicitud.tipo() != TipoPerfil.CLIENTE] — 
 - **opt** [verificacion != null] — 
-- **break** [!correoVerificado(solicitud, verificacion)]  FE-3 — 
+- **break** [!correoVerificado(solicitud, verificacion)  FE-3] — 
 - **Boundary try**  — CrearPerfilCliente.ejecutar(): try { return guardar(solicitud); } catch (ErrorAccesoDatos | CatalogoIncompleto e) { … }
-- **break** [validacion.codigo() == ERROR_CONEXION_BD]  FE-4 — 
-- **break** [!validacion.valido()]  FE-1 — 
+- **break** [validacion.codigo() == ERROR_CONEXION_BD  FE-4] — 
+- **break** [!validacion.valido()  FE-1] — 
 - **opt** [solicitud.idExistente() presente] — Solo al modificar un perfil (no en ACC-004).
 - **opt** [codigo != null && !codigo.isBlank()] — 
 - **alt** [solicitud.tipo() == CLIENTE] | [solicitud.tipo() == EMPLEADO] | [solicitud.tipo() == DISTRIBUIDOR] — 
@@ -153,9 +153,9 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 - **opt** [nueva != null] — 
 - **alt** [Optional vacío] | [else] — 
 - **break** [rol vacío: orElseThrow] — 
-- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)]  FE-4 — 
-- **alt** [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] | [!r.exitoso()] | [else]  FP — 
-- **alt** [catch (ExcepcionBaseDatos ex)]  FE-4 | [catch (ExcepcionNegocio ex)] — 
+- **opt** [catch (ErrorAccesoDatos | CatalogoIncompleto e)  FE-4] — 
+- **alt** [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] | [!r.exitoso()] | [else  FP] — 
+- **alt** [catch (ExcepcionBaseDatos ex)  FE-4] | [catch (ExcepcionNegocio ex)] — 
 
 ## Mensajes
 
@@ -250,8 +250,8 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 87 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | alt [else] |
 | 88 | : ValidacionMapper | servicio : CrearPerfilControlador | solicitud: SolicitudValidacion | retorno |  |
 | 89 | servicio : CrearPerfilControlador | validarRegistroCliente : ValidarRegistroCliente | ejecutar(registro, ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
-| 90 | validarRegistroCliente : ValidarRegistroCliente | gate de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous |  |
-| 91 | gate de ref ACC-005 Validar Datos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
+| 90 | validarRegistroCliente : ValidarRegistroCliente | gate «ejecutar» de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous |  |
+| 91 | gate «r: ResultadoValidacion» de ref ACC-005 Validar Datos | validarRegistroCliente : ValidarRegistroCliente | resultado: ResultadoValidacion | retorno |  |
 | 92 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | valido() | Synchronous |  |
 | 93 | validarRegistroCliente : ValidarRegistroCliente | r : ResultadoValidacion | codigo() | Synchronous |  |
 | 94 | validarRegistroCliente : ValidarRegistroCliente | registro : RegistroEnCurso | registrarRechazo() | Synchronous | opt [!resultado.valido() && resultado.codigo() != ERROR_CONEXION_BD] |
@@ -265,16 +265,16 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 102 | : ValidacionMapper | servicio : CrearPerfilControlador | ResultadoValidacion | retorno |  |
 | 103 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | r: ResultadoValidacion | retorno |  |
 | 104 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous |  |
-| 105 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
-| 106 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, r.getMensaje()) | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-4 |
+| 105 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD FE-4] |
+| 106 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, r.getMensaje()) | Synchronous | break [r.getCodigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD FE-4] |
 | 107 | registro : CrearPerfilPanel | r : ResultadoValidacion | isValido() | Synchronous |  |
-| 108 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 109 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 110 | registro : CrearPerfilPanel | : Mensajes | error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje()) | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 111 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | registroCerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 112 | servicio : CrearPerfilControlador | registro : RegistroEnCurso | cerrado() | Synchronous | break [!r.isValido()] FE-1 / FE-2 |
-| 113 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | boolean | retorno | break [!r.isValido()] FE-1 / FE-2 |
-| 114 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!r.isValido()] FE-1 / FE-2 › opt [servicio.registroCerrado()] FE-2 |
+| 108 | registro : CrearPerfilPanel | r : ResultadoValidacion | getCodigo() | Synchronous | break [!r.isValido() FE-1 / FE-2] |
+| 109 | registro : CrearPerfilPanel | r : ResultadoValidacion | getMensaje() | Synchronous | break [!r.isValido() FE-1 / FE-2] |
+| 110 | registro : CrearPerfilPanel | : Mensajes | error(this, "Error en los datos · " + r.getCodigo().getEtiqueta(), r.getMensaje()) | Synchronous | break [!r.isValido() FE-1 / FE-2] |
+| 111 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | registroCerrado() | Synchronous | break [!r.isValido() FE-1 / FE-2] |
+| 112 | servicio : CrearPerfilControlador | registro : RegistroEnCurso | cerrado() | Synchronous | break [!r.isValido() FE-1 / FE-2] |
+| 113 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | boolean | retorno | break [!r.isValido() FE-1 / FE-2] |
+| 114 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!r.isValido() FE-1 / FE-2] › opt [servicio.registroCerrado() FE-2] |
 | 115 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | servicios() | Synchronous |  |
 | 116 | panelAcceso : PanelAcceso | ventana : VentanaPrincipal | servicios() | Synchronous |  |
 | 117 | ventana : VentanaPrincipal | panelAcceso : PanelAcceso | servicios: ServiciosPresentacion | retorno |  |
@@ -287,10 +287,10 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 124 | servicios : ServiciosConCasosDeUso | verificaciones : VerificacionesRecientes | registrar(controlador.verificacion()) | Synchronous |  |
 | 125 | verificaciones : VerificacionesRecientes | verificacion : VerificacionEnCurso | correo() | Synchronous |  |
 | 126 | servicios : ServiciosConCasosDeUso | registro : CrearPerfilPanel | PuertoVerificacionCorreo | retorno |  |
-| 127 | registro : CrearPerfilPanel | gate de ref ACC-006 Realizar Autenticacion en Dos Pasos | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
-| 128 | gate de ref ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
-| 129 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
-| 130 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…)] FE-3 |
+| 127 | registro : CrearPerfilPanel | gate «verificar» de ref ACC-006 Realizar Autenticacion en Dos Pasos | verificar(this, datos.correo, acceso.servicios().verificacionCorreo(datos.correo)) | Synchronous |  |
+| 128 | gate «d.verificado: boolean» de ref ACC-006 Realizar Autenticacion en Dos Pasos | registro : CrearPerfilPanel | verificado: boolean | retorno |  |
+| 129 | registro : CrearPerfilPanel | : Mensajes | advertencia(this, "Correo no verificado", "No se creó el perfil porque el correo electrónico no fue verificado.") | Synchronous | break [!VerificacionCorreoDialog.verificar(…) FE-3] |
+| 130 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | break [!VerificacionCorreoDialog.verificar(…) FE-3] |
 | 131 | registro : CrearPerfilPanel | servicio : CrearPerfilControlador | crearCliente(datos) | Synchronous | Boundary try |
 | 132 | servicio : CrearPerfilControlador | : ValidacionMapper | aSolicitud(datos, Rol.CLIENTE, null) | Synchronous | Boundary try |
 | 133 | : ValidacionMapper | : ValidacionMapper | aDatos(f) | Synchronous | Boundary try |
@@ -320,16 +320,16 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 157 | verificacion : VerificacionEnCurso | cuenta : Usuario | estadoCuenta() | Synchronous | Boundary try › opt [verificacion != null] |
 | 158 | crearPerfil : CrearPerfilCliente | verificacion : VerificacionEnCurso | correo() | Synchronous | Boundary try › opt [verificacion != null] |
 | 159 | crearPerfil : CrearPerfilCliente | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › opt [verificacion != null] |
-| 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | Boundary try › break [!correoVerificado(solicitud, verificacion)] FE-3 |
+| 160 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.CORREO_NO_VERIFICADO, MENSAJE_NO_VERIFICADO) | Synchronous · new | Boundary try › break [!correoVerificado(solicitud, verificacion) FE-3] |
 | 161 | crearPerfil : CrearPerfilCliente | crearPerfil : CrearPerfilCliente | guardar(solicitud) | Synchronous | Boundary try › Boundary try |
-| 162 | crearPerfil : CrearPerfilCliente | gate de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | Boundary try › Boundary try |
-| 163 | gate de ref ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
+| 162 | crearPerfil : CrearPerfilCliente | gate «ejecutar» de ref ACC-005 Validar Datos | ejecutar(solicitud) | Synchronous | Boundary try › Boundary try |
+| 163 | gate «r: ResultadoValidacion» de ref ACC-005 Validar Datos | crearPerfil : CrearPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
 | 164 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | codigo() | Synchronous | Boundary try › Boundary try |
-| 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
-| 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD] FE-4 |
+| 165 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD FE-4] |
+| 166 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == ERROR_CONEXION_BD FE-4] |
 | 167 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | valido() | Synchronous | Boundary try › Boundary try |
-| 168 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
-| 169 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [!validacion.valido()] FE-1 |
+| 168 | crearPerfil : CrearPerfilCliente | r : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [!validacion.valido() FE-1] |
+| 169 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.DATOS_NO_VALIDOS, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [!validacion.valido() FE-1] |
 | 170 | crearPerfil : CrearPerfilCliente | ensamblador : EnsambladorPersona | ensamblar(solicitud) | Synchronous | Boundary try › Boundary try |
 | 171 | ensamblador : EnsambladorPersona | solicitud : SolicitudValidacion | datos() | Synchronous | Boundary try › Boundary try |
 | 172 | solicitud : SolicitudValidacion | ensamblador : EnsambladorPersona | d: DatosPerfil | retorno | Boundary try › Boundary try |
@@ -393,8 +393,8 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 230 | crearPerfil : CrearPerfilCliente | personas : PersonasConEspejoGui | guardar(cliente) | Synchronous | Boundary try › Boundary try |
 | 231 | crearPerfil : CrearPerfilCliente | cuenta : Usuario | nombreUsuario() | Synchronous | Boundary try › Boundary try |
 | 232 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.PERFIL_CREADO, MENSAJE_CREADO.formatted(cuenta.nombreUsuario())) | Synchronous · new | Boundary try › Boundary try |
-| 233 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
-| 234 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e)] FE-4 |
+| 233 | crearPerfil : CrearPerfilCliente | e : CatalogoIncompleto | getMessage() | Synchronous | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e) FE-4] |
+| 234 | crearPerfil : CrearPerfilCliente | r : ResultadoCrearPerfil | «create» ResultadoCrearPerfil(CodigoCrearPerfil.ERROR_CONEXION_BD, e.getMessage()) | Synchronous · new | Boundary try › opt [catch (ErrorAccesoDatos \| CatalogoIncompleto e) FE-4] |
 | 235 | crearPerfil : CrearPerfilCliente | servicio : CrearPerfilControlador | r: ResultadoCrearPerfil | retorno | Boundary try |
 | 236 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | codigo() | Synchronous | Boundary try |
 | 237 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | Boundary try › alt [r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD] |
@@ -404,13 +404,13 @@ DS-ACC-004: del clic en «Crear perfil de cliente» hasta el perfil guardado. Fu
 | 241 | servicio : CrearPerfilControlador | r : ResultadoCrearPerfil | mensaje() | Synchronous | Boundary try › alt [!r.exitoso()] |
 | 242 | servicio : CrearPerfilControlador | ex : ExcepcionNegocio | «create» ExcepcionNegocio(r.mensaje()) | Synchronous · new | Boundary try › alt [!r.exitoso()] |
 | 243 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | throw ExcepcionNegocio | retorno | Boundary try › alt [!r.exitoso()] |
-| 244 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | Boundary try › alt [else] FP |
-| 245 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | Boundary try › alt [else] FP |
-| 246 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | Boundary try › alt [else] FP |
-| 247 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | Boundary try › alt [else] FP |
+| 244 | servicio : CrearPerfilControlador | almacen : AlmacenDatos | buscarUsuario(nombre) | Synchronous | Boundary try › alt [else FP] |
+| 245 | almacen : AlmacenDatos | servicio : CrearPerfilControlador | Optional<Usuario> | retorno | Boundary try › alt [else FP] |
+| 246 | servicio : CrearPerfilControlador | : Usuario | getPersona() | Synchronous | Boundary try › alt [else FP] |
+| 247 | servicio : CrearPerfilControlador | registro : CrearPerfilPanel | Cliente | retorno | Boundary try › alt [else FP] |
 | 248 | registro : CrearPerfilPanel | : Mensajes | exito(this, "Registro exitoso", "Su perfil fue creado. Ya puede iniciar sesión con el usuario \"" + datos.nombreUsuario + "\".") | Synchronous | Boundary try |
 | 249 | registro : CrearPerfilPanel | panelAcceso : PanelAcceso | mostrar(PanelAcceso.INICIO) | Synchronous | Boundary try |
-| 250 | registro : CrearPerfilPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
-| 251 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex)] FE-4 |
+| 250 | registro : CrearPerfilPanel | ex : ExcepcionBaseDatos | getMessage() | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-4] |
+| 251 | registro : CrearPerfilPanel | : Mensajes | errorBaseDatos(this, ex.getMessage()) | Synchronous | alt [catch (ExcepcionBaseDatos ex) FE-4] |
 | 252 | registro : CrearPerfilPanel | ex : ExcepcionNegocio | getMessage() | Synchronous | alt [catch (ExcepcionNegocio ex)] |
 | 253 | registro : CrearPerfilPanel | : Mensajes | error(this, "No se creó el perfil", ex.getMessage()) | Synchronous | alt [catch (ExcepcionNegocio ex)] |

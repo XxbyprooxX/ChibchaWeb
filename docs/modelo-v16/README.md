@@ -83,8 +83,13 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
 - **ref con gates:** solo se referencian otros DS principales (ACC-001 → ACC-002; ACC-004 → ACC-005 dos veces y →
   ACC-006; CLI-002 → ACC-005 dos veces, una por cada validación del código: la pantalla sobre la copia de la GUI y la
   Capa de Servicios sobre PostgreSQL). Cada `ref` lleva **Gates** en el borde del lado del llamador, como en Visual
-  Paradigm: la llamada termina en el **Gate de entrada** y el retorno sale del **Gate de salida** (solo si el retorno
-  no es `void`; si lo es, sale del mismo Gate). El llamador queda fuera del marco.
+  Paradigm: la llamada termina en el **Gate de entrada** y el retorno sale del **Gate de salida** (también con
+  retorno `void`, para que la flecha no salga del borde sin Gate). El llamador queda fuera del marco. El DS llamado
+  (DS-ACC-005, DS-ACC-006) tiene sus **Gates formales** en el borde izquierdo del diagrama: por el de entrada entra la
+  llamada y por el de salida sale el valor que devuelve. Los Gates del `ref` llevan el mismo nombre que los del borde
+  del DS llamado (`ejecutar` / `r: ResultadoValidacion`, `verificar` / `d.verificado: boolean`); el `ref` a ACC-002
+  usa `alIniciarSesion` en los dos, porque DS-ACC-002 empieza con el clic del usuario y no tiene Gates de borde.
+  Cada Gate muestra su nombre debajo («Show Labels» de EA: `LBL=…` en `ObjectStyle`).
   Un Gate se guarda como lo guarda EA 16 al arrastrar un «Diagram Gate» (comprobado en EA el 2026-12-03): elemento
   `MessageEndpoint` con `NType=2`, hijo (`ParentID`) de la Interaction del DS, sin filas en `t_xref`; en el diagrama,
   una caja de 14 × 14 centrada en la Y del mensaje y 2 unidades dentro del borde del `ref`. El mensaje termina (o
@@ -93,6 +98,9 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   cada uno de los demás 35 por debajo del inicio del anterior, más su SY. SY se guarda en `PDATA5` (`SX=0;SY=n;`).
   El script calcula SY para que EA dibuje cada mensaje en la Y guardada; sin él EA junta los mensajes y los marcos
   (`try`, fragmentos, `ref` y Gates) quedan fuera de lugar.
+- **Operandos de `alt`, `opt`, `loop`, `break`:** EA 16 guarda los operandos (`t_xref` «Partitions») de abajo hacia
+  arriba y dibuja la guarda entre corchetes, así que el script los escribe en ese orden y sin los corchetes exteriores
+  (`[else]  FA-1` → `else  FA-1`, que EA muestra como `[else  FA-1]`). `ea_export.py` los lee de arriba hacia abajo.
 - **Capas:** en `t_diagramobjects.Sequence` el número menor se dibuja encima. El orden es el que guarda EA: Gates,
   `ref`, fragmentos, actor, líneas de vida y Boundary «try». Si el `ref` queda encima de sus Gates, EA no los muestra.
 - **Auditoría de mensajes:** el script comprueba que cada mensaje (llamada, «create», retorno) una dos elementos que

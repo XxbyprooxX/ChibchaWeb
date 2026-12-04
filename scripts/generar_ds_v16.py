@@ -541,6 +541,30 @@ class Generador:
 
 
 # --------------------------------------------------------------------------------------- diagramas de secuencia
+def guarda_ea(guarda: str) -> str:
+    """EA dibuja la guarda entre corchetes: se guarda sin los corchetes exteriores («[else]  FA-1» → «else  FA-1»)."""
+    if not guarda.startswith("["):
+        return guarda
+    nivel = 0
+    for i, ch in enumerate(guarda):
+        nivel += ch == "["
+        nivel -= ch == "]"
+        if nivel == 0:
+            return guarda[1:i] + guarda[i + 1:]
+    return guarda
+
+
+def etiqueta_gate(gate) -> str:
+    """«Show Labels» de EA 16 (clic derecho → Appearance): el nombre del Gate debajo de la caja. CX es el ancho del
+    texto (EA la centra debajo de la caja)."""
+    return (f"LBL=CX={ancho_etiqueta(gate.nombre)}:CY=14:OX=0:OY=0:HDN=0:BLD=0:ITA=0:UND=0:CLR=-1:ALN=1:ALT=0:"
+            f"ROT=0;")
+
+
+def ancho_etiqueta(texto: str) -> int:
+    return round(4.05 * len(texto)) + 1
+
+
 class Lifeline:
     def __init__(self, oid: int, nombre: str, clase: str, clasificador: int, ancho: int):
         self.oid, self.nombre, self.clase, self.clasificador, self.ancho = oid, nombre, clase, clasificador, ancho
@@ -585,6 +609,7 @@ class Secuencia:
         self.fragmentos: list[dict] = []
         self.refs: list[tuple] = []
         self.gates: list[tuple] = []  # (Lifeline del gate, y del mensaje, a_la_izquierda)
+        self.nombres_frontera: tuple[str, str] | None = None  # Gates del borde del diagrama (entrada, salida)
         self.notas: list[tuple] = []
 
     # ----------------------------------------------------------------------------- líneas de vida
@@ -653,6 +678,9 @@ class Secuencia:
             PDATA5=f"$LLB=;LLT=;LMT=CX={min(900, 7 * len(nombre) + 40)}:CY=13:OX=0:OY=0:HDN=0:BLD=0:ITA=0:UND=0:"
                    f"CLR=-1:ALN=0:DIR=0:ROT=0;LMB=;LRT=;LRB=;IRHS=;ILHS=;"))
         self.mensajes.append((cid, a, b, y))
+        for extremo in (a, b):
+            if getattr(extremo, "frontera", False):
+                self.gates.append((extremo, y, False))
         self.y -= self.PASO + (14 if sub == "New" else 0)
         return cid
 
@@ -725,30 +753,47 @@ class Secuencia:
         self.y -= 22
 
     # ----------------------------------------------------------------------------- ref y notas
+    MARGEN_FRONTERA = 400  # DS llamado: los Gates del borde quedan antes de la primera línea de vida
     LADO_GATE = 14  # caja del Gate («Diagram Gate» de EA): 14 × 14, 2 unidades dentro del borde del ref
 
-    def _gate(self, ref_oid: int, borde: int, a_la_izquierda: bool) -> Lifeline:
+    def _gate(self, ref_oid: int, borde: int, a_la_izquierda: bool, nombre: str) -> Lifeline:
         """Gate (MessageEndpoint, NType 2) en el borde del ref del lado del llamador, como lo guarda EA 16 al
         arrastrar un «Diagram Gate»: hijo de la Interaction del DS, sin t_xref. El mensaje termina (o empieza) en
         el borde exterior de la caja."""
-        self.gates_puestos = getattr(self, "gates_puestos", 0) + 1
         oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (ref_oid,), dict(
-            Object_Type="MessageEndpoint", NType=2, Name=f"MessageEndpoint{self.gates_puestos}", Alias=None,
+            Object_Type="MessageEndpoint", NType=2, Name=nombre, Alias=None,
             Stereotype=None, Note=None, Classifier=0, PDATA1=None, PDATA2=None, PDATA3=None, PDATA4=None,
             PDATA5=None, Author="User", Version="1.0", Complexity="1", Backcolor=-1, BorderStyle=3, BorderWidth=-1,
             Fontcolor=-1, Bordercolor=-1, Status="Proposed", Abstract="0", GenType="<none>", Phase="1.0",
             Scope="Public", Package_ID=self.paquete, ParentID=self.interaccion, CreatedDate=FECHA,
             ModifiedDate=FECHA))
-        ll = Lifeline(oid, f"gate {self.gates_puestos}", "gate", 0, 0)
+        ll = Lifeline(oid, nombre, "gate", 0, 0)
         ll.izquierda = borde + 2 if a_la_izquierda else borde - 2
         ll.es_ref = True
+        return ll
+
+    def frontera(self, nombre: str) -> Lifeline:
+        """Gate formal en el borde izquierdo del diagrama (DS llamado con ref): por él entra la llamada o sale el
+        valor que devuelve. Los Gates del ref en el diagrama que llama llevan el mismo nombre."""
+        oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (self.interaccion,), dict(
+            Object_Type="MessageEndpoint", NType=2, Name=nombre, Alias=None, Stereotype=None, Note=None,
+            Classifier=0, PDATA1=None, PDATA2=None, PDATA3=None, PDATA4=None, PDATA5=None, Author="User",
+            Version="1.0", Complexity="1", Backcolor=-1, BorderStyle=3, BorderWidth=-1, Fontcolor=-1, Bordercolor=-1,
+            Status="Proposed", Abstract="0", GenType="<none>", Phase="1.0", Scope="Public", Package_ID=self.paquete,
+            ParentID=self.interaccion, CreatedDate=FECHA, ModifiedDate=FECHA))
+        if not self.lifelines:  # espacio para la flecha y las etiquetas antes de la primera línea de vida
+            self.x += self.MARGEN_FRONTERA
+        ll = Lifeline(oid, nombre, "gate", 0, 0)
+        # la caja se corre lo justo para que la etiqueta, centrada debajo, no quede cortada en el borde
+        ll.izquierda = max(0, ancho_etiqueta(nombre) // 2 - self.LADO_GATE // 2) + self.LADO_GATE
+        ll.es_ref = True
+        ll.frontera = True
         return ll
 
     def ref(self, sub: "Secuencia", sobre: list[Lifeline], llamador: Lifeline, operacion: str, args: str = "",
             ret: str = "void", retorno: str = "", nota: str | None = None):
         """Ocurrencia de interacción (ref) hacia otro DS principal, con Gates en el borde del lado del llamador:
-        la llamada termina en el Gate de entrada y el retorno sale del Gate de salida (solo si el retorno no es
-        void)."""
+        la llamada termina en el Gate de entrada y el retorno sale del Gate de salida."""
         oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3104,), dict(
             Name=sub.nombre, Package_ID=self.paquete, ParentID=self.interaccion, Classifier=sub.interaccion,
             Note=nota or f"ref: «{sub.nombre}».", CreatedDate=FECHA, ModifiedDate=FECHA))
@@ -760,15 +805,15 @@ class Secuencia:
         borde = izq if a_la_izquierda else der
         arriba = self.y + 6
         self.y -= 28
-        entrada = self._gate(oid, borde, a_la_izquierda)
+        nombre_entrada, nombre_salida = sub.nombres_frontera or (operacion, retorno)
+        entrada = self._gate(oid, borde, a_la_izquierda, nombre_entrada)
         self.gates.append((entrada, self.y, a_la_izquierda))
         self.m(llamador, entrada, operacion, args, ret)
-        if ret != "void":
-            salida = self._gate(oid, borde, a_la_izquierda)
-            self.gates.append((salida, self.y, a_la_izquierda))
-            self.r(salida, llamador, retorno)
-        else:
-            self.r(entrada, llamador, retorno)
+        # También con retorno void el retorno sale de su propio Gate: si saliera del de entrada, EA lo dibuja desde
+        # el borde del ref, sin Gate.
+        salida = self._gate(oid, borde, a_la_izquierda, nombre_salida or nombre_entrada)
+        self.gates.append((salida, self.y, a_la_izquierda))
+        self.r(salida, llamador, retorno)
         self.refs.append((oid, izq, der, arriba, self.y + 10))
         self.y -= 24
 
@@ -798,6 +843,10 @@ class Secuencia:
                 raise SystemExit(f"Fragmento vacío en {self.nombre}: {f['operandos']}")
             izq = min(l.izquierda for l in usados) - 30 + 8 * f["nivel"]
             der = max(l.izquierda + l.ancho for l in usados) + 30 - 8 * f["nivel"]
+            for _, r_izq, r_der, r_arriba, r_fondo in self.refs:  # un ref dentro del marco no lo atraviesa
+                if r_arriba <= f["arriba"] and r_fondo >= f["abajo"]:
+                    izq = min(izq, r_izq - 30 + 8 * f["nivel"])
+                    der = max(der, r_der + 30 - 8 * f["nivel"])
             if f.get("region_try"):  # región interrumpible: Boundary de EA (rectángulo) con el nombre «try»
                 autor = self.q.uno("select Author from t_object where Object_ID=3214")
                 oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (PLANTILLA_BOUNDARY,), dict(
@@ -816,7 +865,8 @@ class Secuencia:
             ops = f["operandos"]
             for i, (guarda, arriba, *_) in enumerate(ops):
                 fondo = ops[i + 1][1] if i + 1 < len(ops) else f["abajo"]
-                partes.append(f"@PAR;Name={guarda};Size={arriba - fondo};GUID={guid()};@ENDPAR;")
+                partes.append(f"@PAR;Name={guarda_ea(guarda)};Size={arriba - fondo};GUID={guid()};@ENDPAR;")
+            partes.reverse()  # EA 16 guarda los operandos de abajo hacia arriba
             self.q.con.execute("insert into t_xref (XrefID, Name, Type, Visibility, Partition, Description, Client, "
                                "Supplier) values (?, 'Partitions', 'element property', 'Public', '0', ?, ?, '<none>')",
                                (guid(), "".join(partes), g))
@@ -842,7 +892,7 @@ class Secuencia:
             self.q.con.execute("insert into t_diagramobjects (Diagram_ID, Object_ID, RectTop, RectLeft, RectRight, "
                                "RectBottom, Sequence, ObjectStyle) values (?,?,?,?,?,?,?,?)",
                                (self.diagrama, gate.oid, y + self.LADO_GATE // 2, izq, izq + self.LADO_GATE,
-                                y - self.LADO_GATE // 2, 1, f"DUID={duid()};"))
+                                y - self.LADO_GATE // 2, 1, f"DUID={duid()};" + etiqueta_gate(gate)))
         self._espaciar_mensajes()
         self._ordenar_capas()
         self.q.con.execute("update t_diagram set cx=?, cy=? where Diagram_ID=?", (self.x + 600, -abajo + 60,
