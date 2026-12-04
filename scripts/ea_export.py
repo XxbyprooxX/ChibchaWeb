@@ -508,6 +508,14 @@ class Exportador:
                                key=lambda o: pos[o["Object_ID"]]["RectLeft"])
             frags = [o for o in objs if o["Object_Type"] in ("InteractionFragment", "Boundary")]  # Boundary = región «try»
             refs = [o for o in objs if o["Object_Type"] == "InteractionOccurrence"]
+            gate_de = {}  # Gate (MessageEndpoint) → ref en cuyo borde está
+            for g in (o for o in objs if o["Object_Type"] == "MessageEndpoint"):
+                pg = pos[g["Object_ID"]]
+                for r in refs:
+                    pr = pos[r["Object_ID"]]
+                    if pr["RectLeft"] <= pg["RectLeft"] and pg["RectRight"] <= pr["RectRight"]                             and pr["RectBottom"] <= pg["RectBottom"] and pg["RectTop"] <= pr["RectTop"]:
+                        gate_de[g["Object_ID"]] = f"gate de ref {limpiar(r['Name'])}"
+            extremo = lambda oid: gate_de.get(oid) or self.etiqueta_lifeline(oid)
             msgs = sorted([c for c in self.m.conectores.values() if c["DiagramID"] == did and c["Connector_Type"] == "Sequence"],
                           key=lambda c: (c["SeqNo"] or 0, c["Connector_ID"]))
             def tipo_marco(f):
@@ -562,8 +570,8 @@ class Exportador:
                 if c["SubType"] in ("New", "Delete"):
                     tipo += f" · {c['SubType'].lower()}"
                 y = c["PtStartY"] or 0
-                l.append(f"| {c['SeqNo']} | {celda(self.etiqueta_lifeline(c['Start_Object_ID']))} | "
-                         f"{celda(self.etiqueta_lifeline(c['End_Object_ID']))} | "
+                l.append(f"| {c['SeqNo']} | {celda(extremo(c['Start_Object_ID']))} | "
+                         f"{celda(extremo(c['End_Object_ID']))} | "
                          f"{celda(texto)} | {celda(tipo)} | {celda(' › '.join(fragmentos_de(y)))} |")
             info["ruta"] = f"secuencia/{info['id']}-{slug(info['titulo'])}.md"
             escribir(self.salida / info["ruta"], "\n".join(l), self.escritos)

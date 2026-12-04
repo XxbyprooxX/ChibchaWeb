@@ -320,8 +320,8 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 | 157 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alCrear(tipo, d) | Synchronous · new | alt [existente == null] |
 | 158 | : ValidacionMapper | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(tipo, d, existente.getId()) | Synchronous · new | alt [else] |
 | 159 | : ValidacionMapper | : ValidarDatosControlador | solicitud: SolicitudValidacion | retorno |  |
-| 160 | : ValidarDatosControlador | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
-| 161 | ACC-005 Validar Datos : ACC-005 Validar Datos | : ValidarDatosControlador | resultado: ResultadoValidacion | retorno |  |
+| 160 | : ValidarDatosControlador | gate de ref ACC-005 Validar Datos | ejecutar(ValidacionMapper.aSolicitud(datos, rol, excluir)) | Synchronous |  |
+| 161 | gate de ref ACC-005 Validar Datos | : ValidarDatosControlador | resultado: ResultadoValidacion | retorno |  |
 | 162 | : ValidarDatosControlador | : ValidacionMapper | aPantalla(resultado) | Synchronous |  |
 | 163 | : ValidacionMapper | resultado : ResultadoValidacion | valido() | Synchronous |  |
 | 164 | : ValidacionMapper | r : ResultadoValidacion | «create» ResultadoValidacion.valido() | Synchronous · new | alt [r.valido()] |
@@ -365,8 +365,8 @@ DS-CLI-002: de la tarjeta «Modificar Perfil» hasta los cambios guardados. Fuen
 | 202 | modificarPerfil : ModificarPerfilCliente | cliente : Cliente | id() | Synchronous | Boundary try › Boundary try |
 | 203 | cliente : Cliente | modificarPerfil : ModificarPerfilCliente | Optional<Long> | retorno | Boundary try › Boundary try |
 | 204 | modificarPerfil : ModificarPerfilCliente | solicitud : SolicitudValidacion | «create» SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, datos, cliente.id().orElse(null)) | Synchronous · new | Boundary try › Boundary try |
-| 205 | modificarPerfil : ModificarPerfilCliente | ACC-005 Validar Datos : ACC-005 Validar Datos | ejecutar(SolicitudValidacion.alModificar(…)) | Synchronous | Boundary try › Boundary try |
-| 206 | ACC-005 Validar Datos : ACC-005 Validar Datos | modificarPerfil : ModificarPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
+| 205 | modificarPerfil : ModificarPerfilCliente | gate de ref ACC-005 Validar Datos | ejecutar(SolicitudValidacion.alModificar(…)) | Synchronous | Boundary try › Boundary try |
+| 206 | gate de ref ACC-005 Validar Datos | modificarPerfil : ModificarPerfilCliente | validacion: ResultadoValidacion | retorno | Boundary try › Boundary try |
 | 207 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | codigo() | Synchronous | Boundary try › Boundary try |
 | 208 | modificarPerfil : ModificarPerfilCliente | validacion : ResultadoValidacion | mensaje() | Synchronous | Boundary try › Boundary try › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |
 | 209 | modificarPerfil : ModificarPerfilCliente | r : ResultadoModificacionPerfil | «create» ResultadoModificacionPerfil(Codigo.ERROR_CONEXION_BD, validacion.mensaje()) | Synchronous · new | Boundary try › Boundary try › break [validacion.codigo() == CodigoResultadoValidacion.ERROR_CONEXION_BD] FE-2 |

@@ -82,10 +82,21 @@ líneas de vida necesitan. Reglas acordadas con el usuario:
   que lo contiene no se ejecuta».
 - **ref con gates:** solo se referencian otros DS principales (ACC-001 → ACC-002; ACC-004 → ACC-005 dos veces y →
   ACC-006; CLI-002 → ACC-005 dos veces, una por cada validación del código: la pantalla sobre la copia de la GUI y la
-  Capa de Servicios sobre PostgreSQL). El mensaje de entrada sale del llamador y termina en el borde del marco `ref` (gate), y el de retorno sale
-  del borde y vuelve al llamador; el llamador queda fuera del marco.
+  Capa de Servicios sobre PostgreSQL). Cada `ref` lleva **Gates** en el borde del lado del llamador, como en Visual
+  Paradigm: la llamada termina en el **Gate de entrada** y el retorno sale del **Gate de salida** (solo si el retorno
+  no es `void`; si lo es, sale del mismo Gate). El llamador queda fuera del marco.
+  Un Gate se guarda como lo guarda EA 16 al arrastrar un «Diagram Gate» (comprobado en EA el 2026-12-03): elemento
+  `MessageEndpoint` con `NType=2`, hijo (`ParentID`) de la Interaction del DS, sin filas en `t_xref`; en el diagrama,
+  una caja de 14 × 14 centrada en la Y del mensaje y 2 unidades dentro del borde del `ref`. El mensaje termina (o
+  empieza) en el borde exterior de la caja. En el export, el extremo se muestra como «gate de ref …».
+- **Espaciado que respeta EA:** EA 16 recalcula la Y de los mensajes al abrir un DS: el primero va en −135 + SY y
+  cada uno de los demás 35 por debajo del inicio del anterior, más su SY. SY se guarda en `PDATA5` (`SX=0;SY=n;`).
+  El script calcula SY para que EA dibuje cada mensaje en la Y guardada; sin él EA junta los mensajes y los marcos
+  (`try`, fragmentos, `ref` y Gates) quedan fuera de lugar.
+- **Capas:** en `t_diagramobjects.Sequence` el número menor se dibuja encima. El orden es el que guarda EA: Gates,
+  `ref`, fragmentos, actor, líneas de vida y Boundary «try». Si el `ref` queda encima de sus Gates, EA no los muestra.
 - **Auditoría de mensajes:** el script comprueba que cada mensaje (llamada, «create», retorno) una dos elementos que
-  están en el diagrama (línea de vida, actor o el gate de un `ref`), y falla si alguno queda suelto.
+  están en el diagrama (línea de vida, actor o un Gate de un `ref`), y falla si alguno queda suelto.
 - **Retornos:** cada llamada lleva su tipo en el valor de retorno del mensaje; las flechas de retorno se dibujan donde
   el valor se usa después y en los gates.
 - **Repository:** el DS llega hasta la clase que inyecta `App` (`UsuariosEnTransicion`, `PersonasConEspejoGui`,

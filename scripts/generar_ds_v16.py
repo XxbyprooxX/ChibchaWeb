@@ -584,6 +584,7 @@ class Secuencia:
         self.pila: list[dict] = []
         self.fragmentos: list[dict] = []
         self.refs: list[tuple] = []
+        self.gates: list[tuple] = []  # (Lifeline del gate, y del mensaje, a_la_izquierda)
         self.notas: list[tuple] = []
 
     # ----------------------------------------------------------------------------- líneas de vida
@@ -724,10 +725,30 @@ class Secuencia:
         self.y -= 22
 
     # ----------------------------------------------------------------------------- ref y notas
+    LADO_GATE = 14  # caja del Gate («Diagram Gate» de EA): 14 × 14, 2 unidades dentro del borde del ref
+
+    def _gate(self, ref_oid: int, borde: int, a_la_izquierda: bool) -> Lifeline:
+        """Gate (MessageEndpoint, NType 2) en el borde del ref del lado del llamador, como lo guarda EA 16 al
+        arrastrar un «Diagram Gate»: hijo de la Interaction del DS, sin t_xref. El mensaje termina (o empieza) en
+        el borde exterior de la caja."""
+        self.gates_puestos = getattr(self, "gates_puestos", 0) + 1
+        oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (ref_oid,), dict(
+            Object_Type="MessageEndpoint", NType=2, Name=f"MessageEndpoint{self.gates_puestos}", Alias=None,
+            Stereotype=None, Note=None, Classifier=0, PDATA1=None, PDATA2=None, PDATA3=None, PDATA4=None,
+            PDATA5=None, Author="User", Version="1.0", Complexity="1", Backcolor=-1, BorderStyle=3, BorderWidth=-1,
+            Fontcolor=-1, Bordercolor=-1, Status="Proposed", Abstract="0", GenType="<none>", Phase="1.0",
+            Scope="Public", Package_ID=self.paquete, ParentID=self.interaccion, CreatedDate=FECHA,
+            ModifiedDate=FECHA))
+        ll = Lifeline(oid, f"gate {self.gates_puestos}", "gate", 0, 0)
+        ll.izquierda = borde + 2 if a_la_izquierda else borde - 2
+        ll.es_ref = True
+        return ll
+
     def ref(self, sub: "Secuencia", sobre: list[Lifeline], llamador: Lifeline, operacion: str, args: str = "",
             ret: str = "void", retorno: str = "", nota: str | None = None):
-        """Ocurrencia de interacción (ref) hacia otro DS principal, con gates: el mensaje de entrada sale del
-        llamador y termina en el borde del marco; el de retorno sale del borde y vuelve al llamador."""
+        """Ocurrencia de interacción (ref) hacia otro DS principal, con Gates en el borde del lado del llamador:
+        la llamada termina en el Gate de entrada y el retorno sale del Gate de salida (solo si el retorno no es
+        void)."""
         oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (3104,), dict(
             Name=sub.nombre, Package_ID=self.paquete, ParentID=self.interaccion, Classifier=sub.interaccion,
             Note=nota or f"ref: «{sub.nombre}».", CreatedDate=FECHA, ModifiedDate=FECHA))
@@ -735,13 +756,19 @@ class Secuencia:
         der = max(max(l.izquierda + l.ancho for l in sobre) + 20, izq + 320)
         if izq <= llamador.centro <= der:
             raise SystemExit(f"{self.nombre}: el llamador {llamador} queda dentro del ref «{sub.nombre}»")
-        gate = Lifeline(oid, sub.nombre, "ref", 0, 0)
-        gate.izquierda = izq if llamador.centro < izq else der
-        gate.es_ref = True
+        a_la_izquierda = llamador.centro < izq
+        borde = izq if a_la_izquierda else der
         arriba = self.y + 6
         self.y -= 28
-        self.m(llamador, gate, operacion, args, ret)
-        self.r(gate, llamador, retorno)
+        entrada = self._gate(oid, borde, a_la_izquierda)
+        self.gates.append((entrada, self.y, a_la_izquierda))
+        self.m(llamador, entrada, operacion, args, ret)
+        if ret != "void":
+            salida = self._gate(oid, borde, a_la_izquierda)
+            self.gates.append((salida, self.y, a_la_izquierda))
+            self.r(salida, llamador, retorno)
+        else:
+            self.r(entrada, llamador, retorno)
         self.refs.append((oid, izq, der, arriba, self.y + 10))
         self.y -= 24
 
@@ -810,8 +837,44 @@ class Secuencia:
                                (self.diagrama, oid, arriba, self.x + 20, self.x + 20 + ancho, arriba - alto, 200,
                                 f"DUID={duid()};"))
             arriba -= alto + 20
+        for gate, y, a_la_izquierda in self.gates:
+            izq = gate.izquierda if a_la_izquierda else gate.izquierda - self.LADO_GATE
+            self.q.con.execute("insert into t_diagramobjects (Diagram_ID, Object_ID, RectTop, RectLeft, RectRight, "
+                               "RectBottom, Sequence, ObjectStyle) values (?,?,?,?,?,?,?,?)",
+                               (self.diagrama, gate.oid, y + self.LADO_GATE // 2, izq, izq + self.LADO_GATE,
+                                y - self.LADO_GATE // 2, 1, f"DUID={duid()};"))
+        self._espaciar_mensajes()
+        self._ordenar_capas()
         self.q.con.execute("update t_diagram set cx=?, cy=? where Diagram_ID=?", (self.x + 600, -abajo + 60,
                                                                                     self.diagrama))
+
+    # EA 16 recalcula la Y de cada mensaje al abrir el DS: el primero va en Y_PRIMER_MENSAJE + SY y cada uno de los
+    # demás SEPARACION_EA por debajo del inicio del anterior, más su SY. SY se guarda en PDATA5 («SX=0;SY=n;»); sin
+    # él EA junta los mensajes y los marcos (try, fragmentos, ref y Gates) quedan fuera de lugar.
+    Y_PRIMER_MENSAJE = -135
+    SEPARACION_EA = 35
+
+    def _espaciar_mensajes(self):
+        anterior = None
+        for cid, _, _, y in self.mensajes:
+            sy = y - self.Y_PRIMER_MENSAJE if anterior is None else y - anterior + self.SEPARACION_EA
+            pdata5 = re.sub(r"^SX=-?\d+;SY=-?\d+;", "",
+                            self.q.uno("select PDATA5 from t_connector where Connector_ID=?", cid) or "")
+            self.q.con.execute("update t_connector set PDATA5=? where Connector_ID=?",
+                               ((f"SX=0;SY={sy};" if sy else "") + pdata5, cid))
+            anterior = y
+
+    # Orden de capas que guarda EA 16 (t_diagramobjects.Sequence: el menor se dibuja encima). Si el ref queda encima
+    # de sus Gates, EA no los muestra.
+    CAPAS = ("MessageEndpoint", "InteractionOccurrence", "InteractionFragment", "Actor", "Sequence", "Boundary")
+
+    def _ordenar_capas(self):
+        filas = self.q.filas("select d.Instance_ID, o.Object_Type, d.Sequence from t_diagramobjects d join t_object o "
+                             "on o.Object_ID=d.Object_ID where d.Diagram_ID=?", self.diagrama)
+        capa = {t: i for i, t in enumerate(self.CAPAS)}
+        filas.sort(key=lambda f: (capa.get(f[1], len(self.CAPAS)), f[2], f[0]))
+        for orden, (instancia, _, _) in enumerate(filas, 1):
+            self.q.con.execute("update t_diagramobjects set Sequence=? where Instance_ID=?", (orden, instancia))
 
     # ----------------------------------------------------------------------------- validación
     def auditar(self) -> list[str]:
@@ -825,7 +888,7 @@ class Secuencia:
                                                     "t_connector where DiagramID=? and Connector_Type='Sequence'",
                                                     self.diagrama):
             for extremo in (inicio, fin):
-                if en_diagrama.get(extremo) not in ("Sequence", "Actor", "InteractionOccurrence"):
+                if en_diagrama.get(extremo) not in ("Sequence", "Actor", "MessageEndpoint"):
                     errores.append(f"{self.nombre}: el mensaje «{nombre}» ({cid}) no termina en una línea de vida, "
                                    f"el actor o un gate")
         return errores
