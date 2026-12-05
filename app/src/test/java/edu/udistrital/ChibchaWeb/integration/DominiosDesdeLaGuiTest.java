@@ -10,7 +10,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDato
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.dobles.RegistradorDominiosFalso;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
-import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorXmlSolicitud;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.GeneradorXmlSolicitud;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesDominioJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
