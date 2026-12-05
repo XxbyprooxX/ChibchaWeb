@@ -97,24 +97,25 @@ Los IDs son estables: salen de `docs/modelo/ids.json`. Nunca renumeres.
 
 ### 4.1 Capas y regla de dependencia
 
-Estructura MVC (ADR-007): **vista** (Swing) → **controlador** → **modelo** (`modelo.servicios` = Capa de Servicios,
-`modelo.dominio` = Modelo de negocio, `modelo.persistencia` = JPA/PostgreSQL, `modelo.integracion` = Gateways externos).
+Estructura MVC (ADR-007) con las tres capas de Fowler dentro del modelo (ADR-008): **vista** (Swing) → **controlador** →
+**modelo** (`modelo.servicios` = Capa de Servicios, con sus Gateway externos en `modelo.servicios.integracion`;
+`modelo.dominio` = Modelo de negocio; `modelo.persistencia` = JPA/PostgreSQL y contingencia).
 
 ```
    vista  ──►  controlador  ──►  modelo.servicios  ──►  modelo.dominio
-                       modelo.persistencia, modelo.integracion  ──►  modelo.dominio (y puertos de modelo.servicios)
+          modelo.persistencia, modelo.servicios.integracion  ──►  modelo.dominio (y puertos de modelo.servicios)
 ```
 
 - Las dependencias **solo apuntan hacia adentro** (hacia `modelo.dominio`).
 - `modelo.dominio` no importa nada de las otras capas ni de frameworks (ORM, web, etc.).
 - `modelo.servicios` conoce `modelo.dominio` y define **puertos** (interfaces); no conoce implementaciones concretas.
-- `vista` y `controlador` (entrada) y `modelo.persistencia` y `modelo.integracion` (salida) son **adaptadores**.
+- `vista` y `controlador` (entrada) y `modelo.persistencia` y `modelo.servicios.integracion` (salida) son **adaptadores**; el resto de `modelo.servicios` no importa `modelo.servicios.integracion`.
 - Solo el **composition root** (`edu.udistrital.ChibchaWeb.App`) crea las implementaciones concretas y las inyecta.
 
 ### 4.1.1 Orden estricto de capas (ADR-005, regla del equipo)
 
 **GUI → Capa de Servicios → Modelo de dominio → Base de datos.** Nunca se salta una capa:
-- La `vista` solo usa el `controlador` (sus puertos y modelos de pantalla); el `controlador` solo llama a `modelo.servicios`; nunca importan `modelo.dominio`, `modelo.persistencia` ni `modelo.integracion`.
+- La `vista` solo usa el `controlador` (sus puertos y modelos de pantalla); el `controlador` solo llama a `modelo.servicios`; nunca importan `modelo.dominio`, `modelo.persistencia` ni `modelo.servicios.integracion`.
 - La Capa de Servicios (Fowler, Service Layer) orquesta: obtiene y guarda los objetos del dominio por las interfaces Repository del dominio; no usa JPA ni contiene reglas que son de una entidad.
 - El Modelo de dominio (Fowler, Domain Model) tiene las reglas y define los Repository; no conoce la base de datos.
 - `modelo.persistencia` implementa los Repository con JPA sobre PostgreSQL y depende solo de `modelo.dominio`. Los sistemas externos se alcanzan con Adapter/Gateway desde la Capa de Servicios.
@@ -165,7 +166,7 @@ scripts/
 └── ea_export.py
 ```
 
-**En este proyecto (Java):** el código vive en `app/src/main/java/edu/udistrital/ChibchaWeb/` y los tests en `app/src/test/java/edu/udistrital/ChibchaWeb/`. Los paquetes (MVC, ADR-007) son `edu.udistrital.ChibchaWeb.vista.{vistas, componentes, principal, navegacion, tema}`, `...controlador` (controladores) con `...controlador.{puertos, mappers, simulado}`, `...modelo.servicios.{usecases, dto, ports}`, `...modelo.dominio.{entities, valueobjects, services, events, exceptions, repositories}`, `...modelo.persistencia` (+ `config`) y `...modelo.integracion`; el puente temporal es `...transicion` (ADR-003); los tests van en `...unit.domain`, `...unit.application`, `...integration` y `...acceptance`. `docs/`, `scripts/` y `graphify-out/` están en la raíz.
+**En este proyecto (Java):** el código vive en `app/src/main/java/edu/udistrital/ChibchaWeb/` y los tests en `app/src/test/java/edu/udistrital/ChibchaWeb/`. Los paquetes (MVC, ADR-007) son `edu.udistrital.ChibchaWeb.vista.{vistas, componentes, principal, navegacion, tema}`, `...controlador` (controladores) con `...controlador.{puertos, mappers, simulado}`, `...modelo.servicios.{usecases, dto, ports, integracion}`, `...modelo.dominio.{entities, valueobjects, services, events, exceptions, repositories}` y `...modelo.persistencia.{config, entidades, contingencia}` (ADR-008: una carpeta por capa de Fowler); el puente temporal es `...transicion` (ADR-003); los tests van en `...unit.domain`, `...unit.application`, `...integration` y `...acceptance`. `docs/`, `scripts/` y `graphify-out/` están en la raíz.
 
 ### 4.3 De UML a código
 
@@ -178,7 +179,7 @@ scripts/
 | `<<include>>` | Otro interactor o servicio reutilizado | Se inyecta; no se copia código. |
 | `<<extend>>` | Punto de extensión explícito (estrategia, evento o flag del DTO) | El CU base no depende del que lo extiende. |
 | **Actor humano** | `controlador/` | Un adaptador de entrada por actor o rol; los permisos del actor se aplican aquí. |
-| **Actor sistema externo** | Puerto en `modelo/servicios/ports/` + adaptador en `modelo/integracion/` | El dominio nunca llama a un sistema externo directamente. |
+| **Actor sistema externo** | Puerto en `modelo/servicios/ports/` + adaptador en `modelo/servicios/integracion/` | El dominio nunca llama a un sistema externo directamente. |
 | **Clase del modelo de dominio** | `modelo/dominio/entities/` o `modelo/dominio/valueobjects/` | Mismo nombre, atributos y tipos que el modelo. Sin anotaciones de framework en el dominio: JPA/Hibernate solo en `infrastructure.persistence` (ADR-001). |
 | Atributo | Campo privado + comportamiento | Nada de getters/setters vacíos por defecto: expón comportamiento (`pedido.agregarLinea(...)`), no datos. |
 | Operación | Método de la entidad | Si la operación del modelo involucra varias entidades → servicio de dominio. |

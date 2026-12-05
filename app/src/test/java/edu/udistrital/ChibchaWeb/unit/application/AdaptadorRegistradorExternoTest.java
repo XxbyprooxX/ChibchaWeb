@@ -1,7 +1,7 @@
 package edu.udistrital.ChibchaWeb.unit.application;
 
-import edu.udistrital.ChibchaWeb.modelo.integracion.AdaptadorRegistradorExterno;
-import edu.udistrital.ChibchaWeb.modelo.integracion.ApiRegistradorExterno;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.AdaptadorRegistradorExterno;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.ApiRegistradorExterno;
 import edu.udistrital.ChibchaWeb.modelo.servicios.ports.ErrorRed;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

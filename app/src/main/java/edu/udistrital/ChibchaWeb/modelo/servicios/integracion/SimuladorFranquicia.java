@@ -1,4 +1,4 @@
-package edu.udistrital.ChibchaWeb.modelo.integracion;
+package edu.udistrital.ChibchaWeb.modelo.servicios.integracion;
 
 import java.util.Objects;
 import java.util.function.DoubleSupplier;

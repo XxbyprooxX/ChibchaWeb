@@ -716,7 +716,7 @@ class GeneradorV17:
         m.nota_objeto(api, "v17: Adaptee. Tiene la lógica simulada del registrador (disponibilidad del 70 %, error "
                            "de red).")
         # Atributos y operaciones de los cuatro participantes, iguales al código final.
-        ruta = "modelo/integracion"
+        ruta = "modelo/servicios/integracion"
         self.sincronizar(simulador, final(ruta, "SimuladorFranquicia.java"))
         self.sincronizar(pasarela, final(ruta, "AdaptadorFranquiciaSimulada.java"), {"SimuladorFranquicia": simulador})
         self.sincronizar(api, final(ruta, "ApiRegistradorExterno.java"))

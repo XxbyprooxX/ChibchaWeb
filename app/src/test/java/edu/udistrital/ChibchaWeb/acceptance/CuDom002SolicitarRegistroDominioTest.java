@@ -8,7 +8,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Dominio;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio;
-import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorXmlSolicitud;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.GeneradorXmlSolicitud;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio.Codigo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioSolicitarRegistroDominio;

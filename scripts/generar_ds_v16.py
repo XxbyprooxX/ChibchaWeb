@@ -133,7 +133,7 @@ CLASES_CODIGO = [
     ("modelo/servicios/dto/DatosSesion.java", "dto"),
     ("modelo/servicios/dto/ModuloHabilitado.java", "dto"),
     ("modelo/servicios/ports/Reloj.java", "puertos"),
-    ("modelo/integracion/RelojDelSistema.java", "integracion"),
+    ("modelo/servicios/integracion/RelojDelSistema.java", "integracion"),
     ("modelo/persistencia/RepositoriosCatalogoJpa.java", "persistencia"),
     # DS-ACC-004, DS-ACC-005 y DS-ACC-006
     ("vista/vistas/acceso/VerificacionCorreoDialog.java", "vista"),
@@ -173,16 +173,16 @@ CLASES_CODIGO = [
     ("modelo/servicios/ports/GeneradorCodigo.java", "puertos"),
     ("modelo/servicios/ports/GeneradorSal.java", "puertos"),
     ("modelo/servicios/ports/ErrorRed.java", "puertos"),
-    ("modelo/integracion/BandejaCorreoSimulada.java", "integracion"),
-    ("modelo/integracion/PasarelaPagoSimulada.java", "integracion"),
-    ("modelo/integracion/GeneradorCodigoAleatorio.java", "integracion"),
-    ("modelo/integracion/GeneradorSalAleatoria.java", "integracion"),
+    ("modelo/servicios/integracion/BandejaCorreoSimulada.java", "integracion"),
+    ("modelo/servicios/integracion/PasarelaPagoSimulada.java", "integracion"),
+    ("modelo/servicios/integracion/GeneradorCodigoAleatorio.java", "integracion"),
+    ("modelo/servicios/integracion/GeneradorSalAleatoria.java", "integracion"),
     # DS-ACC-003 Recuperar Contraseña
     ("modelo/servicios/usecases/SolicitarRecuperacion.java", "casos_de_uso"),
     ("modelo/servicios/usecases/RestablecerCredencial.java", "casos_de_uso"),
     ("modelo/servicios/dto/ResultadoRecuperacion.java", "dto"),
     ("modelo/servicios/dto/CodigoRecuperacion.java", "dto"),
-    ("modelo/integracion/GeneradorEnlaceAleatorio.java", "integracion"),
+    ("modelo/servicios/integracion/GeneradorEnlaceAleatorio.java", "integracion"),
     # DS-CLI-002 Modificar Perfil Cliente
     ("controlador/puertos/PuertoValidarDatos.java", "controlador"),
     ("controlador/ValidarDatosControlador.java", "controlador"),
@@ -369,7 +369,7 @@ class Generador:
         p["puertos"] = PAQ_PUERTOS
         p["persistencia"] = PAQ_PERSISTENCIA
         p["integracion"] = self.paquete("Integracion (adaptadores)", PAQ_ESTRUCTURAL,
-                                        "v16: paquete edu.udistrital.ChibchaWeb.modelo.integracion (implementaciones de "
+                                        "v16: paquete edu.udistrital.ChibchaWeb.modelo.servicios.integracion (implementaciones de "
                                         "los puertos de la Capa de Servicios), agregado desde el código.")
         p["biblioteca"] = self.paquete("Bibliotecas Java (Swing)", PAQ_ESTRUCTURAL,
                                        "v16: clases de la biblioteca estándar de Java que aparecen en los diagramas "

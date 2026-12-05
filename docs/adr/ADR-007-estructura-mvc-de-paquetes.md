@@ -1,7 +1,7 @@
 # ADR-007 Estructura de paquetes MVC (vista, controlador, modelo)
 
 - **Fecha:** 2026-11-30
-- **Estado:** aceptada (pedido del usuario)
+- **Estado:** aceptada (pedido del usuario); `modelo.integracion` pasó a `modelo.servicios.integracion` en ADR-008
 - **Relacionado con:** ADR-003 (GUI reutilizada), ADR-005 (orden estricto de capas), ADR-006 (DS = código)
 
 ## Contexto

@@ -2,8 +2,8 @@ package edu.udistrital.ChibchaWeb.unit.application;
 
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
-import edu.udistrital.ChibchaWeb.modelo.integracion.AdaptadorFranquiciaSimulada;
-import edu.udistrital.ChibchaWeb.modelo.integracion.SimuladorFranquicia;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.AdaptadorFranquiciaSimulada;
+import edu.udistrital.ChibchaWeb.modelo.servicios.integracion.SimuladorFranquicia;
 import edu.udistrital.ChibchaWeb.modelo.servicios.ports.ResultadoTransaccion;
 import org.junit.jupiter.api.Test;
 
