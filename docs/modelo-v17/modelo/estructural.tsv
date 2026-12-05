@@ -1,0 +1,574 @@
+# Generado por scripts/ea_export.py desde Nuevo_Modelado_and-CL_05_12_2026_v17.qea. NO EDITAR A MANO.
+# tipo	clase	... (ver ModeloEstructuralTest)
+CLASE	AccesoDenegado	Class	0	si
+CLASE	AlcancePermiso	Enumeration	0	si
+LITERAL	AlcancePermiso	PROPIO		1	si
+LITERAL	AlcancePermiso	TODOS		1	si
+CLASE	AreaEmpleado	Class	0	si
+ATRIBUTO	AreaEmpleado	rolAsociado	Rol	1	si
+OPERACION	AreaEmpleado	esSoporteTecnico	0		si
+CLASE	AsignacionPermiso	Class	0	si
+ATRIBUTO	AsignacionPermiso	alcance	String	1	si
+ATRIBUTO	AsignacionPermiso	permiso	Permiso	1	si
+OPERACION	AsignacionPermiso	permiteAccesoTotal	0		si
+CLASE	Cargo	Class	0	si
+ATRIBUTO	Cargo	fecha	DateTime	1	si
+ATRIBUTO	Cargo	monto	Decimal	1	si
+ATRIBUTO	Cargo	motivo	String	1	si
+ATRIBUTO	Cargo	estado	String	1	si
+ATRIBUTO	Cargo	codigoAutorizacion	String	0..1	si
+ATRIBUTO	Cargo	pagador	Pagador	1	si
+ATRIBUTO	Cargo	tarjeta	TarjetaCredito	1	si
+ATRIBUTO	Cargo	cobrador	Persona	1	si
+OPERACION	Cargo	validarMonto	0		si
+OPERACION	Cargo	aprobar	1	codigoAutorizacion	si
+OPERACION	Cargo	rechazar	0		si
+OPERACION	Cargo	estaAprobado	0		si
+CLASE	CatalogoBase	Class	1	si
+ATRIBUTO	CatalogoBase	codigo	String	1	si
+ATRIBUTO	CatalogoBase	nombre	String	1	si
+OPERACION	CatalogoBase	tieneCodigo	1	otroCodigo	si
+CLASE	CatalogoIncompleto	Class	0	si
+CLASE	CategoriaDistribuidor	Class	0	si
+ATRIBUTO	CategoriaDistribuidor	porcentajeComision	Decimal	1	si
+ATRIBUTO	CategoriaDistribuidor	ventasActivasMinimas	Integer	1	si
+ATRIBUTO	CategoriaDistribuidor	ventasActivasMaximas	Integer	0..1	si
+OPERACION	CategoriaDistribuidor	aplicaPara	1	cantidadVentasActivas	si
+OPERACION	CategoriaDistribuidor	aplicarPorcentaje	1	totalVentas	si
+OPERACION	CategoriaDistribuidor	inicial	1	categorias	si
+CLASE	ChequeComision	Class	0	si
+ATRIBUTO	ChequeComision	numero	String	1	si
+ATRIBUTO	ChequeComision	fechaEmision	Date	1	si
+ATRIBUTO	ChequeComision	valor	Decimal	1	si
+ATRIBUTO	ChequeComision	porcentajeAplicado	Decimal	1	si
+ATRIBUTO	ChequeComision	totalVentasBase	Decimal	1	si
+ATRIBUTO	ChequeComision	cantidadVentasActivas	Integer	1	si
+ATRIBUTO	ChequeComision	beneficiario	Distribuidor	1	si
+ATRIBUTO	ChequeComision	categoriaAplicada	CategoriaDistribuidor	1	si
+OPERACION	ChequeComision	validarValor	0		si
+CLASE	Cliente	Class	0	si
+ATRIBUTO	Cliente	sitiosWeb	SitioWeb	0..*	si
+ATRIBUTO	Cliente	dominios	Dominio	0..*	si
+OPERACION	Cliente	tieneSitiosActivos	0		si
+OPERACION	Cliente	agregarSitio	1	sitio	si
+OPERACION	Cliente	agregarDominio	1	dominio	si
+OPERACION	Cliente	verificarEstructuraEspecifica	1	informe	si
+CLASE	CriterioTickets	DataType	0	si
+ATRIBUTO	CriterioTickets	id	Long	1	si
+ATRIBUTO	CriterioTickets	codigoEstado	String	1	si
+ATRIBUTO	CriterioTickets	numeroNivel	Integer	1	si
+ATRIBUTO	CriterioTickets	desde	Date	1	si
+ATRIBUTO	CriterioTickets	hasta	Date	1	si
+ATRIBUTO	CriterioTickets	idReportante	Long	1	si
+OPERACION	CriterioTickets	todos	0		si
+OPERACION	CriterioTickets	delReportante	1	idCliente	si
+CLASE	Direccion	DataType	0	si
+ATRIBUTO	Direccion	linea	String	1	si
+ATRIBUTO	Direccion	ciudad	String	1	si
+ATRIBUTO	Direccion	departamento	String	1	si
+ATRIBUTO	Direccion	pais	String	1	si
+ATRIBUTO	Direccion	codigoPostal	String	0..1	si
+OPERACION	Direccion	estaCompleta	0		si
+OPERACION	Direccion	validarCodigoPostal	0		si
+CLASE	Distribuidor	Class	0	si
+ATRIBUTO	Distribuidor	codigoDistribuidor	String	1	si
+ATRIBUTO	Distribuidor	categoria	CategoriaDistribuidor	1	si
+ATRIBUTO	Distribuidor	ventas	Venta	0..*	si
+OPERACION	Distribuidor	contarVentasActivas	0		si
+OPERACION	Distribuidor	totalizarVentasActivas	0		si
+OPERACION	Distribuidor	validarCodigoDistribuidor	0		si
+OPERACION	Distribuidor	registrarVenta	1	venta	si
+OPERACION	Distribuidor	verificarEstructuraEspecifica	1	informe	si
+OPERACION	Distribuidor	obtenerVentasPorEstado	1	estado	si
+OPERACION	Distribuidor	cambiarCodigoDistribuidor	1	nuevoCodigo	si
+OPERACION	Distribuidor	tieneCodigoDistribuidor	1	codigo	si
+CLASE	Dominio	Class	0	si
+ATRIBUTO	Dominio	url	String	1	si
+ATRIBUTO	Dominio	fechaRegistro	Date	1	si
+ATRIBUTO	Dominio	fechaVencimiento	Date	0..1	si
+ATRIBUTO	Dominio	origen	String	1	si
+OPERACION	Dominio	estaVigente	1	fecha	si
+CLASE	Empleado	Class	0	si
+ATRIBUTO	Empleado	codigoEmpleado	String	1	si
+ATRIBUTO	Empleado	area	AreaEmpleado	1	si
+ATRIBUTO	Empleado	nivelSoporte	NivelSoporte	0..1	si
+OPERACION	Empleado	validarCodigoEmpleado	0		si
+OPERACION	Empleado	perteneceAArea	1	codigoArea	si
+OPERACION	Empleado	verificarEstructuraEspecifica	1	informe	si
+OPERACION	Empleado	atiendeNivel	1	nivel	si
+OPERACION	Empleado	cambiarDatosLaborales	3	nuevoCodigo,nuevaArea,nuevoNivel	si
+OPERACION	Empleado	tieneCodigoEmpleado	1	codigo	si
+CLASE	EntidadBase	Class	1	si
+ATRIBUTO	EntidadBase	id	Long	1	si
+OPERACION	EntidadBase	esLaMismaQue	1	otra	si
+CLASE	ErrorAccesoDatos	Class	0	si
+CLASE	EstadoCargo	Enumeration	0	si
+LITERAL	EstadoCargo	PENDIENTE		1	si
+LITERAL	EstadoCargo	APROBADO		1	si
+LITERAL	EstadoCargo	RECHAZADO		1	si
+CLASE	EstadoCuenta	Enumeration	0	si
+LITERAL	EstadoCuenta	PENDIENTE_VERIFICACION		1	si
+LITERAL	EstadoCuenta	ACTIVA		1	si
+LITERAL	EstadoCuenta	BLOQUEADA		1	si
+LITERAL	EstadoCuenta	INACTIVA		1	si
+CLASE	EstadoEnAtencion	Class	0	si
+OPERACION	EstadoEnAtencion	registrarSolucion	2	solucion,momento	si
+OPERACION	EstadoEnAtencion	registrarNoResuelto	2	descripcion,momento	si
+OPERACION	EstadoEnAtencion	cambiarNivel	1	nivelDestino	si
+OPERACION	EstadoEnAtencion	permiteModificacion	0		si
+CLASE	EstadoMigracion	Enumeration	0	si
+LITERAL	EstadoMigracion	EN_PROCESO		1	si
+LITERAL	EstadoMigracion	COMPLETADA		1	si
+LITERAL	EstadoMigracion	CON_ERRORES		1	si
+CLASE	EstadoNoResuelto	Class	0	si
+OPERACION	EstadoNoResuelto	cambiarNivel	1	nivelDestino	si
+OPERACION	EstadoNoResuelto	tomar	1	empleado	si
+OPERACION	EstadoNoResuelto	permiteModificacion	0		si
+CLASE	EstadoPendiente	Class	0	si
+OPERACION	EstadoPendiente	cambiarNivel	1	nivelDestino	si
+OPERACION	EstadoPendiente	tomar	1	empleado	si
+OPERACION	EstadoPendiente	permiteModificacion	0		si
+CLASE	EstadoResuelto	Class	0	si
+CLASE	EstadoSolicitudDominio	Enumeration	0	si
+LITERAL	EstadoSolicitudDominio	PENDIENTE		1	si
+LITERAL	EstadoSolicitudDominio	ENVIADA		1	si
+LITERAL	EstadoSolicitudDominio	REGISTRADA		1	si
+LITERAL	EstadoSolicitudDominio	RECHAZADA		1	si
+CLASE	EstadoSolicitudEliminacion	Enumeration	0	si
+LITERAL	EstadoSolicitudEliminacion	PENDIENTE		1	si
+LITERAL	EstadoSolicitudEliminacion	ATENDIDA		1	si
+LITERAL	EstadoSolicitudEliminacion	CANCELADA		1	si
+CLASE	EstadoTicket	Class	1	si
+ATRIBUTO	EstadoTicket	codigo	String	1	si
+ATRIBUTO	EstadoTicket	contexto	Ticket	1	si
+OPERACION	EstadoTicket	cambiarNivel	1	nivelDestino	si
+OPERACION	EstadoTicket	registrarSolucion	2	solucion,momento	si
+OPERACION	EstadoTicket	tomar	1	empleado	si
+OPERACION	EstadoTicket	registrarNoResuelto	2	descripcion,momento	si
+OPERACION	EstadoTicket	permiteModificacion	0		si
+OPERACION	EstadoTicket	estadoInicial	1	ticket	si
+OPERACION	EstadoTicket	noPermitida	1	operacion	si
+OPERACION	EstadoTicket	desdeCodigo	2	codigo,ticket	si
+CLASE	EstadoVenta	Enumeration	0	si
+LITERAL	EstadoVenta	ACTIVA		1	si
+LITERAL	EstadoVenta	INACTIVA		1	si
+CLASE	FranquiciaTarjeta	Class	0	si
+ATRIBUTO	FranquiciaTarjeta	longitudesNumero	Integer	1..*	si
+ATRIBUTO	FranquiciaTarjeta	longitudCodigoSeguridad	Integer	1	si
+ATRIBUTO	FranquiciaTarjeta	prefijos	String	1..*	si
+OPERACION	FranquiciaTarjeta	admiteLongitud	1	longitud	si
+OPERACION	FranquiciaTarjeta	admitePrefijo	1	numero	si
+OPERACION	FranquiciaTarjeta	admiteLongitudCodigo	1	longitud	si
+CLASE	GrupoPermisos	Class	0	si
+ATRIBUTO	GrupoPermisos	hijos	Permiso	1..*	si
+OPERACION	GrupoPermisos	otorga	1	codigoOperacion	si
+OPERACION	GrupoPermisos	obtenerOperaciones	0		si
+OPERACION	GrupoPermisos	obtenerModulos	0		si
+OPERACION	GrupoPermisos	agregar	1	permiso	si
+OPERACION	GrupoPermisos	remover	1	permiso	si
+OPERACION	GrupoPermisos	obtenerHijo	1	posicion	si
+OPERACION	GrupoPermisos	contiene	1	otro	si
+CLASE	IAlmacenContingencia	Interface	0	si
+OPERACION	IAlmacenContingencia	guardar	1	registro	si
+CLASE	IRepositorioAreasEmpleado	Interface	0	si
+OPERACION	IRepositorioAreasEmpleado	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioCargos	Interface	0	si
+OPERACION	IRepositorioCargos	guardar	1	cargo	si
+CLASE	IRepositorioCategoriasDistribuidor	Interface	0	si
+OPERACION	IRepositorioCategoriasDistribuidor	listarActivos	0		si
+CLASE	IRepositorioCheques	Interface	0	si
+OPERACION	IRepositorioCheques	guardar	1	cheque	si
+OPERACION	IRepositorioCheques	siguienteNumero	0		si
+OPERACION	IRepositorioCheques	buscarPorDistribuidor	1	idDistribuidor	si
+CLASE	IRepositorioFranquicias	Interface	0	si
+OPERACION	IRepositorioFranquicias	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioMigracion	Interface	0	si
+OPERACION	IRepositorioMigracion	buscarPorId	1	id	si
+OPERACION	IRepositorioMigracion	guardar	1	lote	si
+OPERACION	IRepositorioMigracion	calcularHashDestino	2	entidad,idDestino	si
+CLASE	IRepositorioNivelesSoporte	Interface	0	si
+OPERACION	IRepositorioNivelesSoporte	buscarPorNumero	1	numero	si
+CLASE	IRepositorioParametros	Interface	0	si
+OPERACION	IRepositorioParametros	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioPeriodosPago	Interface	0	si
+OPERACION	IRepositorioPeriodosPago	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioPersonas	Interface	0	si
+OPERACION	IRepositorioPersonas	buscarPorId	1	id	si
+OPERACION	IRepositorioPersonas	buscarPorCuenta	1	usuario	si
+OPERACION	IRepositorioPersonas	existeIdentificacion	2	codigoTipo,identificacion	si
+OPERACION	IRepositorioPersonas	existeCorreo	1	correo	si
+OPERACION	IRepositorioPersonas	eliminar	1	persona	si
+OPERACION	IRepositorioPersonas	existeCodigoEmpleado	1	codigoEmpleado	si
+OPERACION	IRepositorioPersonas	existeCodigoDistribuidor	1	codigoDistribuidor	si
+OPERACION	IRepositorioPersonas	listarPorTipo	1	tipo	si
+OPERACION	IRepositorioPersonas	guardar	1	persona	si
+CLASE	IRepositorioPlanesHosting	Interface	0	si
+OPERACION	IRepositorioPlanesHosting	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioRoles	Interface	0	si
+OPERACION	IRepositorioRoles	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioSolicitudesDominio	Interface	0	si
+OPERACION	IRepositorioSolicitudesDominio	guardar	1	solicitud	si
+CLASE	IRepositorioSolicitudesEliminacion	Interface	0	si
+OPERACION	IRepositorioSolicitudesEliminacion	buscarPorId	1	id	si
+OPERACION	IRepositorioSolicitudesEliminacion	buscarPendientes	0		si
+OPERACION	IRepositorioSolicitudesEliminacion	guardar	1	solicitud	si
+CLASE	IRepositorioTickets	Interface	0	si
+OPERACION	IRepositorioTickets	buscarPorId	1	id	si
+OPERACION	IRepositorioTickets	buscarPorCriterio	1	criterio	si
+OPERACION	IRepositorioTickets	guardar	1	ticket	si
+CLASE	IRepositorioTiposIdentificacion	Interface	0	si
+OPERACION	IRepositorioTiposIdentificacion	buscarPorCodigo	1	codigo	si
+CLASE	IRepositorioUsuarios	Interface	0	si
+OPERACION	IRepositorioUsuarios	buscarPorNombreUsuario	1	nombreUsuario	si
+OPERACION	IRepositorioUsuarios	buscarPorCorreo	1	correo	si
+OPERACION	IRepositorioUsuarios	existeNombreUsuario	1	nombreUsuario	si
+OPERACION	IRepositorioUsuarios	guardar	1	usuario	si
+CLASE	InformeEstructura	Class	0	si
+ATRIBUTO	InformeEstructura	errores	String	0..*	si
+OPERACION	InformeEstructura	exigir	2	condicion,mensaje	si
+OPERACION	InformeEstructura	sinErrores	0		si
+CLASE	IteradorVentas	Interface	0	si
+OPERACION	IteradorVentas	remover	0		si
+OPERACION	IteradorVentas	siguiente	0		si
+OPERACION	IteradorVentas	tieneSiguiente	0		si
+CLASE	IteradorVentasPorEstado	Class	0	si
+ATRIBUTO	IteradorVentasPorEstado	contenedor	Distribuidor	1	si
+ATRIBUTO	IteradorVentasPorEstado	estadoFiltro	String	1	si
+ATRIBUTO	IteradorVentasPorEstado	posicion	Integer	1	si
+OPERACION	IteradorVentasPorEstado	remover	0		si
+OPERACION	IteradorVentasPorEstado	siguiente	0		si
+OPERACION	IteradorVentasPorEstado	tieneSiguiente	0		si
+CLASE	LoteMigracion	Class	0	si
+ATRIBUTO	LoteMigracion	fechaEjecucion	DateTime	1	si
+ATRIBUTO	LoteMigracion	sistemaOrigen	String	1	si
+ATRIBUTO	LoteMigracion	estado	String	1	si
+ATRIBUTO	LoteMigracion	totalLeidos	Integer	1	si
+ATRIBUTO	LoteMigracion	totalMigrados	Integer	1	si
+ATRIBUTO	LoteMigracion	totalRechazados	Integer	1	si
+ATRIBUTO	LoteMigracion	registros	RegistroMigrado	0..*	si
+OPERACION	LoteMigracion	registrarResultado	1	registro	si
+OPERACION	LoteMigracion	calcularPorcentajeExito	0		si
+OPERACION	LoteMigracion	estaCompleto	0		si
+OPERACION	LoteMigracion	finalizar	0		si
+CLASE	ModuloSistema	Class	0	si
+ATRIBUTO	ModuloSistema	orden	Integer	1	si
+ATRIBUTO	ModuloSistema	rutaVista	String	1	si
+ATRIBUTO	ModuloSistema	casoDeUsoGestion	String	1	si
+OPERACION	ModuloSistema	precedeA	1	otro	si
+CLASE	NivelSoporte	Class	0	si
+ATRIBUTO	NivelSoporte	numero	Integer	1	si
+OPERACION	NivelSoporte	esSuperiorA	1	otro	si
+CLASE	OpcionDominio	Class	0	si
+ATRIBUTO	OpcionDominio	url	String	1	si
+ATRIBUTO	OpcionDominio	prioridad	Integer	1	si
+ATRIBUTO	OpcionDominio	valida	Boolean	0..1	si
+OPERACION	OpcionDominio	validarFormatoUrl	0		si
+OPERACION	OpcionDominio	registrarValidez	1	disponible	si
+OPERACION	OpcionDominio	esValida	0		si
+CLASE	Pagador	Class	1	si
+ATRIBUTO	Pagador	tarjetas	TarjetaCredito	0..*	si
+OPERACION	Pagador	obtenerTarjetaPredeterminada	0		si
+OPERACION	Pagador	agregarTarjeta	1	tarjeta	si
+OPERACION	Pagador	establecerTarjetaPredeterminada	1	nueva	si
+OPERACION	Pagador	restaurarTarjeta	1	tarjeta	si
+OPERACION	Pagador	tieneTarjetas	0		si
+CLASE	ParametroSistema	Class	0	si
+ATRIBUTO	ParametroSistema	valor	String	1	si
+OPERACION	ParametroSistema	comoEntero	0		si
+CLASE	PeriodoPago	Class	0	si
+ATRIBUTO	PeriodoPago	numeroMeses	Integer	1	si
+ATRIBUTO	PeriodoPago	porcentajeDescuento	Decimal	1	si
+OPERACION	PeriodoPago	aplicarDescuento	1	valor	si
+CLASE	Permiso	Class	1	si
+ATRIBUTO	Permiso	modulo	ModuloSistema	1	si
+OPERACION	Permiso	otorga	1	codigoOperacion	si
+OPERACION	Permiso	obtenerOperaciones	0		si
+OPERACION	Permiso	obtenerModulos	0		si
+OPERACION	Permiso	agregar	1	permiso	si
+OPERACION	Permiso	remover	1	permiso	si
+OPERACION	Permiso	obtenerHijo	1	posicion	si
+OPERACION	Permiso	contiene	1	otro	si
+CLASE	PermisoSimple	Class	0	si
+ATRIBUTO	PermisoSimple	codigoOperacion	String	1	si
+OPERACION	PermisoSimple	otorga	1	codigo	si
+OPERACION	PermisoSimple	obtenerOperaciones	0		si
+OPERACION	PermisoSimple	obtenerModulos	0		si
+CLASE	Persona	Class	1	si
+ATRIBUTO	Persona	identificacion	String	1	si
+ATRIBUTO	Persona	nombreCompleto	String	1	si
+ATRIBUTO	Persona	correo	String	1	si
+ATRIBUTO	Persona	telefono	String	1	si
+ATRIBUTO	Persona	direccion	Direccion	0..1	si
+ATRIBUTO	Persona	tipoIdentificacion	TipoIdentificacion	1	si
+ATRIBUTO	Persona	cuenta	Usuario	0..1	si
+OPERACION	Persona	validarIdentificacion	0		si
+OPERACION	Persona	validarFormatoCorreo	0		si
+OPERACION	Persona	validarFormatoTelefono	0		si
+OPERACION	Persona	tieneCamposObligatorios	0		si
+OPERACION	Persona	verificarEstructura	0		si
+OPERACION	Persona	verificarEstructuraEspecifica	1	informe	si
+OPERACION	Persona	texto	1	valor	si
+OPERACION	Persona	verificarEstructura	1	informe	si
+OPERACION	Persona	validarNombreCompleto	0		si
+OPERACION	Persona	tieneNombreUsuario	1	nombreUsuario	si
+OPERACION	Persona	actualizarDatosPersonales	6	nuevoTipo,nuevaIdentificacion,nuevoNombre,nuevoCorreo,nuevoTelefono,nuevaDireccion	si
+OPERACION	Persona	tieneIdentificacion	2	codigoTipo,otraIdentificacion	si
+OPERACION	Persona	tieneCorreo	1	otroCorreo	si
+OPERACION	Persona	esDuenaDe	1	usuario	si
+CLASE	PlanHosting	Class	0	si
+ATRIBUTO	PlanHosting	precioMensual	Decimal	1	si
+OPERACION	PlanHosting	calcularValor	1	meses	si
+CLASE	RegistroMigrado	Class	0	si
+ATRIBUTO	RegistroMigrado	identificadorOrigen	String	1	si
+ATRIBUTO	RegistroMigrado	entidadDestino	String	1	si
+ATRIBUTO	RegistroMigrado	identificadorDestino	Long	0..1	si
+ATRIBUTO	RegistroMigrado	hashOrigen	String	1	si
+ATRIBUTO	RegistroMigrado	valido	Boolean	0..1	si
+ATRIBUTO	RegistroMigrado	observacion	String	0..1	si
+OPERACION	RegistroMigrado	verificarIntegridad	1	hashDestino	si
+OPERACION	RegistroMigrado	marcarValido	0		si
+OPERACION	RegistroMigrado	marcarInvalido	1	motivo	si
+CLASE	Rol	Class	0	si
+ATRIBUTO	Rol	asignaciones	AsignacionPermiso	0..*	si
+OPERACION	Rol	tienePermiso	1	codigoOperacion	si
+OPERACION	Rol	obtenerAlcance	1	codigoOperacion	si
+OPERACION	Rol	obtenerModulosHabilitados	0		si
+OPERACION	Rol	agregarPermiso	2	permiso,alcance	si
+OPERACION	Rol	obtenerPermisos	0		si
+CLASE	Sesion	Class	0	si
+ATRIBUTO	Sesion	fechaInicio	DateTime	1	si
+ATRIBUTO	Sesion	ultimaActividad	DateTime	1	si
+ATRIBUTO	Sesion	usuario	Usuario	1	si
+OPERACION	Sesion	estaVigente	1	fecha	si
+CLASE	SitioWeb	Class	0	si
+ATRIBUTO	SitioWeb	nombre	String	1	si
+ATRIBUTO	SitioWeb	activo	Boolean	1	si
+ATRIBUTO	SitioWeb	plan	PlanHosting	1	si
+ATRIBUTO	SitioWeb	periodoPago	PeriodoPago	1	si
+OPERACION	SitioWeb	calcularValorPeriodo	0		si
+OPERACION	SitioWeb	estaActivo	0		si
+OPERACION	SitioWeb	cambiarPlan	2	nuevoPlan,nuevoPeriodo	si
+CLASE	SolicitudDominio	Class	0	si
+ATRIBUTO	SolicitudDominio	tipo	String	1	si
+ATRIBUTO	SolicitudDominio	fechaSolicitud	DateTime	1	si
+ATRIBUTO	SolicitudDominio	estado	String	1	si
+ATRIBUTO	SolicitudDominio	identificacionPropietario	String	1	si
+ATRIBUTO	SolicitudDominio	contenidoXml	String	0..1	si
+ATRIBUTO	SolicitudDominio	solicitante	Cliente	1	si
+ATRIBUTO	SolicitudDominio	opciones	OpcionDominio	1..3	si
+ATRIBUTO	SolicitudDominio	dominioRegistrado	Dominio	1	si
+OPERACION	SolicitudDominio	agregarOpcion	2	url,prioridad	si
+OPERACION	SolicitudDominio	validarCantidadOpciones	0		si
+OPERACION	SolicitudDominio	marcarEnviada	1	xml	si
+OPERACION	SolicitudDominio	marcarRegistrada	1	dominio	si
+OPERACION	SolicitudDominio	marcarRechazada	0		si
+OPERACION	SolicitudDominio	esTransferencia	0		si
+OPERACION	SolicitudDominio	validarIdentificacionPropietario	0		si
+OPERACION	SolicitudDominio	opcionesDistintas	0		si
+OPERACION	SolicitudDominio	erroresDeValidacion	0		si
+OPERACION	SolicitudDominio	primeraOpcionValida	0		si
+CLASE	SolicitudEliminacion	Class	0	si
+ATRIBUTO	SolicitudEliminacion	fechaSolicitud	DateTime	1	si
+ATRIBUTO	SolicitudEliminacion	estado	String	1	si
+ATRIBUTO	SolicitudEliminacion	fechaAtencion	DateTime	0..1	si
+ATRIBUTO	SolicitudEliminacion	solicitante	Cliente	1	si
+ATRIBUTO	SolicitudEliminacion	motivo	String	1	si
+OPERACION	SolicitudEliminacion	estaPendiente	0		si
+OPERACION	SolicitudEliminacion	marcarAtendida	1	fecha	si
+OPERACION	SolicitudEliminacion	cancelar	1	fecha	si
+CLASE	TarjetaCredito	Class	0	si
+ATRIBUTO	TarjetaCredito	numero	String	1	si
+ATRIBUTO	TarjetaCredito	nombreTitular	String	1	si
+ATRIBUTO	TarjetaCredito	mesVencimiento	Integer	1	si
+ATRIBUTO	TarjetaCredito	anioVencimiento	Integer	1	si
+ATRIBUTO	TarjetaCredito	esPredeterminada	Boolean	1	si
+ATRIBUTO	TarjetaCredito	cupoDisponible	Decimal	1	si
+ATRIBUTO	TarjetaCredito	franquicia	FranquiciaTarjeta	1	si
+OPERACION	TarjetaCredito	verificarNumeroDigitos	0		si
+OPERACION	TarjetaCredito	verificarFranquicia	0		si
+OPERACION	TarjetaCredito	verificarDigitoControl	0		si
+OPERACION	TarjetaCredito	verificarCodigoSeguridad	1	codigo	si
+OPERACION	TarjetaCredito	verificarVigencia	1	fecha	si
+OPERACION	TarjetaCredito	verificarSaldo	1	monto	si
+OPERACION	TarjetaCredito	obtenerNumeroEnmascarado	0		si
+OPERACION	TarjetaCredito	marcarPredeterminada	0		si
+OPERACION	TarjetaCredito	tieneMismoNumeroQue	1	otra	si
+OPERACION	TarjetaCredito	desmarcarPredeterminada	0		si
+OPERACION	TarjetaCredito	numeroSoloDigitos	0		si
+OPERACION	TarjetaCredito	tieneMesVencimientoValido	0		si
+OPERACION	TarjetaCredito	descontarCupo	1	monto	si
+OPERACION	TarjetaCredito	tieneTitular	0		si
+OPERACION	TarjetaCredito	copia	0		si
+CLASE	Ticket	Class	0	si
+ATRIBUTO	Ticket	titulo	String	1	si
+ATRIBUTO	Ticket	detalleAcciones	String	1	si
+ATRIBUTO	Ticket	comportamientoAnomalo	String	1	si
+ATRIBUTO	Ticket	fechaIncidente	Date	1	si
+ATRIBUTO	Ticket	solucion	String	0..1	si
+ATRIBUTO	Ticket	fechaResolucion	DateTime	0..1	si
+ATRIBUTO	Ticket	reportante	Cliente	1	si
+ATRIBUTO	Ticket	sitioWeb	SitioWeb	0..1	si
+ATRIBUTO	Ticket	nivelActual	NivelSoporte	1	si
+ATRIBUTO	Ticket	atendidoPor	Empleado	0..1	si
+ATRIBUTO	Ticket	estado	EstadoTicket	1	si
+ATRIBUTO	Ticket	fechaCreacion	DateTime	1	si
+OPERACION	Ticket	cambiarNivel	1	nivelDestino	si
+OPERACION	Ticket	registrarSolucion	2	solucion,momento	si
+OPERACION	Ticket	tomar	1	empleado	si
+OPERACION	Ticket	registrarNoResuelto	2	descripcion,momento	si
+OPERACION	Ticket	permiteModificacion	0		si
+OPERACION	Ticket	validarDatosObligatorios	0		si
+OPERACION	Ticket	cambiarEstado	1	nuevo	si
+OPERACION	Ticket	liberar	0		si
+OPERACION	Ticket	fijarNivel	1	nivel	si
+OPERACION	Ticket	asignar	1	empleado	si
+OPERACION	Ticket	fijarResultado	2	texto,momento	si
+OPERACION	Ticket	reconstituir	13	id,titulo,detalleAcciones,comportamientoAnomalo,fechaIncidente,fechaCreacion,reportante,sitioWeb,nivelActual,codigoEstado,atendidoPor,solucion,fechaResolucion	si
+OPERACION	Ticket	fechaIncidenteValida	1	ahora	si
+OPERACION	Ticket	estaEnAtencionPor	1	empleado	si
+CLASE	TipoIdentificacion	Class	0	si
+ATRIBUTO	TipoIdentificacion	patronFormato	String	1	si
+ATRIBUTO	TipoIdentificacion	longitudMinima	Integer	1	si
+ATRIBUTO	TipoIdentificacion	longitudMaxima	Integer	1	si
+OPERACION	TipoIdentificacion	validarFormato	1	valor	si
+OPERACION	TipoIdentificacion	describirFormato	0		si
+CLASE	TipoSolicitudDominio	Enumeration	0	si
+LITERAL	TipoSolicitudDominio	REGISTRO		1	si
+LITERAL	TipoSolicitudDominio	TRANSFERENCIA		1	si
+CLASE	TipoToken	Enumeration	0	si
+LITERAL	TipoToken	VERIFICACION_CORREO		1	si
+LITERAL	TipoToken	RECUPERACION_CREDENCIAL		1	si
+CLASE	TokenSeguridad	Class	0	si
+ATRIBUTO	TokenSeguridad	tipo	String	1	si
+ATRIBUTO	TokenSeguridad	codigoHash	String	1	si
+ATRIBUTO	TokenSeguridad	fechaEmision	DateTime	1	si
+ATRIBUTO	TokenSeguridad	fechaExpiracion	DateTime	1	si
+ATRIBUTO	TokenSeguridad	usado	Boolean	1	si
+ATRIBUTO	TokenSeguridad	enviosRealizados	Integer	1	si
+ATRIBUTO	TokenSeguridad	intentosFallidos	Integer	1	si
+OPERACION	TokenSeguridad	estaVigente	1	fecha	si
+OPERACION	TokenSeguridad	coincide	1	codigo	si
+OPERACION	TokenSeguridad	marcarUsado	0		si
+OPERACION	TokenSeguridad	registrarEnvio	0		si
+OPERACION	TokenSeguridad	superaMaximoEnvios	1	maximo	si
+OPERACION	TokenSeguridad	registrarIntentoFallido	0		si
+OPERACION	TokenSeguridad	superaMaximoIntentos	1	maximo	si
+OPERACION	TokenSeguridad	intentosRestantes	1	maximo	si
+OPERACION	TokenSeguridad	renovarCodigo	3	nuevoHash,emision,vigenciaMinutos	si
+OPERACION	TokenSeguridad	esDeTipo	1	otro	si
+OPERACION	TokenSeguridad	hashDe	1	codigo	si
+CLASE	TransicionNoPermitida	Class	0	si
+CLASE	Usuario	Class	0	si
+ATRIBUTO	Usuario	nombreUsuario	String	1	si
+ATRIBUTO	Usuario	hashCredencial	String	1	si
+ATRIBUTO	Usuario	sal	String	1	si
+ATRIBUTO	Usuario	estadoCuenta	String	1	si
+ATRIBUTO	Usuario	intentosFallidos	Integer	1	si
+ATRIBUTO	Usuario	fechaUltimoAcceso	DateTime	0..1	si
+ATRIBUTO	Usuario	rol	Rol	1	si
+ATRIBUTO	Usuario	tokens	TokenSeguridad	0..*	si
+OPERACION	Usuario	verificarCredencial	1	credencial	si
+OPERACION	Usuario	estaHabilitado	0		si
+OPERACION	Usuario	registrarIntentoFallido	0		si
+OPERACION	Usuario	superaMaximoIntentos	1	maximo	si
+OPERACION	Usuario	reiniciarIntentos	0		si
+OPERACION	Usuario	bloquear	0		si
+OPERACION	Usuario	activar	0		si
+OPERACION	Usuario	emitirToken	4	tipo,codigoHash,emision,vigenciaMinutos	si
+OPERACION	Usuario	buscarTokenVigente	2	tipo,fecha	si
+OPERACION	Usuario	removerTokensVencidos	1	fecha	si
+OPERACION	Usuario	cambiarCredencial	2	nuevaCredencial,nuevaSal	si
+OPERACION	Usuario	intentosRestantes	1	maximo	si
+OPERACION	Usuario	registrarAcceso	1	fecha	si
+OPERACION	Usuario	asignarRol	1	nuevoRol	si
+OPERACION	Usuario	cambiarNombreUsuario	1	nuevoNombre	si
+OPERACION	Usuario	desactivar	0		si
+OPERACION	Usuario	restaurarToken	1	token	si
+OPERACION	Usuario	esNombreUsuarioValido	1	nombreUsuario	si
+OPERACION	Usuario	esCredencialSegura	1	credencial	si
+OPERACION	Usuario	mismoHashQue	1	otro	si
+OPERACION	Usuario	tieneNombreUsuario	1	otro	si
+OPERACION	Usuario	calcularHash	2	sal,credencial	si
+CLASE	Venta	Class	0	si
+ATRIBUTO	Venta	fecha	Date	1	si
+ATRIBUTO	Venta	valor	Decimal	1	si
+ATRIBUTO	Venta	estado	String	1	si
+ATRIBUTO	Venta	plan	PlanHosting	1	si
+OPERACION	Venta	estaActiva	0		si
+PADRE	CatalogoBase	EntidadBase	si
+PADRE	Usuario	EntidadBase	si
+PADRE	TokenSeguridad	EntidadBase	si
+PADRE	Persona	EntidadBase	si
+PADRE	TarjetaCredito	EntidadBase	si
+PADRE	SitioWeb	EntidadBase	si
+PADRE	Dominio	EntidadBase	si
+PADRE	SolicitudEliminacion	EntidadBase	si
+PADRE	Venta	EntidadBase	si
+PADRE	ChequeComision	EntidadBase	si
+PADRE	Cargo	EntidadBase	si
+PADRE	SolicitudDominio	EntidadBase	si
+PADRE	OpcionDominio	EntidadBase	si
+PADRE	Ticket	EntidadBase	si
+PADRE	LoteMigracion	EntidadBase	si
+PADRE	RegistroMigrado	EntidadBase	si
+PADRE	Rol	CatalogoBase	si
+PADRE	Permiso	CatalogoBase	si
+PADRE	ModuloSistema	CatalogoBase	si
+PADRE	ParametroSistema	CatalogoBase	si
+PADRE	TipoIdentificacion	CatalogoBase	si
+PADRE	FranquiciaTarjeta	CatalogoBase	si
+PADRE	PlanHosting	CatalogoBase	si
+PADRE	PeriodoPago	CatalogoBase	si
+PADRE	AreaEmpleado	CatalogoBase	si
+PADRE	CategoriaDistribuidor	CatalogoBase	si
+PADRE	NivelSoporte	CatalogoBase	si
+ASOCIACION	Persona	cuenta	Usuario	0..1	si
+ASOCIACION	Usuario	rol	Rol	1	si
+ASOCIACION	Usuario	tokens	TokenSeguridad	0..*	si
+PADRE	PermisoSimple	Permiso	si
+PADRE	GrupoPermisos	Permiso	si
+ASOCIACION	GrupoPermisos	hijos	Permiso	1..*	si
+ASOCIACION	Permiso	modulo	ModuloSistema	1	si
+ASOCIACION	Persona	tipoIdentificacion	TipoIdentificacion	1	si
+PADRE	Pagador	Persona	si
+PADRE	Empleado	Persona	si
+PADRE	Cliente	Pagador	si
+PADRE	Distribuidor	Pagador	si
+ASOCIACION	Pagador	tarjetas	TarjetaCredito	0..*	si
+ASOCIACION	TarjetaCredito	franquicia	FranquiciaTarjeta	1	si
+ASOCIACION	Cliente	sitiosWeb	SitioWeb	0..*	si
+ASOCIACION	Cliente	dominios	Dominio	0..*	si
+ASOCIACION	SitioWeb	plan	PlanHosting	1	si
+ASOCIACION	SitioWeb	periodoPago	PeriodoPago	1	si
+ASOCIACION	SolicitudEliminacion	solicitante	Cliente	1	si
+ASOCIACION	Empleado	area	AreaEmpleado	1	si
+ASOCIACION	AreaEmpleado	rolAsociado	Rol	1	si
+ASOCIACION	Empleado	nivelSoporte	NivelSoporte	0..1	si
+ASOCIACION	Distribuidor	categoria	CategoriaDistribuidor	1	si
+ASOCIACION	Distribuidor	ventas	Venta	0..*	si
+ASOCIACION	Venta	plan	PlanHosting	1	si
+ASOCIACION	ChequeComision	beneficiario	Distribuidor	1	si
+ASOCIACION	ChequeComision	categoriaAplicada	CategoriaDistribuidor	1	si
+ASOCIACION	Cargo	pagador	Pagador	1	si
+ASOCIACION	Cargo	tarjeta	TarjetaCredito	1	si
+ASOCIACION	Cargo	cobrador	Persona	1	si
+ASOCIACION	SolicitudDominio	solicitante	Cliente	1	si
+ASOCIACION	SolicitudDominio	opciones	OpcionDominio	1..3	si
+ASOCIACION	Ticket	reportante	Cliente	1	si
+ASOCIACION	Ticket	sitioWeb	SitioWeb	0..1	si
+ASOCIACION	Ticket	nivelActual	NivelSoporte	1	si
+ASOCIACION	Ticket	atendidoPor	Empleado	0..1	si
+ASOCIACION	EstadoTicket	contexto	Ticket	1	si
+ASOCIACION	Ticket	estado	EstadoTicket	1	si
+PADRE	EstadoPendiente	EstadoTicket	si
+PADRE	EstadoNoResuelto	EstadoTicket	si
+PADRE	EstadoResuelto	EstadoTicket	si
+ASOCIACION	LoteMigracion	registros	RegistroMigrado	0..*	si
+ASOCIACION	Sesion	usuario	Usuario	1	si
+ASOCIACION	IteradorVentasPorEstado	contenedor	Distribuidor	1	si
+PADRE	IteradorVentasPorEstado	IteradorVentas	si
+ASOCIACION	Persona	direccion	Direccion	0..1	si
+PADRE	EstadoEnAtencion	EstadoTicket	si
+ASOCIACION	AsignacionPermiso	permiso	Permiso	1	si
+ASOCIACION	Rol	asignaciones	AsignacionPermiso	1..*	si
+ASOCIACION	SolicitudDominio	dominioRegistrado	Dominio	0..1	si
