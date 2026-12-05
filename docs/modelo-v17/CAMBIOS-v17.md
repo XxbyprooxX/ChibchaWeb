@@ -35,7 +35,7 @@ Plan de cambios del 05/12/2026 (puntos 1 a 6 y sección 8) con las decisiones D1
 - TCK-003: interfaz ConsultarTickets (consultarTickets) implementada por ServicioConsultarTickets (antes ConsultarTickets).
 - TCK-004: interfaz EscalarTicket (escalarTicket) implementada por ServicioEscalarTicket (antes EscalarTicket).
 - TCK-005: interfaz ResolverTicket (tomarTicket, resolverTicket) implementada por ServicioResolverTicket (fusiona AtenderTicket, ResolverTicket).
-- CONS-002…004: interfaces ConsultarCliente, ConsultarDistribuidor y ConsultarEmpleado (Subject). ServicioConsultas y ProxyAutorizacionConsultas las implementan; IServicioConsultas se borra; operaciones y atributos sincronizados con el código; sin valores Orquesta.
+- CONS-002…004: interfaces ConsultarCliente, ConsultarDistribuidor y ConsultarEmpleado (Subject). ServicioConsultas y ProxyAutorizacionConsultas las implementan; IServicioConsultas se borra; cada interfaz tiene alcanceClientes/alcanceDistribuidores/alcanceEmpleados(sesion); el Proxy guarda una ServicioConsultas (servicioReal); operaciones y atributos sincronizados con el código; sin valores Orquesta.
 - Los atributos y parámetros de los controladores (CargarInterfazControlador, CrearPerfilControlador, IniciarSesionControlador, ModificarPerfilClienteControlador, RecuperarContrasenaControlador, ValidarDatosControlador, VerificacionCorreoControlador) se tipan con la interfaz del caso de uso y tienen una dependencia «use» hacia ella.
 - DS-ACC-004, DS-ACC-005 y DS-CLI-002: los 5 Gates «ejecutar» del ref a DS-ACC-005 y sus mensajes pasan a «validarDatos».
 - DS ACC-001 Cargar Interfaz: la línea de vida «cargarInterfaz» queda tipada con ServicioCargarInterfaz; sus mensajes «ejecutar» toman el nombre de la operación de la interfaz y los «create» el de la implementación.
@@ -65,11 +65,12 @@ Plan de cambios del 05/12/2026 (puntos 1 a 6 y sección 8) con las decisiones D1
 
 ## 4. Patrones
 
-- Adapter de pagos: AdaptadorFranquiciaSimulada (antes PasarelaPagoSimulada, misma línea de vida en los DS) implementa IPasarelaPago y usa SimuladorFranquicia (Adaptee: procesar, validar, con la lógica simulada); los dos pasan a «Integracion (adaptadores)».
+- ServicioCargarPago depende de ValidarDatos además de IPasarelaPago (como en el código).
+- Adapter de pagos: AdaptadorFranquiciaSimulada (antes PasarelaPagoSimulada, misma línea de vida en los DS) implementa IPasarelaPago y usa SimuladorFranquicia (Adaptee: consultarTarjeta, procesar(numero, montoEnCentavos, cupoEnCentavos), con la lógica simulada); los dos pasan a «Integracion (adaptadores)».
 - Adapter de dominios: AdaptadorRegistradorExterno implementa IRegistradorDominios (operaciones del código) y usa ApiRegistradorExterno (consultar, recibirArchivo); los dos pasan a «Integracion (adaptadores)». Client = ServicioCargarPago, ServicioValidarDatos y ServicioSolicitarRegistroDominio.
-- Puerto IGeneradorXml agregado; GeneradorXmlSolicitud lo implementa y pasa a «Integracion (adaptadores)».
+- Puerto IGeneradorXml (ya existe en el código) agregado; GeneradorXmlSolicitud lo implementa y pasa a «Integracion (adaptadores)».
 - Adapter del sistema legado (IFuenteDatosLegado, AdaptadorSistemaLegado, SistemaLegadoChibchaWeb): MIG está fuera del contrato; se conserva con «fuera de alcance» (D4) en vez de borrarlo.
-- Strategy de contingencia: IAlmacenContingencia y AlmacenContingenciaArchivo con guardar(registro); IAlgoritmoCifrado y sus 4 ConcreteStrategy con cifrar, descifrar y nombre (nombres del plan, por confirmar con el código); dependencia «use» de ServicioCrearPerfil hacia IAlmacenContingencia.
+- Strategy de contingencia con los nombres del código: IAlmacenContingencia (guardarCliente, leerPendientes, seleccionarAlgoritmo) implementada por AlmacenContingenciaArchivo(rutaArchivo); IAlgoritmoCifrado (obtenerCodigo, cifrar(textoPlano, clave), descifrar(textoCifrado, clave)); base abstracta CifradoSimetrico y sus 4 ConcreteStrategy (CifradoAesGcm, CifradoChaCha20Poly1305, CifradoBlowfish, CifradoTripleDes); RegistroContingencia serializa el Cliente; dependencia «use» de ServicioCrearPerfil hacia IAlmacenContingencia.
 - Iterator (D1): se queda sobre Distribuidor, IteradorVentas e IteradorVentasPorEstado, marcados «fuera de alcance» porque solo los usan DIST-005…007; no se mueve a Pagador.
 
 ## 5-6. Diagramas de actividades

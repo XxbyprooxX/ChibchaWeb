@@ -29,6 +29,8 @@ from qea_base import Modelo, sembrar  # noqa: E402
 RAIZ = Path(__file__).resolve().parent.parent
 CODIGO = RAIZ / "app/src/main/java/edu/udistrital/ChibchaWeb"
 USECASES = CODIGO / "modelo/servicios/usecases"
+# Código final (rama del hilo de código, PR 20) para alinear las clases que el plan dejó "por confirmar".
+FINAL = CODIGO
 FUERA = "fuera de alcance"
 NOTA_FUERA = ("v17 «fuera de alcance»: pertenece a un caso de uso de la cláusula segunda del contrato "
               "(DIST-005…007, DOM-003 o MIG-001…003). Se conserva para una iteración futura y no se desarrolla en "
@@ -91,9 +93,9 @@ CASOS = [
      [("AtenderTicket", "tomarTicket"), ("ResolverTicket", "resolverTicket")], "RF-26"),
 ]
 CONSULTAS = {  # interfaz → operaciones de ServicioConsultas que declara
-    "ConsultarCliente": ["alcance", "consultarClientes", "consultarDetalleCliente"],
-    "ConsultarDistribuidor": ["alcance", "consultarDistribuidores", "consultarDetalleDistribuidor"],
-    "ConsultarEmpleado": ["alcance", "consultarEmpleados", "consultarDetalleEmpleado"],
+    "ConsultarCliente": ["alcanceClientes", "consultarClientes", "consultarDetalleCliente"],
+    "ConsultarDistribuidor": ["alcanceDistribuidores", "consultarDistribuidores", "consultarDetalleDistribuidor"],
+    "ConsultarEmpleado": ["alcanceEmpleados", "consultarEmpleados", "consultarDetalleEmpleado"],
 }
 APOYO_V16 = ["RegistroEnCurso", "VerificacionEnCurso", "EnsambladorPersona", "AplicadorDatosPerfil",
              "LectorParametros", "CatalogosPerfil", "Candidata"]
@@ -165,6 +167,10 @@ CATALOGO_COLUMNAS = ["area_empleado", "categoria_distribuidor", "franquicia_tarj
 
 def java(*partes: str) -> Path:
     return CODIGO.joinpath(*partes)
+
+
+def final(*partes: str) -> Path:
+    return FINAL.joinpath(*partes)
 
 
 class GeneradorV17:
@@ -419,31 +425,29 @@ class GeneradorV17:
                 m.borrar_operacion(op)
             for (aid,) in m.filas("select ID from t_attribute where Object_ID=?", oid):
                 m.borrar_atributo(aid)
-            c = leer_clase(USECASES / f"{archivo}.java")
+            c = leer_clase(final("modelo/servicios/usecases", f"{archivo}.java"))
             for f in c["campos"]:
                 if f["tipo"].startswith("IRepositorio"):
                     m.dependencia(oid, self.clase(f["tipo"], [P_REPOS]))
-                elif f["tipo"] == "IServicioConsultas":
+                elif f["tipo"] in ("IServicioConsultas", "ServicioConsultas"):
                     m.atributo(oid, f["nombre"], "ServicioConsultas", f["vis"], clasificador=servicio)
                 else:
                     m.atributo(oid, f["nombre"], f["tipo"], f["vis"], f["estatico"])
             for x in c["metodos"]:
                 vis = x["vis"]
-                if oid == proxy and x["nombre"] == "alcance":
-                    vis = "Public"
                 m.operacion(oid, x["nombre"], x["retorno"], x["params"], vis, x["estatico"], constructor=x["constructor"])
             m.quitar_etiqueta(oid, "Orquesta")
         m.con.execute("delete from t_operationtag where Property='Orquesta' and ElementID in (select OperationID from "
                       "t_operation where Object_ID in (?,?))", (servicio, proxy))
-        codigo = {x["nombre"]: x for x in leer_clase(USECASES / "ServicioConsultas.java")["metodos"]}
         for cu, interfaz, _, _, rf in CASOS:
             if interfaz not in CONSULTAS:
                 continue
             i = m.nuevo(interfaz, "Interface", P_INTERACTORES,
                         f"v17: interfaz del caso de uso {cu} (Subject del Proxy de protección). La implementan "
-                        "ServicioConsultas (RealSubject) y ProxyAutorizacionConsultas (Proxy). alcance() queda en las "
-                        "tres porque el controlador la usa para habilitar las opciones de cada consulta.")
+                        "ServicioConsultas (RealSubject) y ProxyAutorizacionConsultas (Proxy). Cada una tiene su "
+                        "alcanceX(sesion), que el controlador usa para habilitar las opciones de la consulta.")
             self.ids[interfaz] = i
+            codigo = {x["nombre"]: x for x in leer_clase(final("modelo/servicios/usecases", f"{interfaz}.java"))["metodos"]}
             for op in CONSULTAS[interfaz]:
                 x = codigo[op]
                 m.operacion(i, op, x["retorno"], x["params"], abstracto=True)
@@ -454,7 +458,9 @@ class GeneradorV17:
             m.realizacion(proxy, i)
         self.log(s, "CONS-002…004: interfaces ConsultarCliente, ConsultarDistribuidor y ConsultarEmpleado (Subject). "
                     "ServicioConsultas y ProxyAutorizacionConsultas las implementan; IServicioConsultas se borra; "
-                    "operaciones y atributos sincronizados con el código; sin valores Orquesta.")
+                    "cada interfaz tiene alcanceClientes/alcanceDistribuidores/alcanceEmpleados(sesion); el Proxy guarda "
+                    "una ServicioConsultas (servicioReal); operaciones y atributos sincronizados con el código; sin "
+                    "valores Orquesta.")
 
     def controladores(self):
         """Los controladores dependen solo de la interfaz del caso de uso."""
@@ -708,6 +714,15 @@ class GeneradorV17:
                                  "ErrorRed. En el código reemplaza a RegistradorDominiosSimulado.")
         m.nota_objeto(api, "v17: Adaptee. Tiene la lógica simulada del registrador (disponibilidad del 70 %, error "
                            "de red).")
+        # Atributos y operaciones de los cuatro participantes, iguales al código final.
+        ruta = "modelo/integracion"
+        self.sincronizar(simulador, final(ruta, "SimuladorFranquicia.java"))
+        self.sincronizar(pasarela, final(ruta, "AdaptadorFranquiciaSimulada.java"), {"SimuladorFranquicia": simulador})
+        self.sincronizar(api, final(ruta, "ApiRegistradorExterno.java"))
+        self.sincronizar(adaptador, final(ruta, "AdaptadorRegistradorExterno.java"), {"ApiRegistradorExterno": api})
+        # PR 20: ServicioCargarPago también usa ValidarDatos (verificarTarjeta) además de IPasarelaPago.
+        m.dependencia(self.ids["ServicioCargarPago"], self.ids["ValidarDatos"])
+        self.log(s, "ServicioCargarPago depende de ValidarDatos además de IPasarelaPago (como en el código).")
         # Client del Adapter: las implementaciones nuevas.
         for impl in ("ServicioCargarPago", "ServicioValidarDatos", "ServicioSolicitarRegistroDominio"):
             m.etiqueta(self.ids[impl], "Patron", "Adapter: Client")
@@ -728,13 +743,13 @@ class GeneradorV17:
                                 ("SistemaLegadoChibchaWeb", P_GATEWAYS)):
             self.fuera_de_alcance(self.clase(nombre, [paquete]))
         self.log(s, "Adapter de pagos: AdaptadorFranquiciaSimulada (antes PasarelaPagoSimulada, misma línea de vida en "
-                    "los DS) implementa IPasarelaPago y usa SimuladorFranquicia (Adaptee: procesar, validar, con la "
-                    "lógica simulada); los dos pasan a «Integracion (adaptadores)».")
+                    "los DS) implementa IPasarelaPago y usa SimuladorFranquicia (Adaptee: consultarTarjeta, procesar(numero, "
+                    "montoEnCentavos, cupoEnCentavos), con la lógica simulada); los dos pasan a «Integracion (adaptadores)».")
         self.log(s, "Adapter de dominios: AdaptadorRegistradorExterno implementa IRegistradorDominios (operaciones del "
                     "código) y usa ApiRegistradorExterno (consultar, recibirArchivo); los dos pasan a «Integracion "
                     "(adaptadores)». Client = ServicioCargarPago, ServicioValidarDatos y ServicioSolicitarRegistroDominio.")
-        self.log(s, "Puerto IGeneradorXml agregado; GeneradorXmlSolicitud lo implementa y pasa a «Integracion "
-                    "(adaptadores)».")
+        self.log(s, "Puerto IGeneradorXml (ya existe en el código) agregado; GeneradorXmlSolicitud lo implementa y "
+                    "pasa a «Integracion (adaptadores)».")
         self.log(s, "Adapter del sistema legado (IFuenteDatosLegado, AdaptadorSistemaLegado, SistemaLegadoChibchaWeb): "
                     "MIG está fuera del contrato; se conserva con «fuera de alcance» (D4) en vez de borrarlo.")
         self.strategy()
@@ -744,38 +759,93 @@ class GeneradorV17:
         self.log(s, "Iterator (D1): se queda sobre Distribuidor, IteradorVentas e IteradorVentasPorEstado, marcados "
                     "«fuera de alcance» porque solo los usan DIST-005…007; no se mueve a Pagador.")
 
+    def sincronizar(self, oid: int, ruta: Path, clasificadores: dict[str, int] | None = None):
+        """Deja los atributos y operaciones de la clase iguales a los del código final."""
+        m = self.m
+        for (op,) in m.filas("select OperationID from t_operation where Object_ID=?", oid):
+            m.borrar_operacion(op)
+        for (aid,) in m.filas("select ID from t_attribute where Object_ID=?", oid):
+            m.borrar_atributo(aid)
+        c = leer_clase(ruta)
+        clasificadores = clasificadores or {}
+        for f in c["campos"]:
+            m.atributo(oid, f["nombre"], f["tipo"], f["vis"], f["estatico"],
+                       clasificador=clasificadores.get(f["tipo"], 0))
+        for x in c["metodos"]:
+            m.operacion(oid, x["nombre"], x["retorno"], x["params"], x["vis"], x["estatico"],
+                        abstracto=x["abstracto"] or c["tipo"] == "interface", constructor=x["constructor"])
+        return c
+
+    def dibujar_strategy(self, almacen, contexto, algoritmo, base, registro):
+        """Diagrama «Persistencia - Contingencia (Strategy)» en filas: puerto, contexto, estrategia, base, concretas."""
+        m = self.m
+        d = m.uno("select Diagram_ID from t_diagram where Name='Persistencia - Contingencia (Strategy)'")
+        ancho, y = 420, -30
+        for fila in ((almacen,), (contexto,), (algoritmo,), (base,)):
+            (oid,) = fila
+            alto = m.alto_clase(oid)
+            m.poner(d, oid, 600, y, ancho, alto)
+            y -= alto + 60
+        m.poner(d, registro, 60, -30 - m.alto_clase(almacen) - 60, 440, m.alto_clase(registro))
+        concretas = [self.clase(n, [P_CONTINGENCIA]) for n in ("CifradoAesGcm", "CifradoChaCha20Poly1305",
+                                                               "CifradoBlowfish", "CifradoTripleDes")]
+        alto = max(m.alto_clase(c) for c in concretas)
+        for i, oid in enumerate(concretas):
+            m.poner(d, oid, 60 + i * 400, y, 360, alto)
+        cliente = m.oid("Cliente", P_DOMINIO, ("Class",), opcional=True)
+        if cliente and m.en_diagrama(d, cliente):
+            m.poner(d, cliente, 1100, -30 - m.alto_clase(almacen) - 60, 160, 70)
+
     def strategy(self):
+        """Strategy de contingencia con los nombres del código (PR 20, que conserva los del .qea v16)."""
         m = self.m
         s = "4. Patrones"
+        ruta = "modelo/persistencia/contingencia"
         almacen = self.clase("IAlmacenContingencia", [P_REPOS])
         contexto = self.clase("AlmacenContingenciaArchivo", [P_CONTINGENCIA])
         algoritmo = self.clase("IAlgoritmoCifrado", [P_CONTINGENCIA])
-        for oid in (almacen, contexto):
-            for (op,) in m.filas("select OperationID from t_operation where Object_ID=?", oid):
-                m.borrar_operacion(op)
-            m.operacion(oid, "guardar", "void", [("registro", "DatosPerfil")], abstracto=oid == almacen,
-                        nota="Guarda los datos del cliente en el archivo plano cifrado con el algoritmo inyectado.")
-        for (op,) in m.filas("select OperationID from t_operation where Object_ID=?", algoritmo):
-            m.borrar_operacion(op)
-        m.operacion(algoritmo, "cifrar", "byte[]", [("datos", "byte[]")], abstracto=True)
-        m.operacion(algoritmo, "descifrar", "byte[]", [("datos", "byte[]")], abstracto=True)
-        m.operacion(algoritmo, "nombre", "String", abstracto=True)
+        self.sincronizar(almacen, final("modelo/dominio/repositories", "IAlmacenContingencia.java"))
+        self.sincronizar(contexto, final(ruta, "AlmacenContingenciaArchivo.java"), {"IAlgoritmoCifrado": algoritmo})
+        self.sincronizar(algoritmo, final(ruta, "IAlgoritmoCifrado.java"))
+        base = m.oid("CifradoSimetrico", [P_CONTINGENCIA], ("Class",), opcional=True) or m.nuevo(
+            "CifradoSimetrico", "Class", P_CONTINGENCIA, abstracta=True,
+            nota="v17: base abstracta de las ConcreteStrategy (Template Method sobre javax.crypto.Cipher): cifra "
+                 "con un vector aleatorio y deja a cada subclase sus parámetros y su código.")
+        self.sincronizar(base, final(ruta, "CifradoSimetrico.java"))
+        m.con.execute("update t_object set Abstract='1' where Object_ID=?", (base,))
+        m.realizacion(base, algoritmo)
+        m.etiqueta(base, "Patron", "Strategy: ConcreteStrategy (base abstracta)")
         for nombre, transformacion in (("CifradoAesGcm", "AES/GCM/NoPadding"),
                                        ("CifradoChaCha20Poly1305", "ChaCha20-Poly1305"),
                                        ("CifradoBlowfish", "Blowfish"), ("CifradoTripleDes", "DESede")):
             oid = self.clase(nombre, [P_CONTINGENCIA])
-            for (op,) in m.filas("select OperationID from t_operation where Object_ID=?", oid):
-                m.borrar_operacion(op)
-            for op in ("cifrar", "descifrar"):
-                m.operacion(oid, op, "byte[]", [("datos", "byte[]")])
-            m.operacion(oid, "nombre", "String")
-            m.nota_objeto(oid, f"v17: ConcreteStrategy con «{transformacion}» del JDK.")
-        m.nota_objeto(contexto, "v17: Context. El algoritmo se elige en tiempo de ejecución con el parámetro del sistema "
-                                "ALGORITMO_CONTINGENCIA (IRepositorioParametros).")
+            c = self.sincronizar(oid, final(ruta, f"{nombre}.java"))
+            for (cid, a, b) in m.conectores(oid):
+                if a == oid and b == algoritmo:
+                    m.borrar_conector(cid)
+            m.conectar("Generalization", oid, base)
+            codigo = next((f for f in c["campos"] if f["nombre"] == "CODIGO"), None)
+            m.nota_objeto(oid, f"v17: ConcreteStrategy con «{transformacion}» del JDK"
+                               + (" (código del parámetro ALGORITMO_CONTINGENCIA en la constante CODIGO)." if codigo
+                                  else "."), reemplazar=True)
+        registro = m.oid("RegistroContingencia", [P_CONTINGENCIA], ("Class",), opcional=True) or m.nuevo(
+            "RegistroContingencia", "Class", P_CONTINGENCIA,
+            nota="v17: escribe y lee un Cliente como texto plano antes de cifrarlo (formato del archivo de "
+                 "contingencia).")
+        self.sincronizar(registro, final(ruta, "RegistroContingencia.java"))
+        m.dependencia(contexto, registro)
+        m.nota_objeto(contexto, "v17: Context. seleccionarAlgoritmo(codigo) elige la estrategia en tiempo de ejecución "
+                                "con el parámetro del sistema ALGORITMO_CONTINGENCIA (AES_GCM, CHACHA20_POLY1305, "
+                                "BLOWFISH o TRIPLE_DES).", reemplazar=True)
         m.dependencia(self.ids["ServicioCrearPerfil"], almacen)
-        self.log(s, "Strategy de contingencia: IAlmacenContingencia y AlmacenContingenciaArchivo con guardar(registro); "
-                    "IAlgoritmoCifrado y sus 4 ConcreteStrategy con cifrar, descifrar y nombre (nombres del plan, por "
-                    "confirmar con el código); dependencia «use» de ServicioCrearPerfil hacia IAlmacenContingencia.")
+        self.ids.update(CifradoSimetrico=base, RegistroContingencia=registro)
+        self.dibujar_strategy(almacen, contexto, algoritmo, base, registro)
+        self.log(s, "Strategy de contingencia con los nombres del código: IAlmacenContingencia (guardarCliente, "
+                    "leerPendientes, seleccionarAlgoritmo) implementada por AlmacenContingenciaArchivo(rutaArchivo); "
+                    "IAlgoritmoCifrado (obtenerCodigo, cifrar(textoPlano, clave), descifrar(textoCifrado, clave)); "
+                    "base abstracta CifradoSimetrico y sus 4 ConcreteStrategy (CifradoAesGcm, "
+                    "CifradoChaCha20Poly1305, CifradoBlowfish, CifradoTripleDes); RegistroContingencia serializa el "
+                    "Cliente; dependencia «use» de ServicioCrearPerfil hacia IAlmacenContingencia.")
 
     # ============================================================================================ puntos 4.2, 5 y 6
     def actividades(self):
@@ -1433,11 +1503,16 @@ def main(argv=None) -> int:
     parser.add_argument("v16", type=Path)
     parser.add_argument("v17", type=Path)
     parser.add_argument("--cambios", type=Path)
+    parser.add_argument("--codigo-final", type=Path,
+                        help="raíz de una copia del repositorio con el código final (por defecto, este repositorio)")
     args = parser.parse_args(argv)
     if args.v16.resolve() == args.v17.resolve() or "v16" in args.v17.name:
         print("La v17 debe ser un archivo distinto: la v16 no se modifica.", file=sys.stderr)
         return 2
     sembrar(17)
+    if args.codigo_final:
+        global FINAL
+        FINAL = args.codigo_final.resolve() / "app/src/main/java/edu/udistrital/ChibchaWeb"
     shutil.copyfile(args.v16, args.v17)
     m = Modelo(args.v17)
     GeneradorV17(m).ejecutar(args.v16.name)

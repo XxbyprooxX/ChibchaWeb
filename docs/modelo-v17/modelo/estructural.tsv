@@ -169,7 +169,9 @@ OPERACION	GrupoPermisos	remover	1	permiso	si
 OPERACION	GrupoPermisos	obtenerHijo	1	posicion	si
 OPERACION	GrupoPermisos	contiene	1	otro	si
 CLASE	IAlmacenContingencia	Interface	0	si
-OPERACION	IAlmacenContingencia	guardar	1	registro	si
+OPERACION	IAlmacenContingencia	guardarCliente	1	cliente	si
+OPERACION	IAlmacenContingencia	leerPendientes	0		si
+OPERACION	IAlmacenContingencia	seleccionarAlgoritmo	1	codigo	si
 CLASE	IRepositorioAreasEmpleado	Interface	0	si
 OPERACION	IRepositorioAreasEmpleado	buscarPorCodigo	1	codigo	si
 CLASE	IRepositorioCargos	Interface	0	si

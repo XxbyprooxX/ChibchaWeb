@@ -104,8 +104,8 @@ flowchart TD
     n640["17. Mostrar mensaje de error de base de datos con opción Aceptar"]
     n632["18. Cliente"]
     n1712["19. Distribuidor"]
-    n4279["20. pagador"]
-    n4280["21. pagador"]
+    n4281["20. pagador"]
+    n4282["21. pagador"]
     n639["22. Error al conectar a la base de datos"]
     n1126["23. Error al conectar a la base de datos"]
     n641["24. Region Interrumpible"]
@@ -133,5 +133,5 @@ flowchart TD
     n2443 --> n2444
     n2444 --> n625
     n629 --> n635
-    n4279 -.-> n4280
+    n4281 -.-> n4282
 ```

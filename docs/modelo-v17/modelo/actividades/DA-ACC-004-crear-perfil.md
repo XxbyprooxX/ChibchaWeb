@@ -124,7 +124,7 @@ flowchart TD
     n2335["16. Mostrar mensaje de correo no verificado con opción Aceptar"]
     n2337["17. Seleccionar #quot;Aceptar#quot;"]
     n2338["18. Cerrar mensaje y mostrar pantalla de inicio"]
-    n4278["19. Guardar datos del cliente en archivo de contingencia cifrado"]
+    n4280["19. Guardar datos del cliente en archivo de contingencia cifrado"]
     n1814["20. Usuario"]
     n1820["21. datosValidos"]
     n1827["22. Cliente"]
@@ -145,7 +145,7 @@ flowchart TD
     n1803 --> n2465
     n1805 --> n1806
     n1814 -.-> n1813
-    n1815 -.-> n4278
+    n1815 -.-> n4280
     n1820 -.-> n1821
     n1821 -->|"No"| n1807
     n1821 -->|"Sí"| n1824
@@ -169,5 +169,5 @@ flowchart TD
     n2332 -->|"No"| n2339
     n2339 --> n2338
     n2465 --> n1805
-    n4278 --> n1816
+    n4280 --> n1816
 ```
