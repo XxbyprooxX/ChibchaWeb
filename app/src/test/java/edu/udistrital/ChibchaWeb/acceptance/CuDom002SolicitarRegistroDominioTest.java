@@ -11,8 +11,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.SolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorXmlSolicitud;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio.Codigo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioSolicitarRegistroDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +43,7 @@ class CuDom002SolicitarRegistroDominioTest {
     }
 
     private SolicitarRegistroDominio caso(RegistradorDominiosFalso registrador) {
-        return new SolicitarRegistroDominio(repositorios.usuarios(), repositorios.personas(),
+        return new ServicioSolicitarRegistroDominio(repositorios.usuarios(), repositorios.personas(),
                 repositorios.solicitudesDominio(), registrador, new GeneradorXmlSolicitud(), new RelojFijo(AHORA));
     }
 
@@ -60,7 +60,7 @@ class CuDom002SolicitarRegistroDominioTest {
     void cuDom002_fp_elRegistradorRegistraLaPrimeraOpcionDisponibleYQuedaEnElCliente() {
         RegistradorDominiosFalso registrador = new RegistradorDominiosFalso("www.misitio.com.co", "misitio.com");
 
-        ResultadoSolicitudDominio r = caso(registrador).ejecutar("anap", "1012345678", opciones());
+        ResultadoSolicitudDominio r = caso(registrador).solicitarRegistro("anap", "1012345678", opciones());
 
         assertEquals(Codigo.DOMINIO_REGISTRADO, r.codigo());
         assertEquals("www.misitio.com.co", r.urlRegistrada());
@@ -77,7 +77,7 @@ class CuDom002SolicitarRegistroDominioTest {
     @Test
     void cuDom002_fp_siLaPrimeraNoEstaDisponibleSeRegistraLaSiguientePorPrioridad() {
         ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso("www.misitio.co", "misitio.com"))
-                .ejecutar("anap", "1012345678", opciones());
+                .solicitarRegistro("anap", "1012345678", opciones());
 
         assertEquals("www.misitio.co", r.urlRegistrada());
         assertEquals(1, ana().dominios().size());
@@ -87,7 +87,7 @@ class CuDom002SolicitarRegistroDominioTest {
     void cuDom002_fp_elXmlEnviadoLlevaPropietarioYOpcionesConSuPrioridad() {
         RegistradorDominiosFalso registrador = new RegistradorDominiosFalso();
 
-        caso(registrador).ejecutar("anap", "900123456-7", opciones());
+        caso(registrador).solicitarRegistro("anap", "900123456-7", opciones());
 
         String xml = registrador.enviados().getFirst();
         assertTrue(xml.contains("<identificacion>900123456-7</identificacion>"), xml);
@@ -97,7 +97,7 @@ class CuDom002SolicitarRegistroDominioTest {
 
     @Test
     void cuDom002_fa1_ningunaOpcionDisponibleLaSolicitudQuedaEnviadaSinDominio() {
-        ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso()).ejecutar("anap", "1012345678", opciones());
+        ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso()).solicitarRegistro("anap", "1012345678", opciones());
 
         assertEquals(Codigo.SOLICITUD_ENVIADA, r.codigo());
         assertEquals("", r.urlRegistrada());
@@ -109,7 +109,7 @@ class CuDom002SolicitarRegistroDominioTest {
     void cuDom002_fe1_identificacionNoValidaNoSeEnviaNada() {
         RegistradorDominiosFalso registrador = new RegistradorDominiosFalso("www.misitio.com.co");
 
-        ResultadoSolicitudDominio r = caso(registrador).ejecutar("anap", "12AB", opciones());
+        ResultadoSolicitudDominio r = caso(registrador).solicitarRegistro("anap", "12AB", opciones());
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(SolicitudDominio.MENSAJE_IDENTIFICACION, r.mensaje());
@@ -120,7 +120,7 @@ class CuDom002SolicitarRegistroDominioTest {
     @Test
     void cuDom002_fe1_urlConFormatoNoValidoIndicaLaOpcion() {
         ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso())
-                .ejecutar("anap", "1012345678", List.of("www.misitio.com.co", "mi sitio"));
+                .solicitarRegistro("anap", "1012345678", List.of("www.misitio.com.co", "mi sitio"));
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(SolicitudDominio.MENSAJE_URL.formatted(2), r.mensaje());
@@ -129,7 +129,7 @@ class CuDom002SolicitarRegistroDominioTest {
     @Test
     void cuDom002_fe1_opcionesRepetidasNoSonValidas() {
         ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso())
-                .ejecutar("anap", "1012345678", List.of("www.misitio.co", "WWW.MISITIO.CO"));
+                .solicitarRegistro("anap", "1012345678", List.of("www.misitio.co", "WWW.MISITIO.CO"));
 
         assertEquals(SolicitudDominio.MENSAJE_DISTINTAS, r.mensaje());
     }
@@ -138,14 +138,14 @@ class CuDom002SolicitarRegistroDominioTest {
     void cuDom002_fe1_sinOpcionesOMasDeTresNoEsValido() {
         SolicitarRegistroDominio caso = caso(new RegistradorDominiosFalso());
 
-        assertEquals(SolicitudDominio.MENSAJE_CANTIDAD, caso.ejecutar("anap", "1012345678", List.of()).mensaje());
-        assertEquals(SolicitudDominio.MENSAJE_CANTIDAD, caso.ejecutar("anap", "1012345678",
+        assertEquals(SolicitudDominio.MENSAJE_CANTIDAD, caso.solicitarRegistro("anap", "1012345678", List.of()).mensaje());
+        assertEquals(SolicitudDominio.MENSAJE_CANTIDAD, caso.solicitarRegistro("anap", "1012345678",
                 List.of("a1.co", "a2.co", "a3.co", "a4.co")).mensaje());
     }
 
     @Test
     void cuDom002_fe1_soloUnClientePuedeSolicitar() {
-        ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso()).ejecutar("soporte1", "1012345678", opciones());
+        ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso()).solicitarRegistro("soporte1", "1012345678", opciones());
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(repositorios.solicitudesDominioGuardadas().isEmpty());
@@ -156,7 +156,7 @@ class CuDom002SolicitarRegistroDominioTest {
         repositorios.simularFallaDeConexion();
 
         assertEquals(Codigo.ERROR_CONEXION_BD,
-                caso(new RegistradorDominiosFalso()).ejecutar("anap", "1012345678", opciones()).codigo());
+                caso(new RegistradorDominiosFalso()).solicitarRegistro("anap", "1012345678", opciones()).codigo());
     }
 
     @Test
@@ -164,7 +164,7 @@ class CuDom002SolicitarRegistroDominioTest {
         repositorios.simularFallaAlGuardar();
 
         ResultadoSolicitudDominio r = caso(new RegistradorDominiosFalso("www.misitio.com.co"))
-                .ejecutar("anap", "1012345678", opciones());
+                .solicitarRegistro("anap", "1012345678", opciones());
 
         assertEquals(Codigo.ERROR_CONEXION_BD, r.codigo());
         assertTrue(repositorios.solicitudesDominioGuardadas().isEmpty());
@@ -176,7 +176,7 @@ class CuDom002SolicitarRegistroDominioTest {
         RegistradorDominiosFalso registrador = new RegistradorDominiosFalso("www.misitio.com.co");
         registrador.simularCaida();
 
-        ResultadoSolicitudDominio r = caso(registrador).ejecutar("anap", "1012345678", opciones());
+        ResultadoSolicitudDominio r = caso(registrador).solicitarRegistro("anap", "1012345678", opciones());
 
         assertEquals(Codigo.ERROR_RED, r.codigo());
         assertEquals("El registrador externo no responde.", r.mensaje());
@@ -187,10 +187,10 @@ class CuDom002SolicitarRegistroDominioTest {
     @Test
     void cuDom002_validarInformacion_devuelveLosErroresSinTocarLaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
-        ValidarSolicitudDominio validar = new ValidarSolicitudDominio();
+        SolicitarRegistroDominio validar = caso(new RegistradorDominiosFalso());
 
-        assertEquals("", validar.ejecutar("1012345678", opciones()));
+        assertEquals("", validar.validarSolicitud("1012345678", opciones()));
         assertEquals(SolicitudDominio.MENSAJE_IDENTIFICACION + "\n" + SolicitudDominio.MENSAJE_URL.formatted(1),
-                validar.ejecutar("x", List.of("no valida")));
+                validar.validarSolicitud("x", List.of("no valida")));
     }
 }

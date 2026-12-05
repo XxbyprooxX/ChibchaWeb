@@ -7,18 +7,23 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCrearPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioAutenticacionEnDosPasos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RealizarAutenticacionEnDosPasos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RegistroEnCurso;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarRegistroCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificacionEnCurso;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarCodigo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.dobles.AlmacenContingenciaFalso;
 import edu.udistrital.ChibchaWeb.dobles.GeneradorSecuencial;
+import edu.udistrital.ChibchaWeb.dobles.AlmacenContingenciaFalso;
 import edu.udistrital.ChibchaWeb.dobles.NotificadorFalso;
+import edu.udistrital.ChibchaWeb.dobles.AlmacenContingenciaFalso;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
+import edu.udistrital.ChibchaWeb.dobles.AlmacenContingenciaFalso;
 import edu.udistrital.ChibchaWeb.dobles.RelojAjustable;
+import edu.udistrital.ChibchaWeb.dobles.AlmacenContingenciaFalso;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
@@ -44,24 +49,22 @@ class CuAcc004CrearPerfilTest {
 
     private RepositoriosEnMemoria repositorios;
     private RelojAjustable reloj;
-    private ValidarRegistroCliente validarRegistro;
-    private CrearPerfilCliente crearPerfil;
-    private EnviarCodigoVerificacion enviarCodigo;
-    private VerificarCodigo verificarCodigo;
+    private AlmacenContingenciaFalso contingencia;
+    private CrearPerfil crearPerfil;
+    private RealizarAutenticacionEnDosPasos autenticacion;
     private RegistroEnCurso registro;
 
     @BeforeEach
     void preparar() {
         repositorios = RepositoriosEnMemoria.conCatalogos();
         reloj = new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0));
-        ValidarDatos validarDatos = new ValidarDatos(repositorios.catalogos(), repositorios.personas(),
-                repositorios.usuarios(), new VerificarTarjeta(new PasarelaPagoFalsa(), reloj));
-        validarRegistro = new ValidarRegistroCliente(validarDatos);
-        crearPerfil = new CrearPerfilCliente(validarDatos, repositorios.catalogos(), repositorios.personas(),
-                repositorios.roles(), repositorios.parametros(), () -> SAL);
-        enviarCodigo = new EnviarCodigoVerificacion(repositorios.parametros(), reloj, new GeneradorSecuencial(),
+        ValidarDatos validarDatos = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(),
+                repositorios.usuarios(), new PasarelaPagoFalsa(), reloj);
+        contingencia = new AlmacenContingenciaFalso();
+        crearPerfil = new ServicioCrearPerfil(validarDatos, repositorios.catalogos(), repositorios.personas(),
+                repositorios.roles(), repositorios.parametros(), () -> SAL, contingencia);
+        autenticacion = new ServicioAutenticacionEnDosPasos(repositorios.parametros(), reloj, new GeneradorSecuencial(),
                 new NotificadorFalso());
-        verificarCodigo = new VerificarCodigo(repositorios.parametros(), reloj);
         registro = RegistroEnCurso.nuevo();
     }
 
@@ -71,8 +74,8 @@ class CuAcc004CrearPerfilTest {
 
     private VerificacionEnCurso correoVerificado(String correo) {
         VerificacionEnCurso verificacion = VerificacionEnCurso.para(correo);
-        enviarCodigo.ejecutar(verificacion);
-        verificarCodigo.ejecutar(verificacion, "111111");
+        autenticacion.enviarCodigo(verificacion);
+        autenticacion.verificarCodigo(verificacion, "111111");
         return verificacion;
     }
 
@@ -80,9 +83,9 @@ class CuAcc004CrearPerfilTest {
     @Test
     void cuAcc004_fp_datosValidosYCorreoVerificadoGuardanClienteYCuenta() {
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
-        assertTrue(validarRegistro.ejecutar(registro, solicitud(datos)).valido());
+        assertTrue(crearPerfil.validarRegistro(registro, solicitud(datos)).valido());
 
-        ResultadoCrearPerfil r = crearPerfil.ejecutar(solicitud(datos), correoVerificado(datos.correo));
+        ResultadoCrearPerfil r = crearPerfil.crearPerfilCliente(solicitud(datos), correoVerificado(datos.correo));
 
         assertEquals(CodigoCrearPerfil.PERFIL_CREADO, r.codigo(), r.mensaje());
         assertEquals("Su perfil fue creado. Ya puede iniciar sesión con el usuario \"lgomez\".", r.mensaje());
@@ -102,7 +105,7 @@ class CuAcc004CrearPerfilTest {
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
         datos.correo = "sin-arroba";
 
-        ResultadoValidacion r = validarRegistro.ejecutar(registro, solicitud(datos));
+        ResultadoValidacion r = crearPerfil.validarRegistro(registro, solicitud(datos));
 
         assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
         assertFalse(registro.cerrado(), "¿Intentos fallidos < 3? = Sí: vuelve al formulario");
@@ -114,11 +117,11 @@ class CuAcc004CrearPerfilTest {
     void cuAcc004_fe2_tercerRechazoCierraElRegistro() {
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
         datos.correo = "sin-arroba";
-        validarRegistro.ejecutar(registro, solicitud(datos));
-        validarRegistro.ejecutar(registro, solicitud(datos));
+        crearPerfil.validarRegistro(registro, solicitud(datos));
+        crearPerfil.validarRegistro(registro, solicitud(datos));
         assertFalse(registro.cerrado());
 
-        validarRegistro.ejecutar(registro, solicitud(datos));
+        crearPerfil.validarRegistro(registro, solicitud(datos));
 
         assertTrue(registro.cerrado(), "¿Intentos fallidos < 3? = No: se cierra y se muestra el inicio");
     }
@@ -128,7 +131,7 @@ class CuAcc004CrearPerfilTest {
         repositorios.simularFallaDeConexion();
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
         for (int i = 0; i < 3; i++) {
-            validarRegistro.ejecutar(registro, solicitud(datos));
+            crearPerfil.validarRegistro(registro, solicitud(datos));
         }
         assertFalse(registro.cerrado());
     }
@@ -138,9 +141,9 @@ class CuAcc004CrearPerfilTest {
     void cuAcc004_fe3_correoNoVerificadoNoGuardaNada() {
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
         VerificacionEnCurso sinVerificar = VerificacionEnCurso.para(datos.correo);
-        enviarCodigo.ejecutar(sinVerificar);
+        autenticacion.enviarCodigo(sinVerificar);
 
-        ResultadoCrearPerfil r = crearPerfil.ejecutar(solicitud(datos), sinVerificar);
+        ResultadoCrearPerfil r = crearPerfil.crearPerfilCliente(solicitud(datos), sinVerificar);
 
         assertEquals(CodigoCrearPerfil.CORREO_NO_VERIFICADO, r.codigo());
         assertEquals("No se creó el perfil porque el correo electrónico no fue verificado.", r.mensaje());
@@ -151,7 +154,7 @@ class CuAcc004CrearPerfilTest {
     void cuAcc004_fe3_elCorreoVerificadoDebeSerElDelFormulario() {
         DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
 
-        ResultadoCrearPerfil r = crearPerfil.ejecutar(solicitud(datos), correoVerificado("otro@correo.co"));
+        ResultadoCrearPerfil r = crearPerfil.crearPerfilCliente(solicitud(datos), correoVerificado("otro@correo.co"));
 
         assertEquals(CodigoCrearPerfil.CORREO_NO_VERIFICADO, r.codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());
@@ -164,11 +167,37 @@ class CuAcc004CrearPerfilTest {
         VerificacionEnCurso verificacion = correoVerificado(datos.correo);
         repositorios.simularFallaAlGuardar();
 
-        ResultadoCrearPerfil r = crearPerfil.ejecutar(solicitud(datos), verificacion);
+        ResultadoCrearPerfil r = crearPerfil.crearPerfilCliente(solicitud(datos), verificacion);
 
         assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD, r.codigo());
         assertEquals("No fue posible establecer conexión con la base de datos.", r.mensaje());
         assertTrue(repositorios.personasGuardadas().isEmpty());
+    }
+
+    /** Strategy de contingencia (plan v16, 4.2): sin base, los datos del cliente van al archivo cifrado. */
+    @Test
+    void cuAcc004_fe4_losDatosDelClienteVanAlArchivoDeContingencia() {
+        DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
+        VerificacionEnCurso verificacion = correoVerificado(datos.correo);
+        repositorios.simularFallaAlGuardar();
+
+        crearPerfil.crearPerfilCliente(solicitud(datos), verificacion);
+
+        assertEquals(1, contingencia.leerPendientes().size());
+        Cliente pendiente = contingencia.leerPendientes().getFirst();
+        assertEquals(datos.identificacion, pendiente.identificacion());
+        assertEquals(datos.correo, pendiente.correo());
+        assertEquals("lgomez", pendiente.cuenta().nombreUsuario());
+        assertEquals(1, pendiente.tarjetas().size());
+    }
+
+    @Test
+    void cuAcc004_fp_conBaseDisponibleNoSeUsaLaContingencia() {
+        DatosPerfil datos = CuAcc005ValidarDatosTest.clienteValido();
+
+        crearPerfil.crearPerfilCliente(solicitud(datos), correoVerificado(datos.correo));
+
+        assertTrue(contingencia.leerPendientes().isEmpty());
     }
 
     // ---------------------------------------------------------------- ref ACC-005 dentro de crearPerfil
@@ -178,7 +207,7 @@ class CuAcc004CrearPerfilTest {
         VerificacionEnCurso verificacion = correoVerificado(datos.correo);
         datos.telefono = "abc";
 
-        ResultadoCrearPerfil r = crearPerfil.ejecutar(solicitud(datos), verificacion);
+        ResultadoCrearPerfil r = crearPerfil.crearPerfilCliente(solicitud(datos), verificacion);
 
         assertEquals(CodigoCrearPerfil.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());

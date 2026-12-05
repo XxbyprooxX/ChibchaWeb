@@ -24,7 +24,7 @@ public class CargarInterfazControlador implements PuertoCargarInterfaz {
 
     @Override
     public void cargarInterfaz() throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoCargaInterfaz r = cargarInterfaz.ejecutar();
+        ResultadoCargaInterfaz r = cargarInterfaz.cargarInterfaz();
         if (r.codigo() == CodigoCargaInterfaz.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }

@@ -8,7 +8,7 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ConsultaRechazada;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioBusqueda;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenPersona;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoConsulta;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IServicioConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarCliente;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ProxyAutorizacionConsultas;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultas;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CuCons002ConsultarClienteTest {
     private RepositoriosEnMemoria repositorios;
-    private IServicioConsultas consultas;
+    private ConsultarCliente consultas;
     private Long idAna;
 
     @BeforeEach
@@ -67,7 +67,7 @@ class CuCons002ConsultarClienteTest {
 
     @Test
     void cuCons002_fa1_conAlcancePropioElClienteSoloSeVeASiMismo() {
-        assertEquals(AlcanceConsulta.PROPIO, consultas.alcance("ana", TipoConsulta.CLIENTES));
+        assertEquals(AlcanceConsulta.PROPIO, consultas.alcanceClientes("ana"));
         assertEquals(List.of("ana"), usuarios(consultas.consultarClientes("ana", CriterioBusqueda.todos())));
         assertEquals("ana", consultas.consultarDetalleCliente("ana", idAna).nombreUsuario());
     }
@@ -95,7 +95,7 @@ class CuCons002ConsultarClienteTest {
 
     @Test
     void cuCons002_fe3_unRolSinPermisoNoConsulta() {
-        assertEquals(AlcanceConsulta.NINGUNO, consultas.alcance("dist", TipoConsulta.CLIENTES));
+        assertEquals(AlcanceConsulta.NINGUNO, consultas.alcanceClientes("dist"));
         assertSinPermiso(() -> consultas.consultarClientes("dist", CriterioBusqueda.todos()));
     }
 

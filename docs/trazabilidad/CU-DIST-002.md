@@ -10,11 +10,11 @@
 |---|---|---|---|---|
 | 2 Seleccionar «Crear Perfil Distribuidor» / 3 Formulario (Enviar y Cancelar) | — | `CrearDistribuidorPanel` (`VistaCrearPerfil`) | (GUI, sin cambios) | ✓ |
 | 5 Rellenar / 6 «Enviar» / 7 Capturar información | `DatosPerfil` (DTO) | `VistaCrearPerfil.enviar` → `ValidacionMapper.aDatos` | `GestionDistribuidoresDesdeLaGuiTest.*` | ✓ |
-| 8 ACC-005 Validar Datos («include») | `ValidarDatos` | pantalla: `PuertoValidarDatos.validar` (copia de la GUI); servicio: `CrearPerfilDistribuidor.crear` → `ValidarDatos.ejecutar(SolicitudValidacion.alCrear(DISTRIBUIDOR, …))` | `cuDist002_fe1_*` | Δ Z2 |
+| 8 ACC-005 Validar Datos («include») | `ValidarDatos` | pantalla: `PuertoValidarDatos.validar` (copia de la GUI); servicio: `CrearPerfilDistribuidor.crear` → `ServicioValidarDatos.validarDatos(SolicitudValidacion.alCrear(DISTRIBUIDOR, …))` | `cuDist002_fe1_*` | Δ Z2 |
 | 21 ¿Resultado? [False] → 9 Error en los datos (Reintentar y Salir) / 22 ¿Opción? | `ResultadoValidacion` | `DATOS_NO_VALIDOS` → `ExcepcionNegocio` → `Mensajes.errorDatosReintentar` | `cuDist002_fe1_datosNoValidosNoSeGuardan`, `cuDist002_fe1_unCodigoDeDistribuidorRepetidoSeRechaza`, `cuDist002_fe1_elServicioRechazaUnCodigoQueYaTieneOtroDistribuidor` | ✓ |
 | 21 [True] → 10 Guardar credenciales en Usuario → 14 Guardar datos del distribuidor | `CategoriaDistribuidor.inicial` (menor umbral), `ParametroSistema` `ROL_DISTRIBUIDOR`, `IRepositorioRoles.buscarPorCodigo`, `Usuario.cambiarCredencial` (sal, RNF-07), `asignarRol`, `activar`, `IRepositorioPersonas.guardar` (una transacción) | `CrearPerfilDistribuidor.crear` → `EnsambladorPersona.ensamblar` → `PersonasConEspejoGui.guardar` | `cuDist002_fp_seGuardanLaCuentaYElDistribuidorConCategoriaInicialYRolDistribuidor`, `cuDist002_fp_elDistribuidorNuevoQuedaEnPostgreSQLYEnLaGuiYPuedeEntrar` | ✓ |
 | 15 Registro exitoso → 16 Aceptar → 17 menú | — | `PERFIL_CREADO` → `Mensajes.exito` | `cuDist002_fp_*` | ✓ |
-| Evento «Error al conectar a la base de datos» → 11 | `ErrorAccesoDatos` | `CrearPerfilDistribuidor.ejecutar` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuDist002_fe2_errorAlConectarALaBaseDeDatos`, `cuDist002_fe2_siFallaAlGuardarNoQuedaNada` | ✓ |
+| Evento «Error al conectar a la base de datos» → 11 | `ErrorAccesoDatos` | `ServicioCrearPerfilDistribuidor.crearPerfilDistribuidor` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuDist002_fe2_errorAlConectarALaBaseDeDatos`, `cuDist002_fe2_siFallaAlGuardarNoQuedaNada` | ✓ |
 
 ## Diferencias
 

@@ -4,9 +4,10 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoTicket;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Ticket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoTicket.Codigo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.AtenderTicket;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ResolverTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioResolverTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEscalarTicket;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,7 @@ class CuTck004EscalarTicketTest {
     @BeforeEach
     void preparar() {
         id = s.ticketDeAna();
-        escalar = new EscalarTicket(s.repositorios.tickets(), s.repositorios.catalogos().niveles());
+        escalar = new ServicioEscalarTicket(s.repositorios.tickets(), s.repositorios.catalogos().niveles());
     }
 
     private Ticket ticket() {
@@ -36,7 +37,7 @@ class CuTck004EscalarTicketTest {
 
     @Test
     void cuTck004_fp_elTicketPasaAlNivelElegidoYSiguePendiente() {
-        ResultadoTicket r = escalar.ejecutar(id, 2);
+        ResultadoTicket r = escalar.escalarTicket(id, 2);
 
         assertEquals(Codigo.TICKET_GUARDADO, r.codigo());
         assertEquals(2, ticket().nivelActual().numero());
@@ -45,10 +46,9 @@ class CuTck004EscalarTicketTest {
 
     @Test
     void cuTck004_fp_unTicketEnAtencionQuedaPendienteSinTecnico() {
-        new AtenderTicket(s.repositorios.usuarios(), s.repositorios.personas(), s.repositorios.tickets())
-                .ejecutar("soporte", id);
+        resolverTicket().tomarTicket("soporte", id);
 
-        escalar.ejecutar(id, 2);
+        escalar.escalarTicket(id, 2);
 
         assertEquals(EstadoTicket.PENDIENTE, ticket().estado().codigo());
         assertTrue(ticket().atendidoPor().isEmpty());
@@ -56,22 +56,27 @@ class CuTck004EscalarTicketTest {
 
     @Test
     void cuTck004_fe1_alMismoNivelNoSePermite() {
-        assertEquals(Codigo.OPERACION_NO_PERMITIDA, escalar.ejecutar(id, 1).codigo());
+        assertEquals(Codigo.OPERACION_NO_PERMITIDA, escalar.escalarTicket(id, 1).codigo());
     }
 
     @Test
     void cuTck004_fe1_unTicketResueltoNoSeEscala() {
-        new AtenderTicket(s.repositorios.usuarios(), s.repositorios.personas(), s.repositorios.tickets())
-                .ejecutar("soporte", id);
-        new ResolverTicket(s.repositorios.tickets(), s.reloj).ejecutar(id, "ok", true);
+        resolverTicket().tomarTicket("soporte", id);
+        resolverTicket().resolverTicket(id, "ok", true);
 
-        assertEquals(Codigo.OPERACION_NO_PERMITIDA, escalar.ejecutar(id, 2).codigo());
+        assertEquals(Codigo.OPERACION_NO_PERMITIDA, escalar.escalarTicket(id, 2).codigo());
     }
 
     @Test
     void cuTck004_fe2_errorAlConectarALaBaseDeDatos() {
         s.repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, escalar.ejecutar(id, 2).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, escalar.escalarTicket(id, 2).codigo());
+    }
+
+    /** TCK-005, para llevar el ticket a En atención o a Resuelto antes de escalar. */
+    private ResolverTicket resolverTicket() {
+        return new ServicioResolverTicket(s.repositorios.usuarios(), s.repositorios.personas(), s.repositorios.tickets(),
+                s.reloj);
     }
 }

@@ -10,11 +10,11 @@
 |---|---|---|---|---|
 | 2 Seleccionar «Crear Perfil Empleado» / 3 Formulario (Enviar y Cancelar) | — | `CrearEmpleadoPanel` (`VistaCrearPerfil`) | (GUI, sin cambios) | ✓ |
 | 5 Rellenar / 6 «Enviar» / 7 Capturar información | `DatosPerfil` (DTO) | `VistaCrearPerfil.enviar` → `FormularioPerfil.obtenerDatos` → `ValidacionMapper.aDatos` | `GestionEmpleadosDesdeLaGuiTest.*` | ✓ |
-| 8 ACC-005 Validar Datos («include») | `ValidarDatos` | pantalla: `PuertoValidarDatos.validar` (copia de la GUI); servicio: `CrearPerfilEmpleado.crear` → `ValidarDatos.ejecutar(SolicitudValidacion.alCrear(EMPLEADO, ...))` (PostgreSQL) | `cuEmp002_fe1_*` | Δ W2 |
+| 8 ACC-005 Validar Datos («include») | `ValidarDatos` | pantalla: `PuertoValidarDatos.validar` (copia de la GUI); servicio: `CrearPerfilEmpleado.crear` → `ServicioValidarDatos.validarDatos(SolicitudValidacion.alCrear(EMPLEADO, ...))` (PostgreSQL) | `cuEmp002_fe1_*` | Δ W2 |
 | 21 ¿Resultado? [False] → 9 Error en los datos (Reintentar y Salir) / 22 ¿Opción? | `ResultadoValidacion` | `DATOS_NO_VALIDOS` → `ExcepcionNegocio` → `Mensajes.errorDatosReintentar` (Reintentar / Salir en la pantalla) | `cuEmp002_fe1_datosNoValidosNoSeGuardan`, `cuEmp002_fe1_unCodigoDeEmpleadoRepetidoEsDatoYaRegistrado` | ✓ |
 | 21 [True] → 10 Guardar credenciales en Usuario → 14 Guardar datos del empleado en Empleado | `Usuario.cambiarCredencial` (sal, RNF-07), `Usuario.asignarRol(AreaEmpleado.rolAsociado())`, `Usuario.activar`, `IRepositorioPersonas.guardar` (cuenta y empleado en una transacción) | `CrearPerfilEmpleado.crear` → `EnsambladorPersona.ensamblar` → `PersonasConEspejoGui.guardar` (PostgreSQL y copia de la GUI) | `cuEmp002_fp_seGuardanLaCuentaYElEmpleadoConElRolDeSuArea`, `GestionEmpleadosDesdeLaGuiTest.cuEmp002_fp_*` | ✓ |
 | 15 Mensaje de registro exitoso | — | `PERFIL_CREADO` → `Mensajes.exito` | `cuEmp002_fp_*` | ✓ |
-| Evento «Error al conectar a la base de datos» → 11 | `ErrorAccesoDatos` | `CrearPerfilEmpleado.ejecutar` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuEmp002_fe2_errorAlConectarALaBaseDeDatos`, `cuEmp002_fe2_siFallaAlGuardarNoQuedaNada` | ✓ |
+| Evento «Error al conectar a la base de datos» → 11 | `ErrorAccesoDatos` | `ServicioCrearPerfilEmpleado.crearPerfilEmpleado` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuEmp002_fe2_errorAlConectarALaBaseDeDatos`, `cuEmp002_fe2_siFallaAlGuardarNoQuedaNada` | ✓ |
 
 ## Diferencias
 

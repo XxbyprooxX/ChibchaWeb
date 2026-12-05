@@ -30,7 +30,7 @@ public class IniciarSesionControlador implements PuertoIniciarSesion {
 
     @Override
     public Usuario iniciarSesion(String nombreUsuario, char[] clave) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoInicioSesion r = iniciarSesion.ejecutar(nombreUsuario, new String(clave));
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion(nombreUsuario, new String(clave));
         if (r.exitoso()) {
             return sesionGui.abrir(r.sesion().nombreUsuario(), r.sesion().modulos().stream().map(ModuloHabilitado::codigo).toList());
         }

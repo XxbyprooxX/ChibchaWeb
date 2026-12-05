@@ -4,6 +4,7 @@ import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoEliminacionEmpleado.Codigo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEliminarPerfilEmpleado;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,12 +26,12 @@ class CuEmp004EliminarPerfilEmpleadoTest {
         repositorios = RepositoriosEnMemoria.conCatalogos();
         repositorios.registrarCuenta(7L, "pruiz", "Chibcha2026*", "EMPLEADO", EstadoCuenta.ACTIVA);
         repositorios.registrarEmpleado(7L, "79000007", "pedro@chibchaweb.co", "pruiz", "EMP-007");
-        eliminar = new EliminarPerfilEmpleado(repositorios.usuarios(), repositorios.personas());
+        eliminar = new ServicioEliminarPerfilEmpleado(repositorios.usuarios(), repositorios.personas());
     }
 
     @Test
     void cuEmp004_fp_seBorranElEmpleadoYSuCuenta() {
-        assertEquals(Codigo.PERFIL_ELIMINADO, eliminar.ejecutar("pruiz", "rrhh").codigo());
+        assertEquals(Codigo.PERFIL_ELIMINADO, eliminar.eliminarPerfilEmpleado("pruiz", "rrhh").codigo());
 
         assertTrue(repositorios.personasGuardadas().isEmpty());
         assertTrue(repositorios.usuarios().buscarPorNombreUsuario("pruiz").isEmpty(), "la cuenta también se borra");
@@ -38,7 +39,7 @@ class CuEmp004EliminarPerfilEmpleadoTest {
 
     @Test
     void cuEmp004_fe1_noSePuedeEliminarElPropioPerfil() {
-        assertEquals(Codigo.PROPIO_PERFIL, eliminar.ejecutar("pruiz", "PRUIZ").codigo());
+        assertEquals(Codigo.PROPIO_PERFIL, eliminar.eliminarPerfilEmpleado("pruiz", "PRUIZ").codigo());
 
         assertEquals(1, repositorios.personasGuardadas().size());
     }
@@ -47,11 +48,11 @@ class CuEmp004EliminarPerfilEmpleadoTest {
     void cuEmp004_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, eliminar.ejecutar("pruiz", "rrhh").codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, eliminar.eliminarPerfilEmpleado("pruiz", "rrhh").codigo());
     }
 
     @Test
     void cuEmp004_fe3_elEmpleadoDebeExistir() {
-        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, eliminar.ejecutar("nadie", "rrhh").codigo());
+        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, eliminar.eliminarPerfilEmpleado("nadie", "rrhh").codigo());
     }
 }

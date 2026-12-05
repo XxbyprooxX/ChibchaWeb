@@ -8,8 +8,9 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoSolicitudEliminac
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioOrdenarEliminacionPerfilCliente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,6 @@ class CuCli003EliminarPerfilClienteTest {
 
     private RepositoriosEnMemoria repositorios;
     private RelojAjustable reloj;
-    private ListarSolicitudesEliminacion listar;
     private EliminarPerfilCliente eliminar;
 
     @BeforeEach
@@ -39,15 +39,14 @@ class CuCli003EliminarPerfilClienteTest {
         repositorios.registrarCuenta(10L, "ana", "Chibcha2026*", "CLIENTE", EstadoCuenta.ACTIVA);
         repositorios.registrarCliente(10L, "CC", "1012345678", "ana@correo.co", "ana");
         reloj = new RelojAjustable(AHORA);
-        new OrdenarEliminacionPerfil(repositorios.usuarios(), repositorios.personas(), repositorios.solicitudes(),
-                reloj, new NotificadorFalso()).ejecutar("ana", "Ya no necesito el hosting.");
-        listar = new ListarSolicitudesEliminacion(repositorios.solicitudes());
-        eliminar = new EliminarPerfilCliente(repositorios.solicitudes(), reloj);
+        new ServicioOrdenarEliminacionPerfilCliente(repositorios.usuarios(), repositorios.personas(), repositorios.solicitudes(),
+                reloj, new NotificadorFalso()).ordenarEliminacion("ana", "Ya no necesito el hosting.");
+        eliminar = new ServicioEliminarPerfilCliente(repositorios.solicitudes(), reloj);
     }
 
     @Test
     void cuCli003_fp_laListaMuestraLasSolicitudesPendientes() {
-        ResultadoSolicitudEliminacion r = listar.ejecutar();
+        ResultadoSolicitudEliminacion r = eliminar.listarSolicitudes();
 
         assertEquals(CodigoSolicitudEliminacion.SOLICITUDES_LISTADAS, r.codigo());
         assertEquals(1, r.solicitudes().size());
@@ -60,9 +59,9 @@ class CuCli003EliminarPerfilClienteTest {
 
     @Test
     void cuCli003_fp_eliminarAtiendeLaSolicitudYLaCuentaQuedaInactiva() {
-        Long id = listar.ejecutar().solicitudes().getFirst().id();
+        Long id = eliminar.listarSolicitudes().solicitudes().getFirst().id();
 
-        ResultadoSolicitudEliminacion r = eliminar.ejecutar(id);
+        ResultadoSolicitudEliminacion r = eliminar.eliminarPerfilCliente(id);
 
         assertEquals(CodigoSolicitudEliminacion.PERFIL_ELIMINADO, r.codigo());
         var solicitud = repositorios.solicitudesGuardadas().getFirst();
@@ -70,15 +69,15 @@ class CuCli003EliminarPerfilClienteTest {
         assertEquals(AHORA, solicitud.fechaAtencion().orElseThrow());
         assertEquals(EstadoCuenta.INACTIVA, solicitud.solicitante().cuenta().estadoCuenta());
         assertFalse(solicitud.solicitante().cuenta().estaHabilitado(), "la cuenta eliminada no puede iniciar sesión");
-        assertTrue(listar.ejecutar().solicitudes().isEmpty(), "una solicitud atendida sale de la lista");
+        assertTrue(eliminar.listarSolicitudes().solicitudes().isEmpty(), "una solicitud atendida sale de la lista");
     }
 
     @Test
     void cuCli003_fe1_unaSolicitudYaAtendidaNoSeVuelveAAtender() {
-        Long id = listar.ejecutar().solicitudes().getFirst().id();
-        eliminar.ejecutar(id);
+        Long id = eliminar.listarSolicitudes().solicitudes().getFirst().id();
+        eliminar.eliminarPerfilCliente(id);
 
-        ResultadoSolicitudEliminacion r = eliminar.ejecutar(id);
+        ResultadoSolicitudEliminacion r = eliminar.eliminarPerfilCliente(id);
 
         assertEquals(CodigoSolicitudEliminacion.SOLICITUD_NO_PENDIENTE, r.codigo());
     }
@@ -87,7 +86,7 @@ class CuCli003EliminarPerfilClienteTest {
     void cuCli003_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(CodigoSolicitudEliminacion.ERROR_CONEXION_BD, listar.ejecutar().codigo());
-        assertEquals(CodigoSolicitudEliminacion.ERROR_CONEXION_BD, eliminar.ejecutar(1L).codigo());
+        assertEquals(CodigoSolicitudEliminacion.ERROR_CONEXION_BD, eliminar.listarSolicitudes().codigo());
+        assertEquals(CodigoSolicitudEliminacion.ERROR_CONEXION_BD, eliminar.eliminarPerfilCliente(1L).codigo());
     }
 }

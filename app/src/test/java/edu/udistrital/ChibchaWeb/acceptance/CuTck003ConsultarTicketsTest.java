@@ -5,6 +5,7 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioConsultaTickets;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ListadoTickets;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarTickets;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultarTickets;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class CuTck003ConsultarTicketsTest {
     void preparar() {
         idAna = s.ticketDeAna();
         s.repositorios.registrarCliente(12L, "CC", "1077777777", "luis@correo.co", "luis");
-        consultar = new ConsultarTickets(s.repositorios.usuarios(), s.repositorios.personas(), s.repositorios.tickets());
+        consultar = new ServicioConsultarTickets(s.repositorios.usuarios(), s.repositorios.personas(), s.repositorios.tickets());
     }
 
     private static CriterioConsultaTickets porEstado(String estado) {
@@ -37,7 +38,7 @@ class CuTck003ConsultarTicketsTest {
 
     @Test
     void cuTck003_fp_elTecnicoVeLosTicketsQueCumplenElCriterio() {
-        ListadoTickets r = consultar.ejecutar("soporte", porEstado(EstadoTicket.PENDIENTE));
+        ListadoTickets r = consultar.consultarTickets("soporte", porEstado(EstadoTicket.PENDIENTE));
 
         assertEquals(List.of(idAna), r.tickets().stream().map(ResumenTicket::id).toList());
         assertEquals("anap", r.tickets().getFirst().usuarioReportante());
@@ -45,7 +46,7 @@ class CuTck003ConsultarTicketsTest {
 
     @Test
     void cuTck003_fp_porIdConElCodigoQueMuestraLaPantalla() {
-        ListadoTickets r = consultar.ejecutar("soporte",
+        ListadoTickets r = consultar.consultarTickets("soporte",
                 new CriterioConsultaTickets("TCK-%05d".formatted(idAna), null, null, null, null));
 
         assertEquals(1, r.tickets().size());
@@ -53,37 +54,37 @@ class CuTck003ConsultarTicketsTest {
 
     @Test
     void cuTck003_fp_porNivelYFecha() {
-        assertEquals(1, consultar.ejecutar("soporte", new CriterioConsultaTickets("", null, 1,
+        assertEquals(1, consultar.consultarTickets("soporte", new CriterioConsultaTickets("", null, 1,
                 SoporteDePrueba.AHORA.toLocalDate(), SoporteDePrueba.AHORA.toLocalDate())).tickets().size());
-        assertTrue(consultar.ejecutar("soporte", new CriterioConsultaTickets("", null, 2, null, null)).tickets()
+        assertTrue(consultar.consultarTickets("soporte", new CriterioConsultaTickets("", null, 2, null, null)).tickets()
                 .isEmpty());
     }
 
     @Test
     void cuTck003_fa1_busquedaSinResultados() {
-        assertTrue(consultar.ejecutar("soporte", porEstado(EstadoTicket.RESUELTO)).tickets().isEmpty());
+        assertTrue(consultar.consultarTickets("soporte", porEstado(EstadoTicket.RESUELTO)).tickets().isEmpty());
     }
 
     @Test
     void cuTck003_fa1_unIdNoValidoNoDevuelveResultados() {
-        assertTrue(consultar.ejecutar("soporte", new CriterioConsultaTickets("abc", null, null, null, null)).tickets()
+        assertTrue(consultar.consultarTickets("soporte", new CriterioConsultaTickets("abc", null, null, null, null)).tickets()
                 .isEmpty());
-        assertTrue(consultar.ejecutar("soporte", new CriterioConsultaTickets("TCK-", null, null, null, null))
+        assertTrue(consultar.consultarTickets("soporte", new CriterioConsultaTickets("TCK-", null, null, null, null))
                 .tickets().isEmpty());
-        assertTrue(consultar.ejecutar("soporte",
+        assertTrue(consultar.consultarTickets("soporte",
                 new CriterioConsultaTickets("12345678901234567890123", null, null, null, null)).tickets().isEmpty());
     }
 
     @Test
     void cuTck003_fa2_unClienteSoloVeSusTickets() {
-        assertEquals(1, consultar.ejecutar("anap", CriterioConsultaTickets.todos()).tickets().size());
-        assertTrue(consultar.ejecutar("otro", CriterioConsultaTickets.todos()).tickets().isEmpty());
+        assertEquals(1, consultar.consultarTickets("anap", CriterioConsultaTickets.todos()).tickets().size());
+        assertTrue(consultar.consultarTickets("otro", CriterioConsultaTickets.todos()).tickets().isEmpty());
     }
 
     @Test
     void cuTck003_fe1_errorAlConectarALaBaseDeDatos() {
         s.repositorios.simularFallaDeConexion();
 
-        assertTrue(consultar.ejecutar("soporte", CriterioConsultaTickets.todos()).errorConexionBd());
+        assertTrue(consultar.consultarTickets("soporte", CriterioConsultaTickets.todos()).errorConexionBd());
     }
 }

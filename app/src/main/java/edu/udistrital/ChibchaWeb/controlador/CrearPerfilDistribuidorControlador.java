@@ -33,7 +33,7 @@ public class CrearPerfilDistribuidorControlador implements PuertoCrearPerfilDist
 
     @Override
     public Distribuidor crearDistribuidor(DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoCrearPerfil r = crear.ejecutar(ValidacionMapper.aDatos(d));
+        ResultadoCrearPerfil r = crear.crearPerfilDistribuidor(ValidacionMapper.aDatos(d));
         if (r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }

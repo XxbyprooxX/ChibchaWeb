@@ -7,7 +7,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudEliminacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioOrdenarEliminacionPerfilCliente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
 
     private RepositoriosEnMemoria repositorios;
     private NotificadorFalso notificador;
-    private OrdenarEliminacionPerfil ordenar;
+    private OrdenarEliminacionPerfilCliente ordenar;
 
     @BeforeEach
     void preparar() {
@@ -36,13 +37,13 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
         repositorios.registrarCuenta(10L, "ana", "Chibcha2026*", "CLIENTE", EstadoCuenta.ACTIVA);
         repositorios.registrarCliente(10L, "CC", "1012345678", "ana@correo.co", "ana");
         notificador = new NotificadorFalso();
-        ordenar = new OrdenarEliminacionPerfil(repositorios.usuarios(), repositorios.personas(),
+        ordenar = new ServicioOrdenarEliminacionPerfilCliente(repositorios.usuarios(), repositorios.personas(),
                 repositorios.solicitudes(), new RelojAjustable(AHORA), notificador);
     }
 
     @Test
     void cuCli004_fp_confirmarRegistraLaSolicitudPendienteYAvisaAlAdministrador() {
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar("ana", "Ya no necesito el hosting.");
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion("ana", "Ya no necesito el hosting.");
 
         assertEquals(CodigoSolicitudEliminacion.SOLICITUD_REGISTRADA, r.codigo());
         var guardada = repositorios.solicitudesGuardadas().getFirst();
@@ -57,7 +58,7 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
     void cuCli004_fa1_siFallaElAvisoAlAdministradorLaSolicitudQuedaRegistrada() {
         notificador.simularErrorDeRed();
 
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar("ana", "");
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion("ana", "");
 
         assertEquals(CodigoSolicitudEliminacion.SOLICITUD_REGISTRADA, r.codigo());
         assertEquals(1, repositorios.solicitudesGuardadas().size());
@@ -65,9 +66,9 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
 
     @Test
     void cuCli004_fe1_unaSegundaSolicitudPendienteSeRechaza() {
-        ordenar.ejecutar("ana", "primera");
+        ordenar.ordenarEliminacion("ana", "primera");
 
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar("ana", "segunda");
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion("ana", "segunda");
 
         assertEquals(CodigoSolicitudEliminacion.SOLICITUD_YA_PENDIENTE, r.codigo());
         assertEquals("Ya existe una solicitud de eliminación pendiente para su perfil.", r.mensaje());
@@ -78,7 +79,7 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
     void cuCli004_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar("ana", "motivo");
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion("ana", "motivo");
 
         assertEquals(CodigoSolicitudEliminacion.ERROR_CONEXION_BD, r.codigo());
         assertTrue(notificador.avisosAdministrador().isEmpty());
@@ -86,7 +87,7 @@ class CuCli004OrdenarEliminacionPerfilClienteTest {
 
     @Test
     void cuCli004_fe3_soloUnClientePuedeOrdenarLaEliminacion() {
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar("nadie", "motivo");
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion("nadie", "motivo");
 
         assertEquals(CodigoSolicitudEliminacion.CLIENTE_NO_ENCONTRADO, r.codigo());
     }

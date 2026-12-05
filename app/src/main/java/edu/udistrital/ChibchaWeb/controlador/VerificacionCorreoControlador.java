@@ -2,9 +2,8 @@ package edu.udistrital.ChibchaWeb.controlador;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoVerificacionCorreo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoVerificacionCorreo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RealizarAutenticacionEnDosPasos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificacionEnCurso;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarCodigo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoBandejaCorreo;
 import edu.udistrital.ChibchaWeb.controlador.puertos.PuertoVerificacionCorreo;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
@@ -23,24 +22,22 @@ import java.util.Objects;
  * @trace CU-ACC-006 DS-ACC-006
  */
 public class VerificacionCorreoControlador implements PuertoVerificacionCorreo {
-    private final EnviarCodigoVerificacion enviarCodigo;
-    private final VerificarCodigo verificarCodigo;
+    private final RealizarAutenticacionEnDosPasos autenticacion;
     private final PuertoBandejaCorreo bandeja;
     private final VerificacionEnCurso verificacion;
     private int enviosRealizados;
     private int intentosRestantes;
 
-    public VerificacionCorreoControlador(EnviarCodigoVerificacion enviarCodigo, VerificarCodigo verificarCodigo,
+    public VerificacionCorreoControlador(RealizarAutenticacionEnDosPasos autenticacion,
                                          PuertoBandejaCorreo bandeja, String correo) {
-        this.enviarCodigo = Objects.requireNonNull(enviarCodigo, "enviarCodigo");
-        this.verificarCodigo = Objects.requireNonNull(verificarCodigo, "verificarCodigo");
+        this.autenticacion = Objects.requireNonNull(autenticacion, "autenticacion");
         this.bandeja = Objects.requireNonNull(bandeja, "bandeja");
         this.verificacion = VerificacionEnCurso.para(correo);
     }
 
     @Override
     public NotificadorCorreo.CorreoEnviado enviarCodigo() throws ExcepcionNegocio, ExcepcionRed {
-        ResultadoVerificacionCorreo r = enviarCodigo.ejecutar(verificacion);
+        ResultadoVerificacionCorreo r = autenticacion.enviarCodigo(verificacion);
         if (r.codigo() == CodigoVerificacionCorreo.LIMITE_ENVIOS) {
             throw new ExcepcionNegocio(r.mensaje());
         }
@@ -53,7 +50,7 @@ public class VerificacionCorreoControlador implements PuertoVerificacionCorreo {
 
     @Override
     public boolean validar(String codigo) throws ExcepcionNegocio {
-        ResultadoVerificacionCorreo r = verificarCodigo.ejecutar(verificacion, codigo);
+        ResultadoVerificacionCorreo r = autenticacion.verificarCodigo(verificacion, codigo);
         if (r.codigo() == CodigoVerificacionCorreo.INTENTOS_AGOTADOS || r.codigo() == CodigoVerificacionCorreo.ERROR_DATOS) {
             throw new ExcepcionNegocio(r.mensaje());
         }

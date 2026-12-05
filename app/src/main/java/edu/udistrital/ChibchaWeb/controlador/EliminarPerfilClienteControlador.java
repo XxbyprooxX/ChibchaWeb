@@ -7,7 +7,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,20 +20,17 @@ import java.util.Objects;
  * @trace CU-CLI-003 DA-CLI-003
  */
 public class EliminarPerfilClienteControlador implements PuertoEliminarPerfilCliente {
-    private final ListarSolicitudesEliminacion listar;
     private final EliminarPerfilCliente eliminar;
     private final EspejoSolicitudesGui espejo;
 
-    public EliminarPerfilClienteControlador(ListarSolicitudesEliminacion listar, EliminarPerfilCliente eliminar,
-                                            EspejoSolicitudesGui espejo) {
-        this.listar = Objects.requireNonNull(listar, "listar");
+    public EliminarPerfilClienteControlador(EliminarPerfilCliente eliminar, EspejoSolicitudesGui espejo) {
         this.eliminar = Objects.requireNonNull(eliminar, "eliminar");
         this.espejo = Objects.requireNonNull(espejo, "espejo");
     }
 
     @Override
     public List<SolicitudEliminacion> solicitudesEliminacion() throws ExcepcionBaseDatos {
-        ResultadoSolicitudEliminacion r = listar.ejecutar();
+        ResultadoSolicitudEliminacion r = eliminar.listarSolicitudes();
         if (!r.exitoso()) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }
@@ -45,7 +41,7 @@ public class EliminarPerfilClienteControlador implements PuertoEliminarPerfilCli
 
     @Override
     public void atenderEliminacion(SolicitudEliminacion s) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoSolicitudEliminacion r = eliminar.ejecutar(idEnLaBase(s));
+        ResultadoSolicitudEliminacion r = eliminar.eliminarPerfilCliente(idEnLaBase(s));
         if (r.codigo() == CodigoSolicitudEliminacion.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }
@@ -58,7 +54,7 @@ public class EliminarPerfilClienteControlador implements PuertoEliminarPerfilCli
 
     /** La solicitud de PostgreSQL que corresponde a la de la GUI (mismo cliente y fecha). */
     private Long idEnLaBase(SolicitudEliminacion s) throws ExcepcionBaseDatos {
-        ResultadoSolicitudEliminacion r = listar.ejecutar();
+        ResultadoSolicitudEliminacion r = eliminar.listarSolicitudes();
         if (!r.exitoso()) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }

@@ -6,6 +6,7 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Empleado;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioGenerarTicket;
 
 import java.time.LocalDateTime;
 
@@ -33,7 +34,7 @@ final class SoporteDePrueba {
     }
 
     GenerarTicket generar() {
-        return new GenerarTicket(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos().niveles(),
+        return new ServicioGenerarTicket(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos().niveles(),
                 repositorios.tickets(), reloj);
     }
 
@@ -43,6 +44,6 @@ final class SoporteDePrueba {
 
     /** Un ticket de «anap» recién generado (Pendiente, nivel 1). */
     Long ticketDeAna() {
-        return generar().ejecutar("anap", datos()).ticketGuardado().orElseThrow().id();
+        return generar().generarTicket("anap", datos()).ticketGuardado().orElseThrow().id();
     }
 }

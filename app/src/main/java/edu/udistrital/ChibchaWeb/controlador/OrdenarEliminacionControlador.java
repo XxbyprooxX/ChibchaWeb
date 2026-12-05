@@ -7,26 +7,27 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionBaseDato
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoSolicitudEliminacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudEliminacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfilCliente;
 
 import java.util.Objects;
 
 /**
  * Controlador de CLI-004 ({@code OrdenarEliminacionPanel}): pasa el cliente en sesión a la Capa de Servicios y deja el
- * resultado en la GUI ({@link EspejoSolicitudesGui}).
+ * resultado en la GUI ({@link EspejoSolicitudesGui}). La solicitud pendiente se consulta con la lista de CLI-003
+ * ({@link EliminarPerfilCliente#listarSolicitudes()}, U4 = a).
  *
  * @trace CU-CLI-004 DA-CLI-004
  */
 public class OrdenarEliminacionControlador implements PuertoOrdenarEliminacionPerfilCliente {
-    private final OrdenarEliminacionPerfil ordenar;
-    private final ListarSolicitudesEliminacion listar;
+    private final OrdenarEliminacionPerfilCliente ordenar;
+    private final EliminarPerfilCliente solicitudes;
     private final EspejoSolicitudesGui espejo;
 
-    public OrdenarEliminacionControlador(OrdenarEliminacionPerfil ordenar, ListarSolicitudesEliminacion listar,
+    public OrdenarEliminacionControlador(OrdenarEliminacionPerfilCliente ordenar, EliminarPerfilCliente solicitudes,
                                          EspejoSolicitudesGui espejo) {
         this.ordenar = Objects.requireNonNull(ordenar, "ordenar");
-        this.listar = Objects.requireNonNull(listar, "listar");
+        this.solicitudes = Objects.requireNonNull(solicitudes, "solicitudes");
         this.espejo = Objects.requireNonNull(espejo, "espejo");
     }
 
@@ -36,7 +37,7 @@ public class OrdenarEliminacionControlador implements PuertoOrdenarEliminacionPe
      */
     @Override
     public SolicitudEliminacion solicitudPendiente(Cliente c) {
-        ResultadoSolicitudEliminacion r = listar.ejecutar();
+        ResultadoSolicitudEliminacion r = solicitudes.listarSolicitudes();
         if (!r.exitoso()) {
             return null;
         }
@@ -46,7 +47,7 @@ public class OrdenarEliminacionControlador implements PuertoOrdenarEliminacionPe
 
     @Override
     public SolicitudEliminacion ordenarEliminacion(Cliente c, String motivo) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoSolicitudEliminacion r = ordenar.ejecutar(c.getNombreUsuario(), motivo);
+        ResultadoSolicitudEliminacion r = ordenar.ordenarEliminacion(c.getNombreUsuario(), motivo);
         if (r.codigo() == CodigoSolicitudEliminacion.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }

@@ -8,8 +8,8 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoRecuperacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoRecuperacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RestablecerCredencial;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRecuperacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RecuperarContrasena;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioRecuperarContrasena;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,8 +34,7 @@ class CuAcc003RecuperarContrasenaTest {
     private RepositoriosEnMemoria repositorios;
     private RelojAjustable reloj;
     private NotificadorFalso notificador;
-    private SolicitarRecuperacion solicitar;
-    private RestablecerCredencial restablecer;
+    private RecuperarContrasena recuperar;
 
     @BeforeEach
     void preparar() {
@@ -44,22 +43,21 @@ class CuAcc003RecuperarContrasenaTest {
         repositorios.registrarCliente(10L, "CC", "1012345678", CORREO, "ana");
         reloj = new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0));
         notificador = new NotificadorFalso();
-        solicitar = new SolicitarRecuperacion(repositorios.usuarios(), repositorios.personas(), repositorios.parametros(),
-                reloj, new GeneradorSecuencial(), notificador);
-        restablecer = new RestablecerCredencial(repositorios.usuarios(), reloj, () -> "sal-nueva");
+        recuperar = new ServicioRecuperarContrasena(repositorios.usuarios(), repositorios.personas(),
+                repositorios.parametros(), reloj, new GeneradorSecuencial(), notificador, () -> "sal-nueva");
     }
 
     // ---------------------------------------------------------------- FP
     @Test
     void cuAcc003_fp_elEnlaceLlegaAlCorreoYLaNuevaClaveQuedaGuardada() {
-        ResultadoRecuperacion envio = solicitar.ejecutar("ana");
+        ResultadoRecuperacion envio = recuperar.solicitarRecuperacion("ana");
 
         assertEquals(CodigoRecuperacion.ENLACE_ENVIADO, envio.codigo());
         assertEquals("ana", envio.nombreUsuario());
         assertEquals(CORREO, envio.correo());
-        assertEquals(List.of(CORREO + ":" + SolicitarRecuperacion.ENLACE + "111111"), notificador.enlaces());
+        assertEquals(List.of(CORREO + ":" + RecuperarContrasena.ENLACE + "111111"), notificador.enlaces());
 
-        ResultadoRecuperacion r = restablecer.ejecutar("ana", "111111", NUEVA, NUEVA);
+        ResultadoRecuperacion r = recuperar.restablecerCredencial("ana", "111111", NUEVA, NUEVA);
 
         assertEquals(CodigoRecuperacion.CLAVE_ACTUALIZADA, r.codigo(), r.mensaje());
         Usuario cuenta = repositorios.cuenta("ana");
@@ -70,7 +68,7 @@ class CuAcc003RecuperarContrasenaTest {
 
     @Test
     void cuAcc003_fp_tambienSeBuscaPorCorreo() {
-        ResultadoRecuperacion envio = solicitar.ejecutar("ANA@correo.co");
+        ResultadoRecuperacion envio = recuperar.solicitarRecuperacion("ANA@correo.co");
 
         assertEquals(CodigoRecuperacion.ENLACE_ENVIADO, envio.codigo());
         assertEquals("ana", envio.nombreUsuario());
@@ -79,7 +77,7 @@ class CuAcc003RecuperarContrasenaTest {
     // ---------------------------------------------------------------- FE-1 cuenta no encontrada
     @Test
     void cuAcc003_fe1_cuentaNoEncontrada() {
-        ResultadoRecuperacion r = solicitar.ejecutar("nadie");
+        ResultadoRecuperacion r = recuperar.solicitarRecuperacion("nadie");
 
         assertEquals(CodigoRecuperacion.CUENTA_NO_ENCONTRADA, r.codigo());
         assertEquals("No se encontró una cuenta asociada a \"nadie\".", r.mensaje());
@@ -91,7 +89,7 @@ class CuAcc003RecuperarContrasenaTest {
         repositorios.registrarCuenta(11L, "inactiva", CLAVE, "CLIENTE", EstadoCuenta.INACTIVA);
         repositorios.registrarCliente(11L, "CC", "1012345679", "inactiva@correo.co", "inactiva");
 
-        assertEquals(CodigoRecuperacion.CUENTA_NO_ENCONTRADA, solicitar.ejecutar("inactiva").codigo());
+        assertEquals(CodigoRecuperacion.CUENTA_NO_ENCONTRADA, recuperar.solicitarRecuperacion("inactiva").codigo());
     }
 
     // ---------------------------------------------------------------- FE-2 error de red
@@ -99,7 +97,7 @@ class CuAcc003RecuperarContrasenaTest {
     void cuAcc003_fe2_errorDeRedAlEnviarElEnlace() {
         notificador.simularErrorDeRed();
 
-        ResultadoRecuperacion r = solicitar.ejecutar("ana");
+        ResultadoRecuperacion r = recuperar.solicitarRecuperacion("ana");
 
         assertEquals(CodigoRecuperacion.ERROR_RED, r.codigo());
         assertEquals("No fue posible contactar el servidor de correo.", r.mensaje());
@@ -110,33 +108,33 @@ class CuAcc003RecuperarContrasenaTest {
     void cuAcc003_fe3_errorDeBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(CodigoRecuperacion.ERROR_CONEXION_BD, solicitar.ejecutar("ana").codigo());
-        assertEquals(CodigoRecuperacion.ERROR_CONEXION_BD, restablecer.ejecutar("ana", "111111", NUEVA, NUEVA).codigo());
+        assertEquals(CodigoRecuperacion.ERROR_CONEXION_BD, recuperar.solicitarRecuperacion("ana").codigo());
+        assertEquals(CodigoRecuperacion.ERROR_CONEXION_BD, recuperar.restablecerCredencial("ana", "111111", NUEVA, NUEVA).codigo());
     }
 
     // ---------------------------------------------------------------- FE-4 enlace no válido
     @Test
     void cuAcc003_fe4_unEnlaceUsadoVencidoOAjenoNoSirve() {
-        solicitar.ejecutar("ana");
-        assertEquals(CodigoRecuperacion.ENLACE_NO_VALIDO, restablecer.ejecutar("ana", "999999", NUEVA, NUEVA).codigo());
+        recuperar.solicitarRecuperacion("ana");
+        assertEquals(CodigoRecuperacion.ENLACE_NO_VALIDO, recuperar.restablecerCredencial("ana", "999999", NUEVA, NUEVA).codigo());
 
-        assertEquals(CodigoRecuperacion.CLAVE_ACTUALIZADA, restablecer.ejecutar("ana", "111111", NUEVA, NUEVA).codigo());
-        ResultadoRecuperacion usado = restablecer.ejecutar("ana", "111111", "Otra#2026c", "Otra#2026c");
+        assertEquals(CodigoRecuperacion.CLAVE_ACTUALIZADA, recuperar.restablecerCredencial("ana", "111111", NUEVA, NUEVA).codigo());
+        ResultadoRecuperacion usado = recuperar.restablecerCredencial("ana", "111111", "Otra#2026c", "Otra#2026c");
         assertEquals(CodigoRecuperacion.ENLACE_NO_VALIDO, usado.codigo());
         assertEquals("El enlace de recuperación no es válido o ya fue utilizado.", usado.mensaje());
 
-        solicitar.ejecutar("ana");
+        recuperar.solicitarRecuperacion("ana");
         reloj.avanzarMinutos(11);
-        assertEquals(CodigoRecuperacion.ENLACE_NO_VALIDO, restablecer.ejecutar("ana", "222222", NUEVA, NUEVA).codigo(),
+        assertEquals(CodigoRecuperacion.ENLACE_NO_VALIDO, recuperar.restablecerCredencial("ana", "222222", NUEVA, NUEVA).codigo(),
                 "vencido (VIGENCIA_TOKEN_MINUTOS)");
     }
 
     // ---------------------------------------------------------------- FE-5 reglas de la nueva clave (R1 = a)
     @Test
     void cuAcc003_fe5_laConfirmacionDebeCoincidir() {
-        solicitar.ejecutar("ana");
+        recuperar.solicitarRecuperacion("ana");
 
-        ResultadoRecuperacion r = restablecer.ejecutar("ana", "111111", NUEVA, "Otra#2026c");
+        ResultadoRecuperacion r = recuperar.restablecerCredencial("ana", "111111", NUEVA, "Otra#2026c");
 
         assertEquals(CodigoRecuperacion.DATOS_NO_VALIDOS, r.codigo());
         assertEquals("La confirmación no coincide con la nueva contraseña.", r.mensaje());
@@ -145,9 +143,9 @@ class CuAcc003RecuperarContrasenaTest {
 
     @Test
     void cuAcc003_fe5_laNuevaClaveDebeSerSegura() {
-        solicitar.ejecutar("ana");
+        recuperar.solicitarRecuperacion("ana");
 
-        ResultadoRecuperacion r = restablecer.ejecutar("ana", "111111", "corta", "corta");
+        ResultadoRecuperacion r = recuperar.restablecerCredencial("ana", "111111", "corta", "corta");
 
         assertEquals(CodigoRecuperacion.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(Usuario.MENSAJE_CLAVE, r.mensaje());
@@ -158,9 +156,9 @@ class CuAcc003RecuperarContrasenaTest {
     void cuAcc003_fa1_unaCuentaBloqueadaQuedaActivaConLaNuevaClave() {
         repositorios.cuenta("ana").registrarIntentoFallido();
         repositorios.cuenta("ana").bloquear();
-        solicitar.ejecutar("ana");
+        recuperar.solicitarRecuperacion("ana");
 
-        restablecer.ejecutar("ana", "111111", NUEVA, NUEVA);
+        recuperar.restablecerCredencial("ana", "111111", NUEVA, NUEVA);
 
         Usuario cuenta = repositorios.cuenta("ana");
         assertEquals(EstadoCuenta.ACTIVA, cuenta.estadoCuenta());

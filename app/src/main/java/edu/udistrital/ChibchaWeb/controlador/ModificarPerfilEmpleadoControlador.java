@@ -41,7 +41,7 @@ public class ModificarPerfilEmpleadoControlador implements PuertoModificarPerfil
 
     @Override
     public void actualizarEmpleado(Empleado e, DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoModificacionPerfil r = modificar.ejecutar(e.getNombreUsuario(), ValidacionMapper.aDatos(d));
+        ResultadoModificacionPerfil r = modificar.modificarPerfilEmpleado(e.getNombreUsuario(), ValidacionMapper.aDatos(d));
         switch (r.codigo()) {
             case CAMBIOS_GUARDADOS -> reflejarEnLaGui(e, d);
             case ERROR_CONEXION_BD -> throw new ExcepcionBaseDatos(r.mensaje());

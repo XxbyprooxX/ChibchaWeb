@@ -6,6 +6,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioRolesJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCargarInterfaz;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterAll;
@@ -53,7 +54,7 @@ class CargarInterfazDesdeLaGuiTest {
         }
         try {
             CargarInterfazControlador controlador =
-                    new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(fabrica),
+                    new CargarInterfazControlador(new ServicioCargarInterfaz(new RepositorioParametrosJpa(fabrica),
                             new RepositorioRolesJpa(fabrica)));
 
             ExcepcionNegocio e = assertThrows(ExcepcionNegocio.class, controlador::cargarInterfaz);
@@ -73,7 +74,7 @@ class CargarInterfazDesdeLaGuiTest {
         EntityManagerFactory cerrada = BaseDePruebas.fabrica("pruebas_gui_acc001_cerrada");
         cerrada.close();
         CargarInterfazControlador controlador =
-                new CargarInterfazControlador(new CargarInterfaz(new RepositorioParametrosJpa(cerrada),
+                new CargarInterfazControlador(new ServicioCargarInterfaz(new RepositorioParametrosJpa(cerrada),
                         new RepositorioRolesJpa(cerrada)));
 
         assertThrows(ExcepcionBaseDatos.class, controlador::cargarInterfaz);

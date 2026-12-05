@@ -21,19 +21,20 @@ import java.util.function.Supplier;
  * Proxy de protección de las consultas ({@code ProxyAutorizacionConsultas} del modelo v15; Kuchana, cap. 39). Antes de
  * delegar en {@link ServicioConsultas} hace {@code verificarAcceso}: el Rol de la sesión debe tener el permiso
  * {@code CONS-00n}. Si su alcance es PROPIO, la búsqueda se limita a la persona en sesión y el detalle solo se entrega
- * si es el de ella. La matriz de alcances por rol viene de la GUI presentada (decisión R1).
+ * si es el de ella. La matriz de alcances por rol viene de la GUI presentada (decisión R1). Implementa las mismas tres
+ * interfaces que el RealSubject ({@link ConsultarCliente}, {@link ConsultarDistribuidor} y {@link ConsultarEmpleado}).
  *
  * @trace CU-CONS-002 CU-CONS-003 CU-CONS-004 dominio:Rol
  */
-public class ProxyAutorizacionConsultas implements IServicioConsultas {
+public class ProxyAutorizacionConsultas implements ConsultarCliente, ConsultarDistribuidor, ConsultarEmpleado {
     static final String MENSAJE_SIN_PERMISO = "Su rol no tiene permiso para esta consulta.";
     static final String MENSAJE_PROPIO = "Solo puede consultar sus propios datos.";
 
-    private final IServicioConsultas servicioReal;
+    private final ServicioConsultas servicioReal;
     private final IRepositorioUsuarios usuarios;
     private final IRepositorioPersonas personas;
 
-    public ProxyAutorizacionConsultas(IServicioConsultas servicioReal, IRepositorioUsuarios usuarios,
+    public ProxyAutorizacionConsultas(ServicioConsultas servicioReal, IRepositorioUsuarios usuarios,
                                       IRepositorioPersonas personas) {
         this.servicioReal = Objects.requireNonNull(servicioReal, "servicioReal");
         this.usuarios = Objects.requireNonNull(usuarios, "usuarios");
@@ -41,7 +42,21 @@ public class ProxyAutorizacionConsultas implements IServicioConsultas {
     }
 
     @Override
-    public AlcanceConsulta alcance(String sesion, TipoConsulta tipo) {
+    public AlcanceConsulta alcanceClientes(String sesion) {
+        return alcance(sesion, TipoConsulta.CLIENTES);
+    }
+
+    @Override
+    public AlcanceConsulta alcanceDistribuidores(String sesion) {
+        return alcance(sesion, TipoConsulta.DISTRIBUIDORES);
+    }
+
+    @Override
+    public AlcanceConsulta alcanceEmpleados(String sesion) {
+        return alcance(sesion, TipoConsulta.EMPLEADOS);
+    }
+
+    private AlcanceConsulta alcance(String sesion, TipoConsulta tipo) {
         return protegido(() -> alcancePermiso(sesion, tipo).map(a -> a == AlcancePermiso.TODOS ? AlcanceConsulta.TODOS : AlcanceConsulta.PROPIO)
                 .orElse(AlcanceConsulta.NINGUNO));
     }

@@ -9,7 +9,6 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersona
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.AlcanceConsulta;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioBusqueda;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenPersona;
-import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoConsulta;
 
 import java.util.List;
 import java.util.Locale;
@@ -18,11 +17,12 @@ import java.util.Objects;
 /**
  * RealSubject del Proxy de protección ({@code ServicioConsultas} del modelo v15). Sigue DA-CONS-002, 003 y 004:
  * «Ejecutar consulta» → «Recuperar lista de resultados», y «Consultar datos detallados». No tiene lógica de
- * autorización: recibe el criterio ya limitado por {@link ProxyAutorizacionConsultas}.
+ * autorización: recibe el criterio ya limitado por {@link ProxyAutorizacionConsultas}. Implementa las tres interfaces
+ * de consulta ({@link ConsultarCliente}, {@link ConsultarDistribuidor} y {@link ConsultarEmpleado}, decisión D3).
  *
  * @trace CU-CONS-002 CU-CONS-003 CU-CONS-004 DA-CONS-002 DA-CONS-003 DA-CONS-004
  */
-public class ServicioConsultas implements IServicioConsultas {
+public class ServicioConsultas implements ConsultarCliente, ConsultarDistribuidor, ConsultarEmpleado {
     static final String MENSAJE_SIN_REGISTRO = "No se encontró el registro seleccionado.";
 
     private final IRepositorioPersonas personas;
@@ -33,7 +33,19 @@ public class ServicioConsultas implements IServicioConsultas {
 
     /** El servicio real no autoriza: el alcance lo decide el Proxy. */
     @Override
-    public AlcanceConsulta alcance(String sesion, TipoConsulta tipo) {
+    public AlcanceConsulta alcanceClientes(String sesion) {
+        return AlcanceConsulta.TODOS;
+    }
+
+    /** El servicio real no autoriza: el alcance lo decide el Proxy. */
+    @Override
+    public AlcanceConsulta alcanceDistribuidores(String sesion) {
+        return AlcanceConsulta.TODOS;
+    }
+
+    /** El servicio real no autoriza: el alcance lo decide el Proxy. */
+    @Override
+    public AlcanceConsulta alcanceEmpleados(String sesion) {
         return AlcanceConsulta.TODOS;
     }
 

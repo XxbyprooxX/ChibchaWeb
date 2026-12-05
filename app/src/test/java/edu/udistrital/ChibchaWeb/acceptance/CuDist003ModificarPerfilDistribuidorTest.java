@@ -9,8 +9,9 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoModificacionPerfil.Codigo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,9 +35,9 @@ class CuDist003ModificarPerfilDistribuidorTest {
         repositorios.registrarCuenta(9L, "redes", "Chibcha2026*", "DISTRIBUIDOR", EstadoCuenta.ACTIVA);
         repositorios.registrarDistribuidor(9L, "900111222-3", "ventas@redes.co", "redes", "DIS-009");
         repositorios.registrarDistribuidor(10L, "900333444-5", "otro@redes.co", "otrodist", "DIS-010");
-        ValidarDatos validar = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 12, 1, 10, 0))));
-        modificar = new ModificarPerfilDistribuidor(repositorios.usuarios(), repositorios.personas(),
+        ValidarDatos validar = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 12, 1, 10, 0)));
+        modificar = new ServicioModificarPerfilDistribuidor(repositorios.usuarios(), repositorios.personas(),
                 repositorios.catalogos(), validar, () -> "sal-nueva");
     }
 
@@ -65,7 +66,7 @@ class CuDist003ModificarPerfilDistribuidorTest {
         d.correo = "contacto@redes.co";
         d.telefono = "6017009988";
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("redes", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilDistribuidor("redes", d).codigo());
 
         assertEquals("contacto@redes.co", redes().correo());
         assertEquals("6017009988", redes().telefono());
@@ -80,7 +81,7 @@ class CuDist003ModificarPerfilDistribuidorTest {
         d.confirmacionCredencial = "Nueva#2026b";
         d.incluyeCredencial = true;
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("redes", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilDistribuidor("redes", d).codigo());
 
         assertEquals("DIS-019", redes().codigoDistribuidor());
         assertEquals(Usuario.calcularHash("sal-nueva", "Nueva#2026b"), redes().cuenta().hashCredencial());
@@ -91,7 +92,7 @@ class CuDist003ModificarPerfilDistribuidorTest {
         DatosPerfil d = datosActuales();
         d.correo = "otro@redes.co";
 
-        assertEquals(Codigo.DATOS_NO_VALIDOS, modificar.ejecutar("redes", d).codigo(), "el correo ya es de otro");
+        assertEquals(Codigo.DATOS_NO_VALIDOS, modificar.modificarPerfilDistribuidor("redes", d).codigo(), "el correo ya es de otro");
         assertEquals("ventas@redes.co", redes().correo());
     }
 
@@ -99,11 +100,11 @@ class CuDist003ModificarPerfilDistribuidorTest {
     void cuDist003_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.ejecutar("redes", datosActuales()).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.modificarPerfilDistribuidor("redes", datosActuales()).codigo());
     }
 
     @Test
     void cuDist003_fe3_elDistribuidorDebeExistir() {
-        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.ejecutar("nadie", datosActuales()).codigo());
+        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.modificarPerfilDistribuidor("nadie", datosActuales()).codigo());
     }
 }

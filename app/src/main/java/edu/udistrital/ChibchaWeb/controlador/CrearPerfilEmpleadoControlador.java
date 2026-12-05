@@ -32,7 +32,7 @@ public class CrearPerfilEmpleadoControlador implements PuertoCrearPerfilEmpleado
 
     @Override
     public Empleado crearEmpleado(DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoCrearPerfil r = crear.ejecutar(ValidacionMapper.aDatos(d));
+        ResultadoCrearPerfil r = crear.crearPerfilEmpleado(ValidacionMapper.aDatos(d));
         if (r.codigo() == CodigoCrearPerfil.ERROR_CONEXION_BD) {
             throw new ExcepcionBaseDatos(r.mensaje());
         }

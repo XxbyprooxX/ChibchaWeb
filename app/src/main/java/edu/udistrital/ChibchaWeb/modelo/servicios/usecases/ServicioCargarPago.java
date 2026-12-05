@@ -1,6 +1,8 @@
 package edu.udistrital.ChibchaWeb.modelo.servicios.usecases;
 
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cargo;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Distribuidor;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Pagador;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Persona;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
@@ -8,26 +10,36 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.exceptions.ErrorAccesoDatos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioCargos;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
-import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ListadoPagadores;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo.Codigo;
+import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.ports.IPasarelaPago;
 import edu.udistrital.ChibchaWeb.modelo.servicios.ports.Reloj;
 import edu.udistrital.ChibchaWeb.modelo.servicios.ports.ResultadoTransaccion;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * CU-PAG-002 Cargar Pago a Tarjeta de Crédito ({@code ServicioPagos.cargarPago} del modelo v15). Sigue DA-PAG-002:
- * «Capturar información» → «Buscar tarjeta según ID» → «Enviar el cargo a la franquicia (simulado)» → «¿Pago
- * aprobado?». Pagador y cobrador se buscan por nombre de usuario (los ids de la GUI no son los de PostgreSQL); la
- * tarjeta es la que se escogió en la pantalla o, si no, la predeterminada (G1); el cobrador es quien está en sesión (G2).
+ * CU-PAG-002 Cargar Pago a Tarjeta de Crédito ({@code ServicioPagos.listarPagadores} y {@code cargarPago} del modelo
+ * v15). Implementa {@link CargarPagoATarjetaDeCredito} y sigue DA-PAG-002:
+ * <ol>
+ *   <li>{@link #listarPagadores}, paso 3 «Mostrar listado de clientes y distribuidores»: devuelve el nombre de usuario
+ *   de cada Pagador; con él la pantalla encuentra su copia (G5).</li>
+ *   <li>{@link #cargarPago}: «Capturar información» → «Buscar tarjeta según ID» → «Enviar el cargo a la franquicia
+ *   (simulado)» → «¿Pago aprobado?». Pagador y cobrador se buscan por nombre de usuario (los ids de la GUI no son los
+ *   de PostgreSQL); la tarjeta es la que se escogió en la pantalla o, si no, la predeterminada (G1); el cobrador es
+ *   quien está en sesión (G2). La tarjeta se verifica con {@link ValidarDatos#verificarTarjeta} y el cargo sale por
+ *   {@link IPasarelaPago} (Adapter).</li>
+ * </ol>
  *
  * @trace CU-PAG-002 DA-PAG-002
  */
-public class CargarPago {
+public class ServicioCargarPago implements CargarPagoATarjetaDeCredito {
     static final String MENSAJE_SIN_PAGADOR = "Seleccione un cliente o distribuidor.";
     static final String MENSAJE_SIN_COBRADOR = "No se encontró a la persona que registra el cobro.";
     static final String MENSAJE_SIN_TARJETA = "La persona seleccionada no tiene una tarjeta de crédito registrada.";
@@ -36,29 +48,43 @@ public class CargarPago {
     static final String MENSAJE_APROBADO = "Pago registrado. Código de autorización %s.";
     static final String MENSAJE_RECHAZADO = "La franquicia rechazó el pago.";
 
-    private final IRepositorioUsuarios usuarios;
     private final IRepositorioPersonas personas;
+    private final IRepositorioUsuarios usuarios;
     private final IRepositorioCargos cargos;
-    private final VerificarTarjeta verificarTarjeta;
+    private final ValidarDatos validarDatos;
     private final IPasarelaPago pasarela;
     private final Reloj reloj;
 
-    public CargarPago(IRepositorioUsuarios usuarios, IRepositorioPersonas personas, IRepositorioCargos cargos,
-                      VerificarTarjeta verificarTarjeta, IPasarelaPago pasarela, Reloj reloj) {
+    public ServicioCargarPago(IRepositorioUsuarios usuarios, IRepositorioPersonas personas, IRepositorioCargos cargos,
+                              ValidarDatos validarDatos, IPasarelaPago pasarela, Reloj reloj) {
         this.usuarios = Objects.requireNonNull(usuarios, "usuarios");
         this.personas = Objects.requireNonNull(personas, "personas");
         this.cargos = Objects.requireNonNull(cargos, "cargos");
-        this.verificarTarjeta = Objects.requireNonNull(verificarTarjeta, "verificarTarjeta");
+        this.validarDatos = Objects.requireNonNull(validarDatos, "validarDatos");
         this.pasarela = Objects.requireNonNull(pasarela, "pasarela");
         this.reloj = Objects.requireNonNull(reloj, "reloj");
     }
 
-    /** Datos del formulario de cobro. {@code numeroTarjeta} vacío = la tarjeta predeterminada. */
-    public record Solicitud(String usuarioPagador, String usuarioCobrador, String numeroTarjeta, String motivo,
-                            BigDecimal monto) {
+    @Override
+    public ListadoPagadores listarPagadores() {
+        try {
+            List<Pagador> pagadores = new ArrayList<>(personas.listarPorTipo(Cliente.class));
+            pagadores.addAll(personas.listarPorTipo(Distribuidor.class));
+            return ListadoPagadores.de(pagadores.stream().map(ServicioCargarPago::listado).toList());
+        } catch (ErrorAccesoDatos e) {
+            // @trace CU-PAG-002/FE-2: «Error al conectar a la base de datos».
+            return ListadoPagadores.sinConexion(e.getMessage());
+        }
     }
 
-    public ResultadoCargo ejecutar(Solicitud s) {
+    private static ListadoPagadores.PagadorListado listado(Pagador p) {
+        java.util.Map<String, java.math.BigDecimal> cupos = new java.util.HashMap<>();
+        p.tarjetas().forEach((TarjetaCredito t) -> cupos.put(t.numero(), t.cupoDisponible()));
+        return new ListadoPagadores.PagadorListado(p.cuenta().nombreUsuario(), cupos);
+    }
+
+    @Override
+    public ResultadoCargo cargarPago(Solicitud s) {
         try {
             return cargar(s);
         } catch (ErrorAccesoDatos e) {
@@ -112,7 +138,7 @@ public class CargarPago {
         if (cargo.motivo().isEmpty()) {
             return Optional.of(MENSAJE_MOTIVO);
         }
-        ResultadoValidacion tarjeta = verificarTarjeta.ejecutar(cargo.tarjeta(), null);
+        ResultadoValidacion tarjeta = validarDatos.verificarTarjeta(cargo.tarjeta(), null);
         return tarjeta.valido() ? Optional.empty() : Optional.of(tarjeta.mensaje());
     }
 

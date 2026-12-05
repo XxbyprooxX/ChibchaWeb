@@ -24,10 +24,10 @@ import java.util.logging.Logger;
  *
  * @trace CU-CLI-004 DA-CLI-004
  */
-public class OrdenarEliminacionPerfil {
+public class ServicioOrdenarEliminacionPerfilCliente implements OrdenarEliminacionPerfilCliente {
     static final String MENSAJE_YA_PENDIENTE = "Ya existe una solicitud de eliminación pendiente para su perfil.";
     static final String MENSAJE_SIN_CLIENTE = "No se encontró el perfil de cliente de la sesión.";
-    private static final Logger LOG = Logger.getLogger(OrdenarEliminacionPerfil.class.getName());
+    private static final Logger LOG = Logger.getLogger(ServicioOrdenarEliminacionPerfilCliente.class.getName());
 
     private final IRepositorioUsuarios usuarios;
     private final IRepositorioPersonas personas;
@@ -35,7 +35,7 @@ public class OrdenarEliminacionPerfil {
     private final Reloj reloj;
     private final INotificador notificador;
 
-    public OrdenarEliminacionPerfil(IRepositorioUsuarios usuarios, IRepositorioPersonas personas,
+    public ServicioOrdenarEliminacionPerfilCliente(IRepositorioUsuarios usuarios, IRepositorioPersonas personas,
                                     IRepositorioSolicitudesEliminacion solicitudes, Reloj reloj, INotificador notificador) {
         this.usuarios = Objects.requireNonNull(usuarios, "usuarios");
         this.personas = Objects.requireNonNull(personas, "personas");
@@ -44,7 +44,8 @@ public class OrdenarEliminacionPerfil {
         this.notificador = Objects.requireNonNull(notificador, "notificador");
     }
 
-    public ResultadoSolicitudEliminacion ejecutar(String nombreUsuario, String motivo) {
+    @Override
+    public ResultadoSolicitudEliminacion ordenarEliminacion(String nombreUsuario, String motivo) {
         try {
             return registrar(Objects.requireNonNullElse(nombreUsuario, ""), motivo);
         } catch (ErrorAccesoDatos e) {

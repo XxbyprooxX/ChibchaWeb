@@ -198,4 +198,3 @@ Elementos del modelo que no están en el contrato o que no se desarrollaron en e
 - Clase `IRepositorioEmpleados` (no desarrollado en el código).
 - Clase `IRepositorioDistribuidores` (no desarrollado en el código).
 - Clase `IteradorVentas` (CU fuera del contrato).
-- Clase `IAlmacenContingencia` (persistencia de contingencia, RNF sin CU).

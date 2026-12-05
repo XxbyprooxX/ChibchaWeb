@@ -7,7 +7,7 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ConsultaRechazada;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioBusqueda;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenPersona;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoConsulta;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IServicioConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarDistribuidor;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ProxyAutorizacionConsultas;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultas;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CuCons003ConsultarDistribuidorTest {
     private RepositoriosEnMemoria repositorios;
-    private IServicioConsultas consultas;
+    private ConsultarDistribuidor consultas;
     private Long idRedes;
     private Long idOtro;
 

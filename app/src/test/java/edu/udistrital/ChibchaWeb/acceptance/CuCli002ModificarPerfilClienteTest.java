@@ -10,8 +10,9 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoModificacionPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoModificacionPerfil.Codigo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +38,9 @@ class CuCli002ModificarPerfilClienteTest {
         repositorios.registrarCliente(10L, "CC", "1012345678", "ana@correo.co", "anap");
         repositorios.registrarCliente(11L, "CC", "1099999999", "otro@correo.co", "otro");
         RelojAjustable reloj = new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0));
-        ValidarDatos validar = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), reloj));
-        modificar = new ModificarPerfilCliente(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos(),
+        ValidarDatos validar = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                new PasarelaPagoFalsa(), reloj);
+        modificar = new ServicioModificarPerfilCliente(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos(),
                 validar, () -> "sal-nueva");
     }
 
@@ -73,7 +74,7 @@ class CuCli002ModificarPerfilClienteTest {
         d.telefono = "3109998877";
         d.direccionLinea = "Calle 80 # 15-20";
 
-        ResultadoModificacionPerfil r = modificar.ejecutar("anap", d);
+        ResultadoModificacionPerfil r = modificar.modificarPerfilCliente("anap", d);
 
         assertEquals(Codigo.CAMBIOS_GUARDADOS, r.codigo());
         assertEquals("ana.nueva@correo.co", ana().correo());
@@ -89,7 +90,7 @@ class CuCli002ModificarPerfilClienteTest {
         d.confirmacionCredencial = "Nueva#2026b";
         d.incluyeCredencial = true;
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("anap", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilCliente("anap", d).codigo());
 
         Usuario cuenta = ana().cuenta();
         assertEquals("sal-nueva", cuenta.sal());
@@ -107,7 +108,7 @@ class CuCli002ModificarPerfilClienteTest {
         d.anioVencimiento = 2030;
         d.codigoSeguridad = "123";
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("anap", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilCliente("anap", d).codigo());
 
         assertEquals(2, ana().tarjetas().size());
         assertEquals("5555555555554444", ana().obtenerTarjetaPredeterminada().orElseThrow().numero());
@@ -119,7 +120,7 @@ class CuCli002ModificarPerfilClienteTest {
         DatosPerfil d = datosActuales();
         d.nombreUsuario = "ana.perez";
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("anap", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilCliente("anap", d).codigo());
 
         assertEquals("ana.perez", repositorios.usuarios().buscarPorNombreUsuario("ana.perez").orElseThrow().nombreUsuario());
     }
@@ -129,7 +130,7 @@ class CuCli002ModificarPerfilClienteTest {
         DatosPerfil d = datosActuales();
         d.correo = "correo-sin-arroba";
 
-        ResultadoModificacionPerfil r = modificar.ejecutar("anap", d);
+        ResultadoModificacionPerfil r = modificar.modificarPerfilCliente("anap", d);
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals("ana@correo.co", ana().correo(), "nada cambia si los datos no son válidos");
@@ -140,7 +141,7 @@ class CuCli002ModificarPerfilClienteTest {
         DatosPerfil d = datosActuales();
         d.correo = "otro@correo.co";
 
-        ResultadoModificacionPerfil r = modificar.ejecutar("anap", d);
+        ResultadoModificacionPerfil r = modificar.modificarPerfilCliente("anap", d);
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(r.mensaje().toLowerCase().contains("correo"), r.mensaje());
@@ -150,11 +151,11 @@ class CuCli002ModificarPerfilClienteTest {
     void cuCli002_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.ejecutar("anap", datosActuales()).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.modificarPerfilCliente("anap", datosActuales()).codigo());
     }
 
     @Test
     void cuCli002_fe3_laSesionDebeSerDeUnCliente() {
-        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.ejecutar("nadie", datosActuales()).codigo());
+        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.modificarPerfilCliente("nadie", datosActuales()).codigo());
     }
 }

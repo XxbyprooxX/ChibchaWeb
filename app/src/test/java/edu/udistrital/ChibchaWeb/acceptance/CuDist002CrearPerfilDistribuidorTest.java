@@ -10,8 +10,9 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoCrearPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCrearPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,9 +34,9 @@ class CuDist002CrearPerfilDistribuidorTest {
     @BeforeEach
     void preparar() {
         repositorios = RepositoriosEnMemoria.conCatalogos();
-        ValidarDatos validar = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 12, 1, 10, 0))));
-        crear = new CrearPerfilDistribuidor(validar, repositorios.catalogos(), repositorios.personas(),
+        ValidarDatos validar = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 12, 1, 10, 0)));
+        crear = new ServicioCrearPerfilDistribuidor(validar, repositorios.catalogos(), repositorios.personas(),
                 repositorios.roles(), repositorios.parametros(), () -> "sal-dist");
     }
 
@@ -56,7 +57,7 @@ class CuDist002CrearPerfilDistribuidorTest {
 
     @Test
     void cuDist002_fp_seGuardanLaCuentaYElDistribuidorConCategoriaInicialYRolDistribuidor() {
-        ResultadoCrearPerfil r = crear.ejecutar(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3"));
+        ResultadoCrearPerfil r = crear.crearPerfilDistribuidor(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3"));
 
         assertEquals(CodigoCrearPerfil.PERFIL_CREADO, r.codigo(), r.mensaje());
         Distribuidor guardado = (Distribuidor) repositorios.personasGuardadas().getFirst();
@@ -70,7 +71,7 @@ class CuDist002CrearPerfilDistribuidorTest {
 
     @Test
     void cuDist002_fe1_datosNoValidosNoSeGuardan() {
-        ResultadoCrearPerfil r = crear.ejecutar(distribuidor("randinas", "D-1", "ventas@andinas.co", "900111222-3"));
+        ResultadoCrearPerfil r = crear.crearPerfilDistribuidor(distribuidor("randinas", "D-1", "ventas@andinas.co", "900111222-3"));
 
         assertEquals(CodigoCrearPerfil.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());
@@ -81,7 +82,7 @@ class CuDist002CrearPerfilDistribuidorTest {
         repositorios.registrarDistribuidor(7L, "900333444-5", "otro@redes.co", "otrodist", "DIS-099");
 
         assertEquals(CodigoCrearPerfil.DATOS_NO_VALIDOS,
-                crear.ejecutar(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
+                crear.crearPerfilDistribuidor(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
     }
 
     @Test
@@ -89,7 +90,7 @@ class CuDist002CrearPerfilDistribuidorTest {
         repositorios.simularFallaDeConexion();
 
         assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD,
-                crear.ejecutar(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
+                crear.crearPerfilDistribuidor(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
     }
 
     @Test
@@ -97,7 +98,7 @@ class CuDist002CrearPerfilDistribuidorTest {
         repositorios.simularFallaAlGuardar();
 
         assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD,
-                crear.ejecutar(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
+                crear.crearPerfilDistribuidor(distribuidor("randinas", "DIS-099", "ventas@andinas.co", "900111222-3")).codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());
     }
 }

@@ -227,14 +227,18 @@ public final class RepositoriosAlmacenGui {
     /** Vigencia del código que anunciaba la GUI presentada ("Vence en 10 minutos"). */
     private static final int VIGENCIA_CODIGO_GUI_MINUTOS = 10;
 
-    /** Umbrales de la empresa con los valores de la GUI presentada (ACC-002 y ACC-006). */
+    /** Algoritmo inicial del archivo de contingencia de ACC-004 (plan v16, punto 4.2). */
+    static final String ALGORITMO_CONTINGENCIA_INICIAL = "AES_GCM";
+
+    /** Umbrales de la empresa con los valores de la GUI presentada (ACC-002 y ACC-006) y el algoritmo de contingencia. */
     static final java.util.Map<String, String> PARAMETROS_GUI = java.util.Map.of(
             ParametroSistema.MAX_INTENTOS_SESION, String.valueOf(ServicioAutenticacion.MAX_INTENTOS),
             ParametroSistema.MAX_ENVIOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_ENVIOS),
             ParametroSistema.MAX_INTENTOS_CODIGO, String.valueOf(ServicioVerificacionCorreo.MAX_INTENTOS),
             ParametroSistema.VIGENCIA_TOKEN_MINUTOS, String.valueOf(VIGENCIA_CODIGO_GUI_MINUTOS),
             ParametroSistema.ROL_CLIENTE, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.CLIENTE.name(),
-            ParametroSistema.ROL_DISTRIBUIDOR, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.DISTRIBUIDOR.name());
+            ParametroSistema.ROL_DISTRIBUIDOR, edu.udistrital.ChibchaWeb.controlador.simulado.modelo.Rol.DISTRIBUIDOR.name(),
+            ParametroSistema.ALGORITMO_CONTINGENCIA, ALGORITMO_CONTINGENCIA_INICIAL);
 
     /** Parámetros de la empresa; el máximo de intentos es el mismo de la GUI heredada. */
     public IRepositorioParametros parametros() {

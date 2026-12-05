@@ -7,8 +7,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoRecuperacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoRecuperacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RestablecerCredencial;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRecuperacion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RecuperarContrasena;
 
 import java.util.Objects;
 
@@ -21,31 +20,28 @@ import java.util.Objects;
  * @trace CU-ACC-003 DA-ACC-003
  */
 public class RecuperarContrasenaControlador implements PuertoRecuperarContrasena {
-    private final SolicitarRecuperacion solicitar;
-    private final RestablecerCredencial restablecer;
+    private final RecuperarContrasena recuperar;
     private final PuertoBandejaCorreo bandeja;
     private String nombreUsuario = "";
     private String correo = "";
 
-    public RecuperarContrasenaControlador(SolicitarRecuperacion solicitar, RestablecerCredencial restablecer,
-                                          PuertoBandejaCorreo bandeja) {
-        this.solicitar = Objects.requireNonNull(solicitar, "solicitar");
-        this.restablecer = Objects.requireNonNull(restablecer, "restablecer");
+    public RecuperarContrasenaControlador(RecuperarContrasena recuperar, PuertoBandejaCorreo bandeja) {
+        this.recuperar = Objects.requireNonNull(recuperar, "recuperar");
         this.bandeja = Objects.requireNonNull(bandeja, "bandeja");
     }
 
     @Override
     public String solicitarRecuperacion(String correoOUsuario) throws ExcepcionBaseDatos, ExcepcionNegocio, ExcepcionRed {
-        ResultadoRecuperacion r = solicitar.ejecutar(correoOUsuario);
+        ResultadoRecuperacion r = recuperar.solicitarRecuperacion(correoOUsuario);
         lanzarSiFalla(r);
         nombreUsuario = r.nombreUsuario();
         correo = r.correo();
         String cuerpo = bandeja.ultimoPara(correo).cuerpo;
-        int posicion = cuerpo.indexOf(SolicitarRecuperacion.ENLACE);
+        int posicion = cuerpo.indexOf(RecuperarContrasena.ENLACE);
         if (posicion < 0) {
-            throw new IllegalStateException("El correo de recuperación no trae el enlace " + SolicitarRecuperacion.ENLACE);
+            throw new IllegalStateException("El correo de recuperación no trae el enlace " + RecuperarContrasena.ENLACE);
         }
-        return cuerpo.substring(posicion + SolicitarRecuperacion.ENLACE.length()).split("\\s")[0];
+        return cuerpo.substring(posicion + RecuperarContrasena.ENLACE.length()).split("\\s")[0];
     }
 
     @Override
@@ -55,7 +51,7 @@ public class RecuperarContrasenaControlador implements PuertoRecuperarContrasena
 
     @Override
     public void cambiarContrasena(String token, char[] nueva, char[] confirmacion) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoRecuperacion r = restablecer.ejecutar(nombreUsuario, token, new String(nueva), new String(confirmacion));
+        ResultadoRecuperacion r = recuperar.restablecerCredencial(nombreUsuario, token, new String(nueva), new String(confirmacion));
         try {
             lanzarSiFalla(r);
         } catch (ExcepcionRed e) {

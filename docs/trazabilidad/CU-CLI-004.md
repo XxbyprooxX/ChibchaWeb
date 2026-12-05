@@ -8,14 +8,14 @@
 
 | Paso de DA-CLI-004 | Elemento del dominio (v15) | Código (clase.método) | Test | Estado |
 |---|---|---|---|---|
-| 2 Seleccionar «Ordenar Eliminación de Perfil» / 3 Mostrar confirmación (Confirmar y Cancelar) | `IRepositorioSolicitudesEliminacion.buscarPendientes` (U4 = a: si ya hay una, la pantalla lo indica) | `OrdenarEliminacionPanel.alMostrar` → `OrdenarEliminacionControlador.solicitudPendiente` → `ListarSolicitudesEliminacion.ejecutar` | `EliminacionPerfilClienteDesdeLaGuiTest.cuCli004_yCli003_*` | ✓ |
+| 2 Seleccionar «Ordenar Eliminación de Perfil» / 3 Mostrar confirmación (Confirmar y Cancelar) | `IRepositorioSolicitudesEliminacion.buscarPendientes` (U4 = a: si ya hay una, la pantalla lo indica) | `OrdenarEliminacionPanel.alMostrar` → `OrdenarEliminacionControlador.solicitudPendiente` → `ServicioEliminarPerfilCliente.listarSolicitudes` | `EliminacionPerfilClienteDesdeLaGuiTest.cuCli004_yCli003_*` | ✓ |
 | 5 ¿Opción? [Cancelar] → 7 Mensaje de solicitud cancelada | — | `OrdenarEliminacionPanel.cancelar` (solo pantalla) | (GUI, sin cambios) | ✓ |
-| 5 [Confirmar] → 6 Registrar Solicitud de Eliminación | `SolicitudEliminacion` (nace PENDIENTE; `motivo`, U4 = a), `IRepositorioSolicitudesEliminacion.guardar` | `OrdenarEliminacionPanel.confirmar` → `OrdenarEliminacionControlador.ordenarEliminacion` → `OrdenarEliminacionPerfil.ejecutar` → `registrar` → `RepositorioSolicitudesEliminacionJpa.guardar`; espejo `EspejoSolicitudesGui.solicitud` | `cuCli004_fp_confirmarRegistraLaSolicitudPendienteYAvisaAlAdministrador` | Δ K2 |
-| 8 Enviar notificación de la solicitud al Administrador | `INotificador.notificarSolicitudEliminacion` | `OrdenarEliminacionPerfil.avisarAlAdministrador` → `BandejaCorreoSimulada.notificarSolicitudEliminacion` | `cuCli004_fp_*`, `cuCli004_fa1_siFallaElAvisoAlAdministradorLaSolicitudQuedaRegistrada` | Δ K3 |
+| 5 [Confirmar] → 6 Registrar Solicitud de Eliminación | `SolicitudEliminacion` (nace PENDIENTE; `motivo`, U4 = a), `IRepositorioSolicitudesEliminacion.guardar` | `OrdenarEliminacionPanel.confirmar` → `OrdenarEliminacionControlador.ordenarEliminacion` → `ServicioOrdenarEliminacionPerfilCliente.ordenarEliminacion` → `registrar` → `RepositorioSolicitudesEliminacionJpa.guardar`; espejo `EspejoSolicitudesGui.solicitud` | `cuCli004_fp_confirmarRegistraLaSolicitudPendienteYAvisaAlAdministrador` | Δ K2 |
+| 8 Enviar notificación de la solicitud al Administrador | `INotificador.notificarSolicitudEliminacion` | `ServicioOrdenarEliminacionPerfilCliente.avisarAlAdministrador` → `BandejaCorreoSimulada.notificarSolicitudEliminacion` | `cuCli004_fp_*`, `cuCli004_fa1_siFallaElAvisoAlAdministradorLaSolicitudQuedaRegistrada` | Δ K3 |
 | 10 Mensaje de solicitud registrada | — | `ResultadoSolicitudEliminacion(SOLICITUD_REGISTRADA)` → `Mensajes.exito` | `cuCli004_fp_*` | ✓ |
-| (sin nodo) Ya hay una solicitud pendiente | regla U4 = a | `OrdenarEliminacionPerfil.tieneSolicitudPendiente` → `SOLICITUD_YA_PENDIENTE` → `ExcepcionNegocio` | `cuCli004_fe1_unaSegundaSolicitudPendienteSeRechaza` | Δ K2 |
+| (sin nodo) Ya hay una solicitud pendiente | regla U4 = a | `ServicioOrdenarEliminacionPerfilCliente.tieneSolicitudPendiente` → `SOLICITUD_YA_PENDIENTE` → `ExcepcionNegocio` | `cuCli004_fe1_unaSegundaSolicitudPendienteSeRechaza` | Δ K2 |
 | (sin nodo) La sesión no es de un cliente | actor Cliente | `CLIENTE_NO_ENCONTRADO` | `cuCli004_fe3_soloUnClientePuedeOrdenarLaEliminacion` | ✓ |
-| Evento «Error al conectar a la base de datos» → 14 | `ErrorAccesoDatos` | `OrdenarEliminacionPerfil.ejecutar` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuCli004_fe2_errorAlConectarALaBaseDeDatos` | ✓ |
+| Evento «Error al conectar a la base de datos» → 14 | `ErrorAccesoDatos` | `ServicioOrdenarEliminacionPerfilCliente.ordenarEliminacion` (catch) → `ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuCli004_fe2_errorAlConectarALaBaseDeDatos` | ✓ |
 
 ## Diferencias DA / modelo ↔ código
 
