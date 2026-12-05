@@ -3,8 +3,11 @@ package edu.udistrital.ChibchaWeb.modelo.persistencia.entidades;
 import jakarta.persistence.*;
 
 /**
- * Fila de tarjeta_credito. El número se guarda cifrado con un convertidor (RNF-07) a partir de ACC-004, el primer CU
- * que guarda tarjetas; ACC-005 solo las lee.
+ * Fila de tarjeta_credito, a partir de ACC-004, el primer CU que guarda tarjetas; ACC-005 solo las lee. El número se
+ * guarda en claro en la columna {@code numero}: el cifrado en reposo no está en el contrato ni en el modelo de dominio
+ * (plan v16, punto 3). RNF-07 se cumple porque la tarjeta nunca se muestra completa en pantalla
+ * ({@code TarjetaCredito.obtenerNumeroEnmascarado()}). Solo los datos que caen en el archivo de contingencia de ACC-004
+ * quedan cifrados ({@code AlmacenContingenciaArchivo}).
  *
  * @trace dominio:TarjetaCredito
  */

@@ -19,7 +19,6 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ListadoTickets;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenTicket;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.AtenderTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarTickets;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
@@ -46,14 +45,13 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
     private static final Logger LOG = Logger.getLogger(SoporteControlador.class.getName());
     static final String MENSAJE_ESTADO = "Seleccione el estado Resuelto o No resuelto.";
 
-    /** Casos de uso de soporte técnico (uno por CU, más AtenderTicket del paso 3 de TCK-005). */
+    /** Interfaces de los casos de uso de soporte técnico, una por CU (TCK-002…005). */
     public record CasosSoporte(GenerarTicket generar, ConsultarTickets consultar, EscalarTicket escalar,
-                               AtenderTicket atender, ResolverTicket resolver) {
+                               ResolverTicket resolver) {
         public CasosSoporte {
             Objects.requireNonNull(generar, "generar");
             Objects.requireNonNull(consultar, "consultar");
             Objects.requireNonNull(escalar, "escalar");
-            Objects.requireNonNull(atender, "atender");
             Objects.requireNonNull(resolver, "resolver");
         }
     }
@@ -70,7 +68,7 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
     @Override
     public Ticket generarTicket(Cliente cliente, SitioWeb sitio, String titulo, String acciones, String anomalia,
                                 LocalDateTime fechaIncidente) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoTicket r = casos.generar().ejecutar(cliente.getNombreUsuario(), new DatosTicket(
+        ResultadoTicket r = casos.generar().generarTicket(cliente.getNombreUsuario(), new DatosTicket(
                 sitio == null ? "" : sitio.getUrlDominio(), titulo, acciones, anomalia, fechaIncidente));
         ResumenTicket nuevo = exigir(r);
         sincronizarGui();
@@ -83,7 +81,7 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
         CriterioConsultaTickets criterio = new CriterioConsultaTickets(f.id,
                 f.estado == null ? null : f.estado.name(), f.nivel == null ? null : f.nivel.getNumero(), f.desde,
                 f.hasta);
-        ListadoTickets listado = casos.consultar().ejecutar(usuarioEnSesion(), criterio);
+        ListadoTickets listado = casos.consultar().consultarTickets(usuarioEnSesion(), criterio);
         if (listado.errorConexionBd()) {
             throw new ExcepcionBaseDatos(listado.mensaje());
         }
@@ -95,7 +93,7 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
     // ---------------------------------------------------------------- TCK-004
     @Override
     public void escalar(Ticket t, NivelSoporte nivel) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        actualizar(t, exigir(casos.escalar().ejecutar(t.getId(), nivel.getNumero())));
+        actualizar(t, exigir(casos.escalar().escalarTicket(t.getId(), nivel.getNumero())));
     }
 
     // ---------------------------------------------------------------- TCK-005
@@ -104,14 +102,14 @@ public class SoporteControlador implements PuertoGenerarTicket, PuertoConsultarT
         if (estado != EstadoTicket.RESUELTO && estado != EstadoTicket.NO_RESUELTO) {
             throw new ExcepcionNegocio(MENSAJE_ESTADO);
         }
-        exigir(casos.atender().ejecutar(usuarioEnSesion(), t.getId()));
-        actualizar(t, exigir(casos.resolver().ejecutar(t.getId(), solucion, estado == EstadoTicket.RESUELTO)));
+        exigir(casos.resolver().tomarTicket(usuarioEnSesion(), t.getId()));
+        actualizar(t, exigir(casos.resolver().resolverTicket(t.getId(), solucion, estado == EstadoTicket.RESUELTO)));
     }
 
     // ---------------------------------------------------------------- transición (K6)
     /** Reconstruye la lista de tickets de la GUI desde PostgreSQL (todos, con el id de PostgreSQL). */
     public void sincronizarGui() {
-        ListadoTickets todos = casos.consultar().ejecutar("", CriterioConsultaTickets.todos());
+        ListadoTickets todos = casos.consultar().consultarTickets("", CriterioConsultaTickets.todos());
         if (todos.errorConexionBd()) {
             LOG.warning("No se pudo leer los tickets de PostgreSQL: " + todos.mensaje());
             return;

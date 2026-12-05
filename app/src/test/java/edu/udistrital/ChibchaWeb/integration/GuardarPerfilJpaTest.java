@@ -1,6 +1,7 @@
 package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioIniciarSesion;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
@@ -88,8 +89,8 @@ class GuardarPerfilJpaTest {
         assertEquals(1, guardado.sitiosWeb().size());
         assertTrue(new RepositorioPersonasJpa(fabrica).existeCorreo("luz.rojas@correo.co"));
 
-        var inicio = new IniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
-                new RepositorioParametrosJpa(fabrica), new RelojFijo(LocalDate.of(2026, 11, 30))).ejecutar("lrojas", CLAVE);
+        var inicio = new ServicioIniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
+                new RepositorioParametrosJpa(fabrica), new RelojFijo(LocalDate.of(2026, 11, 30))).iniciarSesion("lrojas", CLAVE);
         assertTrue(inicio.exitoso(), inicio.mensaje());
         assertEquals("CLIENTE", inicio.sesion().codigoRol());
     }

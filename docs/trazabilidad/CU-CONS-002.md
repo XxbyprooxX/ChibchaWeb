@@ -23,5 +23,5 @@
 | ID | Diferencia | Salida |
 |---|---|---|
 | AC1 | El modelo devuelve la entidad (`Cliente`) en el detalle; el controlador no puede ver el dominio (ADR-007), así que el servicio devuelve `ResumenPersona` y la vista detallada usa la copia de la GUI. | v16: el detalle devuelve un DTO. |
-| AC2 | `IServicioConsultas` agrupa seis operaciones (Proxy del modelo) en lugar de «un interactor por CU» (CLAUDE.md 4.3); manda el modelo (R3). | Registrado en el plan. |
+| AC2 | `ConsultarCliente/ConsultarDistribuidor/ConsultarEmpleado` agrupa seis operaciones (Proxy del modelo) en lugar de «un interactor por CU» (CLAUDE.md 4.3); manda el modelo (R3). | Registrado en el plan. |
 | AC3 | La matriz de permisos por rol no está en el modelo; se tomó de la GUI presentada (R1). | Confirmar con el equipo. |

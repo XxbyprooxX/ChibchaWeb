@@ -26,6 +26,6 @@ public class ValidarDatosControlador implements PuertoValidarDatos {
 
     @Override
     public ResultadoValidacion validar(DatosPerfil datos, Rol rol, Persona excluir) {
-        return ValidacionMapper.aPantalla(validarDatos.ejecutar(ValidacionMapper.aSolicitud(datos, rol, excluir)));
+        return ValidacionMapper.aPantalla(validarDatos.validarDatos(ValidacionMapper.aSolicitud(datos, rol, excluir)));
     }
 }

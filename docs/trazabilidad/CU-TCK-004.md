@@ -9,7 +9,7 @@
 | Paso de DA-TCK-004 | Elemento del dominio (v15) | Código (clase.método) | Test | Estado |
 |---|---|---|---|---|
 | 2 «Escalar Ticket» / 3 Niveles distintos al actual / 4 Elegir nivel | `ServicioSoporte.listarNivelesDisponibles` | `EscalarTicketDialog` (la pantalla presentada ofrece solo niveles superiores) | — | Δ AT4 (K3) |
-| 5 Actualizar nivel de servicio del ticket | `Ticket.cambiarNivel` → `EstadoTicket.cambiarNivel` (State): Pendiente → Pendiente; En atención y No resuelto → Pendiente sin técnico; Resuelto no lo permite | `EscalarTicket.ejecutar` → `RepositorioTicketsJpa.guardar` | `cuTck004_fp_elTicketPasaAlNivelElegidoYSiguePendiente`, `cuTck004_fp_unTicketEnAtencionQuedaPendienteSinTecnico`, `cuTck004_fe1_alMismoNivelNoSePermite`, `cuTck004_fe1_unTicketResueltoNoSeEscala`, `TicketEstadosTest.*cambiarNivel*` | ✓ |
+| 5 Actualizar nivel de servicio del ticket | `Ticket.cambiarNivel` → `EstadoTicket.cambiarNivel` (State): Pendiente → Pendiente; En atención y No resuelto → Pendiente sin técnico; Resuelto no lo permite | `ServicioEscalarTicket.escalarTicket` → `RepositorioTicketsJpa.guardar` | `cuTck004_fp_elTicketPasaAlNivelElegidoYSiguePendiente`, `cuTck004_fp_unTicketEnAtencionQuedaPendienteSinTecnico`, `cuTck004_fe1_alMismoNivelNoSePermite`, `cuTck004_fe1_unTicketResueltoNoSeEscala`, `TicketEstadosTest.*cambiarNivel*` | ✓ |
 | 6 Ticket escalado (Aceptar) → 9 Lista de tickets | — | `ConsultarTicketsPanel.escalar` | `SoporteDesdeLaGuiTest.cuTck004_y_cuTck005_escalarYResolverPorElTecnicoDelNivel` | ✓ |
 | Evento «Error al conectar a la base de datos» → 11 | `ErrorAccesoDatos` | `ResultadoTicket.ERROR_CONEXION_BD` → `ExcepcionBaseDatos` | `cuTck004_fe2_errorAlConectarALaBaseDeDatos` | ✓ |
 

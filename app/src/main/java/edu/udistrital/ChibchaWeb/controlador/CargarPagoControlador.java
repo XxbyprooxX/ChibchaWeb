@@ -12,8 +12,7 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ListadoPagadores;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPagoATarjetaDeCredito;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,14 +29,12 @@ import java.util.stream.Stream;
  * @trace CU-PAG-002 DA-PAG-002
  */
 public class CargarPagoControlador implements PuertoCargarPago {
-    private final ListarPagadores listar;
-    private final CargarPago cargar;
+    private final CargarPagoATarjetaDeCredito cargar;
     private final AlmacenDatos almacen;
     private final ServicioPagos calculosGui;
 
-    public CargarPagoControlador(ListarPagadores listar, CargarPago cargar, AlmacenDatos almacen,
+    public CargarPagoControlador(CargarPagoATarjetaDeCredito cargar, AlmacenDatos almacen,
                                  ServicioPagos calculosGui) {
-        this.listar = Objects.requireNonNull(listar, "listar");
         this.cargar = Objects.requireNonNull(cargar, "cargar");
         this.almacen = Objects.requireNonNull(almacen, "almacen");
         this.calculosGui = Objects.requireNonNull(calculosGui, "calculosGui");
@@ -45,7 +42,7 @@ public class CargarPagoControlador implements PuertoCargarPago {
 
     @Override
     public List<Pagador> pagadores() throws ExcepcionBaseDatos {
-        ListadoPagadores listado = listar.ejecutar();
+        ListadoPagadores listado = cargar.listarPagadores();
         if (listado.errorConexionBd()) {
             throw new ExcepcionBaseDatos(listado.mensaje());
         }
@@ -80,7 +77,7 @@ public class CargarPagoControlador implements PuertoCargarPago {
     public Cargo cargarPago(Pagador pagador, TarjetaCredito tarjeta, BigDecimal monto, String motivo, String cobrador)
             throws ExcepcionBaseDatos, ExcepcionNegocio {
         String numero = tarjeta == null ? "" : tarjeta.getNumero();
-        ResultadoCargo r = cargar.ejecutar(new CargarPago.Solicitud(pagador.getNombreUsuario(),
+        ResultadoCargo r = cargar.cargarPago(new CargarPagoATarjetaDeCredito.Solicitud(pagador.getNombreUsuario(),
                 Sesion.persona().getNombreUsuario(), numero, motivo, monto));
         return switch (r.codigo()) {
             case PAGO_APROBADO, PAGO_RECHAZADO -> reflejarEnLaGui(pagador, tarjeta, monto, motivo, r);

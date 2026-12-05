@@ -1,46 +1,47 @@
 package edu.udistrital.ChibchaWeb;
 
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarInterfaz;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.AtenderTicket;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarTickets;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EscalarTicket;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.GenerarTicket;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ResolverTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPagoATarjetaDeCredito;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ProxyAutorizacionConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RealizarAutenticacionEnDosPasos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioAutenticacionEnDosPasos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCargarInterfaz;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCargarPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultarTickets;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEliminarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEliminarPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEliminarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioEscalarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioGenerarTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioIniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioOrdenarEliminacionPerfilCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioRecuperarContrasena;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioResolverTicket;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioSolicitarRegistroDominio;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.integracion.AdaptadorFranquiciaSimulada;
+import edu.udistrital.ChibchaWeb.modelo.integracion.AdaptadorRegistradorExterno;
+import edu.udistrital.ChibchaWeb.modelo.integracion.ApiRegistradorExterno;
+import edu.udistrital.ChibchaWeb.modelo.integracion.SimuladorFranquicia;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.contingencia.AlmacenContingenciaArchivo;
+import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
+import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IAlmacenContingencia;
 import edu.udistrital.ChibchaWeb.controlador.SoporteControlador;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioTicketsJpa;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
 import edu.udistrital.ChibchaWeb.controlador.CargarPagoControlador;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioCargosJpa;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
 import edu.udistrital.ChibchaWeb.controlador.SolicitarRegistroDominioControlador;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorXmlSolicitud;
-import edu.udistrital.ChibchaWeb.modelo.integracion.RegistradorDominiosSimulado;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesDominioJpa;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilDistribuidor;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IServicioConsultas;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ProxyAutorizacionConsultas;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioConsultas;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilDistribuidor;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilDistribuidor;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilEmpleado;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilEmpleado;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EliminarPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarSolicitudesEliminacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.OrdenarEliminacionPerfil;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.EnviarCodigoVerificacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.RestablecerCredencial;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRecuperacion;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarRegistroCliente;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarCodigo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioParametros;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioPersonas;
 import edu.udistrital.ChibchaWeb.modelo.dominio.repositories.IRepositorioUsuarios;
@@ -49,7 +50,6 @@ import edu.udistrital.ChibchaWeb.modelo.integracion.BandejaCorreoSimulada;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorCodigoAleatorio;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorEnlaceAleatorio;
 import edu.udistrital.ChibchaWeb.modelo.integracion.GeneradorSalAleatoria;
-import edu.udistrital.ChibchaWeb.modelo.integracion.PasarelaPagoSimulada;
 import edu.udistrital.ChibchaWeb.modelo.integracion.RelojDelSistema;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioParametrosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
@@ -99,6 +99,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 
 import javax.swing.JOptionPane;
+import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
@@ -120,6 +121,9 @@ public final class App {
             + "Inicie el contenedor con: docker start chibchaweb-db";
     private static final String MENSAJE_ARRANQUE = "No fue posible iniciar ChibchaWeb.\nDetalle: ";
     private static final Logger REGISTRO_APP = Logger.getLogger(App.class.getName());
+    /** Archivo de contingencia cifrado de ACC-004 (se puede cambiar con -Dchibchaweb.contingencia=...). */
+    private static final String ARCHIVO_CONTINGENCIA = System.getProperty("chibchaweb.contingencia",
+            Path.of(System.getProperty("user.home"), ".chibchaweb", "contingencia.dat").toString());
 
     /**
      * Registro de Hibernate (java.util.logging). Al arrancar escribe avisos informativos en la salida de errores
@@ -187,90 +191,91 @@ public final class App {
         gui.alCopiarCuenta(usuarios::tomarFoto);
         IRepositorioParametros parametros = new RepositorioParametrosJpa(fabrica);
         RelojDelSistema reloj = new RelojDelSistema();
-        PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada();
-        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(franquicia, reloj);
+        // Adapter (plan v16, 4.1): la franquicia simulada es el Adaptee y AdaptadorFranquiciaSimulada el Adapter.
+        AdaptadorFranquiciaSimulada franquicia = new AdaptadorFranquiciaSimulada(new SimuladorFranquicia());
 
         // ACC-005 desde CLI-002, EMP-002/003 y DIST-002/003, que siguen simulados: valida contra la memoria de la GUI.
-        ValidarDatos validarEnLaGui = new ValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(), verificarTarjeta);
+        ValidarDatos validarEnLaGui = new ServicioValidarDatos(gui.catalogos(), gui.personas(), gui.usuarios(),
+                franquicia, reloj);
         // ACC-005 incluido por ACC-004: valida contra PostgreSQL.
-        ValidarDatos validarRegistro = new ValidarDatos(catalogos, personas, usuarios, verificarTarjeta);
+        ValidarDatos validarRegistro = new ServicioValidarDatos(catalogos, personas, usuarios, franquicia, reloj);
 
-        IniciarSesion iniciarSesion = new IniciarSesion(usuarios, personas, parametros, reloj);
+        ServicioIniciarSesion iniciarSesion = new ServicioIniciarSesion(usuarios, personas, parametros, reloj);
         BandejaCorreoSimulada correo = new BandejaCorreoSimulada();
-        EnviarCodigoVerificacion enviarCodigo = new EnviarCodigoVerificacion(parametros, reloj,
+        RealizarAutenticacionEnDosPasos autenticacion = new ServicioAutenticacionEnDosPasos(parametros, reloj,
                 new GeneradorCodigoAleatorio(), correo);
-        VerificarCodigo verificarCodigo = new VerificarCodigo(parametros, reloj);
         PuertoBandejaCorreo bandeja = destinatario -> correo.ultimoPara(destinatario)
                 .map(c -> new NotificadorCorreo.CorreoEnviado(c.destinatario(), c.asunto(), c.cuerpo()))
                 .orElseThrow(() -> new IllegalStateException("No hay correo enviado a " + destinatario));
         VerificacionesRecientes verificaciones = new VerificacionesRecientes();
 
-        CrearPerfilCliente crearPerfil = new CrearPerfilCliente(validarRegistro, catalogos,
+        // ACC-004: si la base de datos no responde al guardar, los datos van cifrados al archivo de contingencia
+        // (Strategy, plan v16 4.2); el algoritmo se elige con el parámetro ALGORITMO_CONTINGENCIA.
+        ServicioCrearPerfil crearPerfil = new ServicioCrearPerfil(validarRegistro, catalogos,
                 personas, new RepositorioRolesJpa(fabrica), parametros,
-                new GeneradorSalAleatoria());
-        ValidarRegistroCliente validarRegistroCliente = new ValidarRegistroCliente(validarRegistro);
+                new GeneradorSalAleatoria(), almacenContingencia(parametros));
         // ACC-003 (R2 = a): el enlace de recuperación se guarda en PostgreSQL con la cuenta.
-        SolicitarRecuperacion solicitarRecuperacion = new SolicitarRecuperacion(usuarios, personas, parametros, reloj,
-                new GeneradorEnlaceAleatorio(), correo);
+        ServicioRecuperarContrasena recuperarContrasena = new ServicioRecuperarContrasena(usuarios, personas,
+                parametros, reloj, new GeneradorEnlaceAleatorio(), correo, new GeneradorSalAleatoria());
         // CLI-003 / CLI-004 (U2 = a): solicitudes y clientes en PostgreSQL, con espejo en la GUI desde el controlador.
         var solicitudesJpa = new RepositorioSolicitudesEliminacionJpa(fabrica);
-        ListarSolicitudesEliminacion listarSolicitudes = new ListarSolicitudesEliminacion(solicitudesJpa);
-        OrdenarEliminacionPerfil ordenarEliminacion = new OrdenarEliminacionPerfil(usuariosJpa, personasJpa,
-                solicitudesJpa, reloj, correo);
-        EliminarPerfilCliente eliminarPerfil = new EliminarPerfilCliente(solicitudesJpa, reloj);
+        ServicioOrdenarEliminacionPerfilCliente ordenarEliminacion = new ServicioOrdenarEliminacionPerfilCliente(
+                usuariosJpa, personasJpa, solicitudesJpa, reloj, correo);
+        EliminarPerfilCliente eliminarPerfil = new ServicioEliminarPerfilCliente(solicitudesJpa, reloj);
         EspejoSolicitudesGui espejoSolicitudes = new EspejoSolicitudesGui(almacen);
         // EMP-002/003/004 (V1–V4): crear guarda en PostgreSQL y en la GUI (Repository en transición); modificar y
         // eliminar trabajan sobre PostgreSQL y el controlador deja el cambio en la GUI.
-        CrearPerfilEmpleado crearEmpleado = new CrearPerfilEmpleado(validarRegistro, catalogos, personas,
-                new GeneradorSalAleatoria());
-        ModificarPerfilEmpleado modificarEmpleado = new ModificarPerfilEmpleado(usuariosJpa, personasJpa, catalogos,
-                validarRegistro, new GeneradorSalAleatoria());
-        EliminarPerfilEmpleado eliminarEmpleado = new EliminarPerfilEmpleado(usuariosJpa, personasJpa);
+        ServicioCrearPerfilEmpleado crearEmpleado = new ServicioCrearPerfilEmpleado(validarRegistro, catalogos,
+                personas, new GeneradorSalAleatoria());
+        ServicioModificarPerfilEmpleado modificarEmpleado = new ServicioModificarPerfilEmpleado(usuariosJpa,
+                personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria());
+        ServicioEliminarPerfilEmpleado eliminarEmpleado = new ServicioEliminarPerfilEmpleado(usuariosJpa, personasJpa);
         // DIST-002/003/004 (T1–T4): como EMP; el rol de la cuenta nueva sale del parámetro ROL_DISTRIBUIDOR.
-        CrearPerfilDistribuidor crearDistribuidor = new CrearPerfilDistribuidor(validarRegistro, catalogos, personas,
-                new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria());
-        ModificarPerfilDistribuidor modificarDistribuidor = new ModificarPerfilDistribuidor(usuariosJpa, personasJpa,
-                catalogos, validarRegistro, new GeneradorSalAleatoria());
-        EliminarPerfilDistribuidor eliminarDistribuidor = new EliminarPerfilDistribuidor(usuariosJpa, personasJpa);
-        // CONS-002/003/004 (R1–R4): Proxy de protección delante del servicio real; consultas en PostgreSQL.
-        IServicioConsultas consultas = new ProxyAutorizacionConsultas(new ServicioConsultas(personasJpa), usuariosJpa,
+        ServicioCrearPerfilDistribuidor crearDistribuidor = new ServicioCrearPerfilDistribuidor(validarRegistro,
+                catalogos, personas, new RepositorioRolesJpa(fabrica), parametros, new GeneradorSalAleatoria());
+        ServicioModificarPerfilDistribuidor modificarDistribuidor = new ServicioModificarPerfilDistribuidor(
+                usuariosJpa, personasJpa, catalogos, validarRegistro, new GeneradorSalAleatoria());
+        ServicioEliminarPerfilDistribuidor eliminarDistribuidor = new ServicioEliminarPerfilDistribuidor(usuariosJpa,
                 personasJpa);
+        // CONS-002/003/004 (R1–R4): Proxy de protección delante del servicio real; consultas en PostgreSQL. El Proxy
+        // implementa las tres interfaces de consulta (D3).
+        ProxyAutorizacionConsultas consultas = new ProxyAutorizacionConsultas(new ServicioConsultas(personasJpa),
+                usuariosJpa, personasJpa);
         // CLI-002 (U1 = a, U2 = a): el cliente se guarda en PostgreSQL; ACC-005 valida contra PostgreSQL y la GUI.
-        ModificarPerfilCliente modificarPerfil = new ModificarPerfilCliente(usuariosJpa, personasJpa, catalogos,
-                validarRegistro, new GeneradorSalAleatoria());
+        ServicioModificarPerfilCliente modificarPerfil = new ServicioModificarPerfilCliente(usuariosJpa, personasJpa,
+                catalogos, validarRegistro, new GeneradorSalAleatoria());
         // DOM-002 (S1–S5): registrador externo por Adapter; solicitud y dominio en PostgreSQL, espejo en la GUI.
-        SolicitarRegistroDominio solicitarDominio = new SolicitarRegistroDominio(usuariosJpa, personasJpa,
-                new RepositorioSolicitudesDominioJpa(fabrica), new RegistradorDominiosSimulado(Math::random),
-                new GeneradorXmlSolicitud(), reloj);
+        ServicioSolicitarRegistroDominio solicitarDominio = new ServicioSolicitarRegistroDominio(usuariosJpa,
+                personasJpa, new RepositorioSolicitudesDominioJpa(fabrica),
+                new AdaptadorRegistradorExterno(new ApiRegistradorExterno(Math::random)), new GeneradorXmlSolicitud(),
+                reloj);
         // PAG-002 (G1–G5): cargo en PostgreSQL con la franquicia simulada (Adapter); espejo en la GUI.
-        CargarPago cargarPago = new CargarPago(usuariosJpa, personasJpa, new RepositorioCargosJpa(fabrica),
-                verificarTarjeta, franquicia, reloj);
+        CargarPagoATarjetaDeCredito cargarPago = new ServicioCargarPago(usuariosJpa, personasJpa,
+                new RepositorioCargosJpa(fabrica), validarRegistro, franquicia, reloj);
         // TCK-002…005 (K1–K7): State del Ticket; tickets en PostgreSQL y lista de la GUI reconstruida desde ahí.
         RepositorioTicketsJpa ticketsJpa = new RepositorioTicketsJpa(fabrica);
         SoporteControlador soporte = new SoporteControlador(new SoporteControlador.CasosSoporte(
-                new GenerarTicket(usuariosJpa, personasJpa, catalogosJpa.niveles(), ticketsJpa, reloj),
-                new ConsultarTickets(usuariosJpa, personasJpa, ticketsJpa),
-                new EscalarTicket(ticketsJpa, catalogosJpa.niveles()),
-                new AtenderTicket(usuariosJpa, personasJpa, ticketsJpa),
-                new ResolverTicket(ticketsJpa, reloj)), almacen);
+                new ServicioGenerarTicket(usuariosJpa, personasJpa, catalogosJpa.niveles(), ticketsJpa, reloj),
+                new ServicioConsultarTickets(usuariosJpa, personasJpa, ticketsJpa),
+                new ServicioEscalarTicket(ticketsJpa, catalogosJpa.niveles()),
+                new ServicioResolverTicket(usuariosJpa, personasJpa, ticketsJpa, reloj)), almacen);
         soporte.sincronizarGui();
-        RestablecerCredencial restablecerCredencial = new RestablecerCredencial(usuarios, reloj, new GeneradorSalAleatoria());
 
         return new ServiciosConCasosDeUso(new ServiciosSimulados(), new ValidarDatosControlador(validarEnLaGui),
                 new IniciarSesionControlador(iniciarSesion, new SesionSimulada()),
                 destino -> {
                     VerificacionCorreoControlador controlador =
-                            new VerificacionCorreoControlador(enviarCodigo, verificarCodigo, bandeja, destino);
+                            new VerificacionCorreoControlador(autenticacion, bandeja, destino);
                     verificaciones.registrar(controlador.verificacion());
                     return controlador;
                 },
-                () -> new CrearPerfilControlador(validarRegistroCliente, crearPerfil, verificaciones,
+                () -> new CrearPerfilControlador(crearPerfil, verificaciones,
                         nombre -> almacen.buscarUsuario(nombre).map(u -> u.getPersona() instanceof Cliente c ? c : null)
                                 .orElse(null)),
-                () -> new RecuperarContrasenaControlador(solicitarRecuperacion, restablecerCredencial, bandeja),
-                new CargarInterfazControlador(new CargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))),
-                () -> new OrdenarEliminacionControlador(ordenarEliminacion, listarSolicitudes, espejoSolicitudes),
-                () -> new EliminarPerfilClienteControlador(listarSolicitudes, eliminarPerfil, espejoSolicitudes),
+                () -> new RecuperarContrasenaControlador(recuperarContrasena, bandeja),
+                new CargarInterfazControlador(new ServicioCargarInterfaz(parametros, new RepositorioRolesJpa(fabrica))),
+                () -> new OrdenarEliminacionControlador(ordenarEliminacion, eliminarPerfil, espejoSolicitudes),
+                () -> new EliminarPerfilClienteControlador(eliminarPerfil, espejoSolicitudes),
                 validarEnPantalla -> new ModificarPerfilClienteControlador(modificarPerfil, validarEnPantalla,
                         new ServicioPerfiles()),
                 new ServiciosConCasosDeUso.ControladoresEmpleados(
@@ -283,10 +288,27 @@ public final class App {
                                 .map(u -> u.getPersona() instanceof Distribuidor d ? d : null)),
                         new ModificarPerfilDistribuidorControlador(modificarDistribuidor, new ServicioPerfiles()),
                         new EliminarPerfilDistribuidorControlador(eliminarDistribuidor, new ServicioPerfiles(), almacen)),
-                () -> new ConsultasControlador(consultas, almacen),
-                () -> new SolicitarRegistroDominioControlador(new ValidarSolicitudDominio(), solicitarDominio, almacen),
-                () -> new CargarPagoControlador(new ListarPagadores(personasJpa), cargarPago, almacen,
+                () -> new ConsultasControlador(consultas, consultas, consultas, almacen),
+                () -> new SolicitarRegistroDominioControlador(solicitarDominio, almacen),
+                () -> new CargarPagoControlador(cargarPago, almacen,
                         new edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ServicioPagos()),
                 soporte);
+    }
+
+    /**
+     * Context del Strategy de contingencia (ACC-004): el algoritmo sale del parámetro {@code ALGORITMO_CONTINGENCIA},
+     * leído al arrancar porque, cuando se usa la contingencia, la base de datos no responde. Con un código desconocido
+     * queda el algoritmo por defecto (AES_GCM).
+     */
+    private static IAlmacenContingencia almacenContingencia(IRepositorioParametros parametros) {
+        AlmacenContingenciaArchivo almacen = new AlmacenContingenciaArchivo(ARCHIVO_CONTINGENCIA);
+        parametros.buscarPorCodigo(ParametroSistema.ALGORITMO_CONTINGENCIA).map(ParametroSistema::valor).ifPresent(codigo -> {
+            try {
+                almacen.seleccionarAlgoritmo(codigo);
+            } catch (IllegalArgumentException e) {
+                REGISTRO_APP.warning(e.getMessage());
+            }
+        });
+        return almacen;
     }
 }

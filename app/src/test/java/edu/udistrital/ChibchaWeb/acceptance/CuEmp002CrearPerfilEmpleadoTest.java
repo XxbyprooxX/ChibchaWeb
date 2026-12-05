@@ -10,8 +10,9 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoCrearPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCrearPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCrearPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,9 +34,9 @@ class CuEmp002CrearPerfilEmpleadoTest {
     @BeforeEach
     void preparar() {
         repositorios = RepositoriosEnMemoria.conCatalogos();
-        ValidarDatos validar = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0))));
-        crear = new CrearPerfilEmpleado(validar, repositorios.catalogos(), repositorios.personas(), () -> "sal-emp");
+        ValidarDatos validar = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0)));
+        crear = new ServicioCrearPerfilEmpleado(validar, repositorios.catalogos(), repositorios.personas(), () -> "sal-emp");
     }
 
     static DatosPerfil empleado(String usuario, String codigo, String area, Integer nivel) {
@@ -57,7 +58,7 @@ class CuEmp002CrearPerfilEmpleadoTest {
 
     @Test
     void cuEmp002_fp_seGuardanLaCuentaYElEmpleadoConElRolDeSuArea() {
-        ResultadoCrearPerfil r = crear.ejecutar(empleado("lgomez", "EMP-099", "SOP", 1));
+        ResultadoCrearPerfil r = crear.crearPerfilEmpleado(empleado("lgomez", "EMP-099", "SOP", 1));
 
         assertEquals(CodigoCrearPerfil.PERFIL_CREADO, r.codigo());
         Empleado guardado = (Empleado) repositorios.personasGuardadas().getFirst();
@@ -71,7 +72,7 @@ class CuEmp002CrearPerfilEmpleadoTest {
 
     @Test
     void cuEmp002_fe1_datosNoValidosNoSeGuardan() {
-        ResultadoCrearPerfil r = crear.ejecutar(empleado("lgomez", "E-1", "FAC", null));
+        ResultadoCrearPerfil r = crear.crearPerfilEmpleado(empleado("lgomez", "E-1", "FAC", null));
 
         assertEquals(CodigoCrearPerfil.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());
@@ -81,7 +82,7 @@ class CuEmp002CrearPerfilEmpleadoTest {
     void cuEmp002_fe1_unCodigoDeEmpleadoRepetidoEsDatoYaRegistrado() {
         repositorios.registrarEmpleado(5L, "79000005", "otro@chibchaweb.co", "otroemp", "EMP-099");
 
-        ResultadoCrearPerfil r = crear.ejecutar(empleado("lgomez", "EMP-099", "FAC", null));
+        ResultadoCrearPerfil r = crear.crearPerfilEmpleado(empleado("lgomez", "EMP-099", "FAC", null));
 
         assertEquals(CodigoCrearPerfil.DATOS_NO_VALIDOS, r.codigo());
     }
@@ -90,14 +91,14 @@ class CuEmp002CrearPerfilEmpleadoTest {
     void cuEmp002_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD, crear.ejecutar(empleado("lgomez", "EMP-099", "FAC", null)).codigo());
+        assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD, crear.crearPerfilEmpleado(empleado("lgomez", "EMP-099", "FAC", null)).codigo());
     }
 
     @Test
     void cuEmp002_fe2_siFallaAlGuardarNoQuedaNada() {
         repositorios.simularFallaAlGuardar();
 
-        assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD, crear.ejecutar(empleado("lgomez", "EMP-099", "FAC", null)).codigo());
+        assertEquals(CodigoCrearPerfil.ERROR_CONEXION_BD, crear.crearPerfilEmpleado(empleado("lgomez", "EMP-099", "FAC", null)).codigo());
         assertTrue(repositorios.personasGuardadas().isEmpty());
     }
 }

@@ -41,7 +41,7 @@ public class EliminarPerfilEmpleadoControlador implements PuertoEliminarPerfilEm
     @Override
     public void eliminarEmpleado(Empleado e) throws ExcepcionBaseDatos, ExcepcionNegocio {
         String enSesion = Sesion.activa() ? Sesion.usuario().getNombreUsuario() : "";
-        ResultadoEliminacionEmpleado r = eliminar.ejecutar(e.getNombreUsuario(), enSesion);
+        ResultadoEliminacionEmpleado r = eliminar.eliminarPerfilEmpleado(e.getNombreUsuario(), enSesion);
         switch (r.codigo()) {
             case PERFIL_ELIMINADO -> {
                 almacen.empleados.remove(e);

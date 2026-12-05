@@ -12,14 +12,21 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioCargosJpa;
-import edu.udistrital.ChibchaWeb.modelo.integracion.PasarelaPagoSimulada;
+import edu.udistrital.ChibchaWeb.modelo.integracion.AdaptadorFranquiciaSimulada;
+import edu.udistrital.ChibchaWeb.modelo.integracion.SimuladorFranquicia;
+import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositoriosCatalogoJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.CargoJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.entidades.TarjetaCreditoJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPagoATarjetaDeCredito;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCargarPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.IPasarelaPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.ports.Reloj;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterAll;
@@ -113,11 +120,11 @@ class PagosDesdeLaGuiTest {
         RepositorioPersonasJpa personas = new RepositorioPersonasJpa(fabrica);
         PasarelaPagoFalsa franquicia = new PasarelaPagoFalsa();
         RelojFijo reloj = new RelojFijo(LocalDateTime.of(2026, 12, 1, 9, 0));
-        CargarPago caso = new CargarPago(usuarios, personas, new RepositorioCargosJpa(fabrica),
-                new VerificarTarjeta(franquicia, reloj), franquicia, reloj);
+        CargarPagoATarjetaDeCredito caso = new ServicioCargarPago(usuarios, personas, new RepositorioCargosJpa(fabrica),
+                validarDatos(franquicia, reloj), franquicia, reloj);
         BigDecimal antes = cupoDe("5500000000000004");
 
-        ResultadoCargo r = caso.ejecutar(new CargarPago.Solicitud("jrodriguez", "empleado", "", "Hosting",
+        ResultadoCargo r = caso.cargarPago(new CargarPagoATarjetaDeCredito.Solicitud("jrodriguez", "empleado", "", "Hosting",
                 new BigDecimal("100000")));
 
         assertEquals(ResultadoCargo.Codigo.PAGO_APROBADO, r.codigo());
@@ -127,12 +134,13 @@ class PagosDesdeLaGuiTest {
     @Test
     void cuPag002_fa1_unCargoRechazadoNoTocaElCupoGuardado() {
         RelojFijo reloj = new RelojFijo(LocalDateTime.of(2026, 12, 1, 9, 0));
-        PasarelaPagoSimulada franquicia = new PasarelaPagoSimulada(() -> 0.05);
-        CargarPago caso = new CargarPago(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
-                new RepositorioCargosJpa(fabrica), new VerificarTarjeta(franquicia, reloj), franquicia, reloj);
+        AdaptadorFranquiciaSimulada franquicia = new AdaptadorFranquiciaSimulada(new SimuladorFranquicia(() -> 0.05));
+        CargarPagoATarjetaDeCredito caso = new ServicioCargarPago(new RepositorioUsuariosJpa(fabrica),
+                new RepositorioPersonasJpa(fabrica), new RepositorioCargosJpa(fabrica), validarDatos(franquicia, reloj),
+                franquicia, reloj);
         BigDecimal antes = cupoDe("5500000000000004");
 
-        ResultadoCargo r = caso.ejecutar(new CargarPago.Solicitud("jrodriguez", "empleado", "", "Hosting",
+        ResultadoCargo r = caso.cargarPago(new CargarPagoATarjetaDeCredito.Solicitud("jrodriguez", "empleado", "", "Hosting",
                 new BigDecimal("100000")));
 
         assertEquals(ResultadoCargo.Codigo.PAGO_RECHAZADO, r.codigo());
@@ -182,5 +190,14 @@ class PagosDesdeLaGuiTest {
         assertTrue(cargo.getEstado() == EstadoCargo.APROBADO || cargo.getEstado() == EstadoCargo.RECHAZADO);
         assertEquals(cargo.getEstado().name(),
                 filas(CargoJpa.class, "select c from CargoJpa c order by c.id desc").getFirst().estado);
+    }
+
+    /** ACC-005 sobre PostgreSQL: PAG-002 usa su verificación de la tarjeta. */
+    private static ValidarDatos validarDatos(IPasarelaPago franquicia, Reloj reloj) {
+        RepositoriosCatalogoJpa c = new RepositoriosCatalogoJpa(fabrica);
+        CatalogosPerfil catalogos = new CatalogosPerfil(c.tiposIdentificacion(), c.franquicias(), c.areas(), c.niveles(),
+                c.categorias(), c.planes(), c.periodos());
+        return new ServicioValidarDatos(catalogos, new RepositorioPersonasJpa(fabrica), new RepositorioUsuariosJpa(fabrica),
+                franquicia, reloj);
     }
 }

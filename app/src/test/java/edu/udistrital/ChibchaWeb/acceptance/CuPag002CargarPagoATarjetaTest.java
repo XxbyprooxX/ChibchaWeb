@@ -10,10 +10,11 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.TarjetaCredito;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoCargo.Codigo;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPago.Solicitud;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ListarPagadores;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPagoATarjetaDeCredito;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CargarPagoATarjetaDeCredito.Solicitud;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioCargarPago;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +36,7 @@ class CuPag002CargarPagoATarjetaTest {
     private static final LocalDateTime AHORA = LocalDateTime.of(2026, 12, 1, 9, 0);
     private RepositoriosEnMemoria repositorios;
     private PasarelaPagoFalsa pasarela;
-    private CargarPago cargar;
+    private CargarPagoATarjetaDeCredito cargar;
     private Cliente ana;
 
     @BeforeEach
@@ -51,8 +52,9 @@ class CuPag002CargarPagoATarjetaTest {
                         repositorios.franquicias.get(1)));
         pasarela = new PasarelaPagoFalsa();
         RelojFijo reloj = new RelojFijo(AHORA);
-        cargar = new CargarPago(repositorios.usuarios(), repositorios.personas(), repositorios.cargos(),
-                new VerificarTarjeta(pasarela, reloj), pasarela, reloj);
+        cargar = new ServicioCargarPago(repositorios.usuarios(), repositorios.personas(), repositorios.cargos(),
+                new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                        pasarela, reloj), pasarela, reloj);
     }
 
     private static Solicitud cobro(String pagador, String monto) {
@@ -61,14 +63,14 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fp_listaClientesYDistribuidores() {
-        List<String> pagadores = new ListarPagadores(repositorios.personas()).ejecutar().nombresUsuario();
+        List<String> pagadores = cargar.listarPagadores().nombresUsuario();
 
         assertEquals(List.of("anap", "redes"), pagadores);
     }
 
     @Test
     void cuPag002_fp_pagoAprobadoQuedaRegistradoYDescuentaElCupo() {
-        ResultadoCargo r = cargar.ejecutar(cobro("anap", "450000"));
+        ResultadoCargo r = cargar.cargarPago(cobro("anap", "450000"));
 
         assertEquals(Codigo.PAGO_APROBADO, r.codigo());
         assertEquals(PasarelaPagoFalsa.CODIGO, r.codigoAutorizacion());
@@ -83,12 +85,12 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fp_unDistribuidorTambienEsPagador() {
-        assertEquals(Codigo.PAGO_APROBADO, cargar.ejecutar(cobro("redes", "150000")).codigo());
+        assertEquals(Codigo.PAGO_APROBADO, cargar.cargarPago(cobro("redes", "150000")).codigo());
     }
 
     @Test
     void cuPag002_fp_seCobraALaTarjetaEscogidaEnLaPantalla() {
-        ResultadoCargo r = cargar.ejecutar(new Solicitud("anap", "admin", "4111 1111 1111 1111", "Dominio",
+        ResultadoCargo r = cargar.cargarPago(new Solicitud("anap", "admin", "4111 1111 1111 1111", "Dominio",
                 new BigDecimal("1000")));
 
         assertEquals("4111111111111111", r.numeroTarjeta());
@@ -98,7 +100,7 @@ class CuPag002CargarPagoATarjetaTest {
     void cuPag002_fa1_pagoRechazadoPorLaFranquiciaQuedaRegistradoSinCodigo() {
         pasarela.rechazarCargos();
 
-        ResultadoCargo r = cargar.ejecutar(cobro("anap", "450000"));
+        ResultadoCargo r = cargar.cargarPago(cobro("anap", "450000"));
 
         assertEquals(Codigo.PAGO_RECHAZADO, r.codigo());
         Cargo cargo = repositorios.cargosGuardados().getFirst();
@@ -111,7 +113,7 @@ class CuPag002CargarPagoATarjetaTest {
     void cuPag002_fe1_tarjetaQueLaFranquiciaNoValidaNoSeCobra() {
         pasarela.rechazar();
 
-        ResultadoCargo r = cargar.ejecutar(cobro("anap", "1000"));
+        ResultadoCargo r = cargar.cargarPago(cobro("anap", "1000"));
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(0, pasarela.cargosEnviados());
@@ -119,7 +121,7 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fe1_montoNoValidoNoSeEnviaALaFranquicia() {
-        ResultadoCargo r = cargar.ejecutar(cobro("anap", "0"));
+        ResultadoCargo r = cargar.cargarPago(cobro("anap", "0"));
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(0, pasarela.cargosEnviados());
@@ -128,7 +130,7 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fe1_motivoObligatorio() {
-        ResultadoCargo r = cargar.ejecutar(new Solicitud("anap", "admin", "", "  ", new BigDecimal("1000")));
+        ResultadoCargo r = cargar.cargarPago(new Solicitud("anap", "admin", "", "  ", new BigDecimal("1000")));
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals(0, pasarela.cargosEnviados());
@@ -136,7 +138,7 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fe1_tarjetaQueNoEsDelPagador() {
-        ResultadoCargo r = cargar.ejecutar(new Solicitud("anap", "admin", "5105105105105100", "Hosting",
+        ResultadoCargo r = cargar.cargarPago(new Solicitud("anap", "admin", "5105105105105100", "Hosting",
                 new BigDecimal("1000")));
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
@@ -145,28 +147,28 @@ class CuPag002CargarPagoATarjetaTest {
 
     @Test
     void cuPag002_fe1_unEmpleadoNoEsPagador() {
-        assertEquals(Codigo.DATOS_NO_VALIDOS, cargar.ejecutar(cobro("admin", "1000")).codigo());
+        assertEquals(Codigo.DATOS_NO_VALIDOS, cargar.cargarPago(cobro("admin", "1000")).codigo());
     }
 
     @Test
     void cuPag002_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, cargar.ejecutar(cobro("anap", "1000")).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, cargar.cargarPago(cobro("anap", "1000")).codigo());
     }
 
     @Test
     void cuPag002_fe2_elListadoInformaElErrorDeBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertTrue(new ListarPagadores(repositorios.personas()).ejecutar().errorConexionBd());
+        assertTrue(cargar.listarPagadores().errorConexionBd());
     }
 
     @Test
     void cuPag002_fe2_siFallaAlGuardarElCargoNoSeInforma() {
         repositorios.simularFallaAlGuardar();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, cargar.ejecutar(cobro("anap", "1000")).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, cargar.cargarPago(cobro("anap", "1000")).codigo());
         assertTrue(repositorios.cargosGuardados().isEmpty());
     }
 }

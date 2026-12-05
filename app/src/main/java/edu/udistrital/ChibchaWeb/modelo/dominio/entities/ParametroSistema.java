@@ -22,6 +22,11 @@ public class ParametroSistema extends CatalogoBase {
     public static final String ROL_CLIENTE = "ROL_CLIENTE";
     /** Código del Rol que recibe la cuenta de un distribuidor nuevo (DIST-002, {@code ServicioPerfilDistribuidor.crearPerfil}). */
     public static final String ROL_DISTRIBUIDOR = "ROL_DISTRIBUIDOR";
+    /**
+     * Algoritmo con el que ACC-004 cifra los datos del cliente en el archivo de contingencia si la base de datos no
+     * responde (Strategy, plan v16 punto 4.2): AES_GCM, CHACHA20_POLY1305, BLOWFISH o TRIPLE_DES.
+     */
+    public static final String ALGORITMO_CONTINGENCIA = "ALGORITMO_CONTINGENCIA";
 
     private final String valor;
 

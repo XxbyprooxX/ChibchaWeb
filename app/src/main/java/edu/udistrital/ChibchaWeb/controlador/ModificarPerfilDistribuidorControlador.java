@@ -41,7 +41,7 @@ public class ModificarPerfilDistribuidorControlador implements PuertoModificarPe
 
     @Override
     public void actualizarDistribuidor(Distribuidor ds, DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoModificacionPerfil r = modificar.ejecutar(ds.getNombreUsuario(), ValidacionMapper.aDatos(d));
+        ResultadoModificacionPerfil r = modificar.modificarPerfilDistribuidor(ds.getNombreUsuario(), ValidacionMapper.aDatos(d));
         switch (r.codigo()) {
             case CAMBIOS_GUARDADOS -> reflejarEnLaGui(ds, d);
             case ERROR_CONEXION_BD -> throw new ExcepcionBaseDatos(r.mensaje());

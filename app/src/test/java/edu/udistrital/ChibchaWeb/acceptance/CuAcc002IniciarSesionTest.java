@@ -3,6 +3,7 @@ package edu.udistrital.ChibchaWeb.acceptance;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CodigoInicioSesion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoInicioSesion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioIniciarSesion;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.EstadoCuenta;
@@ -34,7 +35,7 @@ class CuAcc002IniciarSesionTest {
     void preparar() {
         repositorios = RepositoriosEnMemoria.conCatalogos();
         repositorios.registrarCuenta(5L, "admin", CLAVE, "ADMINISTRADOR", EstadoCuenta.ACTIVA);
-        iniciarSesion = new IniciarSesion(repositorios.usuarios(), repositorios.personas(), repositorios.parametros(),
+        iniciarSesion = new ServicioIniciarSesion(repositorios.usuarios(), repositorios.personas(), repositorios.parametros(),
                 new RelojFijo(AHORA));
     }
 
@@ -43,7 +44,7 @@ class CuAcc002IniciarSesionTest {
     void cuAcc002_fp_credencialesValidasCarganPerfilRolYModulos() {
         repositorios.cuenta("admin").registrarIntentoFallido();
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("ADMIN", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("ADMIN", CLAVE);
 
         assertEquals(CodigoInicioSesion.SESION_INICIADA, r.codigo());
         assertTrue(r.exitoso());
@@ -59,7 +60,7 @@ class CuAcc002IniciarSesionTest {
     // ---------------------------------------------------------------- FE-1
     @Test
     void cuAcc002_fe1_credencialInvalidaSumaUnIntento() {
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", "Otra#2026");
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("admin", "Otra#2026");
 
         assertEquals(CodigoInicioSesion.CREDENCIALES_INVALIDAS, r.codigo());
         assertEquals("Usuario o contraseña incorrectos. Intentos restantes: 4", r.mensaje());
@@ -69,7 +70,7 @@ class CuAcc002IniciarSesionTest {
 
     @Test
     void cuAcc002_fe1_usuarioInexistente() {
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("nadie", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("nadie", CLAVE);
 
         assertEquals(CodigoInicioSesion.CREDENCIALES_INVALIDAS, r.codigo());
         assertEquals("Usuario o contraseña incorrectos.", r.mensaje());
@@ -78,22 +79,22 @@ class CuAcc002IniciarSesionTest {
     @Test
     void cuAcc002_fe1_alLlegarAlMaximoDeIntentosSeBloqueaLaCuenta() {
         for (int i = 0; i < 4; i++) {
-            iniciarSesion.ejecutar("admin", "mal");
+            iniciarSesion.iniciarSesion("admin", "mal");
         }
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", "mal");
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("admin", "mal");
 
         assertEquals(CodigoInicioSesion.CUENTA_BLOQUEADA, r.codigo());
         assertEquals("Se superó el número máximo de intentos. La cuenta ha sido bloqueada.", r.mensaje());
         assertEquals(EstadoCuenta.BLOQUEADA, repositorios.cuenta("admin").estadoCuenta());
-        assertFalse(iniciarSesion.ejecutar("admin", CLAVE).exitoso(), "bloqueada ya no entra ni con la clave correcta");
+        assertFalse(iniciarSesion.iniciarSesion("admin", CLAVE).exitoso(), "bloqueada ya no entra ni con la clave correcta");
     }
 
     @Test
     void cuAcc002_fe1_cuentaBloqueadaNoSumaIntentos() {
         repositorios.registrarCuenta(6L, "bloqueado", CLAVE, "CLIENTE", EstadoCuenta.BLOQUEADA);
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("bloqueado", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("bloqueado", CLAVE);
 
         assertEquals(CodigoInicioSesion.CUENTA_BLOQUEADA, r.codigo());
         assertEquals("La cuenta está bloqueada por exceso de intentos fallidos. Utilice la opción Recuperar Contraseña.",
@@ -105,7 +106,7 @@ class CuAcc002IniciarSesionTest {
     void cuAcc002_fe1_cuentaInactiva() {
         repositorios.registrarCuenta(7L, "inactivo", CLAVE, "CLIENTE", EstadoCuenta.INACTIVA);
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("inactivo", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("inactivo", CLAVE);
 
         assertEquals(CodigoInicioSesion.CUENTA_INACTIVA, r.codigo());
         assertEquals("La cuenta se encuentra inactiva.", r.mensaje());
@@ -115,7 +116,7 @@ class CuAcc002IniciarSesionTest {
     void cuAcc002_fe1_cuentaPendienteDeVerificarElCorreo() {
         repositorios.registrarCuenta(8L, "nuevo", CLAVE, "CLIENTE", EstadoCuenta.PENDIENTE_VERIFICACION);
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("nuevo", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("nuevo", CLAVE);
 
         assertEquals(CodigoInicioSesion.CUENTA_NO_VERIFICADA, r.codigo());
         assertEquals("La cuenta aún no ha verificado su correo electrónico.", r.mensaje());
@@ -126,7 +127,7 @@ class CuAcc002IniciarSesionTest {
     void cuAcc002_fe2_errorConexionBaseDatos() {
         repositorios.simularFallaDeConexion();
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("admin", CLAVE);
 
         assertEquals(CodigoInicioSesion.ERROR_CONEXION_BD, r.codigo());
         assertEquals("No fue posible establecer conexión con la base de datos.", r.mensaje());
@@ -136,7 +137,7 @@ class CuAcc002IniciarSesionTest {
     void cuAcc002_fe2_faltaElParametroDeIntentosNoDejaLaPantallaSinRespuesta() {
         repositorios.quitarParametros();
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", "mal");
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("admin", "mal");
 
         assertEquals(CodigoInicioSesion.ERROR_CONEXION_BD, r.codigo());
         assertEquals("Falta el parámetro MAX_INTENTOS_SESION.", r.mensaje());
@@ -147,7 +148,7 @@ class CuAcc002IniciarSesionTest {
         repositorios.cuenta("admin").registrarIntentoFallido();
         repositorios.simularFallaAlBuscarPersonas();
 
-        ResultadoInicioSesion r = iniciarSesion.ejecutar("admin", CLAVE);
+        ResultadoInicioSesion r = iniciarSesion.iniciarSesion("admin", CLAVE);
 
         assertEquals(CodigoInicioSesion.ERROR_CONEXION_BD, r.codigo());
         Usuario cuenta = repositorios.cuenta("admin");

@@ -9,8 +9,9 @@ import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoModificacionPerfil.Codigo;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ModificarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioModificarPerfilEmpleado;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,9 +36,9 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         repositorios.registrarCuenta(7L, "pruiz", "Chibcha2026*", "EMPLEADO", EstadoCuenta.ACTIVA);
         repositorios.registrarEmpleado(7L, "79000007", "pedro@chibchaweb.co", "pruiz", "EMP-007");
         repositorios.registrarEmpleado(8L, "79000008", "otro@chibchaweb.co", "otroemp", "EMP-008");
-        ValidarDatos validar = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0))));
-        modificar = new ModificarPerfilEmpleado(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos(),
+        ValidarDatos validar = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
+                new PasarelaPagoFalsa(), new RelojAjustable(LocalDateTime.of(2026, 11, 30, 10, 0)));
+        modificar = new ServicioModificarPerfilEmpleado(repositorios.usuarios(), repositorios.personas(), repositorios.catalogos(),
                 validar, () -> "sal-nueva");
     }
 
@@ -66,7 +67,7 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         d.correo = "pedro.ruiz@chibchaweb.co";
         d.telefono = "3109998877";
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("pruiz", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilEmpleado("pruiz", d).codigo());
 
         assertEquals("pedro.ruiz@chibchaweb.co", pruiz().correo());
         assertEquals("3109998877", pruiz().telefono());
@@ -79,7 +80,7 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         d.confirmacionCredencial = "Nueva#2026b";
         d.incluyeCredencial = true;
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("pruiz", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilEmpleado("pruiz", d).codigo());
 
         assertEquals(Usuario.calcularHash("sal-nueva", "Nueva#2026b"), pruiz().cuenta().hashCredencial());
     }
@@ -90,7 +91,7 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         d.codigoArea = "SOP";
         d.numeroNivelSoporte = 2;
 
-        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.ejecutar("pruiz", d).codigo());
+        assertEquals(Codigo.CAMBIOS_GUARDADOS, modificar.modificarPerfilEmpleado("pruiz", d).codigo());
 
         assertEquals("SOP", pruiz().area().codigo());
         assertEquals(2, pruiz().nivelSoporte().orElseThrow().numero());
@@ -102,7 +103,7 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         DatosPerfil d = datosActuales();
         d.codigoEmpleado = "EMP-008";
 
-        var r = modificar.ejecutar("pruiz", d);
+        var r = modificar.modificarPerfilEmpleado("pruiz", d);
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertEquals("EMP-007", pruiz().codigoEmpleado());
@@ -113,7 +114,7 @@ class CuEmp003ModificarPerfilEmpleadoTest {
         DatosPerfil d = datosActuales();
         d.numeroNivelSoporte = 1;
 
-        var r = modificar.ejecutar("pruiz", d);
+        var r = modificar.modificarPerfilEmpleado("pruiz", d);
 
         assertEquals(Codigo.DATOS_NO_VALIDOS, r.codigo());
         assertTrue(pruiz().nivelSoporte().isEmpty());
@@ -123,11 +124,11 @@ class CuEmp003ModificarPerfilEmpleadoTest {
     void cuEmp003_fe2_errorAlConectarALaBaseDeDatos() {
         repositorios.simularFallaDeConexion();
 
-        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.ejecutar("pruiz", datosActuales()).codigo());
+        assertEquals(Codigo.ERROR_CONEXION_BD, modificar.modificarPerfilEmpleado("pruiz", datosActuales()).codigo());
     }
 
     @Test
     void cuEmp003_fe3_elEmpleadoDebeExistir() {
-        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.ejecutar("nadie", datosActuales()).codigo());
+        assertEquals(Codigo.PERFIL_NO_ENCONTRADO, modificar.modificarPerfilEmpleado("nadie", datosActuales()).codigo());
     }
 }

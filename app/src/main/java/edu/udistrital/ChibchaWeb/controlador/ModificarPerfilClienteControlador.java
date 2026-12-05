@@ -49,7 +49,7 @@ public class ModificarPerfilClienteControlador implements PuertoModificarPerfilC
 
     @Override
     public void actualizarCliente(Cliente c, DatosPerfil d) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoModificacionPerfil r = modificar.ejecutar(c.getNombreUsuario(), ValidacionMapper.aDatos(d));
+        ResultadoModificacionPerfil r = modificar.modificarPerfilCliente(c.getNombreUsuario(), ValidacionMapper.aDatos(d));
         switch (r.codigo()) {
             case CAMBIOS_GUARDADOS -> reflejarEnLaGui(c, d);
             case ERROR_CONEXION_BD -> throw new ExcepcionBaseDatos(r.mensaje());

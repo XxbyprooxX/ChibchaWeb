@@ -8,8 +8,9 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.CatalogosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioIniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Cliente;
@@ -92,15 +93,15 @@ class RepositoriosJpaTest {
         RepositoriosCatalogoJpa c = new RepositoriosCatalogoJpa(fabrica);
         CatalogosPerfil catalogos = new CatalogosPerfil(c.tiposIdentificacion(), c.franquicias(), c.areas(), c.niveles(),
                 c.categorias(), c.planes(), c.periodos());
-        ValidarDatos validar = new ValidarDatos(catalogos,
+        ValidarDatos validar = new ServicioValidarDatos(catalogos,
                 new RepositorioPersonasJpa(fabrica), new RepositorioUsuariosJpa(fabrica),
-                new VerificarTarjeta(new PasarelaPagoFalsa(), new RelojFijo(LocalDate.of(2026, 11, 30))));
+                new PasarelaPagoFalsa(), new RelojFijo(LocalDate.of(2026, 11, 30)));
 
         DatosPerfil nuevo = clienteNuevo("1098765432", "laura@correo.co", "lgomez");
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS,
-                validar.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, nuevo)).codigo());
+                validar.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, nuevo)).codigo());
 
-        ResultadoValidacion duplicado = validar.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE,
+        ResultadoValidacion duplicado = validar.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE,
                 clienteNuevo("1012345678", "ana@correo.co", "anaperez")));
         assertEquals(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS, duplicado.codigo());
         assertEquals("Ya existe un perfil registrado con: identificación, correo electrónico, usuario.", duplicado.mensaje());
@@ -109,7 +110,7 @@ class RepositoriosJpaTest {
         sinCambios.incluyeTarjeta = false;
         sinCambios.incluyeCredencial = false;
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS,
-                validar.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, sinCambios, idCliente)).codigo(),
+                validar.validarDatos(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, sinCambios, idCliente)).codigo(),
                 "al modificar conserva su tarjeta y no se cuenta a sí mismo");
     }
 
@@ -127,13 +128,13 @@ class RepositoriosJpaTest {
 
     @Test
     void cuAcc002_conRepositoriosJpaGuardaIntentosYAcceso() {
-        IniciarSesion iniciar = new IniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
+        IniciarSesion iniciar = new ServicioIniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
                 new RepositorioParametrosJpa(fabrica), new RelojFijo(LocalDate.of(2026, 11, 30)));
 
-        assertEquals("Usuario o contraseña incorrectos. Intentos restantes: 4", iniciar.ejecutar("pruiz", "mala").mensaje());
+        assertEquals("Usuario o contraseña incorrectos. Intentos restantes: 4", iniciar.iniciarSesion("pruiz", "mala").mensaje());
         assertEquals(1, new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("pruiz").orElseThrow().intentosFallidos());
 
-        ResultadoInicioSesion r = iniciar.ejecutar("pruiz", CLAVE);
+        ResultadoInicioSesion r = iniciar.iniciarSesion("pruiz", CLAVE);
         assertTrue(r.exitoso());
         assertEquals("Pedro Ruiz", r.sesion().nombrePersona());
         Usuario pedro = new RepositorioUsuariosJpa(fabrica).buscarPorNombreUsuario("pruiz").orElseThrow();

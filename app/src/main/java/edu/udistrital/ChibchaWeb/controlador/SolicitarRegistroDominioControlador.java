@@ -13,7 +13,6 @@ import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionNegocio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarSolicitudDominio;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,26 +30,23 @@ import java.util.Objects;
 public class SolicitarRegistroDominioControlador implements PuertoSolicitarRegistroDominio {
     static final String OBSERVACION_ENVIADA = "Archivo XML enviado al registrador externo.";
 
-    private final ValidarSolicitudDominio validar;
     private final SolicitarRegistroDominio solicitar;
     private final AlmacenDatos almacen;
 
-    public SolicitarRegistroDominioControlador(ValidarSolicitudDominio validar, SolicitarRegistroDominio solicitar,
-                                               AlmacenDatos almacen) {
-        this.validar = Objects.requireNonNull(validar, "validar");
+    public SolicitarRegistroDominioControlador(SolicitarRegistroDominio solicitar, AlmacenDatos almacen) {
         this.solicitar = Objects.requireNonNull(solicitar, "solicitar");
         this.almacen = Objects.requireNonNull(almacen, "almacen");
     }
 
     @Override
     public String validarSolicitud(String identificacion, List<String> urls) {
-        return validar.ejecutar(identificacion, urls);
+        return solicitar.validarSolicitud(identificacion, urls);
     }
 
     @Override
     public SolicitudDominio solicitarRegistro(Cliente cliente, String identificacion, List<String> urls)
             throws ExcepcionBaseDatos, ExcepcionRed, ExcepcionNegocio {
-        ResultadoSolicitudDominio r = solicitar.ejecutar(cliente.getNombreUsuario(), identificacion, urls);
+        ResultadoSolicitudDominio r = solicitar.solicitarRegistro(cliente.getNombreUsuario(), identificacion, urls);
         return switch (r.codigo()) {
             case DOMINIO_REGISTRADO, SOLICITUD_ENVIADA -> reflejarEnLaGui(cliente, identificacion, urls, r);
             case ERROR_RED -> throw new ExcepcionRed(r.mensaje());

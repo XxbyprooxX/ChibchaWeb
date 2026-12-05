@@ -15,7 +15,9 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ConsultaRechazada;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.CriterioBusqueda;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResumenPersona;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoConsulta;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IServicioConsultas;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarCliente;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarDistribuidor;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ConsultarEmpleado;
 
 import java.util.List;
 import java.util.Map;
@@ -26,20 +28,26 @@ import java.util.function.Supplier;
 
 /**
  * Controlador de CONS-002, CONS-003 y CONS-004 ({@code ConsultaPersonasPanel}). Pide las consultas a
- * {@link IServicioConsultas}, que en la app es el Proxy de protección, con la cuenta en sesión. La pantalla recibe la
+ * las interfaces {@link ConsultarCliente}, {@link ConsultarDistribuidor} y {@link ConsultarEmpleado}, que en la app son
+ * el Proxy de protección, con la cuenta en sesión. La pantalla recibe la
  * copia de la GUI de cada resultado, buscada por nombre de usuario, porque la tabla y la vista detallada usan los
  * modelos de pantalla. Un acceso negado o un error de base de datos se traducen a lo que la pantalla ya muestra.
  *
  * @trace CU-CONS-001 CU-CONS-002 CU-CONS-003 CU-CONS-004
  */
 public class ConsultasControlador implements PuertoConsultas {
-    private final IServicioConsultas consultas;
+    private final ConsultarCliente clientes;
+    private final ConsultarDistribuidor distribuidores;
+    private final ConsultarEmpleado empleados;
     private final AlmacenDatos almacen;
     /** Id de PostgreSQL de cada persona listada, para «Consultar datos detallados». */
     private final Map<String, Long> idPorUsuario = new ConcurrentHashMap<>();
 
-    public ConsultasControlador(IServicioConsultas consultas, AlmacenDatos almacen) {
-        this.consultas = Objects.requireNonNull(consultas, "consultas");
+    public ConsultasControlador(ConsultarCliente clientes, ConsultarDistribuidor distribuidores,
+                                ConsultarEmpleado empleados, AlmacenDatos almacen) {
+        this.clientes = Objects.requireNonNull(clientes, "clientes");
+        this.distribuidores = Objects.requireNonNull(distribuidores, "distribuidores");
+        this.empleados = Objects.requireNonNull(empleados, "empleados");
         this.almacen = Objects.requireNonNull(almacen, "almacen");
     }
 
@@ -65,17 +73,17 @@ public class ConsultasControlador implements PuertoConsultas {
 
     @Override
     public List<Cliente> consultarClientes(Criterio c, String valor) throws ExcepcionBaseDatos {
-        return enLaGui(Cliente.class, () -> consultas.consultarClientes(sesion(), criterio(c, valor)));
+        return enLaGui(Cliente.class, () -> clientes.consultarClientes(sesion(), criterio(c, valor)));
     }
 
     @Override
     public List<Distribuidor> consultarDistribuidores(Criterio c, String valor) throws ExcepcionBaseDatos {
-        return enLaGui(Distribuidor.class, () -> consultas.consultarDistribuidores(sesion(), criterio(c, valor)));
+        return enLaGui(Distribuidor.class, () -> distribuidores.consultarDistribuidores(sesion(), criterio(c, valor)));
     }
 
     @Override
     public List<Empleado> consultarEmpleados(Criterio c, String valor) throws ExcepcionBaseDatos {
-        return enLaGui(Empleado.class, () -> consultas.consultarEmpleados(sesion(), criterio(c, valor)));
+        return enLaGui(Empleado.class, () -> empleados.consultarEmpleados(sesion(), criterio(c, valor)));
     }
 
     @Override
@@ -86,9 +94,9 @@ public class ConsultasControlador implements PuertoConsultas {
         }
         try {
             switch (tipo(persona.getClass())) {
-                case CLIENTES -> consultas.consultarDetalleCliente(sesion(), id);
-                case DISTRIBUIDORES -> consultas.consultarDetalleDistribuidor(sesion(), id);
-                case EMPLEADOS -> consultas.consultarDetalleEmpleado(sesion(), id);
+                case CLIENTES -> clientes.consultarDetalleCliente(sesion(), id);
+                case DISTRIBUIDORES -> distribuidores.consultarDetalleDistribuidor(sesion(), id);
+                case EMPLEADOS -> empleados.consultarDetalleEmpleado(sesion(), id);
             }
         } catch (ConsultaRechazada e) {
             if (e.motivo() == ConsultaRechazada.Motivo.ERROR_CONEXION_BD) {
@@ -101,7 +109,11 @@ public class ConsultasControlador implements PuertoConsultas {
     // ------------------------------------------------------------ apoyo
     private AlcanceConsulta alcance(TipoConsulta tipo) {
         try {
-            return consultas.alcance(sesion(), tipo);
+            return switch (tipo) {
+                case CLIENTES -> clientes.alcanceClientes(sesion());
+                case DISTRIBUIDORES -> distribuidores.alcanceDistribuidores(sesion());
+                case EMPLEADOS -> empleados.alcanceEmpleados(sesion());
+            };
         } catch (ConsultaRechazada e) {
             return AlcanceConsulta.NINGUNO;
         }

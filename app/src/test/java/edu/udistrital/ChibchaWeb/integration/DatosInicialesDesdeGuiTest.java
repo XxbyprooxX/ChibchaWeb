@@ -2,6 +2,7 @@ package edu.udistrital.ChibchaWeb.integration;
 
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoInicioSesion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.IniciarSesion;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioIniciarSesion;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.ParametroSistema;
 import edu.udistrital.ChibchaWeb.modelo.dominio.entities.Usuario;
@@ -56,7 +57,7 @@ class DatosInicialesDesdeGuiTest {
     }
 
     private static IniciarSesion iniciarSesion() {
-        return new IniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
+        return new ServicioIniciarSesion(new RepositorioUsuariosJpa(fabrica), new RepositorioPersonasJpa(fabrica),
                 new RepositorioParametrosJpa(fabrica), new RelojFijo(LocalDate.of(2026, 11, 30)));
     }
 
@@ -68,7 +69,7 @@ class DatosInicialesDesdeGuiTest {
         var demo = AlmacenDatos.get().usuarios.stream().filter(u -> hashDemo.equals(u.getHashCredencial())).toList();
         assertTrue(demo.size() >= 10, "Faltan cuentas de demostración: " + demo.size());
         for (var cuentaGui : demo) {
-            ResultadoInicioSesion r = iniciarSesion().ejecutar(cuentaGui.getNombreUsuario(), AlmacenDatos.CLAVE_DEMO);
+            ResultadoInicioSesion r = iniciarSesion().iniciarSesion(cuentaGui.getNombreUsuario(), AlmacenDatos.CLAVE_DEMO);
             List<String> esperados = Arrays.stream(Modulo.values())
                     .filter(m -> m != Modulo.INICIO && m.permite(cuentaGui.getRol())).map(Enum::name).toList();
             List<String> obtenidos = r.exitoso() ? r.sesion().modulos().stream().map(m -> m.codigo()).toList() : List.of();

@@ -5,8 +5,8 @@ import edu.udistrital.ChibchaWeb.modelo.servicios.dto.DatosPerfil;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.SolicitudValidacion;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.TipoPerfil;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioValidarDatos;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ValidarDatos;
-import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.VerificarTarjeta;
 import edu.udistrital.ChibchaWeb.dobles.PasarelaPagoFalsa;
 import edu.udistrital.ChibchaWeb.dobles.RelojFijo;
 import edu.udistrital.ChibchaWeb.dobles.RepositoriosEnMemoria;
@@ -34,15 +34,14 @@ class CuAcc005ValidarDatosTest {
     void preparar() {
         repositorios = RepositoriosEnMemoria.conCatalogos();
         pasarela = new PasarelaPagoFalsa();
-        VerificarTarjeta verificarTarjeta = new VerificarTarjeta(pasarela, new RelojFijo(LocalDate.of(2026, 11, 30)));
-        validarDatos = new ValidarDatos(repositorios.catalogos(), repositorios.personas(), repositorios.usuarios(),
-                verificarTarjeta);
+        validarDatos = new ServicioValidarDatos(repositorios.catalogos(), repositorios.personas(),
+                repositorios.usuarios(), pasarela, new RelojFijo(LocalDate.of(2026, 11, 30)));
     }
 
     // ---------------------------------------------------------------- FP
     @Test
     void cuAcc005_fp_clienteConDatosYTarjetaValidos() {
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
 
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo());
         assertTrue(r.valido());
@@ -53,7 +52,7 @@ class CuAcc005ValidarDatosTest {
     // ---------------------------------------------------------------- FA-1
     @Test
     void cuAcc005_fa1_empleadoValidoNoVerificaTarjeta() {
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, empleadoValido()));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, empleadoValido()));
 
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo());
         assertFalse(pasarela.consultada(), "¿Es Cliente? = No: no se verifica tarjeta");
@@ -61,7 +60,7 @@ class CuAcc005ValidarDatosTest {
 
     @Test
     void cuAcc005_fa1_distribuidorValidoNoVerificaTarjeta() {
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido()));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido()));
 
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo());
         assertFalse(pasarela.consultada());
@@ -74,7 +73,7 @@ class CuAcc005ValidarDatosTest {
         d.correo = "correo-sin-arroba";
         d.codigoPlan = null;
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
 
         assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
         assertFalse(r.valido());
@@ -88,7 +87,7 @@ class CuAcc005ValidarDatosTest {
         DatosPerfil d = empleadoValido();
         d.codigoEmpleado = "E-1";
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, d));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, d));
 
         assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
         assertTrue(r.mensaje().contains("El ID de empleado debe tener el formato EMP-000."), r.mensaje());
@@ -99,7 +98,7 @@ class CuAcc005ValidarDatosTest {
         DatosPerfil d = clienteValido();
         d.confirmacionCredencial = "Otra#2026x";
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
 
         assertEquals(CodigoResultadoValidacion.ESTRUCTURA_NO_VALIDA, r.codigo());
         assertTrue(r.mensaje().contains("La confirmación de la contraseña no coincide."), r.mensaje());
@@ -113,7 +112,7 @@ class CuAcc005ValidarDatosTest {
         d.identificacion = "1012345678";
         d.correo = "ANA@chibchaweb.co";
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
 
         assertEquals(CodigoResultadoValidacion.DATOS_YA_REGISTRADOS, r.codigo());
         assertEquals("Ya existe un perfil registrado con: identificación, correo electrónico.", r.mensaje());
@@ -129,7 +128,7 @@ class CuAcc005ValidarDatosTest {
         d.incluyeCredencial = false;
         d.incluyeTarjeta = false;
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
 
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo(), r.mensaje());
     }
@@ -145,9 +144,9 @@ class CuAcc005ValidarDatosTest {
         distribuidor.codigoDistribuidor = "DIS-001";
 
         assertEquals("Ya existe un perfil registrado con: usuario, ID de empleado.",
-                validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, empleado)).mensaje());
+                validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.EMPLEADO, empleado)).mensaje());
         assertEquals("Ya existe un perfil registrado con: ID de distribuidor.",
-                validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidor)).mensaje());
+                validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidor)).mensaje());
     }
 
     @Test
@@ -156,7 +155,7 @@ class CuAcc005ValidarDatosTest {
         DatosPerfil d = distribuidorValido();
         d.incluyeCredencial = false;
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.DISTRIBUIDOR, d, 8L));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alModificar(TipoPerfil.DISTRIBUIDOR, d, 8L));
 
         assertEquals(CodigoResultadoValidacion.DATOS_VALIDOS, r.codigo(), r.mensaje());
     }
@@ -167,7 +166,7 @@ class CuAcc005ValidarDatosTest {
         DatosPerfil d = clienteValido();
         d.numeroTarjeta = "4111111111111112";
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, d));
 
         assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo());
         assertEquals("El número de tarjeta no supera la verificación de dígito de control.", r.mensaje());
@@ -177,7 +176,7 @@ class CuAcc005ValidarDatosTest {
     void cuAcc005_fe3_laFranquiciaRechazaLaTarjeta() {
         pasarela.rechazar();
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
 
         assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo());
     }
@@ -189,7 +188,7 @@ class CuAcc005ValidarDatosTest {
         d.incluyeCredencial = false;
         d.anioVencimiento = 2020;
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
 
         assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo(), "la tarjeta guardada no oculta la nueva");
         assertEquals("La tarjeta está vencida.", r.mensaje());
@@ -203,7 +202,7 @@ class CuAcc005ValidarDatosTest {
         d.incluyeCredencial = false;
         d.codigoFranquicia = null;
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alModificar(TipoPerfil.CLIENTE, d, 42L));
 
         assertEquals(CodigoResultadoValidacion.TARJETA_NO_VALIDA, r.codigo(), r.mensaje());
         assertEquals("Seleccione la franquicia de la tarjeta (VISA, MASTERCARD o DINERS).", r.mensaje());
@@ -211,10 +210,10 @@ class CuAcc005ValidarDatosTest {
 
     @Test
     void cuAcc005_fe4_sinCategoriasDeDistribuidorSaleComoErrorDeDatosSinExcepcion() {
-        ValidarDatos sinCategorias = new ValidarDatos(repositorios.catalogosSinCategorias(), repositorios.personas(),
-                repositorios.usuarios(), new VerificarTarjeta(pasarela, new RelojFijo(LocalDate.of(2026, 11, 30))));
+        ValidarDatos sinCategorias = new ServicioValidarDatos(repositorios.catalogosSinCategorias(), repositorios.personas(),
+                repositorios.usuarios(), pasarela, new RelojFijo(LocalDate.of(2026, 11, 30)));
 
-        ResultadoValidacion r = sinCategorias.ejecutar(
+        ResultadoValidacion r = sinCategorias.validarDatos(
                 SolicitudValidacion.alCrear(TipoPerfil.DISTRIBUIDOR, distribuidorValido()));
 
         assertEquals(CodigoResultadoValidacion.ERROR_CONEXION_BD, r.codigo());
@@ -226,7 +225,7 @@ class CuAcc005ValidarDatosTest {
     void cuAcc005_fe4_errorConexionBaseDatos() {
         repositorios.simularFallaDeConexion();
 
-        ResultadoValidacion r = validarDatos.ejecutar(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
+        ResultadoValidacion r = validarDatos.validarDatos(SolicitudValidacion.alCrear(TipoPerfil.CLIENTE, clienteValido()));
 
         assertEquals(CodigoResultadoValidacion.ERROR_CONEXION_BD, r.codigo());
         assertFalse(r.valido());

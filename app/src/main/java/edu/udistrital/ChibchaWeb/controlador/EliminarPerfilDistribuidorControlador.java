@@ -39,7 +39,7 @@ public class EliminarPerfilDistribuidorControlador implements PuertoEliminarPerf
 
     @Override
     public void eliminarDistribuidor(Distribuidor ds) throws ExcepcionBaseDatos, ExcepcionNegocio {
-        ResultadoEliminacionDistribuidor r = eliminar.ejecutar(ds.getNombreUsuario());
+        ResultadoEliminacionDistribuidor r = eliminar.eliminarPerfilDistribuidor(ds.getNombreUsuario());
         switch (r.codigo()) {
             case PERFIL_ELIMINADO -> {
                 almacen.distribuidores.remove(ds);

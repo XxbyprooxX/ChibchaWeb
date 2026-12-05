@@ -15,6 +15,7 @@ import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioPersonasJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioSolicitudesDominioJpa;
 import edu.udistrital.ChibchaWeb.modelo.persistencia.RepositorioUsuariosJpa;
 import edu.udistrital.ChibchaWeb.modelo.servicios.dto.ResultadoSolicitudDominio;
+import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.ServicioSolicitarRegistroDominio;
 import edu.udistrital.ChibchaWeb.modelo.servicios.usecases.SolicitarRegistroDominio;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.ExcepcionRed;
 import edu.udistrital.ChibchaWeb.controlador.simulado.servicio.Sesion;
@@ -107,11 +108,11 @@ class DominiosDesdeLaGuiTest {
     void cuDom002_fp_elDominioRegistradoQuedaEnElClienteYNoSeDuplicaAlGuardarElPerfil() {
         RepositorioUsuariosJpa usuarios = new RepositorioUsuariosJpa(fabrica);
         RepositorioPersonasJpa personas = new RepositorioPersonasJpa(fabrica);
-        SolicitarRegistroDominio caso = new SolicitarRegistroDominio(usuarios, personas,
+        SolicitarRegistroDominio caso = new ServicioSolicitarRegistroDominio(usuarios, personas,
                 new RepositorioSolicitudesDominioJpa(fabrica), new RegistradorDominiosFalso("www.fijo2.co"),
                 new GeneradorXmlSolicitud(), new RelojFijo(LocalDateTime.of(2026, 12, 1, 9, 0)));
 
-        ResultadoSolicitudDominio r = caso.ejecutar("jrodriguez", "79865432",
+        ResultadoSolicitudDominio r = caso.solicitarRegistro("jrodriguez", "79865432",
                 List.of("www.fijo1.co", "www.fijo2.co", "www.fijo3.co"));
 
         assertEquals(ResultadoSolicitudDominio.Codigo.DOMINIO_REGISTRADO, r.codigo());
