@@ -1,0 +1,58 @@
+LEEME - Figuras de Enterprise Architect
+
+El documento inserta solo las imagenes que existan. Mientras falte una, aparece un recuadro con su
+nombre de archivo y el diagrama del .qea que debe ir ahi.
+
+1. Abra docs/modelo/fuente/Nuevo_Modelado_and-CL_06_12_2026_v18.qea en Enterprise Architect.
+2. Abra cada diagrama de la lista y guardelo como PNG (Save Diagram as Image) con el nombre indicado,
+   dentro de figuras/ea/.
+3. Compile con pdfLaTeX dos veces (en Overleaf: compilador pdfLaTeX).
+
+Ya incluidas: figuras/ds/ (vista previa de los 7 DS v18, generada desde el .qea; puede reemplazarlas
+por la exportacion de EA con el mismo nombre), figuras/gui/ (capturas del prototipo) y el escudo.
+
+Archivo  <-  Diagrama en el .qea (paquete / nombre)
+figuras/ea/CU-actores.png  <-  [casos de uso] Actores / Jerarquia
+figuras/ea/CU-ACC.png  <-  [casos de uso] Acceso y Seguridad
+figuras/ea/DA-ACC-001.png  <-  ACC-001 Cargar Interfaz  [diagrama de actividades]
+figuras/ea/DA-ACC-002.png  <-  ACC-002 Iniciar Sesion  [diagrama de actividades]
+figuras/ea/DA-ACC-003.png  <-  ACC-003 Recuperar Contraseña  [diagrama de actividades]
+figuras/ea/DA-ACC-004.png  <-  ACC-004 Crear Perfil  [diagrama de actividades]
+figuras/ea/DA-ACC-005.png  <-  ACC-005 Validar Datos  [diagrama de actividades]
+figuras/ea/DA-ACC-006.png  <-  ACC-006 Realizar Autenticacion en dos pasos  [diagrama de actividades]
+figuras/ea/CU-CLI.png  <-  [casos de uso] Clientes
+figuras/ea/DA-CLI-001.png  <-  CLI-001 Gestionar Perfil Cliente  [diagrama de actividades]
+figuras/ea/DA-CLI-002.png  <-  CLI-002 Modificar Perfil Cliente  [diagrama de actividades]
+figuras/ea/DA-CLI-003.png  <-  CLI-003 Eliminar Perfil Cliente  [diagrama de actividades]
+figuras/ea/DA-CLI-004.png  <-  CLI-004 Ordenar Eliminacion Perfil Cliente  [diagrama de actividades]
+figuras/ea/CU-EMP.png  <-  [casos de uso] Empleados
+figuras/ea/DA-EMP-001.png  <-  EMP-001 Gestionar Empleado  [diagrama de actividades]
+figuras/ea/DA-EMP-002.png  <-  EMP-002 Crear Perfil Empleado  [diagrama de actividades]
+figuras/ea/DA-EMP-003.png  <-  EMP-003 Modificar Perfil Empleado  [diagrama de actividades]
+figuras/ea/DA-EMP-004.png  <-  EMP-004 Eliminar Perfil Empleado  [diagrama de actividades]
+figuras/ea/CU-DIST.png  <-  [casos de uso] Distribuidores y Comisiones
+figuras/ea/DA-DIST-001.png  <-  DIST-001 Gestionar Distribuidores y Comisiones  [diagrama de actividades]
+figuras/ea/DA-DIST-002.png  <-  DIST-002 Crear Perfil Distribuidor  [diagrama de actividades]
+figuras/ea/DA-DIST-003.png  <-  DIST-003 Modificar Perfil Distribuidor  [diagrama de actividades]
+figuras/ea/DA-DIST-004.png  <-  DIST-004 Eliminar Perfil Distribuidor  [diagrama de actividades]
+figuras/ea/CU-CONS.png  <-  [casos de uso] Consultas
+figuras/ea/DA-CONS-001.png  <-  CONS-001 Gestionar Consultas  [diagrama de actividades]
+figuras/ea/DA-CONS-002.png  <-  CONS-002 Consultar Cliente  [diagrama de actividades]
+figuras/ea/DA-CONS-003.png  <-  CONS-003 Consultar Distribuidor  [diagrama de actividades]
+figuras/ea/DA-CONS-004.png  <-  CONS-004 Consultar Empleado  [diagrama de actividades]
+figuras/ea/CU-DOM.png  <-  [casos de uso] Dominios
+figuras/ea/DA-DOM-001.png  <-  DOM-001 Gestionar Dominios  [diagrama de actividades]
+figuras/ea/DA-DOM-002.png  <-  DOM-002 Solicitar Registro de Dominio  [diagrama de actividades]
+figuras/ea/CU-PAG.png  <-  [casos de uso] Pagos y Facturacion
+figuras/ea/DA-PAG-001.png  <-  PAG-001 Gestionar Pagos Y Facturacion  [diagrama de actividades]
+figuras/ea/DA-PAG-002.png  <-  PAG-002 Cargar Pago a Tarjeta de Credito  [diagrama de actividades]
+figuras/ea/CU-TCK.png  <-  [casos de uso] Soporte Tecnico
+figuras/ea/DA-TCK-001.png  <-  TCK-001 Gestionar Soporte Tecnico  [diagrama de actividades]
+figuras/ea/DA-TCK-002.png  <-  TCK-002 Generar Ticket  [diagrama de actividades]
+figuras/ea/DA-TCK-003.png  <-  TCK-003 Consultar Tickets  [diagrama de actividades]
+figuras/ea/DA-TCK-004.png  <-  TCK-004 Escalar Ticket  [diagrama de actividades]
+figuras/ea/DA-TCK-005.png  <-  TCK-005 Resolver Ticket  [diagrama de actividades]
+figuras/ea/EA-0-paquetes.png  <-  Vistas Generales / 0. Paquetes del Modelado Estructural
+figuras/ea/EA-1-modelo-dominio.png  <-  Vistas Generales / 1. Modelo de Dominio
+figuras/ea/EA-capa-servicios.png  <-  Capa de Servicios -- [casos de uso] Capa de Servicios - interfaces por caso de uso
+figuras/ea/EA-2-dominio-persistencia.png  <-  Vistas Generales / 2. Modelo de Dominio y Persistencia JPA
