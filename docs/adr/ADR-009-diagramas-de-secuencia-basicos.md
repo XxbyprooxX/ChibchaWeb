@@ -16,18 +16,22 @@ código.
 
 1. Cada DS muestra solo el **flujo principal** del CU entre las capas de ADR-005: actor → pantalla (`vista`) →
    controlador → servicio del caso de uso → Repository / objeto del dominio / sistema externo.
-2. Las líneas de vida no llevan estereotipo ni icono; no hay Gates ni Endpoints. Una línea de vida por clase.
+2. Las líneas de vida no llevan estereotipo ni icono. Una línea de vida por clase.
 3. Cada mensaje es una llamada que existe en el código, con el mismo nombre y en el mismo orden; los argumentos usan
    los nombres de los parámetros del código. Se omiten widgets Swing, DTO, mappers y clases de apoyo con métodos
    estáticos (`LectorParametros`, `AplicadorDatosPerfil`, `Mensajes`).
 4. Las decisiones del código se dibujan con fragmentos: `alt` para if / else if / else y `switch` (y para los catch
    que deciden lo que ve el usuario), `opt` para un if sin else y `break` para un if que termina el método con
-   `return`. Las guardas usan las condiciones del código. La región interrumpible (try) es un Boundary de EA llamado
+   `return`. Las guardas usan las condiciones del código. Los `catch` van en el marco siguiente a la región: `opt` si
+   hay uno solo y `alt` con un operando por catch si hay dos o más. La región interrumpible (try) es un Boundary de EA llamado
    «Región interrumpible»; en DS-ACC-004 el `alt [catch (ErrorAccesoDatos e)]` muestra la contingencia
    (`IAlmacenContingencia.guardarCliente`).
-5. Cada «include» es la llamada real al CU incluido seguida de un `ref` a su DS sobre la línea de vida que recibe la
-   llamada: ACC-004 → ACC-005 (dos veces) y ACC-006; CLI-002 → ACC-005 (dos veces). El `ref` es un marco, no un
-   símbolo de la línea de vida, y no lleva Gates: el retorno de la llamada va después del marco.
+5. Cada «include» (y ACC-001 → ACC-002, dentro de `opt [Sesion.activa()]` de `mostrarAcceso`) es un `ref` a su DS
+   con **Gates** en el borde del lado del llamador, como los definió el README v16 («ref con gates»): la llamada
+   termina en el Gate de entrada y el retorno sale del Gate de salida. ACC-004 → ACC-005 (dos veces) y ACC-006;
+   CLI-002 → ACC-005 (dos veces). El DS llamado tiene sus **Gates formales** en el borde izquierdo con los mismos
+   nombres: `validarDatos` / `r: ResultadoValidacion` (ACC-005) y `verificar` / `d.verificado: boolean` (ACC-006).
+   Los Gates van en el marco del `ref` o del diagrama, no en las líneas de vida.
 6. Los DS se generan con `scripts/generar_ds_basicos.py` sobre la v17 y dan la v18; conservan el ea_guid de cada
    diagrama (sus IDs DS-… no cambian).
 

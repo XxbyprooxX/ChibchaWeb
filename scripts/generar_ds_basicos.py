@@ -7,8 +7,13 @@ Reglas (ADR-009):
   repositorio / objeto del dominio / sistema externo. Sin widgets Swing, DTO, mappers ni clases de apoyo.
 - Líneas de vida sin símbolos: ninguna lleva estereotipo «boundary»/«control»/«entity» (EA los dibuja con círculos),
   y no hay Gates ni Endpoints. Solo rectángulos de activación.
-- Cada «include» es la llamada real al CU incluido seguida de un ``ref`` a su DS sobre la línea de vida que recibe la
-  llamada (ACC-004 → ACC-005 y ACC-006; CLI-002 → ACC-005).
+- Cada «include» (y ACC-001 → ACC-002) es un ``ref`` a su DS con **Gates** en el borde del lado del llamador: la
+  llamada termina en el Gate de entrada y el retorno sale del Gate de salida. El DS llamado (ACC-005, ACC-006) tiene
+  sus Gates formales en el borde izquierdo, con los mismos nombres (``validarDatos`` / ``r: ResultadoValidacion``,
+  ``verificar`` / ``d.verificado: boolean``). Los Gates van en el marco del ref o del diagrama, no en las líneas de
+  vida (README v16, «ref con gates»).
+- try / catch: el try es la región interrumpible; sus catch van en el marco siguiente: ``opt`` con un catch, ``alt``
+  con dos o más.
 - Una línea de vida por clase en cada diagrama.
 - Cada mensaje es una llamada que existe en el código con el mismo nombre; los argumentos llevan los nombres de los
   parámetros del código.
@@ -53,6 +58,23 @@ class Linea:
         return self.izquierda + self.ancho // 2
 
 
+class Gate(Linea):
+    """Gate (MessageEndpoint, NType 2), como lo guarda EA 16 al arrastrar un «Diagram Gate» (docs/modelo-v16/README.md):
+    caja de 14 × 14 centrada en la Y del mensaje. ``x`` es el borde exterior de la caja, donde termina el mensaje."""
+    LADO = 14
+
+    def __init__(self, oid, nombre, x, caja_a_la_derecha):
+        super().__init__(oid, "gate", 0)
+        self.nombre, self.izquierda, self.caja_a_la_derecha = nombre, x, caja_a_la_derecha
+        self.y = None
+
+
+def etiqueta_gate(nombre: str) -> str:
+    """«Show Labels» de EA 16: el nombre del Gate debajo de la caja."""
+    return (f"LBL=CX={round(4.05 * len(nombre)) + 1}:CY=14:OX=0:OY=0:HDN=0:BLD=0:ITA=0:UND=0:CLR=-1:ALN=1:ALT=0:"
+            f"ROT=0;")
+
+
 class Plantillas:
     """Filas de la v17 que se copian (se leen antes de borrar los DS viejos)."""
 
@@ -83,7 +105,7 @@ class DS:
     PASO = 34
     Y_PRIMER_MENSAJE = -135
     SEPARACION_EA = 35
-    CAPAS = ("InteractionOccurrence", "InteractionFragment", "Actor", "Sequence", "Boundary")
+    CAPAS = ("MessageEndpoint", "InteractionOccurrence", "InteractionFragment", "Actor", "Sequence", "Boundary")
 
     def __init__(self, q: Qea, p: Plantillas, nombre: str, nota: str):
         self.q, self.p, self.nombre = q, p, nombre
@@ -98,6 +120,7 @@ class DS:
         self.marcos: list[dict] = []
         self.pila: list[dict] = []
         self.refs: list[tuple] = []
+        self.gates: list[Gate] = []
         self.x, self.y, self.seq = 40, -150, 0
 
     # ------------------------------------------------------------------ líneas de vida
@@ -130,7 +153,7 @@ class DS:
 
     def _colocar(self, ll: Linea) -> Linea:
         ll.izquierda = self.x
-        self.x += ll.ancho + 50
+        self.x += ll.ancho + 90
         self.lineas.append(ll)
         return ll
 
@@ -149,6 +172,9 @@ class DS:
             PDATA5=f"$LLB=;LLT=;LMT=CX={min(900, 7 * len(nombre) + 40)}:CY=13:OX=0:OY=0:HDN=0:BLD=0:ITA=0:UND=0:"
                    f"CLR=-1:ALN=0:DIR=0:ROT=0;LMB=;LRT=;LRB=;IRHS=;ILHS=;"))
         self.mensajes.append((cid, a, b, self.y, nombre, retorno))
+        for extremo in (a, b):
+            if isinstance(extremo, Gate):  # la caja va en la Y del último mensaje que la usa
+                extremo.y = self.y
         self.y -= self.PASO + (14 if sub == "New" else 0) + (10 if a is b else 0)
 
     def m(self, a, b, operacion, args="", ret="void", heredada=False):
@@ -185,16 +211,52 @@ class DS:
         self.pila[-1]["operandos"].append([guarda, self.y + 6])
         self.y -= 22
 
-    def ref(self, ds: str, sobre: list[Linea]):
-        """Ocurrencia de interacción («ref») hacia el DS del CU incluido, sobre la línea de vida que recibe la
-        llamada (la que empieza ese DS). Sin Gates: la llamada real va antes del ref y su retorno después."""
+    def _gate(self, nombre: str, x: int, caja_a_la_derecha: bool) -> Gate:
+        oid = self.q.clonar("t_object", "Object_ID", "Object_ID=?", (self.p.ref,), dict(
+            Object_Type="MessageEndpoint", NType=2, Name=nombre, Alias=None, Stereotype=None, Note=None, Classifier=0,
+            PDATA1=None, PDATA2=None, PDATA3=None, PDATA4=None, PDATA5=None, Author="User", BorderStyle=3,
+            Package_ID=self.paquete, ParentID=self.interaccion, CreatedDate=FECHA, ModifiedDate=FECHA))
+        g = Gate(oid, nombre, x, caja_a_la_derecha)
+        self.gates.append(g)
+        return g
+
+    MARGEN_FRONTERA = 220
+
+    def margen_gates(self):
+        """DS llamado («include»): deja espacio a la izquierda para sus Gates formales."""
+        self.x += self.MARGEN_FRONTERA
+
+    def frontera(self, nombre: str) -> Gate:
+        """Gate formal en el borde izquierdo del DS llamado: por el de entrada entra la llamada y por el de salida
+        sale el valor que devuelve. Lleva el mismo nombre que el Gate del ref en el DS que llama."""
+        return self._gate(nombre, max(0, (round(4.05 * len(nombre)) + 1) // 2 - Gate.LADO // 2) + Gate.LADO, False)
+
+    def ref(self, ds: str, sobre: list[Linea], llamador: Linea, operacion: str, args: str, ret: str,
+            entrada: str, salida: str, a_la_derecha_de: Linea | None = None):
+        """Ocurrencia de interacción («ref») hacia el DS del CU incluido, con Gates en el borde del lado del llamador:
+        la llamada termina en el Gate de entrada y el retorno sale del Gate de salida (README v16, «ref con gates»).
+        ``sobre``: líneas de vida que cubre el ref; vacío = el ref va a la derecha de ``a_la_derecha_de``."""
         interaccion = self.q.uno("select ParentID from t_diagram where Diagram_Type='Sequence' and Name=?", ds)
         if not interaccion:
             raise SystemExit(f"{self.nombre}: no existe el DS «{ds}»")
-        izq = min(l.izquierda for l in sobre) - 20
-        der = max(max(l.izquierda + l.ancho for l in sobre) + 20, izq + 7 * len(ds) + 60)
-        self.refs.append((ds, interaccion, izq, der, self.y + 4, self.y - 36))
-        self.y -= 52
+        if sobre:
+            izq = min(l.izquierda for l in sobre) - 20
+            der = max(l.izquierda + l.ancho for l in sobre) + 20
+        else:
+            izq = a_la_derecha_de.izquierda + a_la_derecha_de.ancho + 40
+            der = izq + 7 * len(ds) + 40
+            self.x = max(self.x, der + 50)
+        der = max(der, izq + 160)
+        if izq <= llamador.centro <= der:
+            raise SystemExit(f"{self.nombre}: el llamador {llamador.clase} queda dentro del ref «{ds}»")
+        izquierda = llamador.centro < izq
+        borde = izq + 2 if izquierda else der - 2
+        arriba = self.y + 6
+        self.y -= 28
+        self.m(llamador, self._gate(entrada, borde, izquierda), operacion, args, ret)
+        self.r(self._gate(salida, borde, izquierda), llamador, salida)
+        self.refs.append((ds, interaccion, izq, der, arriba, self.y + 10))
+        self.y -= 24
 
     # ------------------------------------------------------------------ dibujar
     def cerrar(self):
@@ -212,6 +274,9 @@ class DS:
             usados = [x for _, a, b, *_ in self.mensajes[f["desde"]:f["hasta"]] for x in (a, b)]
             izq = min(l.izquierda for l in usados) - 30 + 8 * f["nivel"]
             der = max(l.izquierda + l.ancho for l in usados) + 30 - 8 * f["nivel"]
+            for _, _, r_izq, r_der, r_arriba, r_fondo in self.refs:  # un ref dentro del marco no lo atraviesa
+                if r_arriba <= f["arriba"] and r_fondo >= f["abajo"]:
+                    izq, der = min(izq, r_izq - 30 + 8 * f["nivel"]), max(der, r_der + 30 - 8 * f["nivel"])
             if f["tipo"] == "region":
                 oid = q.clonar("t_object", "Object_ID", "Object_ID=?", (self.p.region,), dict(
                     Name=REGION, Note=f["nota"], Package_ID=self.paquete, ParentID=self.interaccion,
@@ -230,6 +295,10 @@ class DS:
                           "Supplier) values (?, 'Partitions', 'element property', 'Public', '0', ?, ?, '<none>')",
                           (guid(), "".join(partes), q.uno("select ea_guid from t_object where Object_ID=?", oid)))
             poner(oid, f["arriba"], izq, der, f["abajo"], 20, f"InteractionFragmentDUID={duid()};")
+        for g in self.gates:
+            izq = g.izquierda if g.caja_a_la_derecha else g.izquierda - Gate.LADO
+            poner(g.oid, g.y + Gate.LADO // 2, izq, izq + Gate.LADO, g.y - Gate.LADO // 2, 1,
+                  f"DUID={duid()};" + etiqueta_gate(g.nombre))
         for ds, interaccion, izq, der, arriba, fondo in self.refs:
             oid = q.clonar("t_object", "Object_ID", "Object_ID=?", (self.p.ref,), dict(
                 Name=ds, Classifier=interaccion, Package_ID=self.paquete, ParentID=self.interaccion,
@@ -308,6 +377,10 @@ def ds_acc_001(d: DS):
     roles = d.linea("IRepositorioRoles")
     d.m(u, app, "main", "args")
     d.c(app, ventana, "servicios")
+    d.m(ventana, ventana, "mostrarAcceso")
+    with d.marco("opt", "Sesion.activa()"):
+        d.ref("ACC-002 Iniciar Sesion", [], ventana, "alIniciarSesion", "", "void", "alIniciarSesion",
+              "alIniciarSesion", a_la_derecha_de=roles)
     d.m(app, ventana, "cargarInterfaz", ret="boolean")
     d.m(ventana, ctrl, "cargarInterfaz")
     d.m(ctrl, svc, "cargarInterfaz", ret="ResultadoCargaInterfaz")
@@ -318,9 +391,8 @@ def ds_acc_001(d: DS):
         d.r(parametros, svc, "parametro")
         d.m(svc, roles, "buscarPorCodigo", "rolCliente", "Optional<Rol>")
         d.r(roles, svc, "rol")
-    with d.marco("alt", "sin excepción"):
         d.r(svc, ctrl, "ResultadoCargaInterfaz.cargada()")
-        d.operando("catch (CatalogoIncompleto e)  FE-1")
+    with d.marco("alt", "catch (CatalogoIncompleto e)  FE-1"):
         d.r(svc, ctrl, "fallo(DATOS_INICIALES_INCOMPLETOS)")
         d.operando("catch (ErrorAccesoDatos e)  FE-2")
         d.r(svc, ctrl, "fallo(ERROR_CONEXION_BD)")
@@ -452,9 +524,8 @@ def ds_acc_004(d: DS):
     d.m(panel, panel, "confirmar")
     d.m(panel, ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
     d.m(ctrl, svc, "validarRegistro", "registro, solicitud", "ResultadoValidacion")
-    d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
-    d.ref("ACC-005 Validar Datos", [validar])
-    d.r(validar, svc, "resultado")
+    d.ref("ACC-005 Validar Datos", [validar], svc, "validarDatos", "solicitud", "ResultadoValidacion",
+          "validarDatos", "r: ResultadoValidacion")
     d.r(svc, ctrl, "resultado")
     d.r(ctrl, panel, "r")
     with d.marco("alt", "r.getCodigo() == ERROR_CONEXION_BD"):
@@ -462,61 +533,62 @@ def ds_acc_004(d: DS):
         d.operando("!r.isValido()  FE-1")
         d.r(panel, u, "«Error en los datos»")
         d.operando("else")
-        d.m(panel, dialogo, "verificar", "padre, correo, servicio", "boolean")
-        d.ref("ACC-006 Realizar Autenticacion en Dos Pasos", [dialogo])
-        d.r(dialogo, panel, "verificado")
+        d.ref("ACC-006 Realizar Autenticacion en Dos Pasos", [dialogo], panel, "verificar",
+              "padre, correo, servicio", "boolean", "verificar", "d.verificado: boolean")
         with d.marco("alt", "!verificado"):
             d.r(panel, u, "«Correo no verificado»")
             d.operando("else")
             d.m(panel, ctrl, "crearCliente", "datos", "Cliente")
             d.m(ctrl, svc, "crearPerfilCliente", "solicitud, verificacion", "ResultadoCrearPerfil")
             d.m(svc, svc, "guardar", "solicitud", "ResultadoCrearPerfil")
-            d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
-            d.ref("ACC-005 Validar Datos", [validar])
-            d.r(validar, svc, "validacion")
+            d.ref("ACC-005 Validar Datos", [validar], svc, "validarDatos", "solicitud", "ResultadoValidacion",
+                  "validarDatos", "r: ResultadoValidacion")
             with d.marco("region", nota="ServicioCrearPerfil.guardarCliente(cliente): try { personas.guardar(cliente); "
                                        "} catch (ErrorAccesoDatos e) { contingencia.guardarCliente(cliente); throw e; }"):
                 d.m(svc, personas, "guardar", "cliente")
-            with d.marco("alt", "sin excepción"):
-                d.r(svc, ctrl, "r (PERFIL_CREADO)")
-                d.r(ctrl, panel, "cliente")
-                d.r(panel, u, "«Registro exitoso»")
-                d.operando("catch (ErrorAccesoDatos e)  contingencia")
+            with d.marco("opt", "catch (ErrorAccesoDatos e)", "Contingencia: el cliente se guarda cifrado en el "
+                                                             "almacén de contingencia y se informa el error."):
                 d.m(svc, contingencia, "guardarCliente", "cliente")
                 d.r(svc, ctrl, "r (ERROR_CONEXION_BD)")
                 d.r(ctrl, panel, "throw ExcepcionBaseDatos")
                 d.r(panel, u, "«Error de base de datos»")
+            d.r(svc, ctrl, "r (PERFIL_CREADO)")
+            d.r(ctrl, panel, "cliente")
+            d.r(panel, u, "«Registro exitoso»")
 
 
 def ds_acc_005(d: DS):
-    ctrl = d.linea("ValidarDatosControlador")
+    d.margen_gates()
     svc = d.linea("ServicioValidarDatos")
     personas = d.linea("IRepositorioPersonas")
     usuarios = d.linea("IRepositorioUsuarios")
     tarjeta = d.linea("TarjetaCredito", "Perfiles", "tarjeta")
     pasarela = d.linea("IPasarelaPago")
+    ctrl = d.frontera("validarDatos")
+    salida = d.frontera("r: ResultadoValidacion")
     d.m(ctrl, svc, "validarDatos", "solicitud", "ResultadoValidacion")
     d.m(svc, svc, "validar", "solicitud", "ResultadoValidacion")
     d.m(svc, svc, "verificarEstructura", "candidata, datos", "List<String>")
     with d.marco("break", "!erroresEstructura.isEmpty()"):
-        d.r(svc, ctrl, "ESTRUCTURA_NO_VALIDA")
+        d.r(svc, salida, "ESTRUCTURA_NO_VALIDA")
     d.m(svc, svc, "verificarNoRegistrado", "solicitud, existente", "List<String>")
     d.m(svc, personas, "existeIdentificacion", "codigoTipo, identificacion", "boolean")
     d.m(svc, personas, "existeCorreo", "correo", "boolean")
     d.m(svc, usuarios, "existeNombreUsuario", "nombreUsuario", "boolean")
     with d.marco("break", "!registrados.isEmpty()"):
-        d.r(svc, ctrl, "DATOS_YA_REGISTRADOS")
+        d.r(svc, salida, "DATOS_YA_REGISTRADOS")
     with d.marco("opt", "esCliente(solicitud) && datos.incluyeTarjeta"):
         d.m(svc, svc, "verificarTarjeta", "tarjeta, codigoSeguridad", "ResultadoValidacion")
         d.m(svc, tarjeta, "verificarDigitoControl", ret="boolean")
         d.m(svc, tarjeta, "verificarVigencia", "hoy", "boolean")
         d.m(svc, pasarela, "validarTarjeta", "tarjeta", "boolean")
         with d.marco("break", "!tarjeta.valido()"):
-            d.r(svc, ctrl, "TARJETA_NO_VALIDA")
-    d.r(svc, ctrl, "ResultadoValidacion.datosValidos()")
+            d.r(svc, salida, "TARJETA_NO_VALIDA")
+    d.r(svc, salida, "ResultadoValidacion.datosValidos()")
 
 
 def ds_acc_006(d: DS):
+    d.margen_gates()
     u = d.actor("Usuario")
     dialogo = d.linea("VerificacionCorreoDialog")
     ctrl = d.linea("VerificacionCorreoControlador")
@@ -524,6 +596,7 @@ def ds_acc_006(d: DS):
     cuenta = d.linea("Usuario", "Acceso y Seguridad", "cuenta")
     token = d.linea("TokenSeguridad", nombre="token")
     notificador = d.linea("INotificador")
+    d.m(d.frontera("verificar"), dialogo, "verificar", "padre, correo, servicio", "boolean")
     d.m(dialogo, dialogo, "enviar", ret="boolean")
     d.m(dialogo, ctrl, "enviarCodigo", ret="CorreoEnviado")
     d.m(ctrl, svc, "enviarCodigo", "verificacion", "ResultadoVerificacionCorreo")
@@ -567,6 +640,7 @@ def ds_acc_006(d: DS):
         d.operando("else")
         d.r(ctrl, dialogo, "false")
         d.r(dialogo, u, "«Código inválido»")
+    d.r(dialogo, d.frontera("d.verificado: boolean"), "d.verificado: boolean")
 
 
 def ds_cli_002(d: DS):
@@ -582,7 +656,8 @@ def ds_cli_002(d: DS):
     d.m(panel, panel, "guardar")
     d.m(panel, ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
     d.m(ctrl, validar_ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
-    d.ref("ACC-005 Validar Datos", [validar_ctrl])
+    d.ref("ACC-005 Validar Datos", [validar], validar_ctrl, "validarDatos", "solicitud", "ResultadoValidacion",
+          "validarDatos", "r: ResultadoValidacion")
     d.r(validar_ctrl, ctrl, "r")
     d.r(ctrl, panel, "r")
     with d.marco("break", "r.getCodigo() == ERROR_CONEXION_BD || !r.isValido()"):
@@ -596,9 +671,8 @@ def ds_cli_002(d: DS):
     with d.marco("alt", "encontrado.isEmpty()"):
         d.r(svc, ctrl, "PERFIL_NO_ENCONTRADO")
         d.operando("else")
-        d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
-        d.ref("ACC-005 Validar Datos", [validar])
-        d.r(validar, svc, "validacion")
+        d.ref("ACC-005 Validar Datos", [validar], svc, "validarDatos", "solicitud", "ResultadoValidacion",
+              "validarDatos", "r: ResultadoValidacion")
         with d.marco("alt", "!validacion.valido()"):
             d.r(svc, ctrl, "DATOS_NO_VALIDOS")
             d.operando("else")
@@ -671,9 +745,9 @@ def main(argv=None) -> int:
         q.con.execute("delete from t_connector where Connector_ID=?", (copias[campo],))
     estereotipadas = q.uno("select count(*) from t_object o join t_diagramobjects d on d.Object_ID=o.Object_ID "
                            "join t_diagram g on g.Diagram_ID=d.Diagram_ID where g.Diagram_Type='Sequence' and "
-                           "(ifnull(o.Stereotype,'')<>'' or o.Object_Type='MessageEndpoint')")
+                           "ifnull(o.Stereotype,'')<>''")
     if estereotipadas:
-        raise SystemExit(f"Quedan {estereotipadas} líneas de vida con símbolo o Gates")
+        raise SystemExit(f"Quedan {estereotipadas} líneas de vida con estereotipo (símbolo)")
     q.con.commit()
     if q.uno("pragma integrity_check") != "ok":
         raise SystemExit("integrity_check falló")
