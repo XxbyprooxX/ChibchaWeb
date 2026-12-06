@@ -472,31 +472,6 @@ Strategy & Comportamiento & Context: \cod{AlmacenContingenciaArchivo}; Strategy:
 \end{longtable}
 \end{footnotesize}
 
-\subsection{Máquina de estados del \ext{ticket}}
-
-\diagrama{ea/EA-estados-ticket.png}{Máquina de estados del \ext{ticket}}{Soporte Tecnico / Maquina de estados del Ticket}
-
-\begin{table}[H]\centering\small
-\caption{Transiciones de estado del \ext{ticket}}\label{tab:estados}
-\begin{tabular}{>{\raggedright}p{2.6cm}>{\raggedright}p{5.6cm}>{\raggedright}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
-\toprule
-Estado origen & Evento [guarda] / efecto & Estado destino & CU\\
-\midrule
-(inicio) & \cod{generarTicket} / nivel 1 & Pendiente & TCK-002\\
-Pendiente & \cod{tomar(empleado)} [empleado atiende el nivel] & En atencion & TCK-003\\
-Pendiente & \cod{cambiarNivel(nivel)} [nivel distinto] & Pendiente & TCK-004\\
-En atencion & \cod{registrarSolucion(solucion)} & Resuelto & TCK-005\\
-En atencion & \cod{registrarNoResuelto\-(descripcion)} & No resuelto & TCK-005\\
-En atencion & \cod{cambiarNivel(nivel)} / libera empleado & Pendiente & TCK-004\\
-No resuelto & \cod{tomar(empleado)} & En atencion & TCK-003\\
-No resuelto & \cod{cambiarNivel(nivel)} [nivel distinto] & Pendiente & TCK-004\\
-Resuelto & -- & (fin) & --\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Una transición no prevista en la tabla lanza \cod{TransicionNoPermitida}.
-
 \subsection{Capa de Servicios}
 
 Cada CU elemental tiene una interfaz con su nombre (24 interfaces) y una implementación \cod{Servicio}+nombre del CU; los controladores dependen solo de la interfaz. Los CU base \ext{Gestionar}\ldots{} son menús de la vista y no tienen servicio. Los servicios obtienen y guardan los objetos del dominio por las interfaces \ext{Repository} (16 interfaces \cod{IRepositorio}\ldots{} y \cod{IAlmacenContingencia}), definidas en el Modelo de Dominio, y alcanzan los sistemas externos por puertos de tipo \ext{Gateway} (\cod{IPasarelaPago}, \cod{IRegistradorDominios}, \cod{INotificador}, \cod{IGeneradorXml}).
