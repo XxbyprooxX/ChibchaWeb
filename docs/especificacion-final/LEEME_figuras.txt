@@ -1,15 +1,15 @@
 LEEME - Figuras de Enterprise Architect
 
-El documento inserta solo las imagenes que existan. Mientras falte una, aparece un recuadro con su
-nombre de archivo y el diagrama del .qea que debe ir ahi.
+Todas las figuras de diagramas de figuras/ea/ y figuras/ds/ se exportaron del .qea v18 con la
+automatizacion de EA (PutDiagramImageToFile). Para regenerarlas (por ejemplo con un EA licenciado, sin la
+marca de version de prueba) repita los pasos con los nombres de la lista.
 
 1. Abra docs/modelo/fuente/Nuevo_Modelado_and-CL_06_12_2026_v18.qea en Enterprise Architect.
 2. Abra cada diagrama de la lista y guardelo como PNG (Save Diagram as Image) con el nombre indicado,
    dentro de figuras/ea/.
 3. Compile con pdfLaTeX dos veces (en Overleaf: compilador pdfLaTeX).
 
-Ya incluidas: figuras/ds/ (vista previa de los 7 DS v18, generada desde el .qea; puede reemplazarlas
-por la exportacion de EA con el mismo nombre), figuras/gui/ (capturas del prototipo) y el escudo.
+figuras/ds/ tiene los 7 DS exportados de EA; figuras/gui/, las capturas del prototipo.
 
 Archivo  <-  Diagrama en el .qea (paquete / nombre)
 figuras/ea/CU-actores.png  <-  [casos de uso] Actores / Jerarquia
