@@ -28,6 +28,7 @@
 | Regenerar modelo desde EA | `python scripts/ea_export.py docs/modelo/fuente/Nuevo_Modelado_and-CL_29_11_2026_v15.qea` |
 | Generar el `.qea` v16 desde el código | ver `docs/modelo-v16/README.md` (`scripts/VolcarCodigo.java` + `scripts/generar_qea_v16.py`; nunca sobre la v15) |
 | Dibujar los DS en el `.qea` v16 | ver `docs/modelo-v16/README.md` (`scripts/generar_ds_v16.py`; DS-ACC-001 es la base «Iniciar aplicación») |
+| DS básicos en el `.qea` v18 | ver `docs/modelo-v18/README.md` (`scripts/generar_ds_basicos.py`, ADR-009: flujo principal, solo rectángulos de activación) |
 | Base de datos (Docker) | `docker start chibchaweb-db` |
 | Actualizar grafo | `graphify update .` |
 
