@@ -6,10 +6,14 @@ Reglas (ADR-009):
 - Cortos y enfocados en el flujo principal: actor → pantalla (vista) → controlador → servicio (caso de uso) →
   repositorio / objeto del dominio / sistema externo. Sin widgets Swing, DTO, mappers ni clases de apoyo.
 - Líneas de vida sin símbolos: ninguna lleva estereotipo «boundary»/«control»/«entity» (EA los dibuja con círculos),
-  y no hay Gates, Endpoints ni ref. Solo rectángulos de activación.
+  y no hay Gates ni Endpoints. Solo rectángulos de activación.
+- Cada «include» es la llamada real al CU incluido seguida de un ``ref`` a su DS sobre la línea de vida que recibe la
+  llamada (ACC-004 → ACC-005 y ACC-006; CLI-002 → ACC-005).
 - Una línea de vida por clase en cada diagrama.
 - Cada mensaje es una llamada que existe en el código con el mismo nombre; los argumentos llevan los nombres de los
-  parámetros del código. Un fragmento solo si hace falta (la contingencia de ACC-004 es obligatoria).
+  parámetros del código.
+- Las decisiones del código se dibujan: ``alt`` para if / else if / else y switch (también los catch que deciden lo
+  que ve el usuario), ``opt`` para un if sin else y ``break`` para un if que termina el método con return.
 - La región interrumpible (try) es un Boundary de EA (rectángulo) llamado «Región interrumpible», como en el ejemplo
   del profesor.
 
@@ -35,7 +39,7 @@ from generar_qea_v16 import Qea, guid  # noqa: E402
 FECHA = "2026-12-06 12:00:00"
 AUTOR = "and-CL"
 REGION = "Región interrumpible"
-OPERADORES = {"alt": 0, "opt": 1, "loop": 4}
+OPERADORES = {"alt": 0, "opt": 1, "break": 2, "loop": 4}
 
 
 class Linea:
@@ -67,6 +71,7 @@ class Plantillas:
         self.linea = obj("Sequence")
         self.region = obj("Boundary")
         self.fragmento = obj("InteractionFragment")
+        self.ref = obj("InteractionOccurrence")
         self.llamada = con("ifnull(PDATA4,'')<>'1' and ifnull(SubType,'')=''")
         self.retorno = con("PDATA4='1'")
         self.crear = con("SubType='New'")
@@ -78,7 +83,7 @@ class DS:
     PASO = 34
     Y_PRIMER_MENSAJE = -135
     SEPARACION_EA = 35
-    CAPAS = ("InteractionFragment", "Actor", "Sequence", "Boundary")
+    CAPAS = ("InteractionOccurrence", "InteractionFragment", "Actor", "Sequence", "Boundary")
 
     def __init__(self, q: Qea, p: Plantillas, nombre: str, nota: str):
         self.q, self.p, self.nombre = q, p, nombre
@@ -92,6 +97,7 @@ class DS:
         self.mensajes: list[tuple] = []
         self.marcos: list[dict] = []
         self.pila: list[dict] = []
+        self.refs: list[tuple] = []
         self.x, self.y, self.seq = 40, -150, 0
 
     # ------------------------------------------------------------------ líneas de vida
@@ -179,6 +185,17 @@ class DS:
         self.pila[-1]["operandos"].append([guarda, self.y + 6])
         self.y -= 22
 
+    def ref(self, ds: str, sobre: list[Linea]):
+        """Ocurrencia de interacción («ref») hacia el DS del CU incluido, sobre la línea de vida que recibe la
+        llamada (la que empieza ese DS). Sin Gates: la llamada real va antes del ref y su retorno después."""
+        interaccion = self.q.uno("select ParentID from t_diagram where Diagram_Type='Sequence' and Name=?", ds)
+        if not interaccion:
+            raise SystemExit(f"{self.nombre}: no existe el DS «{ds}»")
+        izq = min(l.izquierda for l in sobre) - 20
+        der = max(max(l.izquierda + l.ancho for l in sobre) + 20, izq + 7 * len(ds) + 60)
+        self.refs.append((ds, interaccion, izq, der, self.y + 4, self.y - 36))
+        self.y -= 52
+
     # ------------------------------------------------------------------ dibujar
     def cerrar(self):
         q, abajo = self.q, self.y - 60
@@ -213,6 +230,12 @@ class DS:
                           "Supplier) values (?, 'Partitions', 'element property', 'Public', '0', ?, ?, '<none>')",
                           (guid(), "".join(partes), q.uno("select ea_guid from t_object where Object_ID=?", oid)))
             poner(oid, f["arriba"], izq, der, f["abajo"], 20, f"InteractionFragmentDUID={duid()};")
+        for ds, interaccion, izq, der, arriba, fondo in self.refs:
+            oid = q.clonar("t_object", "Object_ID", "Object_ID=?", (self.p.ref,), dict(
+                Name=ds, Classifier=interaccion, Package_ID=self.paquete, ParentID=self.interaccion,
+                Note=f"«include»: ref al DS «{ds}».", Stereotype=None, CreatedDate=FECHA, ModifiedDate=FECHA,
+                Author=AUTOR))
+            poner(oid, arriba, izq, der, fondo, 10, f"DUID={duid()};")
         # EA 16 recalcula la Y de cada mensaje al abrir el DS a partir de SY (ver generar_ds_v16.py).
         anterior = None
         for cid, _, _, y, *_ in self.mensajes:
@@ -288,18 +311,33 @@ def ds_acc_001(d: DS):
     d.m(app, ventana, "cargarInterfaz", ret="boolean")
     d.m(ventana, ctrl, "cargarInterfaz")
     d.m(ctrl, svc, "cargarInterfaz", ret="ResultadoCargaInterfaz")
-    with d.marco("region", nota="ServicioCargarInterfaz.cargarInterfaz(): try / catch (CatalogoIncompleto e) / "
-                               "catch (ErrorAccesoDatos e)."):
+    with d.marco("region", nota="ServicioCargarInterfaz.cargarInterfaz(): try { cargarDatosInicialesDeEmpresa(); } "
+                               "catch (CatalogoIncompleto e) / catch (ErrorAccesoDatos e)."):
         d.m(svc, svc, "cargarDatosInicialesDeEmpresa")
         d.m(svc, parametros, "buscarPorCodigo", "codigo", "Optional<ParametroSistema>")
         d.r(parametros, svc, "parametro")
         d.m(svc, roles, "buscarPorCodigo", "rolCliente", "Optional<Rol>")
         d.r(roles, svc, "rol")
-    d.r(svc, ctrl, "ResultadoCargaInterfaz.cargada()")
-    d.r(ctrl, ventana)
-    d.r(ventana, app, "true")
-    d.m(app, ventana, "setVisible", "true", heredada=True)  # JFrame.setVisible
-    d.r(ventana, u, "opciones de acceso")
+    with d.marco("alt", "sin excepción"):
+        d.r(svc, ctrl, "ResultadoCargaInterfaz.cargada()")
+        d.operando("catch (CatalogoIncompleto e)  FE-1")
+        d.r(svc, ctrl, "fallo(DATOS_INICIALES_INCOMPLETOS)")
+        d.operando("catch (ErrorAccesoDatos e)  FE-2")
+        d.r(svc, ctrl, "fallo(ERROR_CONEXION_BD)")
+    with d.marco("alt", "r.codigo() == ERROR_CONEXION_BD"):
+        d.r(ctrl, ventana, "throw ExcepcionBaseDatos")
+        d.r(ventana, u, "«Error de base de datos»")
+        d.r(ventana, app, "false")
+        d.operando("r.codigo() == DATOS_INICIALES_INCOMPLETOS")
+        d.r(ctrl, ventana, "throw ExcepcionNegocio")
+        d.r(ventana, u, "«Datos iniciales incompletos»")
+        d.r(ventana, app, "false")
+        d.operando("else")
+        d.r(ctrl, ventana)
+        d.r(ventana, app, "true")
+    with d.marco("opt", "ventana.cargarInterfaz()"):
+        d.m(app, ventana, "setVisible", "true", heredada=True)  # JFrame.setVisible
+        d.r(ventana, u, "opciones de acceso")
 
 
 def ds_acc_002(d: DS):
@@ -312,20 +350,39 @@ def ds_acc_002(d: DS):
     ventana = d.linea("VentanaPrincipal")
     d.evento(u, panel, "«click» Ingresar")
     d.m(panel, panel, "ingresar")
+    with d.marco("break", "faltaUsuario || faltaClave"):
+        d.r(panel, u, "«Datos incompletos»")
     d.m(panel, ctrl, "iniciarSesion", "nombreUsuario, clave", "Usuario")
     d.m(ctrl, svc, "iniciarSesion", "nombreUsuario, credencial", "ResultadoInicioSesion")
     d.m(svc, svc, "autenticar", "nombreUsuario, credencial", "ResultadoInicioSesion")
     d.m(svc, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
-    d.r(usuarios, svc, "cuenta")
-    d.m(svc, cuenta, "verificarCredencial", "credencial", "boolean")
-    d.r(cuenta, svc, "true")
-    d.m(svc, svc, "abrirSesion", "cuenta", "ResultadoInicioSesion")
-    d.m(svc, cuenta, "registrarAcceso", "ahora")
-    d.m(svc, usuarios, "guardar", "cuenta")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, panel, "usuario")
-    d.m(panel, ventana, "alIniciarSesion")
-    d.r(ventana, u, "ventana principal con los módulos del rol")
+    d.r(usuarios, svc, "encontrada")
+    with d.marco("alt", "encontrada.isEmpty()  FE-1"):
+        d.r(svc, ctrl, "rechazo(CREDENCIALES_INVALIDAS)")
+        d.operando("rechazoPorEstado.isPresent()  FE-1")
+        d.r(svc, ctrl, "rechazo(CUENTA_BLOQUEADA | CUENTA_INACTIVA | CUENTA_NO_VERIFICADA)")
+        d.operando("!cuenta.verificarCredencial(credencial)  FE-1")
+        d.m(svc, svc, "registrarIntentoFallido", "cuenta", "ResultadoInicioSesion")
+        d.m(svc, cuenta, "registrarIntentoFallido")
+        with d.marco("opt", "llegoAlMaximo"):
+            d.m(svc, cuenta, "bloquear")
+        d.m(svc, usuarios, "guardar", "cuenta")
+        d.r(svc, ctrl, "rechazo(CREDENCIALES_INVALIDAS | CUENTA_BLOQUEADA)")
+        d.operando("else  FP")
+        d.m(svc, svc, "abrirSesion", "cuenta", "ResultadoInicioSesion")
+        d.m(svc, cuenta, "registrarAcceso", "ahora")
+        d.m(svc, usuarios, "guardar", "cuenta")
+        d.r(svc, ctrl, "r (SESION_INICIADA)")
+    with d.marco("alt", "r.exitoso()"):
+        d.r(ctrl, panel, "usuario")
+        d.m(panel, ventana, "alIniciarSesion")
+        d.r(ventana, u, "ventana principal con los módulos del rol")
+        d.operando("r.codigo() == ERROR_CONEXION_BD  FE-2")
+        d.r(ctrl, panel, "throw ExcepcionBaseDatos")
+        d.r(panel, u, "«Error de base de datos»")
+        d.operando("else  FE-1")
+        d.r(ctrl, panel, "throw ExcepcionNegocio")
+        d.r(panel, u, "«Credenciales inválidas»")
 
 
 def ds_acc_003(d: DS):
@@ -338,28 +395,48 @@ def ds_acc_003(d: DS):
     notificador = d.linea("INotificador")
     d.evento(u, panel, "«click» Enviar enlace")
     d.m(panel, panel, "enviar")
+    with d.marco("break", "cuenta.valor().isEmpty()"):
+        d.r(panel, u, "«Datos incompletos»")
     d.m(panel, ctrl, "solicitarRecuperacion", "correoOUsuario", "String")
     d.m(ctrl, svc, "solicitarRecuperacion", "correoOUsuario", "ResultadoRecuperacion")
     d.m(svc, usuarios, "buscarPorNombreUsuario", "buscado", "Optional<Usuario>")
-    d.r(usuarios, svc, "cuenta")
-    d.m(svc, cuenta, "emitirToken", "tipo, hashCodigo, ahora, vigenciaMinutos", "TokenSeguridad")
-    d.m(svc, usuarios, "guardar", "cuenta")
-    d.m(svc, notificador, "enviarEnlaceRecuperacion", "correo, enlace")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, panel, "token")
-    d.r(panel, u, "correo con el enlace")
+    d.r(usuarios, svc, "encontrada")
+    with d.marco("alt", "correo.isEmpty()"):
+        d.r(svc, ctrl, "de(CUENTA_NO_ENCONTRADA)")
+        d.r(ctrl, panel, "throw ExcepcionNegocio")
+        d.r(panel, u, "«Cuenta no encontrada»")
+        d.operando("else")
+        d.m(svc, cuenta, "emitirToken", "tipo, hashCodigo, ahora, vigenciaMinutos", "TokenSeguridad")
+        d.m(svc, usuarios, "guardar", "cuenta")
+        d.m(svc, notificador, "enviarEnlaceRecuperacion", "correo, enlace")
+        d.r(svc, ctrl, "r (ENLACE_ENVIADO)")
+        d.r(ctrl, panel, "token")
+        d.r(panel, u, "correo con el enlace")
     d.evento(u, panel, "«click» Guardar")
     d.m(panel, panel, "guardar")
     d.m(panel, ctrl, "cambiarContrasena", "token, nueva, confirmacion")
     d.m(ctrl, svc, "restablecerCredencial", "nombreUsuario, codigo, nueva, confirmacion", "ResultadoRecuperacion")
-    d.m(svc, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
-    d.r(usuarios, svc, "cuenta")
-    d.m(svc, cuenta, "cambiarCredencial", "nueva, sal")
-    d.m(svc, cuenta, "reiniciarIntentos")
-    d.m(svc, usuarios, "guardar", "cuenta")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, panel)
-    d.r(panel, u, "«Cambio exitoso»")
+    with d.marco("alt", "!Objects.equals(nueva, confirmacion) || !Usuario.esCredencialSegura(nueva)"):
+        d.r(svc, ctrl, "de(DATOS_NO_VALIDOS)")
+        d.r(ctrl, panel, "throw ExcepcionNegocio")
+        d.r(panel, u, "«Error en los datos»")
+        d.operando("else")
+        d.m(svc, svc, "actualizar", "nombreUsuario, codigo, nueva", "ResultadoRecuperacion")
+        d.m(svc, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
+        d.r(usuarios, svc, "encontrada")
+        with d.marco("alt", "enlace.isEmpty()"):
+            d.r(svc, ctrl, "de(ENLACE_NO_VALIDO)")
+            d.r(ctrl, panel, "throw ExcepcionNegocio")
+            d.r(panel, u, "«Error en los datos»")
+            d.operando("else")
+            d.m(svc, cuenta, "cambiarCredencial", "nueva, sal")
+            d.m(svc, cuenta, "reiniciarIntentos")
+            with d.marco("opt", "cuenta.estadoCuenta() == BLOQUEADA"):
+                d.m(svc, cuenta, "activar")
+            d.m(svc, usuarios, "guardar", "cuenta")
+            d.r(svc, ctrl, "r (CLAVE_ACTUALIZADA)")
+            d.r(ctrl, panel)
+            d.r(panel, u, "«Cambio exitoso»")
 
 
 def ds_acc_004(d: DS):
@@ -376,25 +453,39 @@ def ds_acc_004(d: DS):
     d.m(panel, ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
     d.m(ctrl, svc, "validarRegistro", "registro, solicitud", "ResultadoValidacion")
     d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
+    d.ref("ACC-005 Validar Datos", [validar])
     d.r(validar, svc, "resultado")
     d.r(svc, ctrl, "resultado")
     d.r(ctrl, panel, "r")
-    d.m(panel, dialogo, "verificar", "padre, correo, servicio", "boolean")
-    d.r(dialogo, panel, "true")
-    d.m(panel, ctrl, "crearCliente", "datos", "Cliente")
-    d.m(ctrl, svc, "crearPerfilCliente", "solicitud, verificacion", "ResultadoCrearPerfil")
-    d.m(svc, svc, "guardar", "solicitud", "ResultadoCrearPerfil")
-    d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
-    d.r(validar, svc, "validacion")
-    with d.marco("region", nota="ServicioCrearPerfil.guardarCliente(cliente): try { personas.guardar(cliente); } "
-                               "catch (ErrorAccesoDatos e) { contingencia.guardarCliente(cliente); throw e; }"):
-        d.m(svc, personas, "guardar", "cliente")
-    with d.marco("opt", "catch (ErrorAccesoDatos e)", "Contingencia: el cliente se guarda cifrado en el almacén "
-                                                     "de contingencia y se informa el error de base de datos."):
-        d.m(svc, contingencia, "guardarCliente", "cliente")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, panel, "cliente")
-    d.r(panel, u, "«Registro exitoso»")
+    with d.marco("alt", "r.getCodigo() == ERROR_CONEXION_BD"):
+        d.r(panel, u, "«Error de base de datos»")
+        d.operando("!r.isValido()  FE-1")
+        d.r(panel, u, "«Error en los datos»")
+        d.operando("else")
+        d.m(panel, dialogo, "verificar", "padre, correo, servicio", "boolean")
+        d.ref("ACC-006 Realizar Autenticacion en Dos Pasos", [dialogo])
+        d.r(dialogo, panel, "verificado")
+        with d.marco("alt", "!verificado"):
+            d.r(panel, u, "«Correo no verificado»")
+            d.operando("else")
+            d.m(panel, ctrl, "crearCliente", "datos", "Cliente")
+            d.m(ctrl, svc, "crearPerfilCliente", "solicitud, verificacion", "ResultadoCrearPerfil")
+            d.m(svc, svc, "guardar", "solicitud", "ResultadoCrearPerfil")
+            d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
+            d.ref("ACC-005 Validar Datos", [validar])
+            d.r(validar, svc, "validacion")
+            with d.marco("region", nota="ServicioCrearPerfil.guardarCliente(cliente): try { personas.guardar(cliente); "
+                                       "} catch (ErrorAccesoDatos e) { contingencia.guardarCliente(cliente); throw e; }"):
+                d.m(svc, personas, "guardar", "cliente")
+            with d.marco("alt", "sin excepción"):
+                d.r(svc, ctrl, "r (PERFIL_CREADO)")
+                d.r(ctrl, panel, "cliente")
+                d.r(panel, u, "«Registro exitoso»")
+                d.operando("catch (ErrorAccesoDatos e)  contingencia")
+                d.m(svc, contingencia, "guardarCliente", "cliente")
+                d.r(svc, ctrl, "r (ERROR_CONEXION_BD)")
+                d.r(ctrl, panel, "throw ExcepcionBaseDatos")
+                d.r(panel, u, "«Error de base de datos»")
 
 
 def ds_acc_005(d: DS):
@@ -406,15 +497,22 @@ def ds_acc_005(d: DS):
     pasarela = d.linea("IPasarelaPago")
     d.m(ctrl, svc, "validarDatos", "solicitud", "ResultadoValidacion")
     d.m(svc, svc, "validar", "solicitud", "ResultadoValidacion")
+    d.m(svc, svc, "verificarEstructura", "candidata, datos", "List<String>")
+    with d.marco("break", "!erroresEstructura.isEmpty()"):
+        d.r(svc, ctrl, "ESTRUCTURA_NO_VALIDA")
     d.m(svc, svc, "verificarNoRegistrado", "solicitud, existente", "List<String>")
     d.m(svc, personas, "existeIdentificacion", "codigoTipo, identificacion", "boolean")
     d.m(svc, personas, "existeCorreo", "correo", "boolean")
     d.m(svc, usuarios, "existeNombreUsuario", "nombreUsuario", "boolean")
+    with d.marco("break", "!registrados.isEmpty()"):
+        d.r(svc, ctrl, "DATOS_YA_REGISTRADOS")
     with d.marco("opt", "esCliente(solicitud) && datos.incluyeTarjeta"):
         d.m(svc, svc, "verificarTarjeta", "tarjeta, codigoSeguridad", "ResultadoValidacion")
         d.m(svc, tarjeta, "verificarDigitoControl", ret="boolean")
         d.m(svc, tarjeta, "verificarVigencia", "hoy", "boolean")
         d.m(svc, pasarela, "validarTarjeta", "tarjeta", "boolean")
+        with d.marco("break", "!tarjeta.valido()"):
+            d.r(svc, ctrl, "TARJETA_NO_VALIDA")
     d.r(svc, ctrl, "ResultadoValidacion.datosValidos()")
 
 
@@ -429,32 +527,53 @@ def ds_acc_006(d: DS):
     d.m(dialogo, dialogo, "enviar", ret="boolean")
     d.m(dialogo, ctrl, "enviarCodigo", ret="CorreoEnviado")
     d.m(ctrl, svc, "enviarCodigo", "verificacion", "ResultadoVerificacionCorreo")
-    d.m(svc, cuenta, "emitirToken", "tipo, hashCodigo, ahora, vigenciaMinutos", "TokenSeguridad")
-    d.r(cuenta, svc, "token")
-    d.m(svc, token, "registrarEnvio")
-    d.m(svc, notificador, "enviarCodigoVerificacion", "correo, codigo")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, dialogo, "correo")
-    d.r(dialogo, u, "código enviado al correo")
+    d.m(svc, cuenta, "buscarTokenVigente", "tipo, ahora", "Optional<TokenSeguridad>")
+    d.r(cuenta, svc, "vigente")
+    with d.marco("alt", "llegoAlLimite  FE-2"):
+        d.r(svc, ctrl, "LIMITE_ENVIOS")
+        d.r(ctrl, dialogo, "throw ExcepcionNegocio")
+        d.r(dialogo, u, "«Límite de envíos alcanzado»")
+        d.operando("else")
+        d.m(svc, cuenta, "emitirToken", "tipo, hashCodigo, ahora, vigenciaMinutos", "TokenSeguridad")
+        d.r(cuenta, svc, "token")
+        d.m(svc, token, "registrarEnvio")
+        d.m(svc, notificador, "enviarCodigoVerificacion", "correo, codigo")
+        d.r(svc, ctrl, "CODIGO_ENVIADO")
+        d.r(ctrl, dialogo, "correo")
+        d.r(dialogo, u, "código enviado al correo")
     d.evento(u, dialogo, "«click» Verificar")
     d.m(dialogo, dialogo, "verificar")
     d.m(dialogo, ctrl, "validar", "codigo", "boolean")
     d.m(ctrl, svc, "verificarCodigo", "verificacion, codigo", "ResultadoVerificacionCorreo")
     d.m(svc, cuenta, "buscarTokenVigente", "tipo, ahora", "Optional<TokenSeguridad>")
-    d.r(cuenta, svc, "token")
-    d.m(svc, token, "coincide", "codigo", "boolean")
-    d.r(token, svc, "true")
-    d.m(svc, token, "marcarUsado")
-    d.m(svc, cuenta, "activar")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, dialogo, "true")
-    d.r(dialogo, u, "correo verificado")
+    d.r(cuenta, svc, "vigente")
+    with d.marco("alt", "vigente.isEmpty()"):
+        d.r(svc, ctrl, "CODIGO_INVALIDO")
+        d.operando("token.superaMaximoIntentos(maximoIntentos)")
+        d.r(svc, ctrl, "INTENTOS_AGOTADOS")
+        d.operando("token.coincide(codigo)  FP")
+        d.m(svc, token, "marcarUsado")
+        d.m(svc, cuenta, "activar")
+        d.r(svc, ctrl, "CORREO_VERIFICADO")
+        d.operando("else")
+        d.m(svc, token, "registrarIntentoFallido")
+        d.r(svc, ctrl, "CODIGO_INVALIDO")
+    with d.marco("alt", "r.codigo() == INTENTOS_AGOTADOS || ERROR_DATOS"):
+        d.r(ctrl, dialogo, "throw ExcepcionNegocio")
+        d.r(dialogo, u, "«Código inválido» (se cierra)")
+        d.operando("r.exitoso()")
+        d.r(ctrl, dialogo, "true")
+        d.r(dialogo, u, "correo verificado")
+        d.operando("else")
+        d.r(ctrl, dialogo, "false")
+        d.r(dialogo, u, "«Código inválido»")
 
 
 def ds_cli_002(d: DS):
     c = d.actor("Cliente")
     panel = d.linea("ModificarPerfilClientePanel")
     ctrl = d.linea("ModificarPerfilClienteControlador")
+    validar_ctrl = d.linea("ValidarDatosControlador")
     svc = d.linea("ServicioModificarPerfilCliente")
     usuarios = d.linea("IRepositorioUsuarios")
     personas = d.linea("IRepositorioPersonas")
@@ -462,20 +581,40 @@ def ds_cli_002(d: DS):
     d.evento(c, panel, "«click» Guardar")
     d.m(panel, panel, "guardar")
     d.m(panel, ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
+    d.m(ctrl, validar_ctrl, "validar", "datos, rol, excluir", "ResultadoValidacion")
+    d.ref("ACC-005 Validar Datos", [validar_ctrl])
+    d.r(validar_ctrl, ctrl, "r")
     d.r(ctrl, panel, "r")
+    with d.marco("break", "r.getCodigo() == ERROR_CONEXION_BD || !r.isValido()"):
+        d.r(panel, c, "«Error en los datos» / «Error de base de datos»")
     d.m(panel, ctrl, "actualizarCliente", "c, d")
     d.m(ctrl, svc, "modificarPerfilCliente", "nombreUsuario, datos", "ResultadoModificacionPerfil")
     d.m(svc, usuarios, "buscarPorNombreUsuario", "nombreUsuario", "Optional<Usuario>")
     d.r(usuarios, svc, "cuenta")
     d.m(svc, personas, "buscarPorCuenta", "cuenta", "Optional<Persona>")
-    d.r(personas, svc, "cliente")
-    d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
-    d.r(validar, svc, "validacion")
-    d.m(svc, svc, "aplicarModoDePago", "cliente, datos")
-    d.m(svc, personas, "guardar", "cliente")
-    d.r(svc, ctrl, "r")
-    d.r(ctrl, panel)
-    d.r(panel, c, "«Cambios guardados»")
+    d.r(personas, svc, "encontrado")
+    with d.marco("alt", "encontrado.isEmpty()"):
+        d.r(svc, ctrl, "PERFIL_NO_ENCONTRADO")
+        d.operando("else")
+        d.m(svc, validar, "validarDatos", "solicitud", "ResultadoValidacion")
+        d.ref("ACC-005 Validar Datos", [validar])
+        d.r(validar, svc, "validacion")
+        with d.marco("alt", "!validacion.valido()"):
+            d.r(svc, ctrl, "DATOS_NO_VALIDOS")
+            d.operando("else")
+            d.m(svc, svc, "aplicarModoDePago", "cliente, datos")
+            d.m(svc, personas, "guardar", "cliente")
+            d.r(svc, ctrl, "CAMBIOS_GUARDADOS")
+    with d.marco("alt", "CAMBIOS_GUARDADOS"):
+        d.m(ctrl, ctrl, "reflejarEnLaGui", "c, d")
+        d.r(ctrl, panel)
+        d.r(panel, c, "«Cambios guardados»")
+        d.operando("ERROR_CONEXION_BD")
+        d.r(ctrl, panel, "throw ExcepcionBaseDatos")
+        d.r(panel, c, "«Error de base de datos»")
+        d.operando("default")
+        d.r(ctrl, panel, "throw ExcepcionNegocio")
+        d.r(panel, c, "«Error en los datos»")
 
 
 DIAGRAMAS = [
@@ -511,7 +650,7 @@ def main(argv=None) -> int:
     plantillas = Plantillas(q)
     # Las plantillas se copian a filas propias antes de borrar los DS viejos.
     copias = {}
-    for campo in ("actor", "linea", "region", "fragmento"):
+    for campo in ("actor", "linea", "region", "fragmento", "ref"):
         copias[campo] = q.clonar("t_object", "Object_ID", "Object_ID=?", (getattr(plantillas, campo),),
                                  dict(ParentID=0, Package_ID=0))
     for campo in ("llamada", "retorno", "crear"):
@@ -526,16 +665,15 @@ def main(argv=None) -> int:
         dibujar(d)
         d.cerrar()
         print(f"{nombre}: {len(d.lineas)} líneas de vida, {len(d.mensajes)} mensajes, {len(d.marcos)} fragmentos")
-    for campo in ("actor", "linea", "region", "fragmento"):
+    for campo in ("actor", "linea", "region", "fragmento", "ref"):
         q.con.execute("delete from t_object where Object_ID=?", (copias[campo],))
     for campo in ("llamada", "retorno", "crear"):
         q.con.execute("delete from t_connector where Connector_ID=?", (copias[campo],))
     estereotipadas = q.uno("select count(*) from t_object o join t_diagramobjects d on d.Object_ID=o.Object_ID "
                            "join t_diagram g on g.Diagram_ID=d.Diagram_ID where g.Diagram_Type='Sequence' and "
-                           "(ifnull(o.Stereotype,'')<>'' or o.Object_Type in ('MessageEndpoint',"
-                           "'InteractionOccurrence'))")
+                           "(ifnull(o.Stereotype,'')<>'' or o.Object_Type='MessageEndpoint')")
     if estereotipadas:
-        raise SystemExit(f"Quedan {estereotipadas} líneas de vida con símbolo, Gates o ref")
+        raise SystemExit(f"Quedan {estereotipadas} líneas de vida con símbolo o Gates")
     q.con.commit()
     if q.uno("pragma integrity_check") != "ok":
         raise SystemExit("integrity_check falló")
