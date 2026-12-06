@@ -1,0 +1,695 @@
+% ChibchaWEB - Especificacion basada en modelos del prototipo (sustentacion del examen final)
+% Compilar con pdfLaTeX dos veces (Overleaf: compilador pdfLaTeX).
+% Las figuras de Enterprise Architect que falten aparecen como recuadro con el nombre del diagrama
+% (ver LEEME_figuras.txt).
+\documentclass[12pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- paquetes
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[top=3cm,bottom=3cm,left=4cm,right=2cm]{geometry} % NTC 1486
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[sub]{font=footnotesize}
+
+% Titulos: primer nivel en mayuscula sostenida y centrado (NTC 1486)
+\titleformat{\section}{\normalfont\bfseries\centering}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{\thesubsubsection.}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small ChibchaWEB -- Especificación del prototipo}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14.5pt}
+
+% ---------------------------------------------------------------- macros
+% Termino tecnico o extranjero (el profesor pidio distinguirlos tipograficamente)
+\newcommand{\ext}[1]{\textit{#1}}
+% Nombre de clase, interfaz o metodo del codigo / modelo
+\newcommand{\cod}[1]{\texttt{#1}}
+% Intencionalidad de la seccion (una linea)
+\newcommand{\intencion}[1]{\begin{center}\colorbox{gray!12}{\parbox{0.95\linewidth}{\small\textbf{Intencionalidad.} #1}}\end{center}}
+% Diagrama exportado de EA: #1 archivo, #2 titulo, #3 diagrama en el .qea (si falta la imagen, muestra un recuadro)
+\newcommand{\diagrama}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{figuras/#1}{%
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/#1}}{%
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small [Exportar de EA v18]\\[2pt] \texttt{figuras/#1}\\[2pt] Diagrama: #3}}}
+  \caption{#2}
+  \end{figure}}
+% Dos capturas de la IGU lado a lado
+\newcommand{\pantallas}[6]{%
+  \begin{figure}[H]\centering
+  \begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figuras/gui/#1}\caption{#2}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figuras/gui/#3}\caption{#4}\end{subfigure}
+  \caption{#5}\label{#6}
+  \end{figure}}
+\newcommand{\pantalla}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=0.7\linewidth]{figuras/gui/#1}
+  \caption{#2}\label{#3}
+  \end{figure}}
+
+\begin{document}
+
+% ================================================================ PORTADA
+\begin{titlepage}
+\centering
+\IfFileExists{figuras/escudo-ud.png}{\includegraphics[width=3cm]{figuras/escudo-ud.png}\par}{}
+\vspace{0.6cm}
+{\bfseries UNIVERSIDAD DISTRITAL FRANCISCO JOSÉ DE CALDAS\par}
+{Proyecto Curricular de Ingeniería de Sistemas\par}
+\vspace{2.2cm}
+{\Large\bfseries ESPECIFICACIÓN BASADA EN MODELOS DEL PROTOTIPO\par}
+\vspace{0.4cm}
+{\large ChibchaWEB -- Sistema de gestión de hospedaje web\par}
+\vspace{2.2cm}
+{\bfseries Autores\par}
+Andrés Felipe Preciado Castilla -- 20241020158\par
+Cristian Isaac Aguilar Contreras -- 20241020155\par
+\vspace{1.5cm}
+{\bfseries Asignatura\par}
+Fundamentos de Ingeniería de Software\par
+\vfill
+Bogotá D.\,C., Colombia\par
+7 de diciembre de 2026\par
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ================================================================ 1
+\section{Introducción}
+
+\intencion{Delimitar qué cubre el prototipo y con qué versión del modelo se corresponde este documento.}
+
+Este documento especifica, con base en modelos UML~2.5.1 (Object Management Group, 2017), el alcance logrado por el prototipo de ChibchaWEB, aplicación de escritorio para una empresa de \ext{hosting} y registro de dominios. Corresponde al archivo de Enterprise Architect (Sparx Systems, s.f.) \cod{Nuevo\_Modelado\_and-CL\_06\_12\_2026\_v18.qea} y al código del repositorio \url{https://github.com/XxbyprooxX/ChibchaWeb}.
+
+\textbf{Alcance.} El contrato de casos de uso firmado el 1 de noviembre de 2026 (segunda negociación) fija en su cláusula primera 31 casos de uso (CU) a implementar (tabla~\ref{tab:alcance}). La cláusula segunda deja fuera DIST-005, DIST-006, DIST-007, DOM-003, MIG-001, MIG-002 y MIG-003; estos CU permanecen en el modelo, pero no se especifican ni se implementan.
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del alcance por módulo}\label{tab:alcance}
+\begin{tabular}{llc}
+\toprule
+Módulo & Casos de uso & Cantidad\\
+\midrule
+ACC -- Acceso y Seguridad & ACC-001 a ACC-006 & 6\\
+CLI -- Clientes & CLI-001 a CLI-004 & 4\\
+EMP -- Empleados & EMP-001 a EMP-004 & 4\\
+DIST -- Distribuidores y Comisiones & DIST-001 a DIST-004 & 4\\
+CONS -- Consultas & CONS-001 a CONS-004 & 4\\
+DOM -- Dominios & DOM-001, DOM-002 & 2\\
+PAG -- Pagos y Facturación & PAG-001, PAG-002 & 2\\
+TCK -- Soporte Técnico & TCK-001 a TCK-005 & 5\\
+\midrule
+Total & & 31\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Convenciones.} Cada CU se identifica como \cod{MÓDULO-NNN}; su diagrama de actividades (DA) y su diagrama de secuencia (DS) llevan el mismo código. Los nombres de actores, casos de uso y clases se escriben como en el modelo. Los términos técnicos o en otro idioma van en \ext{cursiva} y los nombres de clases y métodos en \cod{letra monoespaciada}. La presentación sigue la NTC 1486 (ICONTEC, 2008) y las referencias, las normas APA.
+
+% ================================================================ 2
+\section{Modelado funcional}
+
+\intencion{Presentar qué hace el sistema y para quién: requerimientos, actores, casos de uso y su lógica en diagramas de actividades.}
+
+\subsection{Requerimientos funcionales}
+
+La tabla~\ref{tab:rf} relaciona los 30 requerimientos funcionales del modelo con los CU que los realizan.
+
+\begin{small}
+\begin{longtable}{>{\raggedright}p{1.2cm}>{\raggedright}p{6.6cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\caption{Requerimientos funcionales y casos de uso}\label{tab:rf}\\
+\toprule
+RF & Descripción & Casos de uso\\
+\midrule
+\endfirsthead
+\caption[]{Requerimientos funcionales y casos de uso (continuación)}\\
+\toprule
+RF & Descripción & Casos de uso\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RF-01 & Crear perfil de cliente (datos personales, sitio web, modo de pago) & ACC-004, CLI-001\\
+RF-02 & Modificar perfil de cliente & CLI-001, CLI-002\\
+RF-03 & Eliminar perfil de cliente & CLI-001, CLI-003\\
+RF-04 & Validar dirección y tarjeta de crédito antes de persistir & ACC-005\\
+RF-05 & Crear perfil de empleado & EMP-001, EMP-002\\
+RF-06 & Modificar perfil de empleado & EMP-001, EMP-003\\
+RF-07 & Eliminar perfil de empleado & EMP-001, EMP-004\\
+RF-08 & Crear perfil de distribuidor & DIST-001, DIST-002\\
+RF-09 & Modificar perfil de distribuidor & DIST-001, DIST-003\\
+RF-10 & Eliminar perfil de distribuidor & DIST-001, DIST-004\\
+RF-11 & Clasificar al distribuidor como Básico o Premium & DIST-001; DIST-005 y DIST-007 (fuera de alcance)\\
+RF-12 & Consultar cliente (vista básica) & CONS-001, CONS-002\\
+RF-13 & Consultar distribuidor (vista básica) & CONS-001, CONS-003\\
+RF-14 & Consultar empleado (vista básica) & CONS-001, CONS-004\\
+RF-15 & Ver más detalles (vista detallada) & CONS-001 a CONS-004\\
+RF-16 & Cargar pago de \ext{hosting} a la tarjeta de crédito (VISA, MASTERCARD, DINERS) & PAG-001, PAG-002\\
+RF-17 & Registrar el cobro a distribuidores autorizados & PAG-001, PAG-002\\
+RF-18 & Registrar solicitud de registro de dominio nuevo & DOM-001, DOM-002\\
+RF-19 & Generar archivo XML con los datos de la solicitud & DOM-001, DOM-002\\
+RF-20 & Enviar la solicitud al registrador externo & DOM-001, DOM-002; DOM-003 (fuera de alcance)\\
+RF-21 & Calcular la comisión del distribuidor (10\,\% / 15\,\%) & DIST-001; DIST-005 y DIST-006 (fuera de alcance)\\
+RF-22 & Generar el cheque de comisión & DIST-001; DIST-005 (fuera de alcance)\\
+RF-23 & Generar \ext{ticket} de soporte técnico & TCK-001, TCK-002\\
+RF-24 & Enrutar el \ext{ticket} por los niveles de servicio & TCK-001, TCK-004\\
+RF-25 & Consultar diariamente los \ext{tickets} generados & TCK-001, TCK-003\\
+RF-26 & Resolver el \ext{ticket} & TCK-001, TCK-005\\
+RF-27 & Migrar los registros del sistema anterior & MIG-001, MIG-002 (fuera de alcance)\\
+RF-28 & Validar los registros migrados & MIG-003 (fuera de alcance)\\
+RF-29 & Iniciar sesión & ACC-002\\
+RF-31 & Cargar la interfaz principal según el perfil & ACC-001, ACC-002, ACC-003\\
+\end{longtable}
+\end{small}
+
+\subsection{Actores}
+
+\diagrama{ea/CU-actores.png}{Jerarquía de actores}{Casos de Uso / Actores / Jerarquia}
+
+\begin{table}[H]\centering\small
+\caption{Actores y casos de uso base que inician}\label{tab:actores}
+\begin{tabular}{>{\raggedright}p{3.6cm}>{\raggedright}p{2.4cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\toprule
+Actor & Generaliza a & Casos de uso base asociados\\
+\midrule
+Usuario & -- & ACC-001\\
+Cliente & Usuario & CLI-001, DOM-001, TCK-001\\
+Distribuidor & Usuario & CONS-001, PAG-001\\
+Empleado & Usuario & CONS-001, PAG-001\\
+Administrador & Usuario & CONS-001, EMP-001, DIST-001\\
+Personal RR.HH. & Empleado & EMP-001, DIST-001\\
+Personal Soporte Tecnico & Empleado & TCK-001\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Casos de uso y diagramas de actividades}
+
+Cada módulo tiene un CU base (\ext{Gestionar}\ldots) asociado a sus actores; los demás CU lo extienden («extend») con la condición de acceso anotada en el modelo. La lógica de cada CU, sus decisiones y sus excepciones se expresan en su DA; por eso no se repiten en texto. Los DA usan los carriles \ext{Actor} y \ext{Sistema}; ACC-005 es interno y solo usa el carril \ext{Sistema}.
+
+% ---------------- ACC
+\subsubsection{Módulo ACC -- Acceso y Seguridad}
+
+\diagrama{ea/CU-ACC.png}{Diagrama de casos de uso del módulo Acceso y Seguridad}{Casos de Uso / Acceso y Seguridad}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo ACC (actor: Usuario)}\label{tab:cu-acc}
+\begin{tabular}{>{\raggedright}p{3.3cm}>{\raggedright}p{3.7cm}>{\raggedright}p{4.2cm}>{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+Caso de uso & Relación & Condición en el modelo & RF / DS\\
+\midrule
+ACC-001 Cargar Interfaz & Base & -- & RF-31 / DS\\
+ACC-002 Iniciar Sesion & «extend» ACC-001 & Usuario ya debe tener creado un perfil & RF-29, RF-31 / DS\\
+ACC-003 Recuperar Contraseña & «extend» ACC-001 & -- & RF-31 / DS\\
+ACC-004 Crear Perfil & «extend» ACC-001; «include» ACC-005 y ACC-006 & El usuario aún no tiene perfil & RF-01 / DS\\
+ACC-005 Validar Datos & Incluido por ACC-004, CLI-002, EMP-002, EMP-003, DIST-002, DIST-003 & -- & RF-04 / DS\\
+ACC-006 Realizar Autenticacion en Dos Pasos & Incluido por ACC-004 & -- & -- / DS\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-ACC-001.png}{DA-ACC-001 Cargar Interfaz}{ACC-001 Cargar Interfaz (actividad)}
+\diagrama{ea/DA-ACC-002.png}{DA-ACC-002 Iniciar Sesion}{ACC-002 Iniciar Sesion (actividad)}
+\diagrama{ea/DA-ACC-003.png}{DA-ACC-003 Recuperar Contraseña}{ACC-003 Recuperar Contraseña (actividad)}
+\diagrama{ea/DA-ACC-004.png}{DA-ACC-004 Crear Perfil}{ACC-004 Crear Perfil (actividad)}
+\diagrama{ea/DA-ACC-005.png}{DA-ACC-005 Validar Datos}{ACC-005 Validar Datos (actividad)}
+\diagrama{ea/DA-ACC-006.png}{DA-ACC-006 Realizar Autenticacion en dos pasos}{ACC-006 Realizar Autenticacion en dos pasos (actividad)}
+
+% ---------------- CLI
+\subsubsection{Módulo CLI -- Clientes}
+
+\diagrama{ea/CU-CLI.png}{Diagrama de casos de uso del módulo Clientes}{Casos de Uso / Clientes}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo CLI (actor: Cliente)}\label{tab:cu-cli}
+\begin{tabular}{>{\raggedright}p{3.9cm}>{\raggedright}p{3.4cm}>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{2cm}}
+\toprule
+Caso de uso & Relación & Condición en el modelo & RF / DS\\
+\midrule
+CLI-001 Gestionar Perfil Cliente & Base & -- & RF-01 a RF-03\\
+CLI-002 Modificar Perfil Cliente & «extend» CLI-001; «include» ACC-005 & Habilitado solo para clientes & RF-02 / DS\\
+CLI-003 Eliminar Perfil Cliente & «extend» CLI-001 & Habilitado solo para administrador & RF-03\\
+CLI-004 Ordenar Eliminacion Perfil Cliente & «extend» CLI-001 & Habilitado solo para clientes & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-CLI-001.png}{DA-CLI-001 Gestionar Perfil Cliente}{CLI-001 Gestionar Perfil Cliente (actividad)}
+\diagrama{ea/DA-CLI-002.png}{DA-CLI-002 Modificar Perfil Cliente}{CLI-002 Modificar Perfil Cliente (actividad)}
+\diagrama{ea/DA-CLI-003.png}{DA-CLI-003 Eliminar Perfil Cliente}{CLI-003 Eliminar Perfil Cliente (actividad)}
+\diagrama{ea/DA-CLI-004.png}{DA-CLI-004 Ordenar Eliminacion Perfil Cliente}{CLI-004 Ordenar Eliminacion Perfil Cliente (actividad)}
+
+% ---------------- EMP
+\subsubsection{Módulo EMP -- Empleados}
+
+\diagrama{ea/CU-EMP.png}{Diagrama de casos de uso del módulo Empleados}{Casos de Uso / Empleados}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo EMP (actores: Administrador, Personal RR.HH.)}\label{tab:cu-emp}
+\begin{tabular}{>{\raggedright}p{4.4cm}>{\raggedright}p{5.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Caso de uso & Relación & RF\\
+\midrule
+EMP-001 Gestionar Empleado & Base & RF-05 a RF-07\\
+EMP-002 Crear Perfil Empleado & «extend» EMP-001; «include» ACC-005 & RF-05\\
+EMP-003 Modificar Perfil Empleado & «extend» EMP-001; «include» ACC-005 & RF-06\\
+EMP-004 Eliminar Perfil Empleado & «extend» EMP-001 & RF-07\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-EMP-001.png}{DA-EMP-001 Gestionar Empleado}{EMP-001 Gestionar Empleado (actividad)}
+\diagrama{ea/DA-EMP-002.png}{DA-EMP-002 Crear Perfil Empleado}{EMP-002 Crear Perfil Empleado (actividad)}
+\diagrama{ea/DA-EMP-003.png}{DA-EMP-003 Modificar Perfil Empleado}{EMP-003 Modificar Perfil Empleado (actividad)}
+\diagrama{ea/DA-EMP-004.png}{DA-EMP-004 Eliminar Perfil Empleado}{EMP-004 Eliminar Perfil Empleado (actividad)}
+
+% ---------------- DIST
+\subsubsection{Módulo DIST -- Distribuidores y Comisiones}
+
+\diagrama{ea/CU-DIST.png}{Diagrama de casos de uso del módulo Distribuidores y Comisiones}{Casos de Uso / Distribuidores y Comisiones}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo DIST (actores: Administrador, Personal RR.HH.)}\label{tab:cu-dist}
+\begin{tabular}{>{\raggedright}p{4.9cm}>{\raggedright}p{5.1cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Caso de uso & Relación & RF\\
+\midrule
+DIST-001 Gestionar Distribuidores y Comisiones & Base & RF-08 a RF-11, RF-21, RF-22\\
+DIST-002 Crear Perfil Distribuidor & «extend» DIST-001; «include» ACC-005 & RF-08\\
+DIST-003 Modificar Perfil Distribuidor & «extend» DIST-001; «include» ACC-005 & RF-09\\
+DIST-004 Eliminar Perfil Distribuidor & «extend» DIST-001 & RF-10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-DIST-001.png}{DA-DIST-001 Gestionar Distribuidores y Comisiones}{DIST-001 Gestionar Distribuidores y Comisiones (actividad)}
+\diagrama{ea/DA-DIST-002.png}{DA-DIST-002 Crear Perfil Distribuidor}{DIST-002 Crear Perfil Distribuidor (actividad)}
+\diagrama{ea/DA-DIST-003.png}{DA-DIST-003 Modificar Perfil Distribuidor}{DIST-003 Modificar Perfil Distribuidor (actividad)}
+\diagrama{ea/DA-DIST-004.png}{DA-DIST-004 Eliminar Perfil Distribuidor}{DIST-004 Eliminar Perfil Distribuidor (actividad)}
+
+% ---------------- CONS
+\subsubsection{Módulo CONS -- Consultas}
+
+\diagrama{ea/CU-CONS.png}{Diagrama de casos de uso del módulo Consultas}{Casos de Uso / Consultas}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo CONS (actores: Administrador, Distribuidor, Empleado)}\label{tab:cu-cons}
+\begin{tabular}{>{\raggedright}p{3.5cm}>{\raggedright}p{2.3cm}>{\raggedright}p{5.6cm}>{\raggedright\arraybackslash}p{2cm}}
+\toprule
+Caso de uso & Relación & Condición en el modelo & RF\\
+\midrule
+CONS-001 Gestionar Consultas & Base & -- & RF-12 a RF-15\\
+CONS-002 Consultar Cliente & «extend» CONS-001 & Habilitado para todos los usuarios; los clientes solo consultan sus propios datos & RF-12, RF-15\\
+CONS-003 Consultar Distribuidor & «extend» CONS-001 & Administradores, empleados y distribuidores; estos últimos solo su propia información & RF-13, RF-15\\
+CONS-004 Consultar Empleado & «extend» CONS-001 & Administradores y empleados; estos últimos solo su propia información & RF-14, RF-15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-CONS-001.png}{DA-CONS-001 Gestionar Consultas}{CONS-001 Gestionar Consultas (actividad)}
+\diagrama{ea/DA-CONS-002.png}{DA-CONS-002 Consultar Cliente}{CONS-002 Consultar Cliente (actividad)}
+\diagrama{ea/DA-CONS-003.png}{DA-CONS-003 Consultar Distribuidor}{CONS-003 Consultar Distribuidor (actividad)}
+\diagrama{ea/DA-CONS-004.png}{DA-CONS-004 Consultar Empleado}{CONS-004 Consultar Empleado (actividad)}
+
+% ---------------- DOM
+\subsubsection{Módulo DOM -- Dominios}
+
+\diagrama{ea/CU-DOM.png}{Diagrama de casos de uso del módulo Dominios}{Casos de Uso / Dominios}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo DOM (actor: Cliente)}\label{tab:cu-dom}
+\begin{tabular}{>{\raggedright}p{5.4cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Caso de uso & Relación & RF\\
+\midrule
+DOM-001 Gestionar Dominios & Base & RF-18 a RF-20\\
+DOM-002 Solicitar Registro de Dominio & «extend» DOM-001 & RF-18 a RF-20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-DOM-001.png}{DA-DOM-001 Gestionar Dominios}{DOM-001 Gestionar Dominios (actividad)}
+\diagrama{ea/DA-DOM-002.png}{DA-DOM-002 Solicitar Registro de Dominio}{DOM-002 Solicitar Registro de Dominio (actividad)}
+
+% ---------------- PAG
+\subsubsection{Módulo PAG -- Pagos y Facturación}
+
+\diagrama{ea/CU-PAG.png}{Diagrama de casos de uso del módulo Pagos y Facturación}{Casos de Uso / Pagos y Facturacion}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo PAG (actores: Distribuidor, Empleado)}\label{tab:cu-pag}
+\begin{tabular}{>{\raggedright}p{4.6cm}>{\raggedright}p{2.6cm}>{\raggedright}p{4.2cm}>{\raggedright\arraybackslash}p{2cm}}
+\toprule
+Caso de uso & Relación & Condición en el modelo & RF\\
+\midrule
+PAG-001 Gestionar Pagos Y Facturacion & Base & Acceso exclusivo para empleados y distribuidores & RF-16, RF-17\\
+PAG-002 Cargar Pago a Tarjeta de Credito & «extend» PAG-001 & -- & RF-16, RF-17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-PAG-001.png}{DA-PAG-001 Gestionar Pagos Y Facturacion}{PAG-001 Gestionar Pagos Y Facturacion (actividad)}
+\diagrama{ea/DA-PAG-002.png}{DA-PAG-002 Cargar Pago a Tarjeta de Credito}{PAG-002 Cargar Pago a Tarjeta de Credito (actividad)}
+
+% ---------------- TCK
+\subsubsection{Módulo TCK -- Soporte Técnico}
+
+\diagrama{ea/CU-TCK.png}{Diagrama de casos de uso del módulo Soporte Técnico}{Casos de Uso / Soporte Tecnico}
+
+\begin{table}[H]\centering\small
+\caption{Casos de uso del módulo TCK (actores: Cliente, Personal Soporte Tecnico)}\label{tab:cu-tck}
+\begin{tabular}{>{\raggedright}p{3.9cm}>{\raggedright}p{2.6cm}>{\raggedright}p{4.9cm}>{\raggedright\arraybackslash}p{2cm}}
+\toprule
+Caso de uso & Relación & Condición en el modelo & RF\\
+\midrule
+TCK-001 Gestionar Soporte Tecnico & Base & -- & RF-23 a RF-26\\
+TCK-002 Generar Ticket & «extend» TCK-001 & Habilitado únicamente para clientes & RF-23\\
+TCK-003 Consultar Tickets & «extend» TCK-001 & Habilitado únicamente para el soporte técnico & RF-25\\
+TCK-004 Escalar Ticket & «extend» TCK-003 & -- & RF-24\\
+TCK-005 Resolver Ticket & «extend» TCK-003 & -- & RF-26\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ea/DA-TCK-001.png}{DA-TCK-001 Gestionar Soporte Tecnico}{TCK-001 Gestionar Soporte Tecnico (actividad)}
+\diagrama{ea/DA-TCK-002.png}{DA-TCK-002 Generar Ticket}{TCK-002 Generar Ticket (actividad)}
+\diagrama{ea/DA-TCK-003.png}{DA-TCK-003 Consultar Tickets}{TCK-003 Consultar Tickets (actividad)}
+\diagrama{ea/DA-TCK-004.png}{DA-TCK-004 Escalar Ticket}{TCK-004 Escalar Ticket (actividad)}
+\diagrama{ea/DA-TCK-005.png}{DA-TCK-005 Resolver Ticket}{TCK-005 Resolver Ticket (actividad)}
+
+% ================================================================ 3
+\section{Modelado estructural}
+
+\intencion{Mostrar qué conceptos del negocio existen, cómo se relacionan y cómo se organizan las capas que los usan.}
+
+\subsection{Paquetes}
+
+La aplicación sigue el patrón arquitectónico Modelo--Vista--Controlador. El modelo se divide en las tres capas de Fowler (2003): Capa de Servicios (\ext{Service Layer}), Modelo de Dominio (\ext{Domain Model}) y persistencia. Las dependencias apuntan solo hacia el Modelo de Dominio: \cod{vista} $\rightarrow$ \cod{controlador} $\rightarrow$ \cod{modelo.servicios} $\rightarrow$ \cod{modelo.dominio}; \cod{modelo.persistencia} implementa los repositorios del dominio. Ninguna capa se salta.
+
+\diagrama{ea/EA-0-paquetes.png}{Paquetes del modelado estructural}{Vistas Generales / 0. Paquetes del Modelado Estructural}
+
+\subsection{Modelo de dominio}
+
+\diagrama{ea/EA-1-modelo-dominio.png}{Modelo de dominio}{Vistas Generales / 1. Modelo de Dominio}
+
+\begin{table}[H]\centering\small
+\caption{Clasificadores del modelo de dominio por paquete}\label{tab:dominio}
+\begin{tabular}{>{\raggedright}p{3.4cm}>{\raggedright}p{9.0cm}>{\centering\arraybackslash}p{1.2cm}}
+\toprule
+Paquete & Clasificadores & Total\\
+\midrule
+Acceso y Seguridad & Usuario, Rol, Permiso, PermisoSimple, GrupoPermisos, AsignacionPermiso, ModuloSistema, ParametroSistema, Sesion, TokenSeguridad, AlcancePermiso, EstadoCuenta, TipoToken & 13\\
+Perfiles & Persona, Pagador, TarjetaCredito, FranquiciaTarjeta, TipoIdentificacion, Direccion, InformeEstructura & 7\\
+Clientes & Cliente, SitioWeb, PlanHosting, PeriodoPago, Dominio, SolicitudEliminacion, EstadoSolicitudEliminacion, TipoSolicitudDominio & 8\\
+Empleados & Empleado, AreaEmpleado & 2\\
+Distribuidores y Comisiones & Distribuidor, CategoriaDistribuidor & 2\\
+Dominios & SolicitudDominio, OpcionDominio, EstadoSolicitudDominio & 3\\
+Pagos y Facturacion & Cargo, EstadoCargo & 2\\
+Soporte Tecnico & Ticket, NivelSoporte, EstadoTicket, EstadoPendiente, EstadoEnAtencion, EstadoNoResuelto, EstadoResuelto & 7\\
+Comun & EntidadBase, CatalogoBase, AccesoDenegado, CatalogoIncompleto, ErrorAccesoDatos, TransicionNoPermitida & 6\\
+\midrule
+Total del alcance & & 50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El modelo conserva, marcados «fuera de alcance», ocho clasificadores de DIST-005 a DIST-007 y del módulo MIG: ChequeComision, Venta, EstadoVenta, IteradorVentas, IteradorVentasPorEstado, LoteMigracion, RegistroMigrado y EstadoMigracion.
+
+\subsection{Patrones de diseño}
+
+Los patrones provienen de Gamma et al. (1994); su estructura (roles y nombres de participantes) sigue a Kuchana (2004).
+
+\begin{footnotesize}
+\begin{longtable}{>{\raggedright}p{2.1cm}>{\raggedright}p{2.6cm}>{\raggedright}p{6.9cm}>{\raggedright\arraybackslash}p{2.1cm}}
+\caption{Patrones de diseño aplicados}\label{tab:patrones}\\
+\toprule
+Patrón & Categoría & Participantes en el modelo & CU\\
+\midrule
+\endfirsthead
+\caption[]{Patrones de diseño aplicados (continuación)}\\
+\toprule
+Patrón & Categoría & Participantes en el modelo & CU\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Composite & Estructural & Component: \cod{Permiso}; Leaf: \cod{PermisoSimple}; Composite: \cod{GrupoPermisos} & ACC-001, ACC-002 y menús por rol\\
+State & Comportamiento & Context: \cod{Ticket}; State: \cod{EstadoTicket}; ConcreteState: \cod{EstadoPendiente}, \cod{EstadoEnAtencion}, \cod{EstadoNoResuelto}, \cod{EstadoResuelto} & TCK-002 a TCK-005\\
+Template Method & Comportamiento & AbstractClass: \cod{Persona} (\cod{verificarEstructura}); ConcreteClass: \cod{Cliente}, \cod{Empleado}, \cod{Distribuidor} (\cod{verificarEstructuraEspecifica}) & ACC-005\\
+Adapter & Estructural & Target: \cod{IPasarelaPago}; Adapter: \cod{AdaptadorFranquiciaSimulada}; Adaptee: \cod{SimuladorFranquicia} & ACC-005, PAG-002\\
+Adapter & Estructural & Target: \cod{IRegistradorDominios}; Adapter: \cod{AdaptadorRegistradorExterno}; Adaptee: \cod{ApiRegistradorExterno} & DOM-002\\
+Proxy de protección & Estructural & Subject: \cod{ConsultarCliente}, \cod{ConsultarDistribuidor}, \cod{ConsultarEmpleado}; Proxy: \cod{ProxyAutorizacionConsultas}; RealSubject: \cod{ServicioConsultas} & CONS-002 a CONS-004\\
+Strategy & Comportamiento & Context: \cod{AlmacenContingenciaArchivo}; Strategy: \cod{IAlgoritmoCifrado}; ConcreteStrategy: AES-GCM, ChaCha20-Poly1305, Blowfish y Triple DES & ACC-004 (contingencia)\\
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Máquina de estados del \ext{ticket}}
+
+\diagrama{ea/EA-estados-ticket.png}{Máquina de estados del \ext{ticket}}{Soporte Tecnico / Maquina de estados del Ticket}
+
+\begin{table}[H]\centering\small
+\caption{Transiciones de estado del \ext{ticket}}\label{tab:estados}
+\begin{tabular}{>{\raggedright}p{2.6cm}>{\raggedright}p{5.6cm}>{\raggedright}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Estado origen & Evento [guarda] / efecto & Estado destino & CU\\
+\midrule
+(inicio) & \cod{generarTicket} / nivel 1 & Pendiente & TCK-002\\
+Pendiente & \cod{tomar(empleado)} [empleado atiende el nivel] & En atencion & TCK-003\\
+Pendiente & \cod{cambiarNivel(nivel)} [nivel distinto] & Pendiente & TCK-004\\
+En atencion & \cod{registrarSolucion(solucion)} & Resuelto & TCK-005\\
+En atencion & \cod{registrarNoResuelto\-(descripcion)} & No resuelto & TCK-005\\
+En atencion & \cod{cambiarNivel(nivel)} / libera empleado & Pendiente & TCK-004\\
+No resuelto & \cod{tomar(empleado)} & En atencion & TCK-003\\
+No resuelto & \cod{cambiarNivel(nivel)} [nivel distinto] & Pendiente & TCK-004\\
+Resuelto & -- & (fin) & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Una transición no prevista en la tabla lanza \cod{TransicionNoPermitida}.
+
+\subsection{Capa de Servicios}
+
+Cada CU elemental tiene una interfaz con su nombre (24 interfaces) y una implementación \cod{Servicio}+nombre del CU; los controladores dependen solo de la interfaz. Los CU base \ext{Gestionar}\ldots{} son menús de la vista y no tienen servicio. Los servicios obtienen y guardan los objetos del dominio por las interfaces \ext{Repository} (16 interfaces \cod{IRepositorio}\ldots{} y \cod{IAlmacenContingencia}), definidas en el Modelo de Dominio, y alcanzan los sistemas externos por puertos de tipo \ext{Gateway} (\cod{IPasarelaPago}, \cod{IRegistradorDominios}, \cod{INotificador}, \cod{IGeneradorXml}).
+
+\diagrama{ea/EA-capa-servicios.png}{Capa de Servicios: interfaces por caso de uso}{Capa de Servicios -- Casos de Uso / Capa de Servicios - interfaces por caso de uso}
+
+\subsection{Persistencia}
+
+Los repositorios se implementan con \ext{Jakarta Persistence} sobre Hibernate ORM: cada clase \cod{Repositorio}\ldots\cod{Jpa} traduce entre la entidad del dominio y su clase persistente \cod{\ldots Jpa}. El control transaccional y el mapeo objeto--relacional los resuelve el marco de trabajo; no se implementa un mapeador propio. El dominio no contiene anotaciones de persistencia.
+
+\diagrama{ea/EA-2-dominio-persistencia.png}{Modelo de dominio y persistencia JPA}{Vistas Generales / 2. Modelo de Dominio y Persistencia JPA}
+
+% ================================================================ 4
+\section{Modelado de la interfaz gráfica de usuario}
+
+\intencion{Mostrar la versión final de cada pantalla y el caso de uso al que responde.}
+
+La interfaz es una sola ventana (\cod{VentanaPrincipal}) con barra lateral de módulos según el rol, barra superior con el usuario autenticado y un área central donde se intercambian los paneles de cada CU. La tabla~\ref{tab:pantallas} relaciona cada CU con su pantalla.
+
+\begin{small}
+\begin{longtable}{>{\raggedright}p{2.2cm}>{\raggedright}p{7.6cm}>{\raggedright\arraybackslash}p{3.8cm}}
+\caption{Pantallas por caso de uso}\label{tab:pantallas}\\
+\toprule
+CU & Clase de la vista & Figura\\
+\midrule
+\endfirsthead
+\caption[]{Pantallas por caso de uso (continuación)}\\
+\toprule
+CU & Clase de la vista & Figura\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ACC-001 & \cod{VentanaPrincipal}, \cod{InicioAccesoPanel} & \ref{fig:acc001}\\
+ACC-002 & \cod{IniciarSesionPanel} & \ref{fig:acc001}, \ref{fig:roles}\\
+ACC-003 & \cod{RecuperarContrasenaPanel} & \ref{fig:acc003a}, \ref{fig:acc003}\\
+ACC-004 & \cod{CrearPerfilPanel} & \ref{fig:acc004}\\
+ACC-005 & Mensajes de validación en los formularios & \ref{fig:acc004}, \ref{fig:emp002}\\
+ACC-006 & \cod{VerificacionCorreoDialog} & \ref{fig:acc003}\\
+CLI-001 & \cod{GestionClientePanel} & \ref{fig:cli001}\\
+CLI-002 & \cod{ModificarPerfilClientePanel} & \ref{fig:cli001}\\
+CLI-003 & \cod{SolicitudesEliminacionPanel} & \ref{fig:cli003}\\
+CLI-004 & \cod{OrdenarEliminacionPanel} & \ref{fig:cli003}\\
+EMP-001 & \cod{GestionEmpleadosPanel} & \ref{fig:emp001}\\
+EMP-002 & \cod{CrearEmpleadoPanel} & \ref{fig:emp001}, \ref{fig:emp002}\\
+EMP-003 & \cod{ModificarEmpleadoPanel} & \ref{fig:emp003}\\
+EMP-004 & \cod{EliminarEmpleadoPanel} & \ref{fig:emp004}\\
+DIST-001 & \cod{GestionDistribuidoresPanel} & \ref{fig:dist001}\\
+DIST-002 & \cod{CrearDistribuidorPanel} & \ref{fig:dist001}\\
+DIST-003 & \cod{ModificarDistribuidorPanel} & \ref{fig:dist003}\\
+DIST-004 & \cod{EliminarDistribuidorPanel} & \ref{fig:dist003}\\
+CONS-001 & \cod{GestionConsultasPanel} & \ref{fig:cons001}\\
+CONS-002 & \cod{ConsultarClientePanel}, \cod{DetallePersonaDialog} & \ref{fig:cons001}, \ref{fig:cons002}\\
+CONS-003 & \cod{ConsultarDistribuidorPanel}, \cod{DetallePersonaDialog} & \ref{fig:cons003}\\
+CONS-004 & \cod{ConsultarEmpleadoPanel} & \ref{fig:cons004}\\
+DOM-001 & \cod{GestionDominiosPanel} & \ref{fig:dom}\\
+DOM-002 & \cod{SolicitarRegistroDominioPanel}, \cod{XmlSolicitudDialog}, \cod{SolicitudesDominioPanel} & \ref{fig:dom}, \ref{fig:dom002}\\
+PAG-001 & \cod{GestionPagosPanel} & \ref{fig:pag}\\
+PAG-002 & \cod{CargarPagoPanel}, \cod{FormularioCobroDialog}, \cod{HistorialCobrosPanel} & \ref{fig:pag}, \ref{fig:pag002}\\
+TCK-001 & \cod{GestionSoportePanel}, \cod{MisTicketsPanel} & \ref{fig:tck001}\\
+TCK-002 & \cod{GenerarTicketPanel} & \ref{fig:tck002}\\
+TCK-003 & \cod{ConsultarTicketsPanel} & \ref{fig:tck003}\\
+TCK-004 & \cod{EscalarTicketDialog} & \ref{fig:tck004}\\
+TCK-005 & \cod{ResolverTicketDialog} & \ref{fig:tck004}\\
+\end{longtable}
+\end{small}
+
+La ventana conserva las pantallas de DIST-005, DOM-003 y MIG-001 a MIG-003 de la versión presentada; no pertenecen al alcance y no se documentan.
+
+\pantallas{01_acc001_inicio.png}{ACC-001: pantalla de acceso}{02_acc002_login.png}{ACC-002: inicio de sesión}{Carga de la interfaz e inicio de sesión}{fig:acc001}
+\pantallas{04_acc003_recuperar_paso1.png}{ACC-003: identificación de la cuenta}{05_acc003_recuperar_paso2.png}{ACC-003: código enviado}{Recuperación de contraseña (pasos 1 y 2)}{fig:acc003a}
+\pantallas{06_acc003_recuperar_paso3.png}{ACC-003: nueva contraseña}{07_acc006_verificacion.png}{ACC-006: verificación del correo}{Recuperación de contraseña (paso 3) y autenticación en dos pasos}{fig:acc003}
+\pantallas{03_acc004_registro.png}{ACC-004: formulario de registro}{08_acc005_error_validacion.png}{ACC-005: error de validación}{Creación de perfil y validación de datos}{fig:acc004}
+\pantallas{09_admin_inicio.png}{Administrador}{43_cliente_inicio.png}{Cliente}{Módulos desplegados según el rol (ACC-002)}{fig:roles}
+\pantallas{59_soporte_inicio.png}{Personal Soporte Tecnico}{65_empleado_inicio.png}{Empleado}{Módulos desplegados según el rol (ACC-002, continuación)}{fig:gui-extra1}
+\pantallas{70_distribuidor_inicio.png}{Distribuidor}{72_rrhh_inicio.png}{Personal RR.HH.}{Módulos desplegados según el rol (ACC-002, continuación)}{fig:gui-extra2}
+\pantallas{44_cliente_clientes.png}{CLI-001: menú del cliente}{45_cliente_clientes_modificar.png}{CLI-002: modificar perfil}{Gestión y modificación del perfil del cliente}{fig:cli001}
+\pantallas{46_cliente_clientes_ordenar-eliminacion.png}{CLI-004: ordenar eliminación}{11_admin_clientes_solicitudes-eliminacion.png}{CLI-003: solicitudes pendientes}{Solicitud y aprobación de la eliminación del perfil}{fig:cli003}
+\pantalla{12_admin_cli003_detalle.png}{CLI-003: detalle de la solicitud de eliminación}{fig:gui-extra3}
+\pantallas{13_admin_empleados.png}{EMP-001: menú}{14_admin_empleados_crear.png}{EMP-002: crear empleado}{Gestión y creación de empleados}{fig:emp001}
+\pantalla{39_admin_emp002_reintentar_salir.png}{EMP-002: error en los datos con opciones Reintentar y Salir}{fig:emp002}
+\pantallas{15_admin_empleados_modificar.png}{EMP-003: selección}{17_admin_emp003_formulario.png}{EMP-003: formulario}{Modificación de empleados}{fig:emp003}
+\pantalla{18_admin_empleados_eliminar.png}{EMP-004: eliminación de empleados}{fig:emp004}
+\pantallas{20_admin_distribuidores.png}{DIST-001: menú}{21_admin_distribuidores_crear.png}{DIST-002: crear distribuidor}{Gestión y creación de distribuidores}{fig:dist001}
+\pantallas{22_admin_distribuidores_modificar.png}{DIST-003: modificar}{23_admin_distribuidores_eliminar.png}{DIST-004: eliminar}{Modificación y eliminación de distribuidores}{fig:dist003}
+\pantallas{26_admin_consultas.png}{CONS-001: menú}{27_admin_consultas_clientes.png}{CONS-002: criterios}{Consultas: menú y consulta de clientes}{fig:cons001}
+\pantallas{28_admin_consultas_clientes_resultados.png}{CONS-002: vista básica}{40_cons_detalle_cliente.png}{CONS-002: vista detallada}{Consulta de clientes: resultados y detalle}{fig:cons002}
+\pantallas{57_cliente_cons_propio.png}{CONS-002: el cliente consulta sus propios datos}{55_cliente_consultas.png}{CONS-001: menú del cliente}{Consultas desde el perfil Cliente}{fig:gui-extra4}
+\pantallas{30_admin_consultas_distribuidores_resultados.png}{CONS-003: vista básica}{41_cons_detalle_distribuidor.png}{CONS-003: vista detallada}{Consulta de distribuidores}{fig:cons003}
+\pantallas{31_admin_consultas_empleados.png}{CONS-004: criterios}{32_admin_consultas_empleados_resultados.png}{CONS-004: vista básica}{Consulta de empleados}{fig:cons004}
+\pantallas{47_cliente_dominios.png}{DOM-001: menú}{48_cliente_dominios_registro.png}{DOM-002: formulario}{Gestión de dominios y solicitud de registro}{fig:dom}
+\pantallas{58_dom002_xml.png}{DOM-002: XML generado}{50_cliente_dominios_solicitudes.png}{DOM-002: solicitudes enviadas}{Solicitud de registro de dominio: XML y seguimiento}{fig:dom002}
+\pantallas{66_empleado_pag001.png}{PAG-001: menú}{67_empleado_pag002_info.png}{PAG-002: selección del pagador}{Gestión de pagos y selección del pagador}{fig:pag}
+\pantallas{68_empleado_pag002_formulario_cobro.png}{PAG-002: formulario de cobro}{69_empleado_historial_cobros.png}{PAG-002: historial de cobros}{Cargo a la tarjeta de crédito}{fig:pag002}
+\pantallas{51_cliente_soporte.png}{TCK-001: menú del cliente}{60_soporte_menu.png}{TCK-001: menú del soporte}{Gestión de soporte técnico por actor}{fig:tck001}
+\pantallas{52_cliente_soporte_generar.png}{TCK-002: generar \ext{ticket}}{53_cliente_soporte_mis-tickets.png}{TCK-001: \ext{tickets} del cliente}{Generación y seguimiento de \ext{tickets} por el cliente}{fig:tck002}
+\pantallas{61_soporte_tck003.png}{TCK-003: listado}{62_soporte_tck003_detalle.png}{TCK-003: detalle}{Consulta de \ext{tickets} por el soporte técnico}{fig:tck003}
+\pantallas{63_soporte_tck004_escalar.png}{TCK-004: escalar}{64_soporte_tck005_resolver.png}{TCK-005: resolver}{Escalamiento y resolución de \ext{tickets}}{fig:tck004}
+
+% ================================================================ 5
+\section{Modelado dinámico}
+
+\intencion{Mostrar, para los casos de uso esenciales, qué objetos colaboran y en qué orden, tal como lo ejecuta el código.}
+
+Se modelan cinco CU esenciales: ACC-001, ACC-002, ACC-003, ACC-004 y CLI-002. ACC-005 y ACC-006 se incluyen porque ACC-004 y CLI-002 los referencian («include»); no se cuentan entre los cinco.
+
+Reglas de los diagramas:
+\begin{itemize}
+\item Flujo principal entre capas: actor $\rightarrow$ pantalla $\rightarrow$ controlador $\rightarrow$ servicio del CU $\rightarrow$ \ext{Repository}, objeto del dominio o sistema externo.
+\item Cada línea de vida es una clase del código y cada mensaje una llamada real, con el mismo nombre y orden.
+\item \cod{alt} representa \cod{if/else} y \cod{switch}; \cod{opt}, un \cod{if} sin \cod{else}; \cod{break}, un \cod{if} que termina el método. La «Región interrumpible» es el bloque \cod{try}.
+\item Cada «include» es un \cod{ref} a su DS, con compuertas (\ext{gates}) de entrada y salida.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Diagramas de secuencia}\label{tab:ds}
+\begin{tabular}{>{\raggedright}p{2.4cm}>{\centering}p{1.5cm}>{\centering}p{1.5cm}>{\raggedright\arraybackslash}p{8cm}}
+\toprule
+DS & Líneas de vida & Mensajes & Fragmentos\\
+\midrule
+DS-ACC-001 & 7 & 26 & \cod{opt} [sesión activa] con \cod{ref} ACC-002; región interrumpible; \cod{alt} (2 \cod{catch}); \cod{alt} (resultado); \cod{opt}\\
+DS-ACC-002 & 7 & 26 & \cod{break} (faltan datos); \cod{alt} de 4 ramas (autenticar) con \cod{opt} (bloqueo); \cod{alt} (resultado)\\
+DS-ACC-003 & 7 & 36 & \cod{break}; \cod{alt} (cuenta); \cod{alt} (clave) con \cod{alt} (enlace) y \cod{opt} (bloqueada)\\
+DS-ACC-004 & 8 & 26 & \cod{ref} ACC-005 (2) y ACC-006; \cod{alt} (validación); \cod{alt} (verificado); región interrumpible; \cod{opt} [\cod{catch}] (contingencia)\\
+DS-CLI-002 & 8 & 29 & \cod{ref} ACC-005 (2); \cod{break}; \cod{alt} (perfil) con \cod{alt} (validación); \cod{alt} (resultado)\\
+DS-ACC-005 & 5 & 15 & \cod{break} (2); \cod{opt} (tarjeta) con \cod{break}\\
+DS-ACC-006 & 7 & 36 & \cod{alt} (límite de envíos); \cod{alt} de 4 ramas (código); \cod{alt} (resultado)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{ds/DS-ACC-001-Cargar-Interfaz.png}{DS-ACC-001 Cargar Interfaz}{ACC-001 Cargar Interfaz (secuencia)}
+\diagrama{ds/DS-ACC-002-Iniciar-Sesion.png}{DS-ACC-002 Iniciar Sesion}{ACC-002 Iniciar Sesion (secuencia)}
+\diagrama{ds/DS-ACC-003-Recuperar-Contrasena.png}{DS-ACC-003 Recuperar Contraseña}{ACC-003 Recuperar Contraseña (secuencia)}
+\diagrama{ds/DS-ACC-004-Crear-Perfil.png}{DS-ACC-004 Crear Perfil}{ACC-004 Crear Perfil (secuencia)}
+\diagrama{ds/DS-CLI-002-Modificar-Perfil-Cliente.png}{DS-CLI-002 Modificar Perfil Cliente}{CLI-002 Modificar Perfil Cliente (secuencia)}
+\diagrama{ds/DS-ACC-005-Validar-Datos.png}{DS-ACC-005 Validar Datos (incluido)}{ACC-005 Validar Datos (secuencia)}
+\diagrama{ds/DS-ACC-006-Realizar-Autenticacion-en-Dos-Pasos.png}{DS-ACC-006 Realizar Autenticacion en Dos Pasos (incluido)}{ACC-006 Realizar Autenticacion en Dos Pasos (secuencia)}
+
+% ================================================================ 6
+\section{Aspectos tecnológicos de implementación}
+
+\intencion{Indicar con qué tecnología se construyó cada capa de la aplicación.}
+
+\begin{footnotesize}
+\begin{longtable}{>{\raggedright}p{3.8cm}>{\raggedright}p{3.5cm}>{\raggedright\arraybackslash}p{6.8cm}}
+\caption{Tecnologías por capa}\label{tab:tecnologia}\\
+\toprule
+Capa (paquete) & Tecnología & Elementos\\
+\midrule
+\endfirsthead
+\caption[]{Tecnologías por capa (continuación)}\\
+\toprule
+Capa (paquete) & Tecnología & Elementos\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Vista (\cod{vista}) & Java Swing (Oracle, s.f.); apariencia Nimbus & \cod{JFrame} único (\cod{VentanaPrincipal}); \cod{CardLayout} para cambiar de panel; formularios con \cod{GridBagLayout}, \cod{JTextField}, \cod{JPasswordField}, \cod{JComboBox}, \cod{JCheckBox}, \cod{JRadioButton} y \cod{JSpinner}; listados con \cod{JTable} y modelo propio (\cod{ModeloTabla}); detalle en \cod{JDialog}; tareas largas con \cod{SwingWorker}.\\
+Controlador (\cod{controlador}) & Java 25 & Un controlador por CU; puertos (interfaces) que consume la vista; \ext{mappers} entre los datos de pantalla y los DTO.\\
+Capa de Servicios (\cod{modelo.servicios}) & Java 25 & Interfaz e implementación por CU; DTO de entrada y salida; puertos de salida (reloj, generadores, notificador, pasarela de pago, registrador). Integración simulada: franquicias de tarjeta, registrador de dominios (XML con codificación UTF-8) y correo.\\
+Modelo de Dominio (\cod{modelo.dominio}) & Java 25 sin dependencias externas & Entidades, objetos valor, excepciones de negocio e interfaces \ext{Repository}. Credenciales con SHA-256 y sal aleatoria (\cod{java.security}).\\
+Persistencia (\cod{modelo.persistencia}) & Hibernate ORM 7.4.17 (Hibernate, s.f.); PostgreSQL 17 en Docker (PostgreSQL Global Development\-Group, s.f.); controlador JDBC 42.7.15 & Repositorios \cod{\ldots Jpa}, clases persistentes y fábrica de \ext{EntityManager}. Contingencia: archivo plano cifrado con \cod{javax.crypto}; el algoritmo se elige en ejecución con el parámetro \cod{ALGORITMO\_\-CONTINGENCIA}.\\
+Composición (\cod{App}) & Java 25 & \ext{Composition root}: crea las implementaciones y las inyecta por constructor.\\
+Construcción y pruebas & Gradle 9.9.3; JUnit Jupiter 6.0.1 & 365 métodos de prueba: pruebas de aceptación por CU elemental, \cod{ArquitecturaCapasTest} (orden de capas), \cod{ConformidadDiagramasActividadesTest} (cada rama de los DA tiene prueba) y \cod{ModeloEstructuralTest} (clases y operaciones iguales al modelo).\\
+\end{longtable}
+\end{footnotesize}
+
+% ================================================================ 7
+\section{Reflexiones finales y conclusiones}
+
+\begin{itemize}
+\item La segunda negociación redujo el alcance a 31 CU. Esto permitió implementarlos todos con prueba de aceptación y dejar los siete restantes en el modelo, marcados como fuera de alcance.
+\item Mantener el modelo como fuente de verdad exigió pruebas automáticas que lo comparan con el código: cada rama de los DA y cada clase del dominio tiene una verificación. Las diferencias encontradas se corrigieron en el modelo (versiones v16 a v18) o en el código.
+\item Los diagramas de secuencia generados al detalle del código resultaron ilegibles (hasta 145 líneas de vida). Se rehicieron con el flujo principal entre capas y quedaron de 5 a 8 líneas de vida.
+\item Reutilizar Hibernate ORM en lugar de mapeadores propios eliminó el control transaccional manual que proponía el diseño estructural anterior.
+\item Separar la Capa de Servicios en interfaces por CU permitió aplicar el Proxy de protección en las consultas sin modificar los controladores.
+\end{itemize}
+
+% ================================================================ 8
+\section*{Bibliografía}
+\addcontentsline{toc}{section}{Bibliografía}
+
+\begin{list}{}{\leftmargin=1.27cm \itemindent=-1.27cm \itemsep=4pt}
+\item Fowler, M. (2003). \textit{Patterns of enterprise application architecture}. Addison-Wesley.
+\item Gamma, E., Helm, R., Johnson, R. y Vlissides, J. (1994). \textit{Design patterns: Elements of reusable object-oriented software}. Addison-Wesley.
+\item Hibernate. (s.f.). \textit{Hibernate ORM 7.4 documentation}. Recuperado el 6 de diciembre de 2026, de \url{https://hibernate.org/orm/documentation/}
+\item Instituto Colombiano de Normas Técnicas y Certificación [ICONTEC]. (2008). \textit{Documentación. Presentación de tesis, trabajos de grado y otros trabajos de investigación} (NTC 1486, 6.ª actualización). ICONTEC.
+\item Kuchana, P. (2004). \textit{Software architecture design patterns in Java}. Auerbach Publications.
+\item Object Management Group. (2017). \textit{OMG Unified Modeling Language (OMG UML), version 2.5.1}. \url{https://www.omg.org/spec/UML/2.5.1/}
+\item Oracle. (s.f.). \textit{Java Platform, Standard Edition 25 documentation}. Recuperado el 6 de diciembre de 2026, de \url{https://docs.oracle.com/en/java/javase/25/}
+\item PostgreSQL Global Development Group. (s.f.). \textit{PostgreSQL 17 documentation}. Recuperado el 6 de diciembre de 2026, de \url{https://www.postgresql.org/docs/17/}
+\item Sparx Systems. (s.f.). \textit{Enterprise Architect user guide}. Recuperado el 6 de diciembre de 2026, de \url{https://sparxsystems.com/enterprise_architect_user_guide/}
+\end{list}
+
+\end{document}
