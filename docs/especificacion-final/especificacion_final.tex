@@ -191,6 +191,24 @@ RF-31 & Cargar la interfaz principal según el perfil & ACC-001, ACC-002, ACC-00
 \end{longtable}
 \end{small}
 
+\subsection{Requerimientos no funcionales}
+
+La tabla~\ref{tab:rnf} presenta cuatro requerimientos no funcionales de la especificación de requerimientos que el código cumple.
+
+\begin{table}[H]\centering\small
+\caption{Requerimientos no funcionales cumplidos en el código}\label{tab:rnf}
+\begin{tabular}{>{\raggedright}p{2.6cm}>{\raggedright}p{5.4cm}>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+RNF & Descripción & Cumplimiento en el código\\
+\midrule
+RNF-04 Mantenibilidad & La validación de datos reside en un único componente (ACC-005) que usan todos los CU que registran o modifican datos. & \cod{ServicioValidarDatos} se inyecta en los servicios de ACC-004, CLI-002, EMP-002, EMP-003, DIST-002, DIST-003 y PAG-002.\\
+RNF-07 Nomenclatura & CamelCase en clases, camelCase en métodos y atributos, \ext{snake\_case} en la base de datos y prefijo de módulo en los identificadores. & Clases como \cod{TarjetaCredito}, métodos como \cod{obtenerNumeroEnmascarado}, columnas como \cod{anio\_vencimiento} y CU como ACC-002.\\
+RNF-08 Seguridad & Acceso con autenticación, módulos según el rol, contraseñas con resumen y sal y tarjeta nunca visible completa. & \cod{Usuario} calcula SHA-256 con sal aleatoria; \cod{Rol} y \cod{GrupoPermisos} (Composite) definen los módulos; \cod{TarjetaCredito} oculta el número con \cod{obtenerNumero\-Enmascarado()}.\\
+RNF-10 Portabilidad & Ejecución sin cambios en Windows y Unix con la biblioteca estándar de Java o dependencias multiplataforma. & Java 25, Swing, Hibernate y PostgreSQL en Docker; ningún código depende del sistema operativo.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Actores}
 
 \diagrama{ea/CU-actores.png}{Jerarquía de actores}{Casos de Uso / Actores / Jerarquia}
@@ -405,8 +423,6 @@ Construcción y pruebas & Gradle 9.9.3; JUnit Jupiter 6.0.1 & 365 métodos de pr
 \item Construir primero los modelos (casos de uso, diagramas de actividades y modelo de dominio) y después el código dejó claro qué programar en cada CU: cada decisión de un DA se volvió una condición del código con su prueba.
 \item Aprendimos a separar la aplicación en capas (vista, controlador, Capa de Servicios, Modelo de Dominio y persistencia) con dependencias solo hacia el dominio. Así se pudo cambiar el almacenamiento en memoria de la interfaz original por PostgreSQL sin rehacer las pantallas.
 \item Los patrones de diseño se aplicaron donde resolvían un problema concreto del negocio: Composite para los permisos por rol, State para los estados del \ext{ticket}, Adapter para los sistemas externos simulados y Strategy para elegir el algoritmo de cifrado de la contingencia.
-\item Dibujar los diagramas de secuencia a partir del código mostró que un DS útil presenta el flujo principal entre capas; el detalle completo del código lo hace ilegible.
-\item Las pruebas automáticas que comparan el código con el modelo (ramas de los DA, clases del dominio y orden de capas) detectaron diferencias que se corrigieron en el modelo o en el código antes de la entrega.
 \end{itemize}
 
 % ================================================================ 8
